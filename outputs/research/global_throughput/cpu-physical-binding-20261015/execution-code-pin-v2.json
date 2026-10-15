@@ -1,0 +1,42 @@
+{
+  "schema": "global_cpu_binding_diagnostic_candidate_v2",
+  "base_commit": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47",
+  "execution_commit": "e5d4d858a7fa760b2739da47489f01222bead021",
+  "execution_ref": "refs/heads/codex/global-cpu-physical-binding-v2",
+  "research_HEAD_unchanged": true,
+  "changed_paths": [
+    "scripts/hpc/slurm_global_cpu_binding_diagnostic.sh",
+    "tests/unit/test_global_cpu_binding_diagnostic.py"
+  ],
+  "scientific_source_changed": false,
+  "production_launcher_or_admission_changed": false,
+  "files": [
+    {
+      "path": "scripts/dev/global_cpu_binding_diagnostic.py",
+      "sha256": "4b5cdf940acb89dc0f2e8c502b042630214f0c68f5b8b5c29c4caa70dc97ff06",
+      "git_blob": "8dd83130f89eb399889dedb61c661d89796a70ff",
+      "LF_only": true
+    },
+    {
+      "path": "scripts/hpc/slurm_global_cpu_binding_diagnostic.sh",
+      "sha256": "4beba814a69dd507530516dc1b69fa060e3143c0f6b2293f9cc2ad56891444ad",
+      "git_blob": "182c0d497decfb7236ec9f27c66bd472c3ae4db7",
+      "LF_only": true
+    },
+    {
+      "path": "tests/unit/test_global_cpu_binding_diagnostic.py",
+      "sha256": "321e8089c5e2f83eeb60dba0d1e04f811836ca008ea591ee83685ad71d0e83c3",
+      "git_blob": "687cb2c0acf291dcb62a566d79a6245eca086969",
+      "LF_only": true
+    }
+  ],
+  "v1_free_job": "15878262",
+  "v2_compute_execution": false,
+  "change_scope": "optional whole-system hwloc metadata and corrected three-key test fixture only; core algorithm unchanged",
+  "bundle": {
+    "name": "cpu-binding-v2-e5d4d858a7fa.bundle",
+    "sha256": "293d2540c2a3922d3e478fa2da5f62eda6d47cd447be4effb2a0e23c44b320cb",
+    "bytes": 1115,
+    "prerequisite": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47"
+  }
+}

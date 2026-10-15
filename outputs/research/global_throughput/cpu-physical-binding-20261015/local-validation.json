@@ -1,0 +1,20 @@
+{
+  "schema": "cpu_binding_local_validation_v2",
+  "utc": "2026-10-15T06:12:32.194866+00:00",
+  "python": "C:/Users/admin/.conda/envs/ORCJAX/python.exe -B -X utf8",
+  "worktree": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput",
+  "branch": "research/global-throughput",
+  "unit_command": "python -B -X utf8 tests/unit/test_global_cpu_binding_diagnostic.py",
+  "unit_tests_passed": 15,
+  "last_unit_elapsed_seconds": 0.026,
+  "last_unit_scope": "v2 launcher metadata and corrected fixture present; no algorithm change",
+  "bash_n_local_passed": true,
+  "git_diff_check_passed": true,
+  "documentation_local_links_checked": 64,
+  "generated_integrity_link": "target verifier generates receipt; check after recovery",
+  "target_argument_expansion": "cnall-target-proposal-dry-run.txt; no sbatch invoked",
+  "free_actual_variants": "current-cores/unbound/unbound-selected each exit0 under v1 job15878262",
+  "v2_compute_execution": false,
+  "science_tests_or_model_rerun": false,
+  "source_files_current_equal_v2_pin": true
+}

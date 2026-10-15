@@ -1,0 +1,786 @@
+{
+  "JAX_imported": false,
+  "Slurm": {
+    "SLURM_CLUSTER_NAME": "tansuo1000",
+    "SLURM_CONF": "/ram/var/spool/slurm/d/conf-cache/slurm.conf",
+    "SLURM_CPUS_ON_NODE": "4",
+    "SLURM_CPUS_PER_TASK": "4",
+    "SLURM_CPU_BIND": "quiet,mask_cpu:0x0000000000000F",
+    "SLURM_CPU_BIND_LIST": "0x0000000000000F",
+    "SLURM_CPU_BIND_TYPE": "mask_cpu:",
+    "SLURM_CPU_BIND_VERBOSE": "quiet",
+    "SLURM_DISTRIBUTION": "cyclic",
+    "SLURM_GTIDS": "0",
+    "SLURM_JOBID": "15878262",
+    "SLURM_JOB_ACCOUNT": "users",
+    "SLURM_JOB_CPUS_PER_NODE": "4",
+    "SLURM_JOB_CPUS_PER_NODE_PACK_GROUP_0": "4",
+    "SLURM_JOB_GID": "10000",
+    "SLURM_JOB_ID": "15878262",
+    "SLURM_JOB_NAME": "orchjax-cpu-bind",
+    "SLURM_JOB_NODELIST": "ibtest01",
+    "SLURM_JOB_NUM_NODES": "1",
+    "SLURM_JOB_PARTITION": "cntest",
+    "SLURM_JOB_QOS": "defaultqos",
+    "SLURM_JOB_UID": "10341",
+    "SLURM_JOB_USER": "liwei",
+    "SLURM_LAUNCH_NODE_IPADDR": "12.12.1.1",
+    "SLURM_LOCALID": "0",
+    "SLURM_NNODES": "1",
+    "SLURM_NODEID": "0",
+    "SLURM_NODELIST": "ibtest01",
+    "SLURM_NODE_ALIASES": "(null)",
+    "SLURM_NPROCS": "1",
+    "SLURM_NTASKS": "1",
+    "SLURM_PRIO_PROCESS": "0",
+    "SLURM_PROCID": "0",
+    "SLURM_SRUN_COMM_HOST": "12.12.1.1",
+    "SLURM_SRUN_COMM_PORT": "39492",
+    "SLURM_STEPID": "2",
+    "SLURM_STEP_ID": "2",
+    "SLURM_STEP_LAUNCHER_PORT": "39492",
+    "SLURM_STEP_NODELIST": "ibtest01",
+    "SLURM_STEP_NUM_NODES": "1",
+    "SLURM_STEP_NUM_TASKS": "1",
+    "SLURM_STEP_TASKS_PER_NODE": "1",
+    "SLURM_SUBMIT_DIR": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v1",
+    "SLURM_SUBMIT_HOST": "ibcln01",
+    "SLURM_TASKS_PER_NODE": "1",
+    "SLURM_TASK_PID": "78749",
+    "SLURM_TOPOLOGY_ADDR": "ibtest01",
+    "SLURM_TOPOLOGY_ADDR_PATTERN": "node",
+    "SLURM_UMASK": "0022",
+    "SLURM_WORKING_CLUSTER": "tansuo1000:ibrmserver01:6817:9728:109"
+  },
+  "affinity_changed": true,
+  "allocation_physical_keys": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ]
+  ],
+  "budget": 4,
+  "cgroup": {
+    "allocation": {
+      "effective_cpus_from_hierarchy": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "own_explicit_cpu_constraint": true,
+      "path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262",
+      "read_errors": {}
+    },
+    "ancestors_current_to_mount": [
+      {
+        "effective_cpus_from_hierarchy": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "files": {
+          "cpuset.cpus": "0-3",
+          "cpuset.effective_cpus": "0-3",
+          "cpuset.mems": "0-1"
+        },
+        "own_explicit_cpu_constraint": true,
+        "path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262/step_2",
+        "read_errors": {}
+      },
+      {
+        "effective_cpus_from_hierarchy": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "files": {
+          "cpuset.cpus": "0-3",
+          "cpuset.effective_cpus": "0-3",
+          "cpuset.mems": "0-1"
+        },
+        "own_explicit_cpu_constraint": true,
+        "path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262",
+        "read_errors": {}
+      },
+      {
+        "effective_cpus_from_hierarchy": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "files": {
+          "cpuset.cpus": "0-55",
+          "cpuset.effective_cpus": "0-55",
+          "cpuset.mems": "0-1"
+        },
+        "own_explicit_cpu_constraint": true,
+        "path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341",
+        "read_errors": {}
+      },
+      {
+        "effective_cpus_from_hierarchy": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "files": {
+          "cpuset.cpus": "0-55",
+          "cpuset.effective_cpus": "0-55",
+          "cpuset.mems": "0-1"
+        },
+        "own_explicit_cpu_constraint": true,
+        "path": "/sys/fs/cgroup/cpuset/slurm_ibtest01",
+        "read_errors": {}
+      },
+      {
+        "effective_cpus_from_hierarchy": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55
+        ],
+        "files": {
+          "cpuset.cpus": "0-55",
+          "cpuset.effective_cpus": "0-55",
+          "cpuset.mems": "0-1"
+        },
+        "own_explicit_cpu_constraint": true,
+        "path": "/sys/fs/cgroup/cpuset",
+        "read_errors": {}
+      }
+    ],
+    "current_effective_cpus": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "step": {
+      "effective_cpus_from_hierarchy": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "own_explicit_cpu_constraint": true,
+      "path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262/step_2",
+      "read_errors": {}
+    }
+  },
+  "cpuset_mount": {
+    "current_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262/step_2",
+    "membership": "/slurm_ibtest01/uid_10341/job_15878262/step_2",
+    "mount_point": "/sys/fs/cgroup/cpuset",
+    "mount_root": "/",
+    "mountinfo_line": "30 25 0:26 / /sys/fs/cgroup/cpuset rw,nosuid,nodev,noexec,relatime shared:12 - cgroup cgroup rw,cpuset",
+    "version": 1
+  },
+  "hostname": "ibtest01",
+  "label": "unbound-selected-worker-cpu1",
+  "model_execution": false,
+  "physical_model_admission": "not attempted: single-core stdlib diagnostic child",
+  "pid": 78814,
+  "proc_self_cgroup": "11:pids:/\n10:memory:/slurm_ibtest01/uid_10341/job_15878262/step_2/task_0\n9:perf_event:/\n8:freezer:/slurm_ibtest01/uid_10341/job_15878262/step_2\n7:blkio:/\n6:cpuacct,cpu:/slurm_ibtest01/uid_10341/job_15878262/step_2/task_0\n5:net_prio,net_cls:/\n4:hugetlb:/\n3:cpuset:/slurm_ibtest01/uid_10341/job_15878262/step_2\n2:devices:/slurm_ibtest01/uid_10341/job_15878262/step_2/task_0\n1:name=systemd:/user.slice/user-0.slice/session-5.scope\n",
+  "proc_status_Cpus_allowed_list": "0-3",
+  "schema": "global_cpu_binding_diagnostic_v1",
+  "selected_exact_physical_budget": false,
+  "selected_task_affinity": [
+    1
+  ],
+  "selection": {
+    "allocation_membership_verified": true,
+    "current_cgroup_membership_verified": true,
+    "physical_keys": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ],
+      [
+        0,
+        3
+      ]
+    ],
+    "scope": "diagnostic process only, within proven same-job allocation/current cgroup; no parent mask change",
+    "selected_cpus": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "step_physical_keys": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ]
+  ],
+  "task_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "task_exact_physical_budget": true,
+  "task_physical_core_count": 4,
+  "task_unique_physical_keys": [
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ],
+    [
+      0,
+      3
+    ]
+  ],
+  "topology": [
+    {
+      "SMT_siblings": "0",
+      "logical_cpu": 0,
+      "package_id": 0,
+      "physical_core_id": 0
+    },
+    {
+      "SMT_siblings": "1",
+      "logical_cpu": 1,
+      "package_id": 0,
+      "physical_core_id": 1
+    },
+    {
+      "SMT_siblings": "2",
+      "logical_cpu": 2,
+      "package_id": 0,
+      "physical_core_id": 2
+    },
+    {
+      "SMT_siblings": "3",
+      "logical_cpu": 3,
+      "package_id": 0,
+      "physical_core_id": 3
+    },
+    {
+      "SMT_siblings": "4",
+      "logical_cpu": 4,
+      "package_id": 0,
+      "physical_core_id": 4
+    },
+    {
+      "SMT_siblings": "5",
+      "logical_cpu": 5,
+      "package_id": 0,
+      "physical_core_id": 5
+    },
+    {
+      "SMT_siblings": "6",
+      "logical_cpu": 6,
+      "package_id": 0,
+      "physical_core_id": 6
+    },
+    {
+      "SMT_siblings": "7",
+      "logical_cpu": 7,
+      "package_id": 0,
+      "physical_core_id": 8
+    },
+    {
+      "SMT_siblings": "8",
+      "logical_cpu": 8,
+      "package_id": 0,
+      "physical_core_id": 9
+    },
+    {
+      "SMT_siblings": "9",
+      "logical_cpu": 9,
+      "package_id": 0,
+      "physical_core_id": 10
+    },
+    {
+      "SMT_siblings": "10",
+      "logical_cpu": 10,
+      "package_id": 0,
+      "physical_core_id": 11
+    },
+    {
+      "SMT_siblings": "11",
+      "logical_cpu": 11,
+      "package_id": 0,
+      "physical_core_id": 12
+    },
+    {
+      "SMT_siblings": "12",
+      "logical_cpu": 12,
+      "package_id": 0,
+      "physical_core_id": 13
+    },
+    {
+      "SMT_siblings": "13",
+      "logical_cpu": 13,
+      "package_id": 0,
+      "physical_core_id": 14
+    },
+    {
+      "SMT_siblings": "14",
+      "logical_cpu": 14,
+      "package_id": 0,
+      "physical_core_id": 16
+    },
+    {
+      "SMT_siblings": "15",
+      "logical_cpu": 15,
+      "package_id": 0,
+      "physical_core_id": 17
+    },
+    {
+      "SMT_siblings": "16",
+      "logical_cpu": 16,
+      "package_id": 0,
+      "physical_core_id": 18
+    },
+    {
+      "SMT_siblings": "17",
+      "logical_cpu": 17,
+      "package_id": 0,
+      "physical_core_id": 19
+    },
+    {
+      "SMT_siblings": "18",
+      "logical_cpu": 18,
+      "package_id": 0,
+      "physical_core_id": 20
+    },
+    {
+      "SMT_siblings": "19",
+      "logical_cpu": 19,
+      "package_id": 0,
+      "physical_core_id": 21
+    },
+    {
+      "SMT_siblings": "20",
+      "logical_cpu": 20,
+      "package_id": 0,
+      "physical_core_id": 22
+    },
+    {
+      "SMT_siblings": "21",
+      "logical_cpu": 21,
+      "package_id": 0,
+      "physical_core_id": 24
+    },
+    {
+      "SMT_siblings": "22",
+      "logical_cpu": 22,
+      "package_id": 0,
+      "physical_core_id": 25
+    },
+    {
+      "SMT_siblings": "23",
+      "logical_cpu": 23,
+      "package_id": 0,
+      "physical_core_id": 26
+    },
+    {
+      "SMT_siblings": "24",
+      "logical_cpu": 24,
+      "package_id": 0,
+      "physical_core_id": 27
+    },
+    {
+      "SMT_siblings": "25",
+      "logical_cpu": 25,
+      "package_id": 0,
+      "physical_core_id": 28
+    },
+    {
+      "SMT_siblings": "26",
+      "logical_cpu": 26,
+      "package_id": 0,
+      "physical_core_id": 29
+    },
+    {
+      "SMT_siblings": "27",
+      "logical_cpu": 27,
+      "package_id": 0,
+      "physical_core_id": 30
+    },
+    {
+      "SMT_siblings": "28",
+      "logical_cpu": 28,
+      "package_id": 1,
+      "physical_core_id": 0
+    },
+    {
+      "SMT_siblings": "29",
+      "logical_cpu": 29,
+      "package_id": 1,
+      "physical_core_id": 1
+    },
+    {
+      "SMT_siblings": "30",
+      "logical_cpu": 30,
+      "package_id": 1,
+      "physical_core_id": 2
+    },
+    {
+      "SMT_siblings": "31",
+      "logical_cpu": 31,
+      "package_id": 1,
+      "physical_core_id": 3
+    },
+    {
+      "SMT_siblings": "32",
+      "logical_cpu": 32,
+      "package_id": 1,
+      "physical_core_id": 4
+    },
+    {
+      "SMT_siblings": "33",
+      "logical_cpu": 33,
+      "package_id": 1,
+      "physical_core_id": 5
+    },
+    {
+      "SMT_siblings": "34",
+      "logical_cpu": 34,
+      "package_id": 1,
+      "physical_core_id": 6
+    },
+    {
+      "SMT_siblings": "35",
+      "logical_cpu": 35,
+      "package_id": 1,
+      "physical_core_id": 8
+    },
+    {
+      "SMT_siblings": "36",
+      "logical_cpu": 36,
+      "package_id": 1,
+      "physical_core_id": 9
+    },
+    {
+      "SMT_siblings": "37",
+      "logical_cpu": 37,
+      "package_id": 1,
+      "physical_core_id": 10
+    },
+    {
+      "SMT_siblings": "38",
+      "logical_cpu": 38,
+      "package_id": 1,
+      "physical_core_id": 11
+    },
+    {
+      "SMT_siblings": "39",
+      "logical_cpu": 39,
+      "package_id": 1,
+      "physical_core_id": 12
+    },
+    {
+      "SMT_siblings": "40",
+      "logical_cpu": 40,
+      "package_id": 1,
+      "physical_core_id": 13
+    },
+    {
+      "SMT_siblings": "41",
+      "logical_cpu": 41,
+      "package_id": 1,
+      "physical_core_id": 14
+    },
+    {
+      "SMT_siblings": "42",
+      "logical_cpu": 42,
+      "package_id": 1,
+      "physical_core_id": 16
+    },
+    {
+      "SMT_siblings": "43",
+      "logical_cpu": 43,
+      "package_id": 1,
+      "physical_core_id": 17
+    },
+    {
+      "SMT_siblings": "44",
+      "logical_cpu": 44,
+      "package_id": 1,
+      "physical_core_id": 18
+    },
+    {
+      "SMT_siblings": "45",
+      "logical_cpu": 45,
+      "package_id": 1,
+      "physical_core_id": 19
+    },
+    {
+      "SMT_siblings": "46",
+      "logical_cpu": 46,
+      "package_id": 1,
+      "physical_core_id": 20
+    },
+    {
+      "SMT_siblings": "47",
+      "logical_cpu": 47,
+      "package_id": 1,
+      "physical_core_id": 21
+    },
+    {
+      "SMT_siblings": "48",
+      "logical_cpu": 48,
+      "package_id": 1,
+      "physical_core_id": 22
+    },
+    {
+      "SMT_siblings": "49",
+      "logical_cpu": 49,
+      "package_id": 1,
+      "physical_core_id": 24
+    },
+    {
+      "SMT_siblings": "50",
+      "logical_cpu": 50,
+      "package_id": 1,
+      "physical_core_id": 25
+    },
+    {
+      "SMT_siblings": "51",
+      "logical_cpu": 51,
+      "package_id": 1,
+      "physical_core_id": 26
+    },
+    {
+      "SMT_siblings": "52",
+      "logical_cpu": 52,
+      "package_id": 1,
+      "physical_core_id": 27
+    },
+    {
+      "SMT_siblings": "53",
+      "logical_cpu": 53,
+      "package_id": 1,
+      "physical_core_id": 28
+    },
+    {
+      "SMT_siblings": "54",
+      "logical_cpu": 54,
+      "package_id": 1,
+      "physical_core_id": 29
+    },
+    {
+      "SMT_siblings": "55",
+      "logical_cpu": 55,
+      "package_id": 1,
+      "physical_core_id": 30
+    }
+  ],
+  "utc": "2026-10-15T05:34:24.683702+00:00",
+  "worker_cpu": 1
+}

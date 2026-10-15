@@ -1,0 +1,40 @@
+{
+  "schema": "global_cpu_binding_diagnostic_candidate_v1",
+  "base_commit": "b35d55f2066520157c8133d28494dfb9df171683",
+  "execution_commit": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47",
+  "execution_ref": "refs/heads/codex/global-cpu-physical-binding-v1",
+  "research_HEAD_unchanged": true,
+  "changed_paths": [
+    "scripts/dev/global_cpu_binding_diagnostic.py",
+    "scripts/hpc/slurm_global_cpu_binding_diagnostic.sh",
+    "tests/unit/test_global_cpu_binding_diagnostic.py"
+  ],
+  "scientific_source_changed": false,
+  "production_launcher_or_admission_changed": false,
+  "files": [
+    {
+      "path": "scripts/dev/global_cpu_binding_diagnostic.py",
+      "sha256": "4b5cdf940acb89dc0f2e8c502b042630214f0c68f5b8b5c29c4caa70dc97ff06",
+      "git_blob": "8dd83130f89eb399889dedb61c661d89796a70ff",
+      "LF_only": true
+    },
+    {
+      "path": "scripts/hpc/slurm_global_cpu_binding_diagnostic.sh",
+      "sha256": "18b88a59cc5bcf1d592a16d8f12c65561701d1dedd4833a82c934677885f3e35",
+      "git_blob": "cfb9f152ca2ec7782ace079b2b0a17324f0c7c5c",
+      "LF_only": true
+    },
+    {
+      "path": "tests/unit/test_global_cpu_binding_diagnostic.py",
+      "sha256": "bfbf777612943e9e904c54573a63c58ebd7534e4790dcb900006e0104ecca27f",
+      "git_blob": "244623c43e35377a8a560f67241da5c3c1f19db2",
+      "LF_only": true
+    }
+  ],
+  "bundle": {
+    "name": "cpu-binding-766423b7762e.bundle",
+    "sha256": "ad4617ed1381883e95c5118b06a8269bb8fe178cf723e7e32e6adc4560bb861d",
+    "bytes": 2058655,
+    "prerequisite": "8aa2e05aa24b65dc4d30a27d4ee857bba6312221"
+  }
+}

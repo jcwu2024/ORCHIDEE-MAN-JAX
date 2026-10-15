@@ -1,0 +1,11 @@
+      --exact                 use only the resources requested for the step
+      --exclusive[=user]      for job allocation, this allocates nodes in
+                              in exclusive mode
+                              for job steps, this is equivalent to --exact
+      --exclusive[=mcs]       allocate nodes in exclusive mode when
+                              and mcs plugin is enabled (--exact implied)
+      --threads-per-core=T    number of threads per core to allocate
+      --cpu-bind=             Bind tasks to CPUs
+                              (see "--cpu-bind=help" for options)
+      --hint=                 Bind tasks according to application hints
+                              (see "--hint=help" for options)

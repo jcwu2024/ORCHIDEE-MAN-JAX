@@ -1,0 +1,17 @@
+{
+  "schema": "cpu_binding_free_submission_v1",
+  "utc": "2026-10-15T05:34:18.155352Z",
+  "authorized": true,
+  "partition": "cntest",
+  "nodes": 1,
+  "CPUs": 4,
+  "GPUs": 0,
+  "wall_seconds": 300,
+  "model_execution": false,
+  "paid_submissions": 0,
+  "execution_commit": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47",
+  "returncode": 0,
+  "stdout": "15878262\n",
+  "stderr": "",
+  "job_id": "15878262"
+}

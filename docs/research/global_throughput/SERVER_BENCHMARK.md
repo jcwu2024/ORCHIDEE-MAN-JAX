@@ -1,6 +1,8 @@
 # 服务器吞吐合同：独立单点CPU worker与GPU B1024
 
-更新：2026-10-15。当前CPU路线为成熟B1程序在真实物理核allocation内并发调度独立任务，48核是待验证目标，旧CPU48/B64 vmap路线关闭。[v3单次pilot终态](CPU_SCALAR_POOL_PILOT_V3_RESULT.md)：新授权仅提交job15869035，pin`bae03d9ef78726f00987737cdc58eac705a922ae`，实际cnall/4CPU/ibc11b02n24，FAILED1:0/4秒。可选遥测修复已真正走到srun；affinity`[24,25,79,80]`实际只覆盖3个(socket,core)，pre-JAX物理核门阻断，0worker。额度已关闭，不自动重提。[遥测修复与免费验证](CPU_SCALAR_POOL_TELEMETRY_FIX.md)、[首次pool4终态](CPU_SCALAR_POOL_PILOT_RESULT.md)、[原方案](CPU_SCALAR_POOL_PLAN.md)与[验证记录](CPU_SCALAR_POOL_VALIDATION.md)保留历史证据。
+更新：2026-10-15。当前先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：免费15878262/ibtest01/4CPU/6秒已验证job/step cpuset、三变体和四标准库子进程；无JAX/模型，cntest物理模型准入未尝试，OS28不能证明目标OS112修复。待审v2 pin`e5d4d858a7fa760b2739da47489f01222bead021`增加全机hwloc只读视图；cnall/ibc11b02n24/4billable CPUs/300秒只dry-run，最坏0.333333核时、未核实CNY0.016667/0.023333，paid0。CLI退出0与物理准入status分别审查，不采用hint/TPC或生产绑定修改。
+
+CPU路线仍为成熟B1程序并发调度独立任务，48核是待验证目标，CPU48/B64 vmap路线关闭。[v3单次pilot终态](CPU_SCALAR_POOL_PILOT_V3_RESULT.md)：job15869035，pin`bae03d9ef78726f00987737cdc58eac705a922ae`，cnall/4CPU/ibc11b02n24、FAILED1:0/4秒；affinity`[24,25,79,80]`只3个(socket,core)，pre-JAX门阻断、0worker，额度关闭。[遥测修复与免费验证](CPU_SCALAR_POOL_TELEMETRY_FIX.md)、[首次pool4终态](CPU_SCALAR_POOL_PILOT_RESULT.md)、[原方案](CPU_SCALAR_POOL_PLAN.md)与[验证记录](CPU_SCALAR_POOL_VALIDATION.md)保留。
 
 ## 不变的科学与任务合同
 
@@ -22,9 +24,9 @@ worker数显式受allocation预算和任务数约束；48核模式不会默认�
 
 ## 已知内存与启动证据
 
-旧scalar job15820467一次B1 lower55.8773秒、compile684.2656秒；64点串行first137.3622秒。postcompile RSS5,180,694,528B、warm5,565,206,528B、Linux HWM21,406,240,768B（19.94GiB）。这些包含进程编译残留、全组输入与输出，既不是单点状态大小，也不是48份实际并发测量。
+旧scalar job15820467一次B1 lower55.8773秒、compile684.2656秒；64点串行first137.3622秒。postcompile RSS5,180,694,528B、warm5,565,206,528B、Linux HWM21,406,240,768B（19.94GiB）。这些包含进程编译残留、全组输入与输出，既不是单点状态大小，也不是48份实际并发测量。该节点当时OS56、CPU0 singleton SMT；v5另一节点48核准入也已通过，同样用cores。原失败节点OS112且CPU24/80同核；scheduler都报56/TPC1不足以辨别。hwloc PU排序只是假设，v1受限L#不证明映射，详见新诊断报告。
 
-每个spawn仍独立调用lower/compile；磁盘cache命中未经跨worker实测。持久worker可以摊薄启动但不会消除既有编译成本。48倍RSS/HWM仅能作风险算术，不能证明可行或不可行。首次及v3 pilot均未启动worker，RUN_ROOT仅launch-context、无cache/pool/report/stage，192GB支持48worker仍证据不足。v3启动CPU24与80同为socket0/core24，25与79分别为core25/core23；物理门以package/core双key去重，未放宽。Slurm记录56CPU/ThreadsPerCore1而OS表有112logical CPUs；CR_CORE与task/affinity,task/cgroup均有原始收据，尚不归因具体flag。下一步仅可另审无模型绑定/计量诊断，不能承诺hint或threads-per-core已解决或没有额外billing。
+每个spawn仍独立调用lower/compile；磁盘cache命中未经跨worker实测。持久worker可以摊薄启动但不会消除既有编译成本。48倍RSS/HWM仅能作风险算术。首次及v3 pilot均未启动物理worker，192GB支持48worker仍证据不足。物理门以package/core双key去重，未放宽。原job/step cpusets未保存，不能从task三核推断父allocation三核。新selector仅可在明确同job allocation及current step交集中证明恰好预算数物理核后，选择每核一个CPU；证据不足或只有三核须拒绝。该机制在free节点成立，生产采用须另有同目标节点证据。
 
 ## 工作量与GPU比较
 

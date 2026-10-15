@@ -1,0 +1,5 @@
+NODELIST STATE CPUS S:C:T MEMORY CPUS(A/I/O/T)
+ibtest01 idle 28 1:28:1 1 0/28/0/28
+ibtest02 idle 28 1:28:1 1 0/28/0/28
+ibtest03 idle 28 1:28:1 1 0/28/0/28
+ibtest04 idle 28 1:28:1 1 0/28/0/28

@@ -1,0 +1,22 @@
+/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cpu-binding-766423b7762e.bundle is okay
+The bundle contains this ref:
+766423b7762ee9ad42ea2bdc9cadb6d805c9ec47 refs/heads/codex/global-cpu-physical-binding-v1
+The bundle requires this ref:
+8aa2e05aa24b65dc4d30a27d4ee857bba6312221 
+From /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cpu-binding-766423b7762e.bundle
+ * [new branch]      codex/global-cpu-physical-binding-v1 -> codex/global-cpu-physical-binding-v1
+Cloning into '/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v1'...
+done.
+Note: checking out '766423b7762ee9ad42ea2bdc9cadb6d805c9ec47'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by performing another checkout.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -b with the checkout command again. Example:
+
+  git checkout -b new_branch_name
+
+HEAD is now at 766423b... Add non-model physical CPU binding diagnostic
+{"all_prior_records_unchanged": true, "alternate_dependencies": false, "clean_detached": true, "code_dir": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v1", "execution_commit": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47", "execution_ref": "refs/heads/codex/global-cpu-physical-binding-v1", "free_diagnostic_authorized_maximum": {"CPUs": 4, "GPUs": 0, "nodes": 1, "wall_seconds": 300}, "model_or_science_execution": false, "paid_submission_authorized": false, "paid_submissions": 0, "prior_record_count": 50, "registry_new_key": "global_cpu_physical_binding_diagnostic_v1_20261015", "schema": "global_cpu_binding_diagnostic_deployment_v1", "source_target_files_match": [{"LF_only": true, "git_blob": "8dd83130f89eb399889dedb61c661d89796a70ff", "path": "scripts/dev/global_cpu_binding_diagnostic.py", "sha256": "4b5cdf940acb89dc0f2e8c502b042630214f0c68f5b8b5c29c4caa70dc97ff06"}, {"LF_only": true, "git_blob": "cfb9f152ca2ec7782ace079b2b0a17324f0c7c5c", "path": "scripts/hpc/slurm_global_cpu_binding_diagnostic.sh", "sha256": "18b88a59cc5bcf1d592a16d8f12c65561701d1dedd4833a82c934677885f3e35"}, {"LF_only": true, "git_blob": "244623c43e35377a8a560f67241da5c3c1f19db2", "path": "tests/unit/test_global_cpu_binding_diagnostic.py", "sha256": "bfbf777612943e9e904c54573a63c58ebd7534e4790dcb900006e0104ecca27f"}], "utc": "2026-10-15T05:31:46.677426Z"}

@@ -1,0 +1,45 @@
+{
+  "JAX_imported": false,
+  "candidates": [
+    {
+      "clean_detached": true,
+      "commit": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47",
+      "paid_submissions": 0,
+      "source_bytes_match_pin": true,
+      "version": "v1"
+    },
+    {
+      "clean_detached": true,
+      "commit": "e5d4d858a7fa760b2739da47489f01222bead021",
+      "paid_submissions": 0,
+      "source_bytes_match_pin": true,
+      "version": "v2"
+    }
+  ],
+  "delivery_manifest_sha256": "f88f85e5d4ad7b3ace598701cdde622dcd6c074eba07d5483cb99e28c59d2526",
+  "deployment_receipts_record_prior_50_then_51_unchanged": true,
+  "free_job": "15878262",
+  "full_registry_copied": false,
+  "model_execution": false,
+  "paid_submissions": 0,
+  "raw_archive_hash_unchanged": true,
+  "raw_source_files_unchanged": 36,
+  "registry_records_verified": [
+    "global_cpu_physical_binding_diagnostic_v1_20261015",
+    "global_cpu_physical_binding_diagnostic_v2_20261015"
+  ],
+  "registry_sha256_at_delivery": "3bbbca89a518de294059facfd29c24cbe72a1892a4bb52077ecb2b859ab0bfe5",
+  "registry_unchanged_during_verification": true,
+  "scheduler_jobs_submitted": false,
+  "schema": "global_cpu_binding_delivery_integrity_v2",
+  "scientific_arrays_opened": false,
+  "scope": "small files and Git/registry metadata only",
+  "source_target_byte_match_count": 41,
+  "status": "passed",
+  "utc": "2026-10-15T06:05:28.107492+00:00",
+  "v1_to_v2_changed_paths": [
+    "scripts/hpc/slurm_global_cpu_binding_diagnostic.sh",
+    "tests/unit/test_global_cpu_binding_diagnostic.py"
+  ],
+  "v2_compute_executed": false
+}

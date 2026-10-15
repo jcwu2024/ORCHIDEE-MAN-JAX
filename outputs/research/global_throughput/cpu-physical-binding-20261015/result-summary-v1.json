@@ -1,0 +1,475 @@
+{
+  "JAX_imported": false,
+  "all_three_variants_exit_zero": true,
+  "cnall_proposal": {
+    "GPUs": 0,
+    "authorized": false,
+    "billable_CPUs": 4,
+    "command": "bash /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/PROPOSED_CNALL_DIAGNOSTIC.sh",
+    "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v1",
+    "exclusive": false,
+    "execution_commit": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47",
+    "memory_reservation": null,
+    "no_requeue": true,
+    "node_reason": "reproduce known OS112 topology and original affinity failure; may queue on busy target",
+    "nodelist": "ibc11b02n24",
+    "nodes": 1,
+    "proposal_sha256": "00e597ec96c4b1ce3ab67aef0000683b542370388bac4170053fbad3a7c166a5",
+    "rates_verified": false,
+    "tasks": 1,
+    "wall_seconds": 300,
+    "worst_case_CNY_at_0.05": 0.016666666666666666,
+    "worst_case_CNY_at_0.07": 0.023333333333333334,
+    "worst_case_core_hours": 0.3333333333333333
+  },
+  "cnall_validated": false,
+  "current_sources": [
+    {
+      "current_source_sha256": "4b5cdf940acb89dc0f2e8c502b042630214f0c68f5b8b5c29c4caa70dc97ff06",
+      "execution_pin_sha256": "4b5cdf940acb89dc0f2e8c502b042630214f0c68f5b8b5c29c4caa70dc97ff06",
+      "matches_execution_pin": true,
+      "path": "scripts/dev/global_cpu_binding_diagnostic.py"
+    },
+    {
+      "current_source_sha256": "18b88a59cc5bcf1d592a16d8f12c65561701d1dedd4833a82c934677885f3e35",
+      "execution_pin_sha256": "18b88a59cc5bcf1d592a16d8f12c65561701d1dedd4833a82c934677885f3e35",
+      "matches_execution_pin": true,
+      "path": "scripts/hpc/slurm_global_cpu_binding_diagnostic.sh"
+    },
+    {
+      "current_source_sha256": "321e8089c5e2f83eeb60dba0d1e04f811836ca008ea591ee83685ad71d0e83c3",
+      "execution_pin_sha256": "bfbf777612943e9e904c54573a63c58ebd7534e4790dcb900006e0104ecca27f",
+      "matches_execution_pin": false,
+      "path": "tests/unit/test_global_cpu_binding_diagnostic.py"
+    }
+  ],
+  "execution_commit": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47",
+  "findings": [
+    "same-job allocation and all step cpusets explicitly constrain CPUs0-3, four package/core keys",
+    "cores and none bindings both preserve four physical keys on this node",
+    "verified selection stays within job/current step masks; four stdlib children each bind one distinct CPU",
+    "no task-affinity loss reproduced on this topology; neither none nor selector is a validated production fix for the failed cnall node"
+  ],
+  "free_job": {
+    "TRES": "billing=4,cpu=4,node=1",
+    "abstract_CPU_IDs": "0-3",
+    "allocated_CPUs": 4,
+    "exit_code": "0:0",
+    "job_id": "15878262",
+    "node": "ibtest01",
+    "parent_elapsed_seconds": 6,
+    "state": "COMPLETED"
+  },
+  "free_node_scope": "ibtest01: observed 28 OS logical CPUs; scheduler advertises28. This is not ibc11b02n24 OS112 evidence.",
+  "model_execution": false,
+  "paid_submissions": 0,
+  "production_launcher_or_admission_changed": false,
+  "raw_files_verified": 36,
+  "remaining_uncertainty": "original failed job has no saved job/step cgroup masks; need same-node allocation/step/task evidence before claiming a fix or changing request/billing",
+  "research_base_commit": "b35d55f2066520157c8133d28494dfb9df171683",
+  "schema": "cpu_physical_binding_diagnostic_result_v1",
+  "scientific_source_changed": false,
+  "scontrol_terminal_collection": "job aged out before final scontrol fetch; initial/terminal monitor and sacct/inside-job snapshots retained",
+  "stdlib_workers": [
+    {
+      "JAX_imported": false,
+      "actual_bound_affinity": [
+        0
+      ],
+      "allocation_verified": true,
+      "cpu": 0,
+      "current_cgroup_verified": true,
+      "model_execution": false,
+      "pid": 78813
+    },
+    {
+      "JAX_imported": false,
+      "actual_bound_affinity": [
+        1
+      ],
+      "allocation_verified": true,
+      "cpu": 1,
+      "current_cgroup_verified": true,
+      "model_execution": false,
+      "pid": 78814
+    },
+    {
+      "JAX_imported": false,
+      "actual_bound_affinity": [
+        2
+      ],
+      "allocation_verified": true,
+      "cpu": 2,
+      "current_cgroup_verified": true,
+      "model_execution": false,
+      "pid": 78819
+    },
+    {
+      "JAX_imported": false,
+      "actual_bound_affinity": [
+        3
+      ],
+      "allocation_verified": true,
+      "cpu": 3,
+      "current_cgroup_verified": true,
+      "model_execution": false,
+      "pid": 78823
+    }
+  ],
+  "test_fixture_correction": {
+    "detail": "post-pin test input0,1,4,5(two physical keys) changed to0,1,2,4(three keys); no runtime code change or free rerun",
+    "execution_pin_test_bytes_preserved": true,
+    "local_tests_passed": 15
+  },
+  "variants": [
+    {
+      "allocation_cpuset_files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "allocation_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262",
+      "allocation_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "exit_code": 0,
+      "label": "batch",
+      "physical_model_admission": "not attempted: cntest cannot certify physical-performance admission",
+      "selected_task_affinity": null,
+      "selection": null,
+      "step_cpuset_files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "step_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262/step_batch",
+      "step_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "task_affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "task_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "allocation_cpuset_files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "allocation_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262",
+      "allocation_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "exit_code": 0,
+      "label": "current-cores",
+      "physical_model_admission": "not attempted: cntest cannot certify physical-performance admission",
+      "selected_task_affinity": null,
+      "selection": null,
+      "step_cpuset_files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "step_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262/step_0",
+      "step_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "task_affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "task_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "allocation_cpuset_files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "allocation_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262",
+      "allocation_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "exit_code": 0,
+      "label": "unbound",
+      "physical_model_admission": "not attempted: cntest cannot certify physical-performance admission",
+      "selected_task_affinity": null,
+      "selection": null,
+      "step_cpuset_files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "step_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262/step_1",
+      "step_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "task_affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "task_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    },
+    {
+      "allocation_cpuset_files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "allocation_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262",
+      "allocation_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "exit_code": 0,
+      "label": "unbound-selected",
+      "physical_model_admission": "not attempted: cntest cannot certify physical-performance admission",
+      "selected_task_affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "selection": {
+        "allocation_membership_verified": true,
+        "current_cgroup_membership_verified": true,
+        "physical_keys": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ],
+          [
+            0,
+            2
+          ],
+          [
+            0,
+            3
+          ]
+        ],
+        "scope": "diagnostic process only, within proven same-job allocation/current cgroup; no parent mask change",
+        "selected_cpus": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "step_cpuset_files": {
+        "cpuset.cpus": "0-3",
+        "cpuset.effective_cpus": "0-3",
+        "cpuset.mems": "0-1"
+      },
+      "step_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262/step_2",
+      "step_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "task_affinity": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "task_physical_keys": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ]
+    }
+  ]
+}
