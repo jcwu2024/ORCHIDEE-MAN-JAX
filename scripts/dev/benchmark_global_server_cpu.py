@@ -307,7 +307,12 @@ def pool_worker(connection, cpu, args, assigned):
         lanes, second = scale.read_prepared(args.prepared_input, args.config)
         scale.screen_inputs(lanes, second)
         loaded_count = len(lanes)
-        retained = {index: (lanes[index], second[index]) for index in assigned}
+        # The CPU48 independent dispatcher has separate task and source IDs.
+        # Default pool behavior and its first-assigned compile template stay exact.
+        source_indices = getattr(args, "task_source_indices", None)
+        retained = {index: (lanes[index if source_indices is None else source_indices[index]],
+                            second[index if source_indices is None else source_indices[index]])
+                    for index in assigned}
         del lanes, second
         gc.collect()
         observations["pre_compile"] = memory_snapshot("worker_pre_compile_selected_inputs")
@@ -324,7 +329,12 @@ def pool_worker(connection, cpu, args, assigned):
                     "thread_affinity_after_compile": thread_affinity([cpu]),
                     "runtime_observations": observations, "optional_worker_RLIMIT_AS_gib": address_space_limit,
                     "prepared_input_retention": {"transiently_loaded_points": loaded_count,
-                        "retained_points": len(retained), "scope": "existing pickle loads all points transiently; only assigned lanes retained after screening"},
+                        **({"retained_points": len(retained), "scope": "existing pickle loads all points transiently; only assigned lanes retained after screening"}
+                           if source_indices is None else
+                           {"retained_task_count": len(retained),
+                            "retained_unique_source_points": len({source_indices[index] for index in assigned}),
+                            "task_source_indices": {index: source_indices[index] for index in assigned},
+                            "scope": "FULL64 loaded/screened; assigned task entries reference own source lanes; device_put may duplicate buffers; every task full output remains resident until next command; no RSS reduction claim"})},
                     "startup_wall_seconds": time.perf_counter() - startup_started,
                     "startup_CPU_user_system_seconds": sum(os.times()[:2]) - sum(startup_cpu[:2]),
                     "cache_reuse_claim": "every worker calls independent scalar lower/compile; only recorded cache hit events establish reuse",

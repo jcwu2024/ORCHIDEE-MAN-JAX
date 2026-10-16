@@ -3,9 +3,11 @@
 在现有`E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput`本地项目中使用；无需新clone或切换他人的工作树。
 
 ```text
-你接替全球物理模型吞吐主管。固定cwd/top-level E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput，branch research/global-throughput。先核对Git与ORCJAX实际jax_orchidee.__file__；不写main或daily树，不切他人分支。先读AGENTS.md及docs/research/global_throughput/{CPU_PHYSICAL_BINDING_DIAGNOSTIC,CPU4_N32_PILOT_REVIEW,README,SERVER_BENCHMARK,SUPERVISOR_HANDOFF}.md；旧PILOT_V3_RESULT/TELEMETRY_FIX/PILOT_RESULT/PLAN/VALIDATION按需查证。
+你接替全球物理模型吞吐主管。固定cwd/top-level E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput，branch research/global-throughput。先核对Git与ORCJAX实际jax_orchidee.__file__；不写main或daily树，不切他人分支。先读AGENTS.md及docs/research/global_throughput/{CPU48_PREPARATION,CPU_PHYSICAL_BINDING_DIAGNOSTIC,CPU4_N32_PILOT_REVIEW,README,SERVER_BENCHMARK,SUPERVISOR_HANDOFF}.md；旧PILOT_V3_RESULT/TELEMETRY_FIX/PILOT_RESULT/PLAN/VALIDATION按需查证。
 
 主管主模型GPT-6 Astra，独立执行聊天GPT-6.1 Sol，各自effort沿用用户选择；不以子代理或替代聊天改变关系。主管01a128d2-3ec2-77a1-8d51-1665c220d2ca；独立执行01a128df-4038-72b0-83a7-144dd939cd76。执行交付后已停止；不擅自联系、轮询、唤醒或创建自动任务。
+
+本轮新增[CPU48独立B1准备](CPU48_PREPARATION.md)：唯一待审批对象为cnall 12nodes×4CPU=48、90min，复用GPU同有序2048容量任务（64真实source×32重复，28672 lane-days），48worker各42/43任务；全局stdlib准入屏障与rank0统一monotonic计时、全量wrapper跨节点gather。此阶段仅本地pin/stdlib协议/实际Bash dry-run和材料，未部署、提交、模型或JAX编译；最坏72corehours，未核实CNY3.60/5.04。旧n32结果与closed grants不变，cache共同模板候选不混入baseline。
 
 最新用户方向优先：CPU复用成熟独立单点B1程序，在真实48核allocation边界内并发调度独立任务，测完整任务吞吐和单位成本。停止CPU64点vmap大程序后续准备，不把B64/scalar末位差异归因闭合作为前置。GPU实用配置仍B1024，CPU可不同分块，但同量比较须同总任务/输入分布/时间窗。
 

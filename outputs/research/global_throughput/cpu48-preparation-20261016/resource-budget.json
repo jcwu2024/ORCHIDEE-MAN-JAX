@@ -1,0 +1,153 @@
+{
+  "schema": "cpu48_saved_resource_planning_v1",
+  "observed_job": 15897520,
+  "observed_only": {
+    "workers": 4,
+    "retained_unique_points_each": 16,
+    "warm_RSS_GiB_each": [
+      4.5075836181640625,
+      4.481048583984375,
+      4.477664947509766,
+      4.481136322021484
+    ],
+    "process_HWM_GiB_each": [
+      19.61579132080078,
+      19.615352630615234,
+      19.61574935913086,
+      19.61614227294922
+    ],
+    "sampled_conservative_controller_plus_worker_RSS_peak_bytes": 36123975680,
+    "sampled_conservative_peak_GiB": 33.64307403564453,
+    "pool_all_ready_seconds": 2919.8818548750132,
+    "cache_hits": 0,
+    "one_compile_each": true
+  },
+  "planning_scenarios_NOT_measurements": [
+    {
+      "nodes": 1,
+      "B1_workers_per_node": 48,
+      "total_allocated_CPUs": 48,
+      "RSS_arithmetic_GiB_per_node": [
+        214.92791748046875,
+        216.364013671875
+      ],
+      "conditional_serial_cold_start_reference_seconds_per_node": 35038.58225850016,
+      "scope": "planning arithmetic only: assumes original per-process RSS and serial cold-start costs; shared pages may be counted repeatedly; lane retention differs; no residency or runtime measurement"
+    },
+    {
+      "nodes": 2,
+      "B1_workers_per_node": 24,
+      "total_allocated_CPUs": 48,
+      "RSS_arithmetic_GiB_per_node": [
+        107.46395874023438,
+        108.1820068359375
+      ],
+      "conditional_serial_cold_start_reference_seconds_per_node": 17519.29112925008,
+      "scope": "planning arithmetic only: assumes original per-process RSS and serial cold-start costs; shared pages may be counted repeatedly; lane retention differs; no residency or runtime measurement"
+    },
+    {
+      "nodes": 12,
+      "B1_workers_per_node": 4,
+      "total_allocated_CPUs": 48,
+      "RSS_arithmetic_GiB_per_node": [
+        17.910659790039062,
+        18.03033447265625
+      ],
+      "conditional_serial_cold_start_reference_seconds_per_node": 2919.8818548750132,
+      "scope": "planning arithmetic only: assumes original per-process RSS and serial cold-start costs; shared pages may be counted repeatedly; lane retention differs; no residency or runtime measurement"
+    }
+  ],
+  "recommended_preparation": {
+    "nodes": 12,
+    "CPUs_and_B1_workers_per_node": 4,
+    "allocated_CPUs_total": 48,
+    "wall_seconds": 5400,
+    "startup_deadline_seconds": 3600,
+    "startup_concurrency_per_node": 1,
+    "worker_startup_timeout_seconds": 1200,
+    "command_timeout_seconds": 300,
+    "sampled_RSS_abort_GiB_per_node": 64,
+    "host_MemAvailable_guard_GiB_per_node": 64,
+    "Slurm_memory_reservation": null,
+    "RLIMIT_AS": null,
+    "CPUs_only_no_GPU_no_exclusive_no_requeue": true,
+    "ordered_task_count": 2048,
+    "source_unique_points": 64,
+    "source_index": "task_id % 64",
+    "repeat_index": "task_id // 64",
+    "point_days_per_sample": 28672,
+    "worker_task_counts": [
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      43,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42,
+      42
+    ],
+    "maximum_allocated_core_hours": 72.0,
+    "maximum_CNY_unverified_rates_0_05_and_0_07": [
+      3.6,
+      5.040000000000001
+    ],
+    "submission_count": 0,
+    "deployed": false
+  },
+  "minimum_missing_evidence_not_executed": [
+    "48 process residency is unmeasured. Original 16 retained points/worker differs from this proposed four unique source points and 42/43 completed task outputs per worker. Repeated task input/device buffers may duplicate storage; fewer source points does not establish lower RSS, compiler/executable footprint or output residency.",
+    "RSS is not PSS. If a single-node route is reconsidered, a bounded two-worker diagnostic should record RSS/PSS/private pages before compilation, after ready and after a frozen forward, with same canonical B1 template; no such diagnostic is launched by this stage.",
+    "A common template would need an observed second-process cache HIT, full scalar/reset numerical checks and measured post-hit RSS before claiming compile reuse or lower residency. A cache hit cannot be assumed from matching abstract input metadata.",
+    "12-node allocation, each exact-four physical-core admission, simultaneous startup on different hosts, shared-filesystem transfer time and global completed-work timing remain unmeasured.",
+    "CPU scheduler memory_MiB=1 is a configuration limitation, not OS capacity. No --mem reservation is justified from that field; MemAvailable and sampled RSS guards are runtime abort checks, not reservation or hard memory containment."
+  ],
+  "route_comparison": {
+    "one_node_48_without_cache_reuse": "RSS arithmetic exceeds nominal 192GB class capacity; repeated shared pages and PSS are unknown, so this is a risk scenario rather than proof of impossible residency. Serial compilation reference is about 9.73h, not a measured 48-worker startup.",
+    "two_nodes_24_without_cache_reuse": "Lower planning RSS per node, but serial startup reference is about 4.87h per node before useful measurement; a 90min object is not justified. Concurrency changes would need new peak-memory evidence.",
+    "twelve_nodes_four_without_cache_reuse": "Reuses the measured local four-worker startup and memory policy, with all nodes starting concurrently. Avoids a cache-fix prerequisite but adds distributed orchestration and shared-storage transfer; no global time or speedup is promised.",
+    "CPU_only_GPU_partition": "Scheduler advertises 320000MiB and 112 logical CPUs/8 GPUs, but CPU-only scheduling eligibility, exact-48-physical-core request and billing envelope are unverified; not the recommended executable object."
+  },
+  "science": "unchanged B1 physics, 760 native leaves/masks/dtypes, original tolerances and GPU finite-tolerance failures/scientific_acceptance=false",
+  "full_parent_allocation_counted_once": true,
+  "no_new_model_lower_compile_or_job": true
+}

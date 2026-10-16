@@ -140,3 +140,6 @@ outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/** -text 
 
 # Preserve the single n32 model pilot and independent diagnostic refresh receipts.
 outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/** -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve the bounded CPU48 preparation and static verification receipts.
+outputs/research/global_throughput/cpu48-preparation-20261016/** -text whitespace=-blank-at-eol,-blank-at-eof

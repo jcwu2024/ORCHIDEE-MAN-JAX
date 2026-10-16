@@ -1,0 +1,522 @@
+{
+  "schema": "cpu48-cache-key-saved-metadata-audit-v1",
+  "job_id": "15897520",
+  "scope": "preparation_only_local_saved_JSON_and_source_no_new_model_execution",
+  "workspace": {
+    "top_level": "E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput",
+    "branch": "research/global-throughput",
+    "head": "80802b0efd481581c557b5b5d4842df91f47016b",
+    "analysis_base": "80802b0efd481581c557b5b5d4842df91f47016b",
+    "module_spec_origin_without_import": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput\\jax_orchidee\\__init__.py"
+  },
+  "source_comparison_scope": "frozen preparation-start snapshot versus historical execution pin; working-source changes are outside this audit",
+  "execution_pin": "bae03d9ef78726f00987737cdc58eac705a922ae",
+  "historical_physics_tree": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+  "graph_evidence": {
+    "tier": "Tier2 Verify",
+    "project": "E-ORCHIDEE-MAN-JAX",
+    "generation": "2026-10-16T04:15:46Z",
+    "status": "ready",
+    "coverage": "runtime/worktrees excluded/freshness not_tracked; direct bounded source fallback",
+    "inherited_parent_search": "server symbols zero results; not absence evidence; no reindex"
+  },
+  "workers": [
+    {
+      "cpu": 0,
+      "template_point_index": 0,
+      "template_landpoint_id": "001.0-071.0",
+      "assigned_points": 16,
+      "stablehlo_sha256": "1bafa8084ed8098c24c87ea634a862b3080190a8f081d39dfd3402ef2d155747",
+      "persistent_key": "jit_transition-13d9347f52629c4dd37b4be6dc74fb45af36012578d6c825571e20be35dae88e",
+      "cache_misses": 1,
+      "cache_hits": 0,
+      "cache_writes": 1,
+      "lower_seconds": 54.86066501401365,
+      "compile_seconds": 698.6080795209855,
+      "input_signature": {
+        "caller_leaves": 536,
+        "public_input_leaves": 536,
+        "internal_all_args_leaves": 536,
+        "kept_input_leaves": 417,
+        "public_tree_shape_dtype_weak_type_equal": true,
+        "internal_signature_equal": true
+      },
+      "lowered_metadata_difference_paths_vs_cpu0": [],
+      "recorded_dynamic_tree_shape_dtype_weak_type_difference_paths_vs_cpu0": [],
+      "recorded_kept_indices_difference_paths_vs_cpu0": [],
+      "recorded_debug_info_difference_paths_vs_cpu0": [],
+      "scientific_static_difference_paths": [],
+      "scientific_static_difference_scope": "saved all-64 compatibility PASS; exact static values were not collected"
+    },
+    {
+      "cpu": 1,
+      "template_point_index": 1,
+      "template_landpoint_id": "069.0-119.0",
+      "assigned_points": 16,
+      "stablehlo_sha256": "613647be1b37eb683b33a522409a14fddb6f2c9247b86f1857b96d27508c7016",
+      "persistent_key": "jit_transition-dc8f06ea70576929ac6c8a8df856a2db38e062e9a4b8d269c6a86558045ffe50",
+      "cache_misses": 1,
+      "cache_hits": 0,
+      "cache_writes": 1,
+      "lower_seconds": 29.89718548581004,
+      "compile_seconds": 687.1675532869995,
+      "input_signature": {
+        "caller_leaves": 536,
+        "public_input_leaves": 536,
+        "internal_all_args_leaves": 536,
+        "kept_input_leaves": 417,
+        "public_tree_shape_dtype_weak_type_equal": true,
+        "internal_signature_equal": true
+      },
+      "lowered_metadata_difference_paths_vs_cpu0": [
+        "/all_args_info_id",
+        "/lowering_or_executable_id",
+        "/stage_id"
+      ],
+      "recorded_dynamic_tree_shape_dtype_weak_type_difference_paths_vs_cpu0": [],
+      "recorded_kept_indices_difference_paths_vs_cpu0": [],
+      "recorded_debug_info_difference_paths_vs_cpu0": [],
+      "scientific_static_difference_paths": [],
+      "scientific_static_difference_scope": "saved all-64 compatibility PASS; exact static values were not collected"
+    },
+    {
+      "cpu": 2,
+      "template_point_index": 2,
+      "template_landpoint_id": "319.0-057.0",
+      "assigned_points": 16,
+      "stablehlo_sha256": "01ec262db4fa5afee39f52fb43abf6db9b76cd877b6024fab0d9e2506234d335",
+      "persistent_key": "jit_transition-068b7f8828b6b026c14e872d21e333b6efcbee484a127fb17a5d2b7eb612ab12",
+      "cache_misses": 1,
+      "cache_hits": 0,
+      "cache_writes": 1,
+      "lower_seconds": 29.86098797991872,
+      "compile_seconds": 680.6638470683247,
+      "input_signature": {
+        "caller_leaves": 536,
+        "public_input_leaves": 536,
+        "internal_all_args_leaves": 536,
+        "kept_input_leaves": 417,
+        "public_tree_shape_dtype_weak_type_equal": true,
+        "internal_signature_equal": true
+      },
+      "lowered_metadata_difference_paths_vs_cpu0": [
+        "/all_args_info_id",
+        "/lowering_or_executable_id",
+        "/stage_id"
+      ],
+      "recorded_dynamic_tree_shape_dtype_weak_type_difference_paths_vs_cpu0": [],
+      "recorded_kept_indices_difference_paths_vs_cpu0": [],
+      "recorded_debug_info_difference_paths_vs_cpu0": [],
+      "scientific_static_difference_paths": [],
+      "scientific_static_difference_scope": "saved all-64 compatibility PASS; exact static values were not collected"
+    },
+    {
+      "cpu": 3,
+      "template_point_index": 3,
+      "template_landpoint_id": "331.0-057.0",
+      "assigned_points": 16,
+      "stablehlo_sha256": "dd0502941650d991144dcaeb7dc5d560fa600e14e605f696d20cbbfdb56e8e5c",
+      "persistent_key": "jit_transition-81817716e74cc2dce7da540fdfebc62b8bd499a4358c07ad85304251785883fd",
+      "cache_misses": 1,
+      "cache_hits": 0,
+      "cache_writes": 1,
+      "lower_seconds": 29.684423489496112,
+      "compile_seconds": 668.5743923522532,
+      "input_signature": {
+        "caller_leaves": 536,
+        "public_input_leaves": 536,
+        "internal_all_args_leaves": 536,
+        "kept_input_leaves": 417,
+        "public_tree_shape_dtype_weak_type_equal": true,
+        "internal_signature_equal": true
+      },
+      "lowered_metadata_difference_paths_vs_cpu0": [
+        "/all_args_info_id",
+        "/lowering_or_executable_id",
+        "/stage_id"
+      ],
+      "recorded_dynamic_tree_shape_dtype_weak_type_difference_paths_vs_cpu0": [],
+      "recorded_kept_indices_difference_paths_vs_cpu0": [],
+      "recorded_debug_info_difference_paths_vs_cpu0": [],
+      "scientific_static_difference_paths": [],
+      "scientific_static_difference_scope": "saved all-64 compatibility PASS; exact static values were not collected"
+    }
+  ],
+  "shared_cache_policy": {
+    "mode": "persistent",
+    "root": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu4-15897520/scalar-worker-cache",
+    "min_compile_time_seconds": 0,
+    "min_entry_bytes": 0,
+    "public_cache_reset": true
+  },
+  "common_recorded_environment": {
+    "python": "3.11.15 (main, Jul 18 2026, 17:02:49) [Clang 22.1.3 ]",
+    "jax": "0.4.38",
+    "jaxlib": "0.4.38",
+    "numpy": "2.2.6",
+    "devices": [
+      "TFRT_CPU_0"
+    ],
+    "x64_enabled": true,
+    "git_head": "bae03d9ef78726f00987737cdc58eac705a922ae",
+    "backend_platform_version": "cpu"
+  },
+  "all_64_compatibility": {
+    "passed": true,
+    "dynamic_leaf_count": 536,
+    "static_digest": "b1b4d5b9819ff8845ecb7b0cc68bf641da1c5740effc1c13185f9bde872fe329",
+    "inner_npts": 1,
+    "block_size": 7
+  },
+  "source_ast_pin_checks": [
+    {
+      "path": "scripts/dev/benchmark_global_server_cpu.py",
+      "symbol": "SingleRunner",
+      "analysis_base_lines": [
+        229,
+        270
+      ],
+      "pin_lines": [
+        229,
+        270
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "scripts/dev/benchmark_global_server_cpu.py",
+      "symbol": "pool_worker",
+      "analysis_base_lines": [
+        281,
+        386
+      ],
+      "pin_lines": [
+        281,
+        386
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "scripts/dev/benchmark_global_batch.py",
+      "symbol": "lower_compile",
+      "analysis_base_lines": [
+        523,
+        549
+      ],
+      "pin_lines": [
+        523,
+        549
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "scripts/dev/benchmark_global_batch.py",
+      "symbol": "independent_scalar_executable",
+      "analysis_base_lines": [
+        552,
+        562
+      ],
+      "pin_lines": [
+        552,
+        562
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "scripts/dev/benchmark_global_batch.py",
+      "symbol": "describe_aot_signature",
+      "analysis_base_lines": [
+        450,
+        468
+      ],
+      "pin_lines": [
+        450,
+        468
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "scripts/dev/benchmark_global_batch.py",
+      "symbol": "run_two",
+      "analysis_base_lines": [
+        516,
+        520
+      ],
+      "pin_lines": [
+        516,
+        520
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "scripts/dev/benchmark_global_scale.py",
+      "symbol": "read_prepared",
+      "analysis_base_lines": [
+        64,
+        75
+      ],
+      "pin_lines": [
+        64,
+        75
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "scripts/dev/benchmark_global_scale.py",
+      "symbol": "screen_inputs",
+      "analysis_base_lines": [
+        168,
+        216
+      ],
+      "pin_lines": [
+        168,
+        216
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "jax_orchidee/driver/global_batch.py",
+      "symbol": "make_scalar_transition",
+      "analysis_base_lines": [
+        311,
+        319
+      ],
+      "pin_lines": [
+        311,
+        319
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "jax_orchidee/driver/global_batch.py",
+      "symbol": "static_signature",
+      "analysis_base_lines": [
+        89,
+        145
+      ],
+      "pin_lines": [
+        89,
+        145
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "jax_orchidee/driver/global_batch.py",
+      "symbol": "audit_compatible_lanes",
+      "analysis_base_lines": [
+        234,
+        277
+      ],
+      "pin_lines": [
+        234,
+        277
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "jax_orchidee/driver/orchestration.py",
+      "symbol": "_paper_later_day_block_transition_factory",
+      "analysis_base_lines": [
+        11185,
+        11307
+      ],
+      "pin_lines": [
+        11185,
+        11307
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "jax_orchidee/driver/orchestration.py",
+      "symbol": "_paper_compiled_sechiba_scan",
+      "analysis_base_lines": [
+        10272,
+        10453
+      ],
+      "pin_lines": [
+        10272,
+        10453
+      ],
+      "ast_equal": true
+    },
+    {
+      "path": "jax_orchidee/driver/orchestration.py",
+      "symbol": "_paper_1961_later_day_transition_inputs",
+      "analysis_base_lines": [
+        9905,
+        10046
+      ],
+      "pin_lines": [
+        9905,
+        10046
+      ],
+      "ast_equal": true
+    }
+  ],
+  "saved_artifact_gap": {
+    "archive_entries": 27,
+    "archive_HLO_or_cache_payload_names": [],
+    "remote_cache_inventory_only": [
+      {
+        "bytes": 8,
+        "metadata_collected": false,
+        "relative_path": "scalar-worker-cache/jit_transition-068b7f8828b6b026c14e872d21e333b6efcbee484a127fb17a5d2b7eb612ab12-atime"
+      },
+      {
+        "bytes": 12375511,
+        "metadata_collected": false,
+        "relative_path": "scalar-worker-cache/jit_transition-068b7f8828b6b026c14e872d21e333b6efcbee484a127fb17a5d2b7eb612ab12-cache"
+      },
+      {
+        "bytes": 8,
+        "metadata_collected": false,
+        "relative_path": "scalar-worker-cache/jit_transition-13d9347f52629c4dd37b4be6dc74fb45af36012578d6c825571e20be35dae88e-atime"
+      },
+      {
+        "bytes": 12376479,
+        "metadata_collected": false,
+        "relative_path": "scalar-worker-cache/jit_transition-13d9347f52629c4dd37b4be6dc74fb45af36012578d6c825571e20be35dae88e-cache"
+      },
+      {
+        "bytes": 8,
+        "metadata_collected": false,
+        "relative_path": "scalar-worker-cache/jit_transition-81817716e74cc2dce7da540fdfebc62b8bd499a4358c07ad85304251785883fd-atime"
+      },
+      {
+        "bytes": 12376838,
+        "metadata_collected": false,
+        "relative_path": "scalar-worker-cache/jit_transition-81817716e74cc2dce7da540fdfebc62b8bd499a4358c07ad85304251785883fd-cache"
+      },
+      {
+        "bytes": 8,
+        "metadata_collected": false,
+        "relative_path": "scalar-worker-cache/jit_transition-dc8f06ea70576929ac6c8a8df856a2db38e062e9a4b8d269c6a86558045ffe50-atime"
+      },
+      {
+        "bytes": 12377257,
+        "metadata_collected": false,
+        "relative_path": "scalar-worker-cache/jit_transition-dc8f06ea70576929ac6c8a8df856a2db38e062e9a4b8d269c6a86558045ffe50-cache"
+      }
+    ],
+    "HLO_text_saved_in_collected_manifest": false,
+    "cache_binary_opened_or_decoded": false,
+    "remote_existing_HLO_text_presence": "unknown; no remote connection",
+    "note": "manifest inventories run root files; compiler dumps outside that scope are unknown"
+  },
+  "causality": {
+    "confirmed": [
+      "pool_worker independently builds/lower-compiles one closure from assigned[0], indices 0/1/2/3",
+      "make_scalar_transition passes lane context, initial_state, tables and dispatch into the factory",
+      "factory closes context, config_path, initial.spec, mineral bounds, season provenance and dispatch; nine argument groups remain dynamic",
+      "screen_inputs/read_prepared audit all 64 closures and both argument blocks before worker retention",
+      "all saved scientific compatibility and full input metadata agree except three process object IDs",
+      "the recorded StableHLO text hashes and real persistent cache keys differ across four workers",
+      "each worker reports its own key MISS and write; no cross-worker disk hit is evidenced"
+    ],
+    "hypotheses_not_established": [
+      "Point-specific host/template context excluded by scientific static_signature may affect pre-optimization IR without changing outputs",
+      "Trace/lowering ordering, symbol naming or other unsaved IR metadata may differ across spawn processes",
+      "Additional unsaved compiler/cache-key inputs may contribute even when recorded environment agrees"
+    ],
+    "not_supported": [
+      "Different HLO SHA means different process equations, scientific static parameters or numerical behavior",
+      "Different stage_id/all_args_info_id values directly caused different persistent keys",
+      "Using canonical lane[0] necessarily makes HLO/cache keys equal or saves compilation time"
+    ],
+    "exact_IR_difference_paths": "unavailable_without_existing_text_or_reviewable_compiler_metadata"
+  },
+  "minimal_patch_proposal_not_implemented": {
+    "path": "scripts/dev/benchmark_global_server_cpu.py:pool_worker",
+    "steps": [
+      "Keep full read_prepared plus screen_inputs on both blocks; reject unequal scientific static signatures/schema/day schedules",
+      "Capture compile_template = lanes[0] before deleting unassigned lanes; record canonical index and point identity",
+      "Build independent_scalar_executable(compile_template, ...) in every worker; keep nested-cache clear and standard AOT binding/checks",
+      "Retain only each assigned point's original first/second BlockArguments for calls; never broadcast canonical numeric values",
+      "After construction release extra host/template references where safe; compiled closure may retain context, so do not claim zero memory overhead"
+    ],
+    "guaranteed_scope": "eliminates differing template-point selection only",
+    "cache_hit_guarantee": false
+  },
+  "existing_numerical_support": {
+    "CPU_pool_vs_old_single_template_scalar": {
+      "name": "B64_pool_cross_mode_server_scalar",
+      "passed": true,
+      "compared_leaves": 760,
+      "max_abs": 0.0,
+      "max_bound_ratio": 0.0,
+      "atol": 1e-08,
+      "rtol": 1e-10,
+      "gate_role": null
+    },
+    "frozen_reset": {
+      "name": "B64_pool_frozen_reset_repeat",
+      "passed": true,
+      "compared_leaves": 760,
+      "max_abs": 0.0,
+      "max_bound_ratio": 0.0,
+      "atol": 1e-08,
+      "rtol": 1e-10,
+      "gate_role": null
+    },
+    "GPU_passed": 61,
+    "GPU_total": 64,
+    "GPU_finite_tolerance_failures": [
+      {
+        "name": "B64_pool_lane_6_299.0-115.0_GPU_reference",
+        "passed": false,
+        "compared_leaves": 760,
+        "max_abs": 8.940696716308594e-08,
+        "max_bound_ratio": 1.228488222708634,
+        "atol": 1e-08,
+        "rtol": 1e-10,
+        "gate_role": "GPU_cross_backend_parity"
+      },
+      {
+        "name": "B64_pool_lane_11_285.0-087.0_GPU_reference",
+        "passed": false,
+        "compared_leaves": 760,
+        "max_abs": 3.0873343348503113e-07,
+        "max_bound_ratio": 1.7088155264861509,
+        "atol": 1e-08,
+        "rtol": 1e-10,
+        "gate_role": "GPU_cross_backend_parity"
+      },
+      {
+        "name": "B64_pool_lane_37_313.0-079.0_GPU_reference",
+        "passed": false,
+        "compared_leaves": 760,
+        "max_abs": 1.6645295545458794e-05,
+        "max_bound_ratio": 2.7136269639415724,
+        "atol": 1e-08,
+        "rtol": 1e-10,
+        "gate_role": "GPU_cross_backend_parity"
+      }
+    ],
+    "scientific_acceptance": false,
+    "boundary": "same historical 64 points, two seven-day blocks and physics pin; not universal or revised-harness acceptance"
+  },
+  "future_authorized_validation_only": [
+    "Record actual canonical template identity per spawn, preserved own dynamic inputs and full ordered task coverage",
+    "Compare revised full 760-leaf outputs and reset against completed CPU scalar/pool references with unchanged masks/native dtypes/atol1e-8/rtol1e-10",
+    "Record separate-process actual key MISS/write then HIT if reuse occurs; same SHA or faster elapsed time alone is insufficient",
+    "Record lower/compile/ready wall and resident memory; preserve complete workload throughput as primary outcome"
+  ],
+  "stop_boundary": [
+    "No new remote connection, job, toy or physical lower/compile, GPU work, reference pickle read/download or old bulk hash",
+    "No HLO normalization/key rewriting, disabling JAX checks, canonicalizing scientific numeric inputs, or tolerance changes",
+    "If template-only change still yields key differences, record unresolved and continue bounded worker/allocation preparation; cache perfection is not a CPU48 prerequisite",
+    "If an existing textual HLO dump is later found, request only bounded existing metadata/text comparison through lead; never regenerate it in this stage"
+  ],
+  "checks_run": [
+    "four report recursive JSON metadata comparisons",
+    "shared cache policy and selected runtime identity equality",
+    "14 selected frozen-snapshot source-function AST comparisons to execution pin",
+    "saved archive member-name inspection only",
+    "source manifest cache filename/size/collection-status inspection",
+    "saved CPU/reset/GPU/scientific status assertions"
+  ],
+  "new_jobs": 0,
+  "remote_connections": 0,
+  "new_lower_compile_calls": 0,
+  "physical_model_imported": false,
+  "scientific_arrays_opened": false
+}

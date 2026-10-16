@@ -1,5 +1,7 @@
 # 服务器吞吐合同：独立单点CPU worker与GPU B1024
 
+本轮新增[CPU48独立B1准备](CPU48_PREPARATION.md)：唯一待审批对象为cnall 12nodes×4CPU=48、90min，复用GPU同有序2048容量任务（64真实source×32重复，28672 lane-days），48worker各42/43任务；全局stdlib准入屏障与rank0统一monotonic计时、全量wrapper跨节点gather。此阶段仅本地pin/stdlib协议/实际Bash dry-run和材料，未部署、提交、模型或JAX编译；最坏72corehours，未核实CNY3.60/5.04。旧n32结果与closed grants不变，cache共同模板候选不混入baseline。
+
 更新：2026-10-16。先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
 
 最新[n32模型pilot终态](CPU4_N32_PILOT_REVIEW.md)：新独立授权的n32模型pilot15897520已COMPLETED/0:0，完整父3371秒、4allocated CPUs；真实pre-JAX exact4门PASS，4/4 worker ready。CPU内部strict：1/1 PASS，0 FAIL，leaves=[760]；reset：1/1 PASS，0 FAIL，leaves=[760]。5次warm core/wrapper中位35.202924/36.553777秒，wrapper 24.511831 point-days/s。GPU门和scientific false单列；不把stage strict聚合与CPU strict混同。submission1/remaining0、已关闭，不retry或扩48。
@@ -43,7 +45,7 @@ worker数显式受allocation预算和任务数约束；48核模式不会默认�
 | 首次CPU pool4 pilot | job15866488，计划64真点/896 point-days；launcher遥测失败，零物理worker | 无完成工作、数值门或性能数据，不构成B1024同总量比较或48核结果 |
 | v3 CPU pool4 pilot | job15869035，计划同为64真点/896 point-days；pre-JAX物理核准入失败，零worker | Slurm4CPU不等于本次4物理核；760 strict/reset、first/warm、cache/驻留全not reached |
 
-正式CPU/GPU吞吐比较允许不同分块，但总任务数、真实点分布、初态、forcing/参数和时间窗口须匹配；重复任务要分别记task_id与source point index，不能当独立member。若使用GPU现有64×32背景，CPU也需相同有序2048任务实测与来源审查；本次接口仍以64真实点pilot为边界，未擅自扩大或重跑GPU。真正669异质点、不同成员或长期运行须另定义输入并验证。
+正式CPU/GPU吞吐比较允许不同分块，但总任务数、真实点分布、初态、forcing/参数和时间窗口须匹配；重复任务要分别记task_id与source point index，不能当独立member。若使用GPU现有64×32背景，CPU也需相同有序2048任务实测与来源审查；既有pilot接口以64真实点为边界；新增独立CPU48对象只准备相同有序2048任务，尚未执行，不重跑GPU。真正669异质点、不同成员或长期运行须另定义输入并验证。
 
 ## 指标与成本
 

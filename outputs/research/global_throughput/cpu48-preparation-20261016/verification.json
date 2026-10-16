@@ -1,0 +1,65 @@
+{
+  "AST": "PASS five overlay Python sources/tests; sixth overlay path is shell",
+  "actual_bash_argument_expansion": "PASS pinned launcher --dry-run; command parsed and exact resource/admission/startup arguments checked",
+  "additional_comparison_guards": "per-task/shard/hash-chunk and post-flush checks keep RSS/host guard active outside timed measurement",
+  "admission_sha256": "f729c04c00be5aeb6e0cf49d27b5e571972fb5b45644e1ea6fd2b846bf0762b5",
+  "bash_syntax": "PASS pinned launcher and proposal",
+  "current_overlay_blobs_match_pin": true,
+  "entry_stdlib_dry_run": "PASS pinned entry using actual Bash-expanded args; JAX_imported=false",
+  "execution_commit": "2b44546da83ebdda11c2f0071744b22e14d028d3",
+  "focused_stdlib_tests": {
+    "command": "C:/Users/admin/.conda/envs/ORCJAX/python.exe -B -X utf8 -m unittest discover -s tests -p test_global_cpu48_*.py -v",
+    "count": 28,
+    "log": "protocol-tests.txt",
+    "scope": "synthetic task/rank/topology/full-shard fixtures, including owner/duplicate claim and close-failure noncompletion; no physical JAX acceptance",
+    "sha256": "cf35a2b367d6a6aeca98a98906fac791c949d75f0a57d8a68491afc93a8b427b",
+    "status": "PASS"
+  },
+  "immutable_checkout_clean": true,
+  "not_executed": [
+    "Slurm paid/free submission",
+    "remote deployment",
+    "model/JAX lower/compile/toy compile",
+    "GPU or n32 rerun",
+    "cache hit/PSS/48worker capacity validation"
+  ],
+  "package_import": {
+    "JAX_imported": false,
+    "file": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput-cpu48-independent-20261016\\jax_orchidee\\__init__.py"
+  },
+  "proposal_check": {
+    "actual_argument_expansion": [
+      "/rmprog/slurm/v22.05.7/bin/sbatch",
+      "-p",
+      "cnall",
+      "-N12",
+      "-n12",
+      "--ntasks-per-node=1",
+      "-c4",
+      "-t01:30:00",
+      "--no-requeue",
+      "--chdir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX",
+      "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-independent-20261016/scripts/hpc/slurm_global_cpu48_independent.sh"
+    ],
+    "inherited_SBATCH_override_variables_cleared": true,
+    "proposal_sha256": "9efd4ac017a892b8392fb060fe11a8e7b769a83796aa54644c03efae3b993775",
+    "sbatch_called": false,
+    "status": "PASS"
+  },
+  "proposal_sha256": "9efd4ac017a892b8392fb060fe11a8e7b769a83796aa54644c03efae3b993775",
+  "reused_checks": [
+    "81 interface",
+    "18 launcher",
+    "14 startup",
+    "n32 completed strict/reset/760 evidence"
+  ],
+  "review": {
+    "closed_P2": 2,
+    "open_findings": 0,
+    "path": "implementation-review.md"
+  },
+  "schema": "cpu48-independent-preparation-verification-v1",
+  "science_tree_oid": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+  "scientific_acceptance": false,
+  "status": "PASS"
+}

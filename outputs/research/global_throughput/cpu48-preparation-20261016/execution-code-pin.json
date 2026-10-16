@@ -1,0 +1,77 @@
+{
+  "JAX_imported": false,
+  "actual_package_file": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput-cpu48-independent-20261016\\jax_orchidee\\__init__.py",
+  "base_execution_commit": "bae03d9ef78726f00987737cdc58eac705a922ae",
+  "changed_paths": [
+    "scripts/dev/benchmark_global_cpu48_independent.py",
+    "scripts/dev/benchmark_global_server_cpu.py",
+    "scripts/dev/global_cpu48_protocol.py",
+    "scripts/hpc/slurm_global_cpu48_independent.sh",
+    "tests/test_global_cpu48_protocol.py",
+    "tests/test_global_cpu48_resources.py"
+  ],
+  "configs_tree_unchanged": true,
+  "execution_commit": "2b44546da83ebdda11c2f0071744b22e14d028d3",
+  "execution_ref": "codex/global-cpu48-independent-20261016",
+  "execution_tree": "d58f7a7aa92c08e97414054ce68254bee3530559",
+  "git_blob_sha256": {
+    "scripts/dev/benchmark_global_cpu48_independent.py": "4b097a6db9bc0d02ae2ee45487c9b2d26a6dd6ae090f57d5a1241282987a8454",
+    "scripts/dev/benchmark_global_server_cpu.py": "b6ff68decd6fb514f96b2b4800daae08c59b337046cb387acea70b0d53e1a714",
+    "scripts/dev/global_cpu48_protocol.py": "f1f1f077cada9778de57c245d6840826c0e92b3eab594e04757e55f83c36b807",
+    "scripts/hpc/slurm_global_cpu48_independent.sh": "377ffb0b4071d2a9bb18cab0333e518d5e6e6da65ffccd86e7c2a67d3b4e70ab",
+    "tests/test_global_cpu48_protocol.py": "3fb6c59981cc22d165469d71c77adda3a07f5cd28220690720e7a76350c0c35d",
+    "tests/test_global_cpu48_resources.py": "0a68771634b5761dba579fc477cc7764c07459c2f2cff61edbb003fd3d0ed7cc"
+  },
+  "local_checkout": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput-cpu48-independent-20261016",
+  "no_jobs": true,
+  "no_model_execution_or_compile": true,
+  "no_remote_deployment": true,
+  "overlay_paths": [
+    "scripts/dev/benchmark_global_server_cpu.py",
+    "scripts/dev/benchmark_global_cpu48_independent.py",
+    "scripts/dev/global_cpu48_protocol.py",
+    "scripts/hpc/slurm_global_cpu48_independent.sh",
+    "tests/test_global_cpu48_protocol.py",
+    "tests/test_global_cpu48_resources.py"
+  ],
+  "remote_admission_path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-preparation-20261016/scalar-admission.json",
+  "remote_checkout": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-independent-20261016",
+  "resources": {
+    "cpus_per_task": 4,
+    "gpus": 0,
+    "nodes": 12,
+    "parent_cpus": 48,
+    "partition": "cnall",
+    "tasks": 12,
+    "unverified_CNY_at_005_007": [
+      3.6,
+      5.04
+    ],
+    "wall_seconds": 5400,
+    "worst_core_hours": 72
+  },
+  "scalar_admission": {
+    "audit_receipt_sha256": "cb1331edb7094e74ec1814c6813a0eee218c58ea4e89f1c0c1f630e981479431",
+    "bytes": 145552,
+    "candidate_identity": {
+      "actual_science_source_sha256": "b33450cae9cd8c9b2d5f7c6075fe270f461887edc09c77417c5e820a5c18fab8",
+      "baseline_ref": "133e35aec7b83b9d79888c46092f64d518e97299",
+      "certified_science_sha256": "11b6db89c467c25bee347528838844c5ca7e1c36dd1adb5bbdc082b5513fc2f5",
+      "execution_code_dir": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-independent-20261016",
+      "execution_commit": "2b44546da83ebdda11c2f0071744b22e14d028d3",
+      "gpu_reference_path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model/stage_B4_group_references.pkl",
+      "gpu_reference_sha256": "a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6",
+      "job_id": null,
+      "physical_science_tree_oid": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+      "prepared_input_path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl",
+      "prepared_input_sha256": "be83763773c2e515bc15743befa3f26beee885ccbcb14f387e15b13c387a4dc7"
+    },
+    "path": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput\\outputs\\research\\global_throughput\\cpu48-preparation-20261016\\scalar-admission.json",
+    "sha256": "f729c04c00be5aeb6e0cf49d27b5e571972fb5b45644e1ea6fd2b846bf0762b5"
+  },
+  "schema": "cpu48-independent-local-preparation-pin-v1",
+  "science_tree_oid": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+  "scientific_acceptance": false,
+  "source_research_commit": "80802b0efd481581c557b5b5d4842df91f47016b",
+  "status": "prepared_no_execution_authorization"
+}

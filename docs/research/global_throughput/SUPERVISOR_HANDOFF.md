@@ -1,5 +1,7 @@
 # 全球吞吐主管交接
 
+本轮新增[CPU48独立B1准备](CPU48_PREPARATION.md)：唯一待审批对象为cnall 12nodes×4CPU=48、90min，复用GPU同有序2048容量任务（64真实source×32重复，28672 lane-days），48worker各42/43任务；全局stdlib准入屏障与rank0统一monotonic计时、全量wrapper跨节点gather。此阶段仅本地pin/stdlib协议/实际Bash dry-run和材料，未部署、提交、模型或JAX编译；最坏72corehours，未核实CNY3.60/5.04。旧n32结果与closed grants不变，cache共同模板候选不混入baseline。
+
 更新：2026-10-16。用户已纠正CPU方案：**复用成熟独立单点程序，把独立任务并发调度到48核，测完成吞吐与单位成本；停止CPU B64 vmap大程序路线。** GPU工程选择仍为B1024。有限末位差异深层归因不是CPU基线前置；科学严格失败、历史费用和输出完整保留。
 
 先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)及[4worker模型终态](CPU4_N32_PILOT_REVIEW.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。 原v3 pilot15869035/4CPU/4秒pre-JAX失败、0worker及所有旧额度关闭均保留。
