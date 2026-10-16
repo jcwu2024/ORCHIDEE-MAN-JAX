@@ -1,0 +1,23 @@
+{
+  "remote_directory": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/mechanism-165330-57c38528",
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=12",
+    "test01",
+    "bash",
+    "-s"
+  ],
+  "returncode": 0,
+  "node": "ibtest01",
+  "versions": {
+    "bash": "GNU bash, version 4.2.46(2)-release (x86_64-redhat-linux-gnu)\nCopyright (C) 2011 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.",
+    "git": "git version 1.8.3.1",
+    "hostname": "ibtest01"
+  },
+  "case_count": 51,
+  "passed": true,
+  "no_sbatch_model_JAX_or_old_execution_tree_changes": true
+}

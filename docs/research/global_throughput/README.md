@@ -1,6 +1,6 @@
 # 全球物理模型吞吐研究
 
-最新[CPU48单次执行终态](CPU48_EXECUTION_RESULT.md)：唯一批准job15916204已FAILED2:0/1秒；实际cnall12nodes/48allocated与billingCPU/0GPU正确，但launcher只解析AllocTRES=、真实scontrol返回TRES=，在RUN_ROOT/srun/JAX前误拒，0rank/0worker。submission1/remaining0，已关闭、不retry/resume/requeue。完整父仅0.013333333核时，未核实CNY0.000666667/0.000933333，steps不另加。本次没有760数值门、cache/驻留、first/warm或2048同量性能结果；原pin/proposal不变。下一最小修正仅建议字段兼容及非dry-run startup fixture，未实施、未授权新作业；原[准备合同](CPU48_PREPARATION.md)与n32证据保留。
+最新[CPU48启动修复与新候选](CPU48_STARTUP_FIX.md)：已修复AllocTRES/TRES兼容、严格重复/预算/GPU与来源核验，改用原生Git1.8兼容路径；本地及test01实际Bash4.2.46/Git1.8.3.1非dry-run记录型srun机制矩阵通过。入口12rank屏障到首次worker连接及失败清理另有stdlib机制证据，替身边界明确；不是模型或科学准入。新独立pin/admission/proposal待主管验收，未授权或执行sbatch，资源仍cnall12nodes×4CPU=48、0GPU、90min，最坏72核时、未核实CNY3.60/5.04。旧[失败终态](CPU48_EXECUTION_RESULT.md)job15916204与旧pin/证据/grant原样保留，CLOSED1/0；本轮没有新吞吐、760数值门、cache/驻留或2048同量结果。
 
 更新：2026-10-16。**当前CPU目标是在48核allocation内并发调度成熟独立单点程序，测完整任务吞吐和单位成本。停止推进64点vmap大程序路线。** GPU实用配置仍为已测B1024；不要求CPU凑相同batch形状，不把历史B64末位差异归因闭合作为前置。
 

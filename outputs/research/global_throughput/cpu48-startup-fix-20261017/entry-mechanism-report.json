@@ -1,0 +1,43 @@
+{
+  "schema": "cpu48_entry_mechanism_test_report_v1",
+  "date": "2026-10-17",
+  "status": "passed",
+  "tests": {
+    "protocol_and_resources": 30,
+    "entry_startup_and_cleanup": 7,
+    "total": 37,
+    "command": "C:/Users/admin/.conda/envs/ORCJAX/python.exe -B -X utf8",
+    "bytecode_writes_disabled": true,
+    "output": "entry-mechanism-tests.txt"
+  },
+  "mechanisms_covered": [
+    "fixed 2048-task mapping and completion validation",
+    "fresh owner token, job binding, exclusive rank claim, duplicate claim refusal",
+    "exact CPU48/12-node/4-core admission and AllocTRES/TRES source allowlist",
+    "unique-host global admission barrier blocks LocalPool construction on failure",
+    "execution commit and scalar reference admission gates block release on mismatch",
+    "release and ready barriers precede coordinated work",
+    "terminal success is written only after worker cleanup succeeds",
+    "failed child reclamation propagates failure and retries in main finally"
+  ],
+  "stub_boundaries": [
+    "candidate identity and scalar reference SHA verifier use deterministic stdlib stubs",
+    "Recorder, admission/resource services, CPU bind, coordinate, and worker readiness messages are stubbed in entry tests",
+    "LocalPool constructor and shutdown control flow are real in the cleanup test; multiprocessing context, processes, channels, and worker receive are fake",
+    "RUN_ROOT occupancy and launcher owner creation are covered by the separate Bash launcher matrix, not by this Python entry suite"
+  ],
+  "not_verified_here": [
+    "a real Slurm job, compute-node environment, shared-filesystem races, and scheduler accounting; the separate Bash matrix replaces scheduler commands and srun with record-only stubs",
+    "real worker process startup, JAX import/runtime, compilation, scientific output, and OS process-kill failure behavior"
+  ],
+  "related_existing_evidence": [
+    "tests/unit/test_global_cpu48_startup.py::CPU48LauncherStartup.test_real_non_dry_control_flow covers occupied RUN_ROOT, scheduler field/TRES mutations, allocation source exports, owner creation, and record-only srun",
+    "outputs/research/global_throughput/cpu48-startup-fix-20261017/environment-boundary.json records PASS for the unchanged thread-budget-1 wrapper running a stdlib sentinel under injected 48-CPU/CUDA/XLA conflicts; the child reports source and owner token preserved, normalized environment, JAX_imported=false, and model_execution=false"
+  ],
+  "files_changed": [
+    "scripts/dev/global_cpu48_protocol.py",
+    "scripts/dev/benchmark_global_cpu48_independent.py",
+    "tests/test_global_cpu48_resources.py",
+    "tests/unit/test_global_cpu48_entry_startup.py"
+  ]
+}

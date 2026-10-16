@@ -1,0 +1,75 @@
+{
+  "schema": "cpu48-startup-candidate-verification-v1",
+  "status": "PASS",
+  "execution_pin": "d47ecd91870b1f4d88c70758c8da7e3e341690bb",
+  "source_research_commit": "c9428d1603178c4845eb9e04d6fa98cc1e56e470",
+  "old_ref_identities_preserved": {
+    "codex/global-cpu48-independent-20261016": "2b44546da83ebdda11c2f0071744b22e14d028d3",
+    "codex/global-cpu-scalar-pool-v3": "bae03d9ef78726f00987737cdc58eac705a922ae",
+    "codex/global-cpu-physical-binding-v1": "766423b7762ee9ad42ea2bdc9cadb6d805c9ec47",
+    "codex/global-cpu-physical-binding-v2": "e5d4d858a7fa760b2739da47489f01222bead021"
+  },
+  "old_ledger_byte_unchanged": true,
+  "execution_clone_clean": true,
+  "research_science_tree": "62e90547ee8eadab387713397bb111c399c81b6c",
+  "execution_science_tree": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+  "configs_tree": "bbfdd1648f1378daec29ddf0dc3e055c057a95d3",
+  "admission_sha256": "d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a",
+  "proposal_sha256": "c008067c04ba6152db4e6050482cc78db5d32854585f9be56c6718a302fab8e3",
+  "launcher_saved_actual_mechanism_evidence": {
+    "local": {
+      "case_count": 51,
+      "runtime": {
+        "bash": "GNU bash, version 5.2.37(1)-release (x86_64-pc-msys)\nCopyright (C) 2022 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.",
+        "git": "git version 2.47.0.windows.2",
+        "hostname": "DESKTOP-84EB591"
+      },
+      "all_saved_exit_and_dispatch_checks": "PASS",
+      "detailed_case_evidence": "launcher-local.json"
+    },
+    "remote": {
+      "case_count": 51,
+      "runtime": {
+        "bash": "GNU bash, version 4.2.46(2)-release (x86_64-redhat-linux-gnu)\nCopyright (C) 2011 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>\n\nThis is free software; you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.",
+        "git": "git version 1.8.3.1",
+        "hostname": "ibtest01"
+      },
+      "all_saved_exit_and_dispatch_checks": "PASS",
+      "detailed_case_evidence": "launcher-remote.json"
+    }
+  },
+  "entry_tests_reused": {
+    "protocol_and_resources": 30,
+    "entry_startup_and_cleanup": 7,
+    "total": 37,
+    "command": "C:/Users/admin/.conda/envs/ORCJAX/python.exe -B -X utf8",
+    "bytecode_writes_disabled": true,
+    "output": "entry-mechanism-tests.txt"
+  },
+  "wrapper_and_proposal": "saved actual subprocess evidence PASS",
+  "AST_JSON_diff_check": "PASS",
+  "checked_new_document_links": [
+    "../../../tests/unit/test_global_cpu48_startup.py",
+    "../../../outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/scontrol-one-line.txt",
+    "../../../outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/initial-scontrol.txt",
+    "../../../outputs/research/global_throughput/cpu48-startup-fix-20261017/launcher-local.json",
+    "../../../outputs/research/global_throughput/cpu48-startup-fix-20261017/launcher-remote.json",
+    "../../../outputs/research/global_throughput/cpu48-startup-fix-20261017/remote-fixture-receipt.json",
+    "../../../outputs/research/global_throughput/cpu48-startup-fix-20261017/startup-path-audit.md",
+    "../../../outputs/research/global_throughput/cpu48-startup-fix-20261017/entry-mechanism-report.json",
+    "../../../outputs/research/global_throughput/cpu48-startup-fix-20261017/execution-code-pin.json",
+    "../../../outputs/research/global_throughput/cpu48-startup-fix-20261017/PROPOSED_CPU48_STARTUP_FIXED.sh",
+    "CPU48_EXECUTION_RESULT.md",
+    "CPU4_N32_PILOT_REVIEW.md"
+  ],
+  "scientific_acceptance": false,
+  "JAX_imported": false,
+  "no_test_rerun_no_remote_action": true,
+  "submission_grant": "none for this candidate; old15916204 CLOSED1/0",
+  "remaining_not_reached": [
+    "12node physical/FS admission",
+    "real worker startup/JAX/cache/memory",
+    "2048task numerical/reset/GPU gates",
+    "first/warm model throughput or completed-work cost"
+  ]
+}

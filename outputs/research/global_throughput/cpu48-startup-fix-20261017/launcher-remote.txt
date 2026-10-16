@@ -1,0 +1,8 @@
+
+STDERR:
+test_real_non_dry_control_flow (__main__.CPU48LauncherStartup.test_real_non_dry_control_flow) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 21.256s
+
+OK

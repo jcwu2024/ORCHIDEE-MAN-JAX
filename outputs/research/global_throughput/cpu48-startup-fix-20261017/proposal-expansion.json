@@ -1,0 +1,31 @@
+{
+  "schema": "cpu48-proposal-actual-bash-expansion-v1",
+  "status": "PASS",
+  "no_sbatch_srun_model_or_candidate_deployment": true,
+  "proposal_sha256": "c008067c04ba6152db4e6050482cc78db5d32854585f9be56c6718a302fab8e3",
+  "inherited_SBATCH_fixture": {
+    "SBATCH_NODELIST": "forbidden-node",
+    "SBATCH_EXCLUDE": "ALL",
+    "SBATCH_NODES": "999",
+    "SBATCH_CPUS_PER_TASK": "672",
+    "SBATCH_TIMELIMIT": "9-00:00:00",
+    "SBATCH_EXCLUSIVE": "1"
+  },
+  "local_proposal": {
+    "exit": 0,
+    "stdout": "remaining_sbatch_variables=\nsbatch_command=/rmprog/slurm/v22.05.7/bin/sbatch -p cnall -N12 -n12 --ntasks-per-node=1 -c4 -t01:30:00 --no-requeue --chdir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/hpc/slurm_global_cpu48_independent.sh \n",
+    "stderr": ""
+  },
+  "local_pinned_launcher": {
+    "exit": 0,
+    "stdout": "fixed_plan: partition=cnall nodes=12 tasks=12 cpus_per_task=4 total_cpus=48 gpu=0 wall=01:30:00 nonexclusive=true memory_reservation=none no_requeue=true\nexecution_commit=d47ecd91870b1f4d88c70758c8da7e3e341690bb command=/rmprog/slurm/v22.05.7/bin/srun --nodes=12 --ntasks=12 --ntasks-per-node=1 --cpus-per-task=4 --cpu-bind=cores --kill-on-bad-exit=1 --wait=20 /usr/bin/time -v /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-dry-run --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-dry-run/scalar-worker-cache --startup-global-deadline-seconds 3600 \n",
+    "stderr": ""
+  },
+  "test01_proposal": {
+    "exit": 0,
+    "stdout": "remaining_sbatch_variables=\nsbatch_command=/rmprog/slurm/v22.05.7/bin/sbatch -p cnall -N12 -n12 --ntasks-per-node=1 -c4 -t01:30:00 --no-requeue --chdir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/hpc/slurm_global_cpu48_independent.sh \n",
+    "stderr": "",
+    "remote_path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/mechanism-165330-57c38528/proposal.sh",
+    "Bash_version_evidence": "remote-fixture-receipt.json: actual4.2.46"
+  }
+}

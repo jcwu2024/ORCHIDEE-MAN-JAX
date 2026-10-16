@@ -1,6 +1,6 @@
 # 服务器吞吐合同：独立单点CPU worker与GPU B1024
 
-最新[CPU48单次执行终态](CPU48_EXECUTION_RESULT.md)：唯一批准job15916204已FAILED2:0/1秒；实际cnall12nodes/48allocated与billingCPU/0GPU正确，但launcher只解析AllocTRES=、真实scontrol返回TRES=，在RUN_ROOT/srun/JAX前误拒，0rank/0worker。submission1/remaining0，已关闭、不retry/resume/requeue。完整父仅0.013333333核时，未核实CNY0.000666667/0.000933333，steps不另加。本次没有760数值门、cache/驻留、first/warm或2048同量性能结果；原pin/proposal不变。下一最小修正仅建议字段兼容及非dry-run startup fixture，未实施、未授权新作业；原[准备合同](CPU48_PREPARATION.md)与n32证据保留。
+最新[CPU48启动修复与新候选](CPU48_STARTUP_FIX.md)：已修复AllocTRES/TRES兼容、严格重复/预算/GPU与来源核验，改用原生Git1.8兼容路径；本地及test01实际Bash4.2.46/Git1.8.3.1非dry-run记录型srun机制矩阵通过。入口12rank屏障到首次worker连接及失败清理另有stdlib机制证据，替身边界明确；不是模型或科学准入。新独立pin/admission/proposal待主管验收，未授权或执行sbatch，资源仍cnall12nodes×4CPU=48、0GPU、90min，最坏72核时、未核实CNY3.60/5.04。旧[失败终态](CPU48_EXECUTION_RESULT.md)job15916204与旧pin/证据/grant原样保留，CLOSED1/0；本轮没有新吞吐、760数值门、cache/驻留或2048同量结果。
 
 更新：2026-10-16。先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
 

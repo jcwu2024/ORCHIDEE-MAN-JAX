@@ -1,0 +1,92 @@
+{
+  "JAX_imported": false,
+  "actual_package_file": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput-cpu48-startup-fix-20261017\\jax_orchidee\\__init__.py",
+  "changed_paths_from_old_pin": [
+    "scripts/dev/benchmark_global_cpu48_independent.py",
+    "scripts/dev/global_cpu48_protocol.py",
+    "scripts/hpc/slurm_global_cpu48_independent.sh",
+    "tests/test_global_cpu48_resources.py",
+    "tests/unit/test_global_cpu48_entry_startup.py",
+    "tests/unit/test_global_cpu48_startup.py"
+  ],
+  "configs_tree": "bbfdd1648f1378daec29ddf0dc3e055c057a95d3",
+  "execution_base": "2b44546da83ebdda11c2f0071744b22e14d028d3",
+  "execution_pin": "d47ecd91870b1f4d88c70758c8da7e3e341690bb",
+  "execution_ref": "codex/global-cpu48-startup-fix-20261017",
+  "execution_science_tree": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+  "execution_tree": "cf27442ddd65c5ea08e89784c84b730ea097da6a",
+  "independent_clone_no_alternates": true,
+  "local_clone": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput-cpu48-startup-fix-20261017",
+  "local_clone_clean": true,
+  "no_sbatch_no_candidate_remote_deployment_no_model_compile": true,
+  "old_execution_pin_unchanged": "2b44546da83ebdda11c2f0071744b22e14d028d3",
+  "proposal_sha256": "c008067c04ba6152db4e6050482cc78db5d32854585f9be56c6718a302fab8e3",
+  "remote_admission_proposed_only": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json",
+  "remote_checkout_proposed_only": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017",
+  "research_science_tree": "62e90547ee8eadab387713397bb111c399c81b6c",
+  "research_source_HEAD": "c9428d1603178c4845eb9e04d6fa98cc1e56e470",
+  "resources": {
+    "GPUs": 0,
+    "allocated_billing_CPUs": 48,
+    "cpus_per_task": 4,
+    "exclusive": false,
+    "mem_request": null,
+    "nodes": 12,
+    "partition": "cnall",
+    "requeue": false,
+    "tasks_per_node": 1,
+    "unverified_CNY_005_007": [
+      3.6,
+      5.04
+    ],
+    "wall_seconds": 5400,
+    "worst_core_hours": 72
+  },
+  "scalar_admission": {
+    "audit_receipt_sha256": "cb1331edb7094e74ec1814c6813a0eee218c58ea4e89f1c0c1f630e981479431",
+    "bytes": 145552,
+    "candidate_identity": {
+      "actual_science_source_sha256": "b33450cae9cd8c9b2d5f7c6075fe270f461887edc09c77417c5e820a5c18fab8",
+      "baseline_ref": "133e35aec7b83b9d79888c46092f64d518e97299",
+      "certified_science_sha256": "11b6db89c467c25bee347528838844c5ca7e1c36dd1adb5bbdc082b5513fc2f5",
+      "execution_code_dir": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017",
+      "execution_commit": "d47ecd91870b1f4d88c70758c8da7e3e341690bb",
+      "gpu_reference_path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model/stage_B4_group_references.pkl",
+      "gpu_reference_sha256": "a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6",
+      "job_id": null,
+      "physical_science_tree_oid": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+      "prepared_input_path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl",
+      "prepared_input_sha256": "be83763773c2e515bc15743befa3f26beee885ccbcb14f387e15b13c387a4dc7"
+    },
+    "path": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput\\outputs\\research\\global_throughput\\cpu48-startup-fix-20261017\\scalar-admission.json",
+    "sha256": "d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a"
+  },
+  "schema": "cpu48-startup-fixed-local-candidate-v1",
+  "scientific_acceptance": false,
+  "source_blob_sha256": {
+    "scripts/dev/benchmark_global_cpu48_independent.py": "8ee23d750b90e93fed8d192fa6da8a763cf5a84144fb45bda9336f8257a11eec",
+    "scripts/dev/global_cpu48_protocol.py": "f072d32547b2a3132bc303c371de5138b8dc9754b62fc7121f2d3a5aea775ad3",
+    "scripts/hpc/slurm_global_cpu48_independent.sh": "e181d470c6645a4a38b8bf3aa6bf62007bf1011a4624a25aab542741fc8a232b",
+    "tests/test_global_cpu48_resources.py": "cd8456fdee558921ee15f09d280c7eb4df22f024559e7fd1f3d6764280ce64bd",
+    "tests/unit/test_global_cpu48_entry_startup.py": "e77825e8cd2278a984ab324dcdd0570441ac640b0cdc8ffdf7273710dc92f7cb",
+    "tests/unit/test_global_cpu48_startup.py": "fc1639f6f3022f9e5725b8ead151e6b60ec1d0e9cebffcba4f7b16e4808c26d6"
+  },
+  "source_identity": {
+    "actual_science_source_sha256": "b33450cae9cd8c9b2d5f7c6075fe270f461887edc09c77417c5e820a5c18fab8",
+    "execution_source_compatibility": {
+      "active": true,
+      "actual_file_sha256": "42073dd14f427db8ed78803c90cd5a64b677bf822d1edf6b6fbed7aa97166a14",
+      "actual_full_source_sha256": "b33450cae9cd8c9b2d5f7c6075fe270f461887edc09c77417c5e820a5c18fab8",
+      "baseline_checkout_bytes_sha256": "11b6db89c467c25bee347528838844c5ca7e1c36dd1adb5bbdc082b5513fc2f5",
+      "baseline_checkout_representation": "canonical Linux LF source bytes",
+      "baseline_full_source_sha256": "11b6db89c467c25bee347528838844c5ca7e1c36dd1adb5bbdc082b5513fc2f5",
+      "claim": "audited execution-only equivalence; source bytes differ",
+      "compatibility_scope": "exact helper-only immutable host Boolean mask; all other source bytes unchanged",
+      "contract": "exact-DIFFUCO-host-mask-cache-repair-v1",
+      "original_file_sha256": "04fc1193e85d2deca0f97cc06008989053ccaf956db3dc9552dd6b9cc2549d22",
+      "source_path": "jax_orchidee/sechiba/diffuco.py"
+    },
+    "science_sha256": "11b6db89c467c25bee347528838844c5ca7e1c36dd1adb5bbdc082b5513fc2f5"
+  },
+  "status": "prepared_pending_supervisor_acceptance_no_submission_grant"
+}
