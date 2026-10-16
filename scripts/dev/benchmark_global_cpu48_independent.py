@@ -96,6 +96,15 @@ class LocalPool(existing.PoolRunner):
             raise
         self.startup_deadline = None
 
+    def close(self, *, abort=False):
+        try:
+            super().close(abort=abort)
+        except BaseException:
+            # PoolRunner marks itself closed before joining children. Allow the
+            # entry's finally block to retry if any owned process remains.
+            self.closed = False
+            raise
+
     def check_resources(self):
         self.exchange.check_abort()
         if self.startup_deadline is not None and time.monotonic() >= self.startup_deadline:

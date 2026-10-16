@@ -146,3 +146,6 @@ outputs/research/global_throughput/cpu48-preparation-20261016/** -text whitespac
 
 # Preserve the single approved CPU48 execution and terminal accounting receipts.
 outputs/research/global_throughput/cpu48-execution-20261016/** -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve the bounded CPU48 startup compatibility candidate and mechanism evidence.
+outputs/research/global_throughput/cpu48-startup-fix-20261017/** -text whitespace=-blank-at-eol,-blank-at-eof

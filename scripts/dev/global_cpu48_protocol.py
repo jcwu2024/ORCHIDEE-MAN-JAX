@@ -119,6 +119,7 @@ def admit_rank(*, environ=None, allowed=None, sysfs=Path("/sys/devices/system/cp
             or env.get("ORCHJAX_PARENT_CPU_COUNT") != "48"
             or env.get("ORCHJAX_SLURM_ALLOC_CPUS") != "48"
             or env.get("ORCHJAX_SLURM_ALLOC_NODES") != "12"
+            or env.get("ORCHJAX_SLURM_ALLOC_TRES_SOURCE") not in {"AllocTRES", "TRES", "AllocTRES+TRES"}
             or [item for item in tres if item.startswith("billing=")] != ["billing=48"]
             or [item for item in tres if item.startswith("node=")] != ["node=12"]
             or any("gpu" in item.lower() for item in tres)

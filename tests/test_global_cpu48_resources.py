@@ -37,6 +37,7 @@ def admission_env(rank=0):
         "ORCHJAX_SLURM_ALLOC_CPUS": "48",
         "ORCHJAX_SLURM_ALLOC_NODES": "12",
         "ORCHJAX_SLURM_ALLOC_TRES": "cpu=48,billing=48,node=12",
+        "ORCHJAX_SLURM_ALLOC_TRES_SOURCE": "AllocTRES",
     }
 
 
@@ -65,6 +66,24 @@ class AdmitRankTests(unittest.TestCase):
         env["ORCHJAX_SLURM_ALLOC_TRES"] = "cpu=48,billing=672,node=12"
         with self.assertRaisesRegex(RuntimeError, "exact cnall"):
             self.admit(env)
+
+    def test_accepts_only_declared_allocation_tres_sources(self):
+        for source in ("AllocTRES", "TRES", "AllocTRES+TRES"):
+            with self.subTest(source=source):
+                env = admission_env()
+                env["ORCHJAX_SLURM_ALLOC_TRES_SOURCE"] = source
+                self.assertTrue(self.admit(env)["admission_passed"])
+
+    def test_rejects_request_tres_or_missing_allocation_provenance(self):
+        for source in ("ReqTRES", ""):
+            with self.subTest(source=source):
+                env = admission_env()
+                if source:
+                    env["ORCHJAX_SLURM_ALLOC_TRES_SOURCE"] = source
+                else:
+                    del env["ORCHJAX_SLURM_ALLOC_TRES_SOURCE"]
+                with self.assertRaisesRegex(RuntimeError, "exact cnall"):
+                    self.admit(env)
 
     def test_rejects_gpu_tres_or_slurm_gpu_assignment(self):
         cases = (("cpu=48,billing=48,node=12,gres/gpu=0", ""),
