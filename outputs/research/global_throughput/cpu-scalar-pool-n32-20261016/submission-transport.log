@@ -1,0 +1,30 @@
+new model grant attempt and independent registry persisted before the only invocation
+{"GPUs": 0, "RLIMIT_AS": null, "RSS_abort_GiB": 64, "allocated_CPUs": 4, "authorized": true, "command": ["bash", "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/PROPOSED_CPU4_N32_PILOT.sh"], "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3", "exclusive": false, "execution_commit": "bae03d9ef78726f00987737cdc58eac705a922ae", "host_guard_GiB": 64, "independent_B1_workers": 4, "job_id": "15897520", "memory_reservation": null, "new_authorization_date": "2026-10-16", "no_automatic_retry": true, "no_requeue": true, "nodelist": "ibc11b09n32", "nodes": 1, "paid_sbatch_invocations": 1, "paid_submissions_remaining": 0, "partition": "cnall", "pool_command_timeout_seconds": 300, "pool_start_concurrency": 1, "pool_start_timeout_seconds": 1200, "proposal_sha256": "3c638d1d37960c640494a43bab46296a007fe70601b10e56f8381def01c852cc", "rates_verified": false, "returncode": 0, "schema": "cpu_scalar_pool_n32_single_submission_v1", "scientific_contract_changed": false, "state": "submitted_no_retry", "stderr": "", "stdout": "15897520\n", "tasks": 1, "utc": "2026-10-16T04:40:45.665769+00:00", "wall_seconds": 5400, "worst_case_CNY_at_0_05": 0.3, "worst_case_CNY_at_0_07": 0.42, "worst_case_allocated_core_hours": 6}
+JobId=15897520 JobName=orchjax-srv-cpu4
+   UserId=liwei(10341) GroupId=users(10000) MCS_label=N/A
+   Priority=1 Nice=0 Account=users QOS=defaultqos
+   JobState=PENDING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:00 TimeLimit=01:30:00 TimeMin=N/A
+   SubmitTime=2026-10-16T12:40:45 EligibleTime=2026-10-16T12:40:45
+   AccrueTime=Unknown
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-16T12:40:45 Scheduler=Main
+   Partition=cnall AllocNode:Sid=ibc12b01n05:36765
+   ReqNodeList=ibc11b09n32 ExcNodeList=(null)
+   NodeList=
+   NumNodes=1-1 NumCPUs=4 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   TRES=cpu=4,mem=1M,node=1,billing=4
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=0 MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null)
+   Command=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3/scripts/hpc/slurm_global_server_cpu_4core.sh
+   WorkDir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3
+   StdErr=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_scalar_pool_15897520.txt
+   StdIn=/dev/null
+   StdOut=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_scalar_pool_15897520.txt
+   Power=
+   
+

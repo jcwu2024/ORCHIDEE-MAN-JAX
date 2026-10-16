@@ -1,0 +1,120 @@
+{
+  "files": [
+    {
+      "bytes": 24274,
+      "name": "diagnostic-15895364/batch.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/batch.json",
+      "sha256": "aa566eaac6ac5680b9ae1aeb2c590f899a126be781561be403ff5eae290134a3"
+    },
+    {
+      "bytes": 302,
+      "name": "diagnostic-15895364/current-cores-step-scontrol.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/current-cores-step-scontrol.txt",
+      "sha256": "7442dda5b4aa17697901c74ebb7aecaab74d79b2d8fc2aa1118a92b391e48077"
+    },
+    {
+      "bytes": 24932,
+      "name": "diagnostic-15895364/current-cores.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/current-cores.json",
+      "sha256": "9c3ece4c3151948ed26613331482760e301921cb0d33fbb82577556aef3230a1"
+    },
+    {
+      "bytes": 21,
+      "name": "diagnostic-15895364/end-utc.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/end-utc.txt",
+      "sha256": "c5132228ab622b0c1482309ae1de6f4a6fafb8a1b9a767e2fd56a9d9a1f34caf"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-15895364/hwloc-console.stderr",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/hwloc-console.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 371,
+      "name": "diagnostic-15895364/hwloc-console.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/hwloc-console.txt",
+      "sha256": "806f2fb4b1e3ef6209c8b144f1da52b93a5fa0bf886d26b62cbe8c370d7d37e4"
+    },
+    {
+      "bytes": 2,
+      "name": "diagnostic-15895364/hwloc-whole-system-console.status",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/hwloc-whole-system-console.status",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-15895364/hwloc-whole-system-console.stderr",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/hwloc-whole-system-console.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6314,
+      "name": "diagnostic-15895364/hwloc-whole-system-console.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/hwloc-whole-system-console.txt",
+      "sha256": "37d008ef2ab658194a0267e1e9e4fd2b3ca56f44dd113971eb92a145795b0877"
+    },
+    {
+      "bytes": 2263,
+      "name": "diagnostic-15895364/lscpu.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/lscpu.txt",
+      "sha256": "26c577bcb702f8b095bf25546a7d1993ec502f9dddfae8e87a9d6e84e91e83a7"
+    },
+    {
+      "bytes": 742,
+      "name": "diagnostic-15895364/node-scontrol.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/node-scontrol.txt",
+      "sha256": "b7f173df8cb3dcf4386a4142674a736eaa861de1c6eb024cc36dca01ca6ba2d5"
+    },
+    {
+      "bytes": 1684,
+      "name": "diagnostic-15895364/parent-job-scontrol.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/parent-job-scontrol.txt",
+      "sha256": "b7baf9d98e3cc9dc782f8429ea111138fdcc6a7aafc7c2e26796f518aff4ed37"
+    },
+    {
+      "bytes": 21,
+      "name": "diagnostic-15895364/start-utc.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/start-utc.txt",
+      "sha256": "3cece07db70bd3b0f449163a2546cc48704d1cc60b704f5aa0000938c30b9d0c"
+    },
+    {
+      "bytes": 302,
+      "name": "diagnostic-15895364/unbound-selected-step-scontrol.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/unbound-selected-step-scontrol.txt",
+      "sha256": "ad6c393743816d19269111a6786ad681905d9046caff123e1609d3884879702c"
+    },
+    {
+      "bytes": 25073,
+      "name": "diagnostic-15895364/unbound-selected.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/unbound-selected.json",
+      "sha256": "f252cc63b7e5f662cee568858ce6871b582f5dc963f6a73ab1e4c6af8e420c78"
+    },
+    {
+      "bytes": 302,
+      "name": "diagnostic-15895364/unbound-step-scontrol.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/unbound-step-scontrol.txt",
+      "sha256": "05ff1a43df724aa333ec4935fa0bf6a15ee40cc2bc14d5a4ff82bd3b911e714a"
+    },
+    {
+      "bytes": 24926,
+      "name": "diagnostic-15895364/unbound.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/unbound.json",
+      "sha256": "d142158863e2391f0bb6f34091ebdcda86696a4ebead9066e63fa894e4ec47ba"
+    },
+    {
+      "bytes": 45,
+      "name": "diagnostic-15895364/variant-exit-codes.tsv",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2/variant-exit-codes.tsv",
+      "sha256": "502abd0a630722b8dc550f1fd6ce4dbff2eaeef3f014a7d208766dd452dc343b"
+    },
+    {
+      "bytes": 2318,
+      "name": "diagnostic-15895364/job.log",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2-15895364.log",
+      "sha256": "2d89cceb7dd9f06b2abe78b2a78e319882abade6951250a26ce37469acbdf660"
+    }
+  ],
+  "job_id": "15895364",
+  "schema": "cpu_binding_n24_terminal_source_manifest_v1"
+}

@@ -1,0 +1,156 @@
+2026-10-16T04:40:47Z
+ibc11b09n32
+ 12:40:47 up 134 days, 15:40,  0 users,  load average: 0.00, 0.01, 0.05
+JobId=15897520 JobName=orchjax-srv-cpu4
+   UserId=liwei(10341) GroupId=users(10000) MCS_label=N/A
+   Priority=1 Nice=0 Account=users QOS=defaultqos
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:01 TimeLimit=01:30:00 TimeMin=N/A
+   SubmitTime=2026-10-16T12:40:45 EligibleTime=2026-10-16T12:40:45
+   AccrueTime=2026-10-16T12:40:45
+   StartTime=2026-10-16T12:40:46 EndTime=2026-10-16T14:10:46 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-16T12:40:46 Scheduler=Main
+   Partition=cnall AllocNode:Sid=ibc12b01n05:36765
+   ReqNodeList=ibc11b09n32 ExcNodeList=(null)
+   NodeList=ibc11b09n32
+   BatchHost=ibc11b09n32
+   NumNodes=1 NumCPUs=4 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   TRES=cpu=4,node=1,billing=4
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=ibc11b09n32 CPU_IDs=0-3 Mem=0 GRES=
+   MinCPUsNode=4 MinMemoryNode=0 MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null)
+   Command=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3/scripts/hpc/slurm_global_server_cpu_4core.sh
+   WorkDir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3
+   StdErr=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_scalar_pool_15897520.txt
+   StdIn=/dev/null
+   StdOut=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_scalar_pool_15897520.txt
+   Power=
+   
+
+pid 57628's current affinity list: 0-3
+CPU CORE SOCKET ONLINE
+0   0    0      yes
+1   1    0      yes
+2   2    0      yes
+3   3    0      yes
+4   4    0      yes
+5   5    0      yes
+6   6    0      yes
+7   7    0      yes
+8   8    0      yes
+9   9    0      yes
+10  10   0      yes
+11  11   0      yes
+12  12   0      yes
+13  13   0      yes
+14  14   0      yes
+15  15   0      yes
+16  16   0      yes
+17  17   0      yes
+18  18   0      yes
+19  19   0      yes
+20  20   0      yes
+21  21   0      yes
+22  22   0      yes
+23  23   0      yes
+24  24   0      yes
+25  25   0      yes
+26  26   0      yes
+27  27   0      yes
+28  28   1      yes
+29  29   1      yes
+30  30   1      yes
+31  31   1      yes
+32  32   1      yes
+33  33   1      yes
+34  34   1      yes
+35  35   1      yes
+36  36   1      yes
+37  37   1      yes
+38  38   1      yes
+39  39   1      yes
+40  40   1      yes
+41  41   1      yes
+42  42   1      yes
+43  43   1      yes
+44  44   1      yes
+45  45   1      yes
+46  46   1      yes
+47  47   1      yes
+48  48   1      yes
+49  49   1      yes
+50  50   1      yes
+51  51   1      yes
+52  52   1      yes
+53  53   1      yes
+54  54   1      yes
+55  55   1      yes
+bae03d9ef78726f00987737cdc58eac705a922ae
+slurm_cpus_per_task=4 slurm_job_cpus_per_node=4
+slurm_alloc_tres=cpu=4,node=1,billing=4 slurm_alloc_tres_source=TRES
+validation_mode=exploratory cpu_reference_role=cpu-internal sizes=64 methods=pool memory_reservation=none pool_admission_guard_gib=64 pool_sampled_RSS_abort_gib=64 workers=4 startup_concurrency=1 cache_mode=persistent cache_root=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu4-15897520/scalar-worker-cache
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+warning: optional GPU telemetry unavailable: nvidia-smi failed
+starting mode=pool utc=2026-10-16T04:40:47Z
+{"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 57680, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or effective parallelism"}
+{"schema": "global_cpu_child_prejax_v1", "status": "resource_admission_passed", "pid": 57680, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or effective parallelism", "selected_physical_cores": [0, 1, 2, 3], "allocation": {"SLURM_JOB_ID": "15897520", "SLURM_JOB_PARTITION": "cnall", "SLURM_CPUS_PER_TASK": "4", "SLURM_NTASKS": "1", "SLURM_JOB_NODELIST": "ibc11b09n32", "SLURM_MEM_PER_NODE": null, "SLURM_MEM_PER_CPU": null, "ORCHJAX_PARENT_CPU_COUNT": "4", "ORCHJAX_SLURM_ALLOC_TRES": "cpu=4,node=1,billing=4", "ORCHJAX_SLURM_ALLOC_TRES_SOURCE": "TRES"}, "allocation_admitted": true}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5716016609221697, "rss_bytes": 727998464, "assigned_point_indices": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.582369038835168, "rss_bytes": 728006656, "landpoint_id": "001.0-071.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5874618235975504, "rss_bytes": 728006656}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 59.26895207166672, "rss_bytes": 992059392}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 757.9024900924414, "rss_bytes": 4797468672}
+{"phase": "pool_worker_ready", "elapsed_seconds": 759.377275666222, "rss_bytes": 4801966080, "cpu": 0}
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 769.4375508613884, "rss_bytes": 815099904, "worker_indices": [0]}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5982353277504444, "rss_bytes": 719572992, "assigned_point_indices": [1, 5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49, 53, 57, 61], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.620193872600794, "rss_bytes": 719581184, "landpoint_id": "069.0-119.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.6255380772054195, "rss_bytes": 719581184}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.21890238299966, "rss_bytes": 991989760}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 721.4280005693436, "rss_bytes": 4781527040}
+{"phase": "pool_worker_ready", "elapsed_seconds": 722.9322426598519, "rss_bytes": 4785922048, "cpu": 1}
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 1494.6649248916656, "rss_bytes": 815235072, "worker_indices": [1]}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.587014028802514, "rss_bytes": 726077440, "assigned_point_indices": [2, 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54, 58, 62], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.6004834920167923, "rss_bytes": 726085632, "landpoint_id": "319.0-057.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.6058873124420643, "rss_bytes": 726085632}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.163502752780914, "rss_bytes": 991956992}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 714.8601563926786, "rss_bytes": 4780879872}
+{"phase": "pool_worker_ready", "elapsed_seconds": 716.423442274332, "rss_bytes": 4785373184, "cpu": 2}
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 2213.4401491060853, "rss_bytes": 815235072, "worker_indices": [2]}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5561046972870827, "rss_bytes": 724570112, "assigned_point_indices": [3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 55, 59, 63], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.56320090778172, "rss_bytes": 724578304, "landpoint_id": "331.0-057.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5677925124764442, "rss_bytes": 724578304}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 33.94531181268394, "rss_bytes": 991772672}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 702.5623154249042, "rss_bytes": 4781293568}
+{"phase": "pool_worker_ready", "elapsed_seconds": 704.0531543940306, "rss_bytes": 4785917952, "cpu": 3}
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 2919.7857083063573, "rss_bytes": 815341568, "worker_indices": [3]}
+{"phase": "persistent_pool_ready", "elapsed_seconds": 2919.8818548750132, "rss_bytes": 815341568, "worker_count": 4, "compile_count_per_worker": 1}
+{"phase": "B64_pool_raw_output_saved_before_parity", "elapsed_seconds": 2955.7328949198127, "rss_bytes": 873287680, "path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu4-15897520/pool4/raw_B64_pool_before_parity.pkl"}
+{"phase": "B64_pool_checkpoint_complete", "elapsed_seconds": 3318.485404709354, "rss_bytes": 945311744, "reused": false}
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3/scripts/dev/benchmark_global_server_cpu.py --mode pool --cpu-budget 4 --sizes 64 --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3/configs/orchidee_man_250919.yaml --warm-repeats 5 --validation-mode exploratory --cpu-reference-role cpu-internal --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu4-15897520/pool4 --memory-guard-gib 64 --pool-memory-limit-gib 64 --pool-workers 4 --pool-start-concurrency 1 --pool-start-timeout-seconds 1200 --pool-command-timeout-seconds 300 --cache-mode persistent --require-child-environment --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu4-15897520/scalar-worker-cache --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-scalar-pool-telemetry-fix-20261015/v3/scalar-admission.json --expected-cpu-reference-admission-sha256 259936bb09f5d0006895b1f5ae17fa298c0baada07edcb23b2355ed892ef796a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6"
+	User time (seconds): 4333.05
+	System time (seconds): 92.90
+	Percent of CPU this job got: 131%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 56:08.99
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20569016
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10459
+	Minor (reclaiming a frame) page faults: 34154200
+	Voluntary context switches: 826984
+	Involuntary context switches: 695539
+	Swaps: 0
+	File system inputs: 2748752
+	File system outputs: 516128
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

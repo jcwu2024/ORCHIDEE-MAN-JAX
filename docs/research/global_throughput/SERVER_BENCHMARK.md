@@ -1,8 +1,8 @@
 # 服务器吞吐合同：独立单点CPU worker与GPU B1024
 
-更新：2026-10-16。先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：2026-10-16新明确授权的唯一cnall无模型诊断已提交job15895364；截至2026-10-16T02:14:39Z仍PENDING/Resources，固定ibc11b02n24当前CPUAlloc53/56，仅余3个scheduler CPU，4CPU请求未获allocation。新attempt/独立registry先于唯一sbatch落盘，submission_count1/remaining0；不取消、改限制或重提。PrivateData=jobs使占用job ID/end不可见，不能给出释放ETA；scontrol的2027 StartTime不是实际启动。
+更新：2026-10-16。先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
 
-可独立审阅[历史成功节点4worker候选](CPU4_N32_PILOT_REVIEW.md)：只在原提交wrapper增加nodelist=ibc11b09n32，复用bae03d9e及原259936…参考准入，无生产代码diff/新pin；4CPU/4worker/90分钟，最坏6核时、未核实CNY0.30/0.42。历史单核实际准入+当前IDLE快照不是当前4物理核证明，未来pilot仍须原pre-JAX精确核门实证；不以跑完n24或解决所有集群节点为前置，尚未批准/提交模型pilot。
+最新[n32模型pilot终态](CPU4_N32_PILOT_REVIEW.md)：新独立授权的n32模型pilot15897520已COMPLETED/0:0，完整父3371秒、4allocated CPUs；真实pre-JAX exact4门PASS，4/4 worker ready。CPU内部strict：1/1 PASS，0 FAIL，leaves=[760]；reset：1/1 PASS，0 FAIL，leaves=[760]。5次warm core/wrapper中位35.202924/36.553777秒，wrapper 24.511831 point-days/s。GPU门和scientific false单列；不把stage strict聚合与CPU strict混同。submission1/remaining0、已关闭，不retry或扩48。
 
 CPU路线仍为成熟B1程序并发调度独立任务，48核是待验证目标，CPU48/B64 vmap路线关闭。[v3单次pilot终态](CPU_SCALAR_POOL_PILOT_V3_RESULT.md)：job15869035，pin`bae03d9ef78726f00987737cdc58eac705a922ae`，cnall/4CPU/ibc11b02n24、FAILED1:0/4秒；affinity`[24,25,79,80]`只3个(socket,core)，pre-JAX门阻断、0worker，额度关闭。[遥测修复与免费验证](CPU_SCALAR_POOL_TELEMETRY_FIX.md)、[首次pool4终态](CPU_SCALAR_POOL_PILOT_RESULT.md)、[原方案](CPU_SCALAR_POOL_PLAN.md)与[验证记录](CPU_SCALAR_POOL_VALIDATION.md)保留。
 
@@ -28,7 +28,9 @@ worker数显式受allocation预算和任务数约束；48核模式不会默认�
 
 旧scalar job15820467一次B1 lower55.8773秒、compile684.2656秒；64点串行first137.3622秒。postcompile RSS5,180,694,528B、warm5,565,206,528B、Linux HWM21,406,240,768B（19.94GiB）。这些包含进程编译残留、全组输入与输出，既不是单点状态大小，也不是48份实际并发测量。该节点当时OS56、CPU0 singleton SMT；v5另一节点48核准入也已通过，同样用cores。原失败节点OS112且CPU24/80同核；scheduler都报56/TPC1不足以辨别。hwloc PU排序只是假设，v1受限L#不证明映射，详见新诊断报告。
 
-每个spawn仍独立调用lower/compile；磁盘cache命中未经跨worker实测。持久worker可以摊薄启动但不会消除既有编译成本。48倍RSS/HWM仅能作风险算术。首次及v3 pilot均未启动物理worker，192GB支持48worker仍证据不足。物理门以package/core双key去重，未放宽。原job/step cpusets未保存，不能从task三核推断父allocation三核。新selector仅可在明确同job allocation及current step交集中证明恰好预算数物理核后，选择每核一个CPU；证据不足或只有三核须拒绝。该机制在free节点成立，生产采用须另有同目标节点证据。
+每个spawn仍独立调用lower/compile；本次磁盘cache真实事件见n32终态，不能因共用namespace宣称命中。持久worker可以摊薄启动但不会消除既有编译成本。48倍RSS/HWM仅能作风险算术。首次及v3 pilot均未启动物理worker，192GB支持48worker仍证据不足。物理门以package/core双key去重，未放宽。原job/step cpusets未保存，不能从task三核推断父allocation三核。新selector仅可在明确同job allocation及current step交集中证明恰好预算数物理核后，选择每核一个CPU；证据不足或只有三核须拒绝。该机制在free节点成立，生产采用须另有同目标节点证据。
+
+本次n32实际启动/cache、四worker内存、CPU strict/reset、GPU门及first/warm完整数据以[当前终态](CPU4_N32_PILOT_REVIEW.md)为准。历史前两次零worker不再代表本次运行；192GB支持48worker仍未经实测。
 
 ## 工作量与GPU比较
 
@@ -37,6 +39,7 @@ worker数显式受allocation预算和任务数约束；48核模式不会默认�
 | CPU1 FULL64 | job15820467，64真点×14天=896 point-days；core127.074984秒、wrapper121.382450秒；有原GPU有限差异和scientific false | 不是CPU4/48结果，不能乘48当实测 |
 | GPU B1024×2 | job15671732，64真点×32重复=2048任务，28672 lane-days；core81.772918770秒，wrapper95.848153921秒（299.139825 lane-days/s） | 是重复容量样本，不代表2048异质点/独立member；历史pin验收不能转授当前研究科学树 |
 | 旧GPU B64 | job15579869，64真点/896 point-days；wrapper6.222332641秒 | 可作同量小工作量背景，已被B1024实用选择取代为主问题；不重跑 |
+| 本次n32 CPU pool4 | job15897520，COMPLETED，已完成64真点/896 point-days每次；5次warm core/wrapper中位35.202924/36.553777秒，wrapper 24.511831 point-days/s | CPU strict/reset与GPU门分列见当前终态；无48worker或GPU B1024同总量结果 |
 | 首次CPU pool4 pilot | job15866488，计划64真点/896 point-days；launcher遥测失败，零物理worker | 无完成工作、数值门或性能数据，不构成B1024同总量比较或48核结果 |
 | v3 CPU pool4 pilot | job15869035，计划同为64真点/896 point-days；pre-JAX物理核准入失败，零worker | Slurm4CPU不等于本次4物理核；760 strict/reset、first/warm、cache/驻留全not reached |
 
@@ -48,11 +51,11 @@ worker数显式受allocation预算和任务数约束；48核模式不会默认�
 
 费用用完整父allocation的实际ElapsedRaw和allocated CPU/GPU计一次，含启动、编译、门、IO与失败；warm单位成本另算`allocated CPUs × warm wall/3600 × CPU rate / completed point-days`。GPU另加辅助CPU，资源请求量不等于实际busy-core数。记录CPU核时/GPU卡时及完成工作，费用情景CPU CNY0.05/0.07每allocated-core-hour、GPU CNY2.20/card-hour，账单均未核实。不得把编译当热速度、不同总量冷/热混比，或按worker数线性外推。
 
-最新v3完整父4CPU×4秒=0.004444444核时，未核实费用CNY0.000222222/0.000311111，只计一次。父TotalCPU0.812秒/wall4秒=0.203 busy-core equivalents、4CPU归一5.075%，仅为pre-JAX失败启动，不是pool利用率。无完成工作、warm单位成本或模型RSS。旧首次pool4父4CPU×1秒费用¥0.00005556/¥0.00007778保留单列；免费15866448/15866807与旧scalar均不重计。原始sacct全部行与唯一父行见各终态报告。
+历史v3完整父4CPU×4秒=0.004444444核时，未核实费用CNY0.000222222/0.000311111，只计一次。父TotalCPU0.812秒/wall4秒=0.203 busy-core equivalents、4CPU归一5.075%，仅为pre-JAX失败启动，不是pool利用率。无完成工作、warm单位成本或模型RSS。旧首次pool4父4CPU×1秒费用¥0.00005556/¥0.00007778保留单列；免费15866448/15866807与旧scalar均不重计。原始sacct全部行与唯一父行见各终态报告。
 
 ## 历史与来源
 
-[v5分析](CPU48_V5_SAVED_ANALYSIS.md)和[v5原终态](../../../outputs/research/global_throughput/cpu48-b64-execution-v5-20261014/CURRENT_RESULT.md)保留单进程vmap失败，所有旧授权均关闭。已有server-cost-results只包含GPU B16/B64 accepted和CPU1 B16 exploratory，不包含可直接用的pool4吞吐结论。
+[v5分析](CPU48_V5_SAVED_ANALYSIS.md)和[v5原终态](../../../outputs/research/global_throughput/cpu48-b64-execution-v5-20261014/CURRENT_RESULT.md)保留单进程vmap失败，所有旧授权均关闭。已有server-cost-results只包含GPU B16/B64 accepted和CPU1 B16 exploratory，未收录本次n32结果；本次pool4的达成边界、数值门和计时见独立终态报告。
 
 历史对照物理tree为`75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba`、science SHA`11b6db89c467c25bee347528838844c5ca7e1c36dd1adb5bbdc082b5513fc2f5`。研究分支另保留NPP/leaf-fraction两项碳修复；新CPU方案必须用精确对照物理pin加明确harness，不能隐式用HEAD科学树借旧参考通过。当前源码与执行pin分开见[方案](CPU_SCALAR_POOL_PLAN.md)。
 

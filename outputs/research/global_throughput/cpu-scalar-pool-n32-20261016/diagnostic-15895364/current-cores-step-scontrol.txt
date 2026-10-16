@@ -1,0 +1,8 @@
+StepId=15895364.0 UserId=10341 StartTime=2026-10-16T11:03:49 TimeLimit=UNLIMITED
+   State=RUNNING Partition=cnall NodeList=ibc11b02n24
+   Nodes=1 CPUs=4 Tasks=1 Name=bash Network=(null)
+   TRES=cpu=4,mem=0,node=1
+   ResvPorts=(null)
+   CPUFreqReq=Default Dist=Cyclic
+   SrunHost:Pid=ibc11b02n24:96718
+

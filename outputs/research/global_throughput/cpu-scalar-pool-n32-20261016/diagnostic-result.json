@@ -1,0 +1,261 @@
+{
+  "AllocTRES": "billing=4,cpu=4,node=1",
+  "JAX_imported": false,
+  "accounting": {
+    "CNY_at_0_05": 0.0003333333333333334,
+    "CNY_at_0_07": 0.0004666666666666667,
+    "allocated_core_hours": 0.006666666666666667,
+    "counted_parent_once": true,
+    "model_parent_cost_combined": false,
+    "rates_verified": false
+  },
+  "allocated_CPUs": 4,
+  "exit_code": "0:0",
+  "full_parent_elapsed_seconds": 6,
+  "job_id": "15895364",
+  "model_execution": false,
+  "node": "ibc11b02n24",
+  "schema": "cpu_binding_n24_terminal_result_v1",
+  "state": "COMPLETED",
+  "variants": [
+    {
+      "allocation_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "error": null,
+      "exit_code": 0,
+      "label": "batch",
+      "physical_model_admission": {
+        "reason": "allocation affinity must contain exactly the declared unique physical cores; require Slurm core binding, SMT is not another core",
+        "status": "failed"
+      },
+      "selected_task_affinity": null,
+      "selection": null,
+      "step_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "task_affinity": [
+        18,
+        64,
+        74,
+        81
+      ],
+      "task_unique_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ]
+    },
+    {
+      "allocation_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "error": null,
+      "exit_code": 0,
+      "label": "current-cores",
+      "physical_model_admission": {
+        "reason": "allocation affinity must contain exactly the declared unique physical cores; require Slurm core binding, SMT is not another core",
+        "status": "failed"
+      },
+      "selected_task_affinity": null,
+      "selection": null,
+      "step_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "task_affinity": [
+        18,
+        64,
+        74,
+        81
+      ],
+      "task_unique_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ]
+    },
+    {
+      "allocation_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "error": null,
+      "exit_code": 0,
+      "label": "unbound",
+      "physical_model_admission": {
+        "reason": "allocation affinity must contain exactly the declared unique physical cores; require Slurm core binding, SMT is not another core",
+        "status": "failed"
+      },
+      "selected_task_affinity": null,
+      "selection": null,
+      "step_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "task_affinity": [
+        18,
+        64,
+        74,
+        81
+      ],
+      "task_unique_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ]
+    },
+    {
+      "allocation_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "error": null,
+      "exit_code": 2,
+      "label": "unbound-selected",
+      "physical_model_admission": {
+        "reason": "allocation affinity must contain exactly the declared unique physical cores; require Slurm core binding, SMT is not another core",
+        "status": "failed"
+      },
+      "selected_task_affinity": null,
+      "selection": {
+        "reason": "allocation cpuset does not prove exactly the declared physical-core budget",
+        "status": "blocked"
+      },
+      "step_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ],
+      "task_affinity": [
+        18,
+        64,
+        74,
+        81
+      ],
+      "task_unique_physical_keys": [
+        [
+          0,
+          9
+        ],
+        [
+          0,
+          20
+        ],
+        [
+          0,
+          28
+        ]
+      ]
+    }
+  ]
+}

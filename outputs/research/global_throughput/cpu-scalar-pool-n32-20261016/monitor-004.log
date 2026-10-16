@@ -1,0 +1,119 @@
+2026-10-16T05:01:58Z
+JobId=15897520 JobName=orchjax-srv-cpu4
+   UserId=liwei(10341) GroupId=users(10000) MCS_label=N/A
+   Priority=1 Nice=0 Account=users QOS=defaultqos
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:21:12 TimeLimit=01:30:00 TimeMin=N/A
+   SubmitTime=2026-10-16T12:40:45 EligibleTime=2026-10-16T12:40:45
+   AccrueTime=2026-10-16T12:40:45
+   StartTime=2026-10-16T12:40:46 EndTime=2026-10-16T14:10:46 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-16T12:40:46 Scheduler=Main
+   Partition=cnall AllocNode:Sid=ibc12b01n05:36765
+   ReqNodeList=ibc11b09n32 ExcNodeList=(null)
+   NodeList=ibc11b09n32
+   BatchHost=ibc11b09n32
+   NumNodes=1 NumCPUs=4 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   TRES=cpu=4,node=1,billing=4
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=ibc11b09n32 CPU_IDs=0-3 Mem=0 GRES=
+   MinCPUsNode=4 MinMemoryNode=0 MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null)
+   Command=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3/scripts/hpc/slurm_global_server_cpu_4core.sh
+   WorkDir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3
+   StdErr=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_scalar_pool_15897520.txt
+   StdIn=/dev/null
+   StdOut=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_scalar_pool_15897520.txt
+   Power=
+   
+
+15897520|RUNNING|0:0|1272|4|billing=4,cpu=4,node=1|ibc11b09n32|00:00:00|5088
+15897520.batch|RUNNING|0:0|1272|4|cpu=4,mem=0,node=1|ibc11b09n32|00:00:00|5088
+15897520.extern|RUNNING|0:0|1272|4|billing=4,cpu=4,node=1|ibc11b09n32|00:00:00|5088
+15897520.0|RUNNING|0:0|1271|4|cpu=4,mem=0,node=1|ibc11b09n32|00:00:00|5084
+2   2    0      yes
+3   3    0      yes
+4   4    0      yes
+5   5    0      yes
+6   6    0      yes
+7   7    0      yes
+8   8    0      yes
+9   9    0      yes
+10  10   0      yes
+11  11   0      yes
+12  12   0      yes
+13  13   0      yes
+14  14   0      yes
+15  15   0      yes
+16  16   0      yes
+17  17   0      yes
+18  18   0      yes
+19  19   0      yes
+20  20   0      yes
+21  21   0      yes
+22  22   0      yes
+23  23   0      yes
+24  24   0      yes
+25  25   0      yes
+26  26   0      yes
+27  27   0      yes
+28  28   1      yes
+29  29   1      yes
+30  30   1      yes
+31  31   1      yes
+32  32   1      yes
+33  33   1      yes
+34  34   1      yes
+35  35   1      yes
+36  36   1      yes
+37  37   1      yes
+38  38   1      yes
+39  39   1      yes
+40  40   1      yes
+41  41   1      yes
+42  42   1      yes
+43  43   1      yes
+44  44   1      yes
+45  45   1      yes
+46  46   1      yes
+47  47   1      yes
+48  48   1      yes
+49  49   1      yes
+50  50   1      yes
+51  51   1      yes
+52  52   1      yes
+53  53   1      yes
+54  54   1      yes
+55  55   1      yes
+bae03d9ef78726f00987737cdc58eac705a922ae
+slurm_cpus_per_task=4 slurm_job_cpus_per_node=4
+slurm_alloc_tres=cpu=4,node=1,billing=4 slurm_alloc_tres_source=TRES
+validation_mode=exploratory cpu_reference_role=cpu-internal sizes=64 methods=pool memory_reservation=none pool_admission_guard_gib=64 pool_sampled_RSS_abort_gib=64 workers=4 startup_concurrency=1 cache_mode=persistent cache_root=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu4-15897520/scalar-worker-cache
+NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver. Make sure that the latest NVIDIA driver is installed and running.
+
+warning: optional GPU telemetry unavailable: nvidia-smi failed
+starting mode=pool utc=2026-10-16T04:40:47Z
+{"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 57680, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or effective parallelism"}
+{"schema": "global_cpu_child_prejax_v1", "status": "resource_admission_passed", "pid": 57680, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or effective parallelism", "selected_physical_cores": [0, 1, 2, 3], "allocation": {"SLURM_JOB_ID": "15897520", "SLURM_JOB_PARTITION": "cnall", "SLURM_CPUS_PER_TASK": "4", "SLURM_NTASKS": "1", "SLURM_JOB_NODELIST": "ibc11b09n32", "SLURM_MEM_PER_NODE": null, "SLURM_MEM_PER_CPU": null, "ORCHJAX_PARENT_CPU_COUNT": "4", "ORCHJAX_SLURM_ALLOC_TRES": "cpu=4,node=1,billing=4", "ORCHJAX_SLURM_ALLOC_TRES_SOURCE": "TRES"}, "allocation_admitted": true}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5716016609221697, "rss_bytes": 727998464, "assigned_point_indices": [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.582369038835168, "rss_bytes": 728006656, "landpoint_id": "001.0-071.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5874618235975504, "rss_bytes": 728006656}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 59.26895207166672, "rss_bytes": 992059392}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 757.9024900924414, "rss_bytes": 4797468672}
+{"phase": "pool_worker_ready", "elapsed_seconds": 759.377275666222, "rss_bytes": 4801966080, "cpu": 0}
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 769.4375508613884, "rss_bytes": 815099904, "worker_indices": [0]}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5982353277504444, "rss_bytes": 719572992, "assigned_point_indices": [1, 5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49, 53, 57, 61], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.620193872600794, "rss_bytes": 719581184, "landpoint_id": "069.0-119.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.6255380772054195, "rss_bytes": 719581184}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.21890238299966, "rss_bytes": 991989760}
+launch-context.txt 3577 bytes
+pool4/report.json 822752 bytes
+pool4/events.jsonl 121 bytes
+pool4/workers/cpu1/report.json 283832 bytes
+pool4/workers/cpu1/events.jsonl 626 bytes
+pool4/workers/cpu0/report.json 285958 bytes
+pool4/workers/cpu0/events.jsonl 831 bytes
+pool4/stage_manifest.json 12388 bytes

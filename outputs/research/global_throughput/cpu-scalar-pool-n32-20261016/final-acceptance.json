@@ -1,0 +1,21 @@
+{
+  "artifact_index_links_verified": [
+    "model-result.json",
+    "diagnostic-causal-analysis.json",
+    "model-source-manifest.json",
+    "diagnostic-source-manifest.json",
+    "model-receipts/model-terminal-sacct.psv",
+    "model-receipts/model-terminal-parent.psv",
+    "model-receipts/model-registry-terminal-receipt.json",
+    "delivery-verification.json"
+  ],
+  "new_jobs_submitted_after_15897520": 0,
+  "new_project_prompt_current_GPU_policy_corrected": true,
+  "normal_commit_or_push_performed": false,
+  "parent_requested_whole_allocation_CPU_utilization_written": true,
+  "remote_mirror_small_files_verified": 12,
+  "remote_mirror_verification": "mirror-verification.json",
+  "schema": "cpu_scalar_pool_n32_final_acceptance_v1",
+  "scientific_acceptance": false,
+  "source_metadata_verification": "delivery-verification.json"
+}

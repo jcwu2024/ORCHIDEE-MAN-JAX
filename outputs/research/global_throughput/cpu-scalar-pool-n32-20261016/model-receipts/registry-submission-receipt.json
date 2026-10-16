@@ -1,0 +1,11 @@
+{
+  "all_prior_records_unchanged": true,
+  "full_registry_copied": false,
+  "new_key": "global_cpu_scalar_pool_n32_single_20261016",
+  "paid_sbatch_invocations": 1,
+  "paid_submissions_remaining": 0,
+  "prior_record_count": 53,
+  "registry_after_sha256": "769ebbfe24653fc6d457dbf0ce100d04e77792e429740b6e95a9c738a4746bd4",
+  "registry_before_sha256": "c026c7ebd53e4b08308e665ee63e0175f6d35cad9f91e5c5104f12f17c27d562",
+  "schema": "cpu_scalar_pool_n32_registry_submission_v1"
+}

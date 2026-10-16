@@ -1,0 +1,61 @@
+{
+  "all_other_records_unchanged": true,
+  "full_registry_copied": false,
+  "new_key": "global_cpu_physical_binding_cnall_single_20261016",
+  "other_record_count": 53,
+  "record": {
+    "ElapsedRaw": 6,
+    "GPUs": 0,
+    "JAX_imported": false,
+    "accounting": {
+      "CNY_at_0_05": 0.0003333333333333334,
+      "CNY_at_0_07": 0.0004666666666666667,
+      "allocated_core_hours": 0.006666666666666667,
+      "counted_parent_once": true,
+      "model_parent_cost_combined": false,
+      "rates_verified": false
+    },
+    "actual_AllocTRES": "billing=4,cpu=4,node=1",
+    "actual_allocated_CPUs": 4,
+    "authorized": true,
+    "billable_CPUs": 4,
+    "command": [
+      "bash",
+      "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/PROPOSED_CNALL_DIAGNOSTIC.sh"
+    ],
+    "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2",
+    "exclusive": false,
+    "execution_commit": "e5d4d858a7fa760b2739da47489f01222bead021",
+    "final_snapshot_utc": "2026-10-16T02:14:39Z",
+    "job_id": "15895364",
+    "memory_reservation": null,
+    "model_execution": false,
+    "new_authorization_date": "2026-10-16",
+    "no_automatic_retry": true,
+    "no_requeue": true,
+    "nodelist": "ibc11b02n24",
+    "nodes": 1,
+    "paid_sbatch_invocations": 1,
+    "paid_submissions_remaining": 0,
+    "partition": "cnall",
+    "proposal_sha256": "886de67a8bdf92e73425a8e1a333b95fdf35902ca8de2ffa2817d48aff19545d",
+    "rates_verified": false,
+    "scheduler_state": "COMPLETED",
+    "schema": "cpu_binding_cnall_single_submission_v1",
+    "state": "closed_completed_diagnostic_with_variant_failure",
+    "tasks": 1,
+    "terminal": true,
+    "utc": "2026-10-16T01:56:13.572253+00:00",
+    "variant_exit_codes": {
+      "current-cores": "0",
+      "unbound": "0",
+      "unbound-selected": "2"
+    },
+    "wall_seconds": 300,
+    "worst_case_CNY_at_0_05": 0.016666666666666666,
+    "worst_case_CNY_at_0_07": 0.023333333333333334,
+    "worst_case_allocated_core_hours": 0.3333333333333333
+  },
+  "registry_after_sha256": "6308023da45e3c7b88cef665f85d4f4efa40aae970c25bc5ebd06e64f23514a1",
+  "schema": "cpu_binding_n24_terminal_registry_receipt_v1"
+}

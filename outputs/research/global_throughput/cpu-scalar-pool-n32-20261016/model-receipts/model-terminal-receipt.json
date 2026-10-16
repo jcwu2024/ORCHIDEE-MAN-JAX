@@ -1,0 +1,31 @@
+{
+  "AllocCPUS": 4,
+  "AllocTRES": "billing=4,cpu=4,node=1",
+  "ElapsedRaw": 3371,
+  "End": "2026-10-16T13:36:57",
+  "ExitCode": "0:0",
+  "Start": "2026-10-16T12:40:46",
+  "Submit": "2026-10-16T12:40:45",
+  "TotalCPU": "01:13:55",
+  "accounting": {
+    "CNY_at_0_05": 0.1872777777777778,
+    "CNY_at_0_07": 0.2621888888888889,
+    "allocated_core_hours": 3.7455555555555557,
+    "diagnostic_parent_combined": false,
+    "full_parent_counted_once": true,
+    "rates_verified": false
+  },
+  "all_required_stages_complete": true,
+  "execution_commit": "bae03d9ef78726f00987737cdc58eac705a922ae",
+  "execution_worktree_clean": true,
+  "job_id": "15897520",
+  "measurement_status": "complete",
+  "node": "ibc11b09n32",
+  "report_message": null,
+  "report_status": "completed_exploratory_server_CPU_bounded_forward",
+  "scheduler_state": "COMPLETED",
+  "schema": "cpu_scalar_pool_n32_terminal_receipt_v1",
+  "scientific_acceptance": false,
+  "scontrol_returncode": 0,
+  "utc": "2026-10-16T05:39:13.693761+00:00"
+}

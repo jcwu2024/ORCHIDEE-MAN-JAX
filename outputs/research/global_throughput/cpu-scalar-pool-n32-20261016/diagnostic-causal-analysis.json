@@ -1,0 +1,86 @@
+{
+  "abstract_CPU_IDs": "17,36-37,51",
+  "allocation_cpus": [
+    18,
+    64,
+    74,
+    81
+  ],
+  "allocation_cpuset_path": "/sys/fs/cgroup/cpuset/slurm_ibc11b02n24/uid_10341/job_15895364",
+  "captured_sysfs_records": [
+    {
+      "SMT_siblings": "18,74",
+      "logical_cpu": 18,
+      "package_id": 0,
+      "physical_core_id": 20
+    },
+    {
+      "SMT_siblings": "8,64",
+      "logical_cpu": 64,
+      "package_id": 0,
+      "physical_core_id": 9
+    },
+    {
+      "SMT_siblings": "18,74",
+      "logical_cpu": 74,
+      "package_id": 0,
+      "physical_core_id": 20
+    },
+    {
+      "SMT_siblings": "25,81",
+      "logical_cpu": 81,
+      "package_id": 0,
+      "physical_core_id": 28
+    }
+  ],
+  "job_id": "15895364",
+  "lscpu_label_note": "lscpu CORE and hwloc L# are normalized indices; sysfs core_id may be sparse. Compare membership/equality, do not substitute numeric labels across tables.",
+  "model_execution": false,
+  "new_jobs_submitted_by_analysis": 0,
+  "physical_keys": [
+    [
+      0,
+      9
+    ],
+    [
+      0,
+      20
+    ],
+    [
+      0,
+      28
+    ]
+  ],
+  "production_consequence": "do not adopt none or weaken admission; use independently reviewed historical-success node while retaining actual exact4 gate",
+  "proved": [
+    "same-job allocation cpuset itself has3 unique sysfs package/core keys under a4billableCPU request",
+    "all steps and cores/none task masks inherit the same4logical/3physical CPUs; task unbinding cannot recover a fourth core",
+    "selector blocked before affinity change because exact4 allocation proof fails",
+    "full hwloc view has112PUs; applying captured abstract CPU_IDs as its PU L# gives exactly the current allocation Linux CPUs"
+  ],
+  "schema": "cpu_binding_n24_causal_evidence_v1",
+  "scope": "this node/job; no universal cnall statement or mapping proof for original15869035",
+  "underlying_configuration_hypothesis": "Slurm CPU numbering interpreted as PU indices on an SMT-visible OS while scheduler advertises56/TPC1 is consistent with the exact mapping. Internal Slurm/plugin mechanism is not independently instrumented.",
+  "whole_system_hwloc_mapping": [
+    {
+      "abstract_Slurm_CPU_ID": 17,
+      "whole_system_hwloc_PU_L": 17,
+      "whole_system_hwloc_PU_P": 64
+    },
+    {
+      "abstract_Slurm_CPU_ID": 36,
+      "whole_system_hwloc_PU_L": 36,
+      "whole_system_hwloc_PU_P": 18
+    },
+    {
+      "abstract_Slurm_CPU_ID": 37,
+      "whole_system_hwloc_PU_L": 37,
+      "whole_system_hwloc_PU_P": 74
+    },
+    {
+      "abstract_Slurm_CPU_ID": 51,
+      "whole_system_hwloc_PU_L": 51,
+      "whole_system_hwloc_PU_P": 81
+    }
+  ]
+}

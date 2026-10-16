@@ -1,0 +1,25 @@
+{"JAX_imported": false, "bulk_reference_hashes_recomputed": false, "clean": true, "execution_commit": "bae03d9ef78726f00987737cdc58eac705a922ae", "model_execution": false, "new_registry_key": "global_cpu_scalar_pool_n32_single_20261016", "no_prior_local_attempt": true, "no_same_named_active_or_today_job": true, "physical_tree_oid": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba", "prior_registry_record_count": 53, "proposal_sha256": "3c638d1d37960c640494a43bab46296a007fe70601b10e56f8381def01c852cc", "registry_before_sha256": "c026c7ebd53e4b08308e665ee63e0175f6d35cad9f91e5c5104f12f17c27d562", "required_asset_paths_exist": true, "scalar_admission_sha256": "259936bb09f5d0006895b1f5ae17fa298c0baada07edcb23b2355ed892ef796a", "schema": "cpu_scalar_pool_n32_preflight_v1", "scientific_arrays_opened": false, "utc": "2026-10-16T04:39:48.706287+00:00"}
+NodeName=ibc11b09n32 Arch=x86_64 CoresPerSocket=28 
+   CPUAlloc=0 CPUEfctv=56 CPUTot=56 CPULoad=0.03
+   AvailableFeatures=(null)
+   ActiveFeatures=(null)
+   Gres=(null)
+   NodeAddr=ibc11b09n32 NodeHostName=ibc11b09n32 Version=22.05.7
+   OS=Linux 3.10.0-1160.el7.nosig.x86_64 #1 SMP Sun Apr 24 08:26:01 CST 2022 
+   RealMemory=1 AllocMem=0 FreeMem=145369 Sockets=2 Boards=1
+   State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A
+   Partitions=cnall 
+   BootTime=2026-06-03T21:00:10 SlurmdStartTime=2026-06-04T12:21:28
+   LastBusyTime=2026-10-16T06:09:12
+   CfgTRES=cpu=56,mem=1M,billing=56
+   AllocTRES=
+   CapWatts=n/a
+   CurrentWatts=0 AveWatts=0
+   ExtSensorsJoules=n/s ExtSensorsWatts=0 ExtSensorsTemp=n/s
+
+15895364|COMPLETED|0:0|6|4|billing=4,cpu=4,node=1|ibc11b02n24|2026-10-16T09:56:13|2026-10-16T11:03:44|2026-10-16T11:03:50
+15895364.batch|COMPLETED|0:0|6|4|cpu=4,mem=0,node=1|ibc11b02n24|2026-10-16T11:03:44|2026-10-16T11:03:44|2026-10-16T11:03:50
+15895364.extern|COMPLETED|0:0|6|4|billing=4,cpu=4,node=1|ibc11b02n24|2026-10-16T11:03:44|2026-10-16T11:03:44|2026-10-16T11:03:50
+15895364.0|COMPLETED|0:0|0|4|cpu=4,mem=0,node=1|ibc11b02n24|2026-10-16T11:03:49|2026-10-16T11:03:49|2026-10-16T11:03:49
+15895364.1|COMPLETED|0:0|0|4|cpu=4,mem=0,node=1|ibc11b02n24|2026-10-16T11:03:49|2026-10-16T11:03:49|2026-10-16T11:03:49
+15895364.2|FAILED|2:0|1|4|cpu=4,mem=0,node=1|ibc11b02n24|2026-10-16T11:03:49|2026-10-16T11:03:49|2026-10-16T11:03:50

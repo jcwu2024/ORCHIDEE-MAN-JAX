@@ -1,0 +1,507 @@
+{
+  "excluded_existing_files": [
+    "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-evidence.tar.gz",
+    "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-evidence.tar.gz",
+    "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-005.log"
+  ],
+  "exclusion_reason": "transport archives stay local/remote; oversized intermediate monitor005 duplicates final captured metadata",
+  "files": [
+    {
+      "bytes": 12595,
+      "path": ".gitattributes",
+      "sha256": "e35efeb0f86e70bf6bee9e6c193f0af26797236057c9ad852352e1acc8493816"
+    },
+    {
+      "bytes": 8008,
+      "path": "docs/research/global_throughput/CPU4_N32_PILOT_REVIEW.md",
+      "sha256": "dc371cfaa27ee126777c41964f4f74c4233e616cfccde8334e72e22a96efadce"
+    },
+    {
+      "bytes": 4605,
+      "path": "docs/research/global_throughput/CPU_PHYSICAL_BINDING_DIAGNOSTIC.md",
+      "sha256": "3417016abfda1901309a92b80c3334778dcb80e6129773c8d675ce756a073d68"
+    },
+    {
+      "bytes": 7632,
+      "path": "docs/research/global_throughput/NEW_PROJECT_PROMPT.md",
+      "sha256": "d341c306cdb417a01d780c4f2d18698db7d592f44112c6f37dcd94a11258fe47"
+    },
+    {
+      "bytes": 7497,
+      "path": "docs/research/global_throughput/README.md",
+      "sha256": "fa95a3fb99c92b159d952147f2916d94871319bb782d35c48f20b6bd39fd75a0"
+    },
+    {
+      "bytes": 9947,
+      "path": "docs/research/global_throughput/SERVER_BENCHMARK.md",
+      "sha256": "1a23aad7e0d9e8cdd9d6956afa22462ba62767e442ce03ce6752341cc2c8b678"
+    },
+    {
+      "bytes": 8093,
+      "path": "docs/research/global_throughput/SUPERVISOR_HANDOFF.md",
+      "sha256": "d18ee754f8294bc95bff17c8aa49b24610456542ae9d19063ac5282808b0be05"
+    },
+    {
+      "bytes": 3141,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/CURRENT_RESULT.md",
+      "sha256": "979c3216cc46b12062e4ef39bbd7a6b04fc63e10b7100a581359dcfda9a5e8ea"
+    },
+    {
+      "bytes": 2995,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/analyze-diagnostic.py",
+      "sha256": "fe6882badab52cc1772c0057c6ce69abe7eb8564846da75243ebd0b79a79cb61"
+    },
+    {
+      "bytes": 8232,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/analyze-model.py",
+      "sha256": "4bf62ecea57fa03ff920c7692134b8b3229b8e82c93943758eef0c19334f7599"
+    },
+    {
+      "bytes": 4362,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/collect-diagnostic.sh",
+      "sha256": "bb3512246926d88dbdc4210737d1ecaa2ca22031b55b96e0f796ac7c74a68448"
+    },
+    {
+      "bytes": 6308,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/collect-model.sh",
+      "sha256": "477720dd41fc7d57fe6847aeeab9ef61754883393ad3d777ed66debd02ea85a1"
+    },
+    {
+      "bytes": 9206,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/delivery-stage-files.txt",
+      "sha256": "1a83462938ddc4aa583753c8f48ed5532a5e7e450a2a177156972666ad557e5c"
+    },
+    {
+      "bytes": 1340,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/delivery-verification.json",
+      "sha256": "73846f9eb0eb822f137bd260b6a34f064ad50bfc24a8447a124e53a37b215f18"
+    },
+    {
+      "bytes": 24274,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/batch.json",
+      "sha256": "aa566eaac6ac5680b9ae1aeb2c590f899a126be781561be403ff5eae290134a3"
+    },
+    {
+      "bytes": 302,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/current-cores-step-scontrol.txt",
+      "sha256": "7442dda5b4aa17697901c74ebb7aecaab74d79b2d8fc2aa1118a92b391e48077"
+    },
+    {
+      "bytes": 24932,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/current-cores.json",
+      "sha256": "9c3ece4c3151948ed26613331482760e301921cb0d33fbb82577556aef3230a1"
+    },
+    {
+      "bytes": 21,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/end-utc.txt",
+      "sha256": "c5132228ab622b0c1482309ae1de6f4a6fafb8a1b9a767e2fd56a9d9a1f34caf"
+    },
+    {
+      "bytes": 0,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/hwloc-console.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 371,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/hwloc-console.txt",
+      "sha256": "806f2fb4b1e3ef6209c8b144f1da52b93a5fa0bf886d26b62cbe8c370d7d37e4"
+    },
+    {
+      "bytes": 2,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/hwloc-whole-system-console.status",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 0,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/hwloc-whole-system-console.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 6314,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/hwloc-whole-system-console.txt",
+      "sha256": "37d008ef2ab658194a0267e1e9e4fd2b3ca56f44dd113971eb92a145795b0877"
+    },
+    {
+      "bytes": 2318,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/job.log",
+      "sha256": "2d89cceb7dd9f06b2abe78b2a78e319882abade6951250a26ce37469acbdf660"
+    },
+    {
+      "bytes": 2263,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/lscpu.txt",
+      "sha256": "26c577bcb702f8b095bf25546a7d1993ec502f9dddfae8e87a9d6e84e91e83a7"
+    },
+    {
+      "bytes": 742,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/node-scontrol.txt",
+      "sha256": "b7f173df8cb3dcf4386a4142674a736eaa861de1c6eb024cc36dca01ca6ba2d5"
+    },
+    {
+      "bytes": 1684,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/parent-job-scontrol.txt",
+      "sha256": "b7baf9d98e3cc9dc782f8429ea111138fdcc6a7aafc7c2e26796f518aff4ed37"
+    },
+    {
+      "bytes": 21,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/start-utc.txt",
+      "sha256": "3cece07db70bd3b0f449163a2546cc48704d1cc60b704f5aa0000938c30b9d0c"
+    },
+    {
+      "bytes": 302,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/unbound-selected-step-scontrol.txt",
+      "sha256": "ad6c393743816d19269111a6786ad681905d9046caff123e1609d3884879702c"
+    },
+    {
+      "bytes": 25073,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/unbound-selected.json",
+      "sha256": "f252cc63b7e5f662cee568858ce6871b582f5dc963f6a73ab1e4c6af8e420c78"
+    },
+    {
+      "bytes": 302,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/unbound-step-scontrol.txt",
+      "sha256": "05ff1a43df724aa333ec4935fa0bf6a15ee40cc2bc14d5a4ff82bd3b911e714a"
+    },
+    {
+      "bytes": 24926,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/unbound.json",
+      "sha256": "d142158863e2391f0bb6f34091ebdcda86696a4ebead9066e63fa894e4ec47ba"
+    },
+    {
+      "bytes": 45,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-15895364/variant-exit-codes.tsv",
+      "sha256": "502abd0a630722b8dc550f1fd6ce4dbff2eaeef3f014a7d208766dd452dc343b"
+    },
+    {
+      "bytes": 2636,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-causal-analysis.json",
+      "sha256": "837f70000d4987b652c4aec42270e7b23c290bfc9b2caf26c238ffa567fded77"
+    },
+    {
+      "bytes": 2707,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-collection-transport.log",
+      "sha256": "4bcb5ca382da712354bba9337541f54d5e4952253c95b68fbd0fe9bdee8ae9df"
+    },
+    {
+      "bytes": 2238,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-registry-terminal-receipt.json",
+      "sha256": "5915d7ed92ce5f98abe3d9a5a82b7e38b537415a94b9b741792ecbde0dfe2712"
+    },
+    {
+      "bytes": 4698,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-result.json",
+      "sha256": "76d35b0491785a910619e552d0b69c044b3dbe3bdda484e6e85906e79f9beba2"
+    },
+    {
+      "bytes": 6621,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-source-manifest.json",
+      "sha256": "66c9266d28e2e03c525fa6685c4615a9b476d775ac749c0c6d89574e41d0ea6c"
+    },
+    {
+      "bytes": 807,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/diagnostic-terminal-sacct.psv",
+      "sha256": "41565f8f27afbc686f42856e46dd9cc40be0eeac76c56ada059572685cc605f0"
+    },
+    {
+      "bytes": 861,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/final-acceptance.json",
+      "sha256": "c8a5540e8bdf1700800050964c3b546e45545fb7841fbb8b5d5c200c450c6618"
+    },
+    {
+      "bytes": 2135,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/mirror-expected-manifest.json",
+      "sha256": "0c86da966eaa039d054db10c17e7a51c865406f11b8f8464e04156872c267560"
+    },
+    {
+      "bytes": 4247,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/mirror-verification-transport.log",
+      "sha256": "847e78f325301238b7bc4ae0e382d3d45989cddc43d99a9d7b74b58155e3928a"
+    },
+    {
+      "bytes": 4697,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/mirror-verification.json",
+      "sha256": "a4e59ccab2305758a197c14ec688b8e974dcdbdf3087e20e0bce8407ca69a857"
+    },
+    {
+      "bytes": 13252,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/job.log",
+      "sha256": "eae292c520479dfbea1816eaa2e23a786c2ad94602fa56373f505139b236805d"
+    },
+    {
+      "bytes": 3577,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/launch-context.txt",
+      "sha256": "96dfe6a3820f6bada61e8b06bfbe72ca58e3ab8e046e72ecce0bccaee1033317"
+    },
+    {
+      "bytes": 1033,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/events.jsonl",
+      "sha256": "14c77eb0344bb1cc7c765e4c51d693d28798067ccc1e3f7c83f25f84ead31818"
+    },
+    {
+      "bytes": 6086356,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/report.json",
+      "sha256": "72bfdf7f4365667c955a0f32c33a3efc639b72fc8ffb8855f8fc3d0980649785"
+    },
+    {
+      "bytes": 2565604,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/stage_manifest.json",
+      "sha256": "0f71652cd8b4c62d5061b19b7c6f9a0dfe35161947d61e4d7e82885e5a2c79db"
+    },
+    {
+      "bytes": 831,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/workers/cpu0/events.jsonl",
+      "sha256": "453846f90f3eb3e3bb4299f45a76a6270e28f1496f6df85c51df46ba87583308"
+    },
+    {
+      "bytes": 286679,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/workers/cpu0/report.json",
+      "sha256": "fb9889d41cd140181e2d08fe7644a37d020beb7f0a8daba842a62dc7e5934143"
+    },
+    {
+      "bytes": 832,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/workers/cpu1/events.jsonl",
+      "sha256": "4d32ba9461fc326f83df5b71221f7d1ac4067c0224c0dba64e624cae2077aa1d"
+    },
+    {
+      "bytes": 286680,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/workers/cpu1/report.json",
+      "sha256": "10f0cd510a80c56be038e7224a6cbccb57bf4d2e369b46d9ef23aa40fe5981c2"
+    },
+    {
+      "bytes": 833,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/workers/cpu2/events.jsonl",
+      "sha256": "029e9f1bbe762d72dbbab447a6ffa6d68fe6f7b548602e6ab3cc4060a06f363f"
+    },
+    {
+      "bytes": 286681,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/workers/cpu2/report.json",
+      "sha256": "5de0c1bebee8d1cc7d0ac9b3478f5eec0cb9a8212fe82bd0547d14d7e6c21935"
+    },
+    {
+      "bytes": 832,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/workers/cpu3/events.jsonl",
+      "sha256": "0725f33dbabb530903587a70aaf9d1f3f02898bcb50c77fdc1e9ce99ac2403b8"
+    },
+    {
+      "bytes": 286681,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-15897520/pool4/workers/cpu3/report.json",
+      "sha256": "ab4ff0412d3b9306a6d3977565ea34a250f814abe696640c51f435021b69aebd"
+    },
+    {
+      "bytes": 1038,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-collection-transport.log",
+      "sha256": "f759923effc27eac2daf6b1c6e1d11ef088e215a995b17b952a14a912cd847c7"
+    },
+    {
+      "bytes": 9,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/job-id.txt",
+      "sha256": "c69a40dee6173decfb92dea0f8f9dd81c33953abcd3aca7c8065286286cce9e0"
+    },
+    {
+      "bytes": 2551,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/model-registry-terminal-receipt.json",
+      "sha256": "c15d08f56e6a834c22efda9841ccc7db8981dfbd3b376370fafb42e42c9ae293"
+    },
+    {
+      "bytes": 142,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/model-terminal-parent.psv",
+      "sha256": "10a56c61fac09ff92e6b9b00663f83e4cb018a878b68ef51df163c09b2086b25"
+    },
+    {
+      "bytes": 1008,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/model-terminal-receipt.json",
+      "sha256": "cef0a2e71e063b2fd2f430a65d56b223a0bdde1bc2e5c904d2347eb0ca57400d"
+    },
+    {
+      "bytes": 607,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/model-terminal-sacct.psv",
+      "sha256": "712c3918bf4887204b266934741f3a8af31a1ab1222a7f6bad7b3de37cd246e3"
+    },
+    {
+      "bytes": 0,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/model-terminal-scontrol.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1583,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/model-terminal-scontrol.txt",
+      "sha256": "677eb2fa6ec695b9de43298374f0b5decf8e8370d91a195f22d60fb53103383c"
+    },
+    {
+      "bytes": 885,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/preflight.json",
+      "sha256": "c872d380358eff0f492b0fd4e13e34e0ecac1d31660045174aea135a7ab80927"
+    },
+    {
+      "bytes": 478,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/registry-submission-receipt.json",
+      "sha256": "973ace30bbd5eca9867455c0d7aaf58517e435a077d068c8465de45dda786fb1"
+    },
+    {
+      "bytes": 0,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/sbatch.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 9,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/sbatch.stdout",
+      "sha256": "c69a40dee6173decfb92dea0f8f9dd81c33953abcd3aca7c8065286286cce9e0"
+    },
+    {
+      "bytes": 1357,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/submission-attempt.json",
+      "sha256": "b732fcce5cd7eb6e17c2268669d2376f3aef1d56307f3a33b62c2afdfab906f1"
+    },
+    {
+      "bytes": 1423,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-receipts/submission-result.json",
+      "sha256": "826d196b602b12e9723a09200c1553a88d9d7e8bcbfcc83ef6fc3821aa6fdc50"
+    },
+    {
+      "bytes": 327,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-recovery-verification.json",
+      "sha256": "861cc29ef49261e7088e42fcd2ac2e1099469f079bc053591ec59c0cea6f81ee"
+    },
+    {
+      "bytes": 326321,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-result.json",
+      "sha256": "08bac7af54515f439e3829355c9cef456d212d43277f2ed852a93204bb60931c"
+    },
+    {
+      "bytes": 12272,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/model-source-manifest.json",
+      "sha256": "2b27577bfb851bab47c8f4cbb616e442b940d5651bec942e9e3548609d86f96c"
+    },
+    {
+      "bytes": 7170,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-001.log",
+      "sha256": "62654848826f18125b8299a445989df483045403bffb8e3a1c60bfa933e9f3a5"
+    },
+    {
+      "bytes": 7170,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-002.log",
+      "sha256": "5ae5184947618f85cab02893604b54e7ba38cc88855e1bc0d8f69f82bbaf6600"
+    },
+    {
+      "bytes": 8151,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-003.log",
+      "sha256": "fc686a9003d13acf42c42079e18da089022c17a0b8283db3c5068ddb816119a1"
+    },
+    {
+      "bytes": 8155,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-004.log",
+      "sha256": "b8d4eacaedf093f00875128c0fe8b0f9fe05849f1d06157ef86dfd72a60e8e20"
+    },
+    {
+      "bytes": 9272,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-006.log",
+      "sha256": "c4a9e4397635033d1fc9e9f7b1ae0268cd5ffff2bc5bfddc9698ead4932d5564"
+    },
+    {
+      "bytes": 9272,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-007.log",
+      "sha256": "5ebb66d91baf4e8847275d05171c1b0f3d10955fa0dc4cc8e5c7b23e633d84ea"
+    },
+    {
+      "bytes": 13180,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-008.log",
+      "sha256": "79f342cfb6fa1c80200c87284a6a71028d7bf1e970d42c8e742769f77b47dab2"
+    },
+    {
+      "bytes": 13180,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-009.log",
+      "sha256": "6911f6d468cb13b8fada093cba207c847d274c2820b7617e9ca1d4c64b143636"
+    },
+    {
+      "bytes": 13180,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-010.log",
+      "sha256": "2797c7f8e2ecf489fadde437364f48f814a6c319a3088b55525fa85adce698d0"
+    },
+    {
+      "bytes": 16179,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-011.log",
+      "sha256": "d2d43f6aa538251e1f2631d061c345ceb94f6a50de6747c8442d8ffef5e94465"
+    },
+    {
+      "bytes": 17206,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-012.log",
+      "sha256": "902cf1996383532496097ad0dc2987b9c97cdfe58054078cf34ab3ffb4cf0f7c"
+    },
+    {
+      "bytes": 55407,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-013.log",
+      "sha256": "41de85b696c5f470e0410d7e935f55e01851463924581d91724589b34133a088"
+    },
+    {
+      "bytes": 1889,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor-telemetry.sh",
+      "sha256": "78a38cdd71f43b6209e57f32fb361f5709ba9546da7150e593aba9ddb9ba1d14"
+    },
+    {
+      "bytes": 777,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/monitor.sh",
+      "sha256": "3d2497c0bd26f61e2b2b8a67631e81113602bfdc9e24bb518df37e81ff32a493"
+    },
+    {
+      "bytes": 2310,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/preflight-transport.log",
+      "sha256": "6ddb665ef3c619abf6ed3c4c40ad8d7fecfd737d7794ee53078c3caf02ea31d3"
+    },
+    {
+      "bytes": 3998,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/preflight.sh",
+      "sha256": "b09d5c2e3f6ff18057f1d54aa84b3474f50bc90bc9d3822098c806b3b130490a"
+    },
+    {
+      "bytes": 3757,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/prepare-delivery-manifest.py",
+      "sha256": "f4a18a9af96a2652bc136663c288eb1c9e39abf67613834463f2d14da8a1ed20"
+    },
+    {
+      "bytes": 999,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/recover-diagnostic.py",
+      "sha256": "85c13d2ed7ea43713d599624bc2d3a465b2de8271c8dfbdd69ab32d2778e0b27"
+    },
+    {
+      "bytes": 1294,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/recover-model.py",
+      "sha256": "056a0d528dae4e13adf14ffab8c12182cf098fdd88b9d849603aad638ff5f4e3"
+    },
+    {
+      "bytes": 2871,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/submission-transport.log",
+      "sha256": "3fd96b0ba1dbaee734b85ffb72849ada377bfd29861f4925e764491648ff51ac"
+    },
+    {
+      "bytes": 3994,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/submit-once.sh",
+      "sha256": "61d6987131cfa4c27bca311b21c6f65b4981e9700a28afa9224009142e2196ca"
+    },
+    {
+      "bytes": 18021,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/update-current-docs.py",
+      "sha256": "4f19d86d1ecd8471bdc523c8c5df00b72302471c41e14c442568eeb819351977"
+    },
+    {
+      "bytes": 4916,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/update-diagnostic-doc.py",
+      "sha256": "36092d61b25599e77f6096f056405577bd9192f254170d88555807250e8e8b21"
+    },
+    {
+      "bytes": 4723,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/verify-delivery.py",
+      "sha256": "70f657f036212191da4d30e5ba913d1b35dd356cbae854576f9065cb3db95026"
+    },
+    {
+      "bytes": 2339,
+      "path": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/verify-remote-mirror.sh",
+      "sha256": "fc8d523404900a73085c99ea5f9b63a8cfb0d60508c5eac84507a67c9506ab97"
+    }
+  ],
+  "no_scientific_binary_arrays_in_stage_list": true,
+  "normal_commit_or_push_performed": false,
+  "parent_owns_final_acceptance_staging_commit_and_bundle": true,
+  "schema": "cpu_scalar_pool_n32_explicit_stage_manifest_v1",
+  "self_hash_omitted_to_avoid_recursion": "outputs/research/global_throughput/cpu-scalar-pool-n32-20261016/delivery-stage-manifest.json",
+  "stage_file_count": 99,
+  "total_hashed_bytes": 10638791
+}

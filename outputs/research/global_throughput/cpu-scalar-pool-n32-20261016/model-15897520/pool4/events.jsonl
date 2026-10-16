@@ -1,0 +1,7 @@
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 769.4375508613884, "rss_bytes": 815099904, "worker_indices": [0]}
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 1494.6649248916656, "rss_bytes": 815235072, "worker_indices": [1]}
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 2213.4401491060853, "rss_bytes": 815235072, "worker_indices": [2]}
+{"phase": "pool_start_batch_ready", "elapsed_seconds": 2919.7857083063573, "rss_bytes": 815341568, "worker_indices": [3]}
+{"phase": "persistent_pool_ready", "elapsed_seconds": 2919.8818548750132, "rss_bytes": 815341568, "worker_count": 4, "compile_count_per_worker": 1}
+{"phase": "B64_pool_raw_output_saved_before_parity", "elapsed_seconds": 2955.7328949198127, "rss_bytes": 873287680, "path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu4-15897520/pool4/raw_B64_pool_before_parity.pkl"}
+{"phase": "B64_pool_checkpoint_complete", "elapsed_seconds": 3318.485404709354, "rss_bytes": 945311744, "reused": false}

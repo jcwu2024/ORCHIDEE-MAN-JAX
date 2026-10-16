@@ -1,0 +1,29 @@
+{
+  "CPU_strict_and_reset_760_pass_separately_verified": true,
+  "GPU_61_of_64_with_only_finite_tolerance_failures_verified": true,
+  "all_64_unique_assignments_and_each_sample_completions_verified": true,
+  "changed_tracked_paths": [
+    ".gitattributes",
+    "docs/research/global_throughput/CPU4_N32_PILOT_REVIEW.md",
+    "docs/research/global_throughput/CPU_PHYSICAL_BINDING_DIAGNOSTIC.md",
+    "docs/research/global_throughput/NEW_PROJECT_PROMPT.md",
+    "docs/research/global_throughput/README.md",
+    "docs/research/global_throughput/SERVER_BENCHMARK.md",
+    "docs/research/global_throughput/SUPERVISOR_HANDOFF.md"
+  ],
+  "current_document_links_verified": 64,
+  "first_wrapper_missing_preserved": true,
+  "five_complete_core_and_wrapper_samples_verified": true,
+  "full_parent_cost_once_diagnostic_separate": true,
+  "git_diff_check": "passed",
+  "model_arrays_downloaded": false,
+  "normal_commit_or_push_performed": false,
+  "production_code_changes": false,
+  "schema": "cpu_scalar_pool_n32_delivery_verification_v1",
+  "scientific_acceptance": false,
+  "source_metadata_files_verified": {
+    "diagnostic-source-manifest.json": 19,
+    "model-source-manifest.json": 26
+  },
+  "tests_rerun": "none: artifact/docs-only; reused completed14startup/18launcher/81interface and reference-load15866448"
+}
