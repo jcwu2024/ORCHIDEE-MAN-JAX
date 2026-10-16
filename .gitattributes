@@ -134,3 +134,6 @@ outputs/research/global_throughput/cpu-scalar-pool-pilot-v3-20261015/** -text wh
 
 # Preserve non-model CPU binding diagnostics and deployment identities byte-exact.
 outputs/research/global_throughput/cpu-physical-binding-20261015/** -text whitespace=-blank-at-eol,-blank-at-eof
+
+# Preserve the single cnall binding diagnostic and its next-pilot review object.
+outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/** -text whitespace=-blank-at-eol,-blank-at-eof

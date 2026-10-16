@@ -1,0 +1,4 @@
+PrivateData             = jobs
+SelectType              = select/cons_tres
+SelectTypeParameters    = CR_CORE
+TaskPlugin              = task/affinity,task/cgroup

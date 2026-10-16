@@ -1,82 +1,42 @@
-# CPU物理核绑定诊断：免费机制验证与待审同节点复现
+# CPU物理核绑定诊断：唯一cnall作业排队，因果证据尚缺
 
-更新：2026-10-15。**免费job15878262已验证同job allocation/step cpuset取证、受限四核选择和四个标准库子进程绑定；尚未复现或解决cnall/ibc11b02n24的OS112绑定失败。** 生产launcher、物理核准入、科学代码和数值门未改。下一对象仅是本文列明的待审无模型cnall诊断，未提交任何新paid作业，也未重提模型pilot。
+更新：2026-10-16。**job15895364已唯一提交，但截至2026-10-16T02:14:39Z仍PENDING/Resources；没有新的cnall allocation、cpuset或物理准入结果。** 原失败的allocation/step/task根因仍未建立。原科学、生产绑定和精确package/core硬门不改。
 
-## 已执行结果与证据范围
+## 本次授权与实际状态
 
-执行pin `766423b7762ee9ad42ea2bdc9cadb6d805c9ec47`，ref `codex/global-cpu-physical-binding-v1`；候选相对研究base `b35d55f2066520157c8133d28494dfb9df171683`只增加独立诊断模块、launcher和15项轻量测试。服务端不可变checkout：
+2026-10-16新明确授权的唯一cnall无模型诊断已提交job15895364；截至2026-10-16T02:14:39Z仍PENDING/Resources，固定ibc11b02n24当前CPUAlloc53/56，仅余3个scheduler CPU，4CPU请求未获allocation。新attempt/独立registry先于唯一sbatch落盘，submission_count1/remaining0；不取消、改限制或重提。PrivateData=jobs使占用job ID/end不可见，不能给出释放ETA；scontrol的2027 StartTime不是实际启动。
 
-```text
-/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v1
-```
-
-免费cntest/ibtest01、1node/1task/4allocated CPUs/0GPU，限时300秒，实际完整父作业**COMPLETED0:0/6秒**。同一allocation内依次运行三段短步骤：
-
-| 变体 | srun绑定 | 实际进程affinity | 不同(package,core)数 | 单独退出码 |
-| --- | --- | --- | --- | --- |
-| current-cores | `--cpu-bind=cores` | 0–3 | 4 | 0 |
-| unbound | `--cpu-bind=none` | 0–3 | 4 | 0 |
-| unbound-selected | none，再作受限选择 | 0–3 | 4 | 0 |
-
-batch和step_0/1/2的同job路径均为`/sys/fs/cgroup/cpuset/slurm_ibtest01/uid_10341/job_15878262`及其子目录，`cpuset.cpus`与`cpuset.effective_cpus`均0–3，四个物理key为(0,0)至(0,3)。selected变体的四个短命标准库子进程各自重新核实job/current cgroup归属，再分别绑定[0]、[1]、[2]、[3]。本节点OS公开28logical CPUs，不能代替目标OS112节点证据。没有JAX导入、模型、性能计时或驻留测量。
-
-**cntest的`physical_model_admission`明确为not attempted。** 三变体退出0只是诊断完成；未来cnall上的cores/none也是观测命令，CLI退出0或batch COMPLETED不代表`admit("pool",4)`通过。必须分别审查JSON中的`physical_model_admission.status`、实际物理keys和各变体退出码。
-
-## 原失败与历史对照
-
-原paid pilot15869035仍为cnall/ibc11b02n24/4allocated CPUs、FAILED1:0/4秒、pre-JAX失败及0worker，详见[v3终态](CPU_SCALAR_POOL_PILOT_V3_RESULT.md)。Slurm抽象CPU_IDs47–50不能直接当Linux CPU编号；其真实task affinity为[24,25,79,80]，同次lscpu映射依次为(socket0,core24)、(0,25)、(0,23)、(0,24)，只覆盖3核。原job/step cgroup masks未保存，不能从task mask断言父allocation只有3核。
-
-选定历史元数据的对照见[historical-comparison.json](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/historical-comparison.json)：
-
-- scalar15820467/ibc11b09n32当时OS公开56CPU，CPU0的SMT_siblings为单元素`0`；父48CPU mask为0–23、28–51，实际scalar步骤使用`--cpu-bind=cores`，没有hint/TPC flag。
-- v5 job15857765/ibc12b03n02当时确实通过48不同物理核准入，同样使用cores。该选定收据不建立其完整OS logical CPU数，其科学strict FAIL保持。
-- 失败节点当时OS为112logical CPUs、24/80同核；当前scheduler三个节点都宣称56CPU/TPC1，单看scheduler count不能辨别这一差异。
-
-双PU按core排序可在算术上解释抽象47–50对应Linux79/24/80/25，但没有原hwloc CPU映射与job/step masks支持，只是待验证假设，不能写成根因。免费v1的默认hwloc视图受job cpuset过滤，只见4个PU，其过滤后L#不能验证此假设。免费节点的成功不验证该假设，也不验证`none`为生产修复。
-
-## 可运行的安全取证与选择方案
-
-诊断默认只读，分别记录Slurm allocation抽象ID、同job allocation cpuset、current step及所有祖先约束、task affinity、`/proc/self/status`、sysfs package/core/SMT siblings、lscpu和可用hwloc表。待审v2在原受限视图之外增加`lstopo-no-graphics --whole-system --no-io --of console`全机只读视图及独立stderr/status，不改变affinity或分配其他CPU。若命令不存在或失败，仍须披露映射证据缺口，不能从受限L#推断。cgroup v1/v2、mount root偏移与转义路径均按实际membership解析。生产`(package_id,physical_core_id)`精确预算硬门保留。
-
-可选selector要求**明确属于当前job的allocation约束恰有预算数4个物理keys**，且allocation与当前cgroup交集中仍含这4核；每核选一个logical CPU。宽泛根mask、缺同job证明、拓扑不完整、只有3核或step缺第四核均拒绝。不扩大cgroup，不改父mask，不在allocation/current cgroup以外设置affinity；四个子进程再次独立验明同一边界。`none`只取消task绑定，绝不授权越过cgroup。
-
-后续若同节点证据证明父job/current step确实含4核、只有task cores绑定丢核，才可提出最小生产选项：取消该task绑定并在已证明的交集内每物理核选一个CPU，随后仍运行原准入。若allocation只有3核，软件不能创造第四核；若step丢核或billing映射未明，继续拒绝并审查Slurm映射/资源请求。本文未采用任何hint/TPC flag，未承诺4billable CPUs必为4physical cores。
-
-## 待审cnall诊断：尚未批准或执行
-
-为复现原OS112故障，提案明确固定`ibc11b02n24`；这是复现要求，可能延长排队。只运行与免费job相同的三段无模型诊断，不重试物理pilot。
-
-| 审批项 | 精确提案 |
+| 项目 | 精确对象 |
 | --- | --- |
-| 代码pin | v2 `e5d4d858a7fa760b2739da47489f01222bead021` |
-| cwd | `/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2` |
-| 资源 | cnall；nodelist ibc11b02n24；1node/1task/4billable CPUs/0GPU |
-| wall | 300秒；nonexclusive、no-requeue；不请求mem |
-| 最坏用量 | 4×300/3600 = 0.333333核时 |
-| 未核实费用情景 | CNY0.05/0.07每allocated-core-hour → CNY0.016667/0.023333 |
+| pin/ref | `e5d4d858a7fa760b2739da47489f01222bead021` / `codex/global-cpu-physical-binding-v2` |
+| cwd | `/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2`，只读核验clean、三源码与pin逐字节一致 |
+| 已执行提交入口 | `bash /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/PROPOSED_CNALL_DIAGNOSTIC.sh`；只调用一次sbatch，job15895364 |
 | 提案SHA256 | `886de67a8bdf92e73425a8e1a333b95fdf35902ca8de2ffa2817d48aff19545d` |
-| 状态 | 目标Bash语法与实际`--dry-run`参数展开已检查；paid submissions=0 |
+| 请求 | cnall，nodelist ibc11b02n24，1node/1task/4billable CPUs/0GPU/300秒，nonexclusive/no-requeue/no mem |
+| 最大用量/未核实情景 | 0.333333 allocated-core-hours；费率0.05/0.07 → CNY0.016667/0.023333 |
+| 实际执行 | Submit2026-10-16 09:56:13（集群UTC+8）；Start/End Unknown，未取得allocation，RUN_ROOT不存在 |
+| 三变体及admission | current-cores、unbound、unbound-selected均not reached；physical_model_admission全not reached，不能把PENDING的0:0当成功 |
 
-精确未来命令（**未获执行批准**）：
+这是2026-10-16新批单次授权；所有旧grant仍关闭。本次remaining=0表示提交次数已用完，不表示作业终态或已产生完整父费用。尚无实际完成allocation可算最终成本，也没有模型、JAX、参考数组加载、worker、编译、RSS/HWM或科学输出。固定节点是复现原OS112故障的明确要求，不能因排队自行改node或发第二job。
 
-```bash
-bash /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/PROPOSED_CNALL_DIAGNOSTIC.sh
-```
+## 排队阻断与可见性
 
-原文见[PROPOSED_CNALL_DIAGNOSTIC.sh](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/PROPOSED_CNALL_DIAGNOSTIC.sh)，实际展开见[cnall-target-proposal-dry-run.txt](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-target-proposal-dry-run.txt)。所有旧paid授权均关闭；本提案没有恢复余额，也不包含48worker/模型执行。
+同次`scontrol show node`为CPUAlloc53/CPUTot56，4CPU请求无法装入剩余3CPU；实际JobState=PENDING Reason=Resources。普通与`--all`的定向squeue均只见表头，配置明确`PrivateData=jobs`，故其他占用job ID/EndTime对当前账户不可见，不能追认具体任务释放时间。2027的scheduler StartTime只是pending估算字段，不作ETA。见[最终job](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/job-scontrol-final.txt)、[节点](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/target-node-final.txt)、[队列](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/target-queue-all-visible.txt)、[可见性配置](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/occupancy-visibility-config.txt)。保留唯一pending作业及原限制；未创建自动任务或唤醒机制。
 
-## 验证、身份与交付
+## 已证事实、假设与缺口
 
-本地15项标准库测试通过，覆盖v1/v2解析、mount路径、祖先交集、跨socket key、SMT重复、缺第四step核、宽mask/未证明job拒绝与不完整拓扑。新launcher Bash语法通过，免费目标实际执行三变体；未重复81/18项模型接口回归或科学预检。
+原paid pilot15869035仍为ibc11b02n24/4CPU、FAILED1:0/4秒、pre-JAX拒绝和0worker。真实task mask[24,25,79,80]映射为(0,24)、(0,25)、(0,23)、(0,24)，只有3物理keys；原job/step cgroup masks未保存，不能断言父allocation仅3核。Slurm抽象CPU_IDs47–50不等同Linux CPU编号。
 
-免费执行仍固定v1。之后封存的待审v2/ref `codex/global-cpu-physical-binding-v2`仅增加可选全机hwloc元数据，并修正测试fixture：原`0,1,4,5`实际含2个keys，改为`0,1,2,4`使其确含3keys；核心算法不变，15项通过。v2 module/launcher/test与当前源码逐字节一致，v2未在compute node执行。最终测试SHA为`321e8089c5e2f83eeb60dba0d1e04f811836ca008ea591ee83685ad71d0e83c3`，v1测试SHA仍为`bfbf777612943e9e904c54573a63c58ebd7534e4790dcb900006e0104ecca27f`；module两版一致，launcher差异仅为上述可选采集。旧pin/raw证据不改、不重跑免费job。v1旧付费提案另存`PROPOSED_CNALL_DIAGNOSTIC.v1.sh`，不再是当前待审对象。
+历史scalar15820467/ibc11b09n32当时OS56、CPU0 singleton SMT，scalar确过单核准入；父48CPU mask0–23/28–51不能升级为本次4worker通过。v5在ibc12b03n02确过48核准入，但科学strict FAIL不变。失败节点当时OS112/24与80同核；scheduler三个节点都报56/TPC1不足以区分当前OS拓扑。双PU排序虽算术拟合47–50到79/24/80/25，但没有原全机hwloc/job masks支持，仍是假设。历史选定收据见[historical-comparison.json](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/historical-comparison.json)。
 
-精简证据均在[本次目录](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/)：
+免费15878262/cntest/ibtest01/4CPU、COMPLETED0:0/6秒，v1 pin766423b7的job/step cpusets均0–3；cores/none/selector三变体exit0，四标准库子进程分别在已证明交集中单核绑定。OS28节点未复现OS112失败，cntest physical_model_admission明确not attempted。免费36raw保持；v1默认hwloc受cpuset过滤，其L#不能判原抽象ID。v2仅补`lstopo-no-graphics --whole-system --no-io --of console`及stderr/status、修正三核fixture；核心算法不变，15tests既有通过。v2的全机视图尚因pending未取得。
 
-- [result-summary.json](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/result-summary.json)：实际job/变体/四子进程/身份/限制和待审提案。
-- [free-sacct-all.psv](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/free-sacct-all.psv)、[唯一父行](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/free-sacct-parent.psv)、[free-monitor-001.log](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/free-monitor-001.log)：完整终态。最后补采scontrol时job已aged out，空文件/错误/非零状态保留，不伪造终态；inside-job与先前terminal monitor仍在。
-- [free-source-manifest.json](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/free-source-manifest.json)：36份原始文件SHA；[free-v1/batch.json](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/free-v1/batch.json)及三个变体JSON可直接核阅。
-- [免费v1 pin](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/execution-code-pin.json)、[v1部署](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/deployment-receipt.json)与[待审v2 pin](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/execution-code-pin-v2.json)、[v2部署](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/deployment-receipt-v2.json)：不可变checkout与前50/51项registry记录分别保持；没有复制整个registry。
-- [local-validation.json](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/local-validation.json)、[integrity-verification.json](../../../outputs/research/global_throughput/cpu-physical-binding-20261015/integrity-verification.json)：针对性检查、最终source/target字节与候选checkout校验。
+selector只在明确同job allocation恰含预算数物理keys、且current cgroup交集仍含全部核时，每核选一个logical CPU；宽mask、无job证明、缺第四核或不完整拓扑均拒绝，绝不扩大cgroup/越界绑定。未来若证明allocation/step4核但task cores丢核，才有依据提出安全重绑选项；父只有3核时软件不能创造第四核。本轮没有新证据支持none/hint/TPC生产修复，也未修改系统Slurm。
 
-本次免费机制结果不产生CPU4/48模型吞吐、RSS/HWM、cache、760 strict/reset或科学接受结论；192GB是否支持48worker仍未证明。原v3失败与历史费用各保留一次。
+## 下一可审对象与证据
+
+可独立审阅[历史成功节点4worker候选](CPU4_N32_PILOT_REVIEW.md)：只在原提交wrapper增加nodelist=ibc11b09n32，复用bae03d9e及原259936…参考准入，无生产代码diff/新pin；4CPU/4worker/90分钟，最坏6核时、未核实CNY0.30/0.42。历史单核实际准入+当前IDLE快照不是当前4物理核证明，未来pilot仍须原pre-JAX精确核门实证；不以跑完n24或解决所有集群节点为前置，尚未批准/提交模型pilot。
+
+本次紧凑证据在[目录](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/)：[result-summary.json](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/result-summary.json)、[唯一submission attempt](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/submission-attempt.json)、[结果](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/submission-result.json)、[原子registry提交收据](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/registry-submission-receipt.json)、[状态收据](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/registry-state-receipt.json)、[完整sacct](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/sacct-all.psv)、[唯一父行](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/sacct-parent.psv)、[raw-source-manifest.json](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/raw-source-manifest.json)。raw只含本次可取得的29份小收据；没有虚构run JSON或占用作业信息。旧52项registry记录原值保持，不复制整表。
+
+本次只有wrapper placement/dry-run及元数据检查，无生产代码修改，无需重跑15/14/81/18项既有回归或参考预检。最终小文件/原始收据与不可变checkout身份见[integrity-verification.json](../../../outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/integrity-verification.json)。v1/v2既有科学边界、CPU4/48吞吐和192GB驻留缺口均未改变。

@@ -1,0 +1,19 @@
+--- previous-v3-PROPOSED_SUBMISSION.sh
++++ PROPOSED_CPU4_N32_PILOT.sh
+@@ -1,5 +1,7 @@
+ #!/bin/bash
+-# Proposed one-off pilot submission. Not approved or executed by preparation.
++# REVIEW ONLY: placement-only candidate, not authorized or submitted.
++# ibc11b09n32 is selected for historical actual physical-core admission;
++# its current OS topology is unverified, and a pinned node may queue.
+ # Review the exact pin/resources/cost first. --dry-run only prints the command.
+ set -euo pipefail
+ PROJECT=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX
+@@ -23,6 +25,7 @@
+ while IFS= read -r option; do unset "$option"; done < <(compgen -A variable SBATCH_)
+ submission=(/rmprog/slurm/v22.05.7/bin/sbatch --parsable --partition=cnall
+   --nodes=1 --ntasks=1 --cpus-per-task=4 --time=01:30:00 --no-requeue
++  --nodelist=ibc11b09n32
+   --chdir="$CODE_DIR" --export=ALL
+   --output="$PROJECT/runtime/logs/global_scalar_pool_%j.txt"
+   --error="$PROJECT/runtime/logs/global_scalar_pool_%j.txt"

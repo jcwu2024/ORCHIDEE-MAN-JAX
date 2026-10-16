@@ -1,0 +1,183 @@
+{
+  "files": [
+    {
+      "bytes": 3113,
+      "name": "PROPOSED_CPU4_N32_PILOT.sh",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/PROPOSED_CPU4_N32_PILOT.sh",
+      "sha256": "3c638d1d37960c640494a43bab46296a007fe70601b10e56f8381def01c852cc"
+    },
+    {
+      "bytes": 691,
+      "name": "authorized-target-dry-run.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/authorized-target-dry-run.txt",
+      "sha256": "d5b58d6e894cada5ee5bf17727554fca7c9f145254d04fb85b2e9f4104c04bac"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-queue-before.psv",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/diagnostic-queue-before.psv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "name": "diagnostic-today-before.psv",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/diagnostic-today-before.psv",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 21,
+      "name": "final-snapshot-utc.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/final-snapshot-utc.txt",
+      "sha256": "1af16692db8de545889afabba56f7f0ffcb3b68a588b16b00fe185fb25ef0bd4"
+    },
+    {
+      "bytes": 1470,
+      "name": "historical-candidate-nodes-current.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/historical-candidate-nodes-current.txt",
+      "sha256": "93e0a71b717a92c3e894b230e540e626b04763278715423d26e551099dc54d2d"
+    },
+    {
+      "bytes": 102,
+      "name": "historical-candidate-queues-current.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/historical-candidate-queues-current.txt",
+      "sha256": "e19f657cbd0c68545d75029b18305157de086c5416dd3c9e5abc562d2f8820ca"
+    },
+    {
+      "bytes": 9,
+      "name": "job-id.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/job-id.txt",
+      "sha256": "5afe13cf74d322a2721730ed97b334a6c7af4207cc3c831122782cc0065042a7"
+    },
+    {
+      "bytes": 2,
+      "name": "job-scontrol-final.status",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/job-scontrol-final.status",
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "bytes": 0,
+      "name": "job-scontrol-final.stderr",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/job-scontrol-final.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1588,
+      "name": "job-scontrol-final.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/job-scontrol-final.txt",
+      "sha256": "06ff999e42d5a55b2565706fb84f407a7a04161c8352ed5b7b4485978c2f092b"
+    },
+    {
+      "bytes": 0,
+      "name": "occupying-job-ids.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/occupying-job-ids.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 0,
+      "name": "occupying-jobs-scontrol.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/occupying-jobs-scontrol.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 948,
+      "name": "partition-before.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/partition-before.txt",
+      "sha256": "13622a848266d26abb6651523ba5d9cd9ea996634692f98eb318148724706026"
+    },
+    {
+      "bytes": 2502,
+      "name": "pilot-asset-verification.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/pilot-asset-verification.json",
+      "sha256": "79cae266b4ff0caabc27032ef7f96a5c9f05e664f7a831b7ab401ce95e116692"
+    },
+    {
+      "bytes": 597,
+      "name": "pilot-target-dry-run.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/pilot-target-dry-run.txt",
+      "sha256": "026555a473374e1cda342a089d969a5c7360aca5dd51c18ab93da031a0874565"
+    },
+    {
+      "bytes": 1427,
+      "name": "preflight.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/preflight.json",
+      "sha256": "e040ee41ff765d1ff5cad72fdeff75ca30fb63959c05783c696cb9031a600483"
+    },
+    {
+      "bytes": 1817,
+      "name": "registry-state-receipt.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/registry-state-receipt.json",
+      "sha256": "6c766c659a17175b8fcbbca1d84e193859cc65d5ec6879a788ce271815f95e0e"
+    },
+    {
+      "bytes": 491,
+      "name": "registry-submission-receipt.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/registry-submission-receipt.json",
+      "sha256": "310bee56d034e058304d98d6678c33a3eeee28d191aeb051d85597aff2e169ea"
+    },
+    {
+      "bytes": 87,
+      "name": "sacct-all.psv",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/sacct-all.psv",
+      "sha256": "2a9718883e4d0e3907e2038d0f839f2ab3106172adc4cbc20af70a9a0e03ce70"
+    },
+    {
+      "bytes": 87,
+      "name": "sacct-parent.psv",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/sacct-parent.psv",
+      "sha256": "2a9718883e4d0e3907e2038d0f839f2ab3106172adc4cbc20af70a9a0e03ce70"
+    },
+    {
+      "bytes": 0,
+      "name": "sbatch.stderr",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/sbatch.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 9,
+      "name": "sbatch.stdout",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/sbatch.stdout",
+      "sha256": "5afe13cf74d322a2721730ed97b334a6c7af4207cc3c831122782cc0065042a7"
+    },
+    {
+      "bytes": 1199,
+      "name": "submission-attempt.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/submission-attempt.json",
+      "sha256": "5f0ad0d12891e394a9fc9fda4d7e55d3f9842cf50a67e7ca9763ee854af846eb"
+    },
+    {
+      "bytes": 1265,
+      "name": "submission-result.json",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/submission-result.json",
+      "sha256": "a0f42f9e7cd2938497288bfc08c72bb7d282d808e4543caa5d9e24dbf97f82c9"
+    },
+    {
+      "bytes": 738,
+      "name": "target-node-before.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/target-node-before.txt",
+      "sha256": "db425b1ff442bd1bffe5f9ce1356f2da4048d2acc9f1ccdcc212ab1642166916"
+    },
+    {
+      "bytes": 738,
+      "name": "target-node-final.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/target-node-final.txt",
+      "sha256": "8066b624bd76ada1ffb737c010a42809e583eb6e2d32f27bff73805557ccc03c"
+    },
+    {
+      "bytes": 102,
+      "name": "target-node-queue-before.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/target-node-queue-before.txt",
+      "sha256": "e19f657cbd0c68545d75029b18305157de086c5416dd3c9e5abc562d2f8820ca"
+    },
+    {
+      "bytes": 106,
+      "name": "target-queue-final.txt",
+      "remote_source": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/target-queue-final.txt",
+      "sha256": "cb0d0157b1a6481a111a96664e3389fcda904cf327b04c0d77bf50dbb4d5b066"
+    }
+  ],
+  "job_id": "15895364",
+  "schema": "cpu_binding_cnall_raw_manifest_v1",
+  "snapshot_utc": "2026-10-16T02:14:39Z",
+  "state": "PENDING",
+  "terminal": false
+}

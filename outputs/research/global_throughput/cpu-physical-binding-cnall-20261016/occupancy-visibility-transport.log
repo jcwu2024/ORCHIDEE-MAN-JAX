@@ -1,0 +1,5 @@
+             JOBID  PARTITION                     NAME     USER ST       TIME TIME_LIMIT NODELIST(REASON)
+PrivateData             = jobs
+SelectType              = select/cons_tres
+SelectTypeParameters    = CR_CORE
+TaskPlugin              = task/affinity,task/cgroup

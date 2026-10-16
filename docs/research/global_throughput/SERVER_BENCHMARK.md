@@ -1,6 +1,8 @@
 # 服务器吞吐合同：独立单点CPU worker与GPU B1024
 
-更新：2026-10-15。当前先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：免费15878262/ibtest01/4CPU/6秒已验证job/step cpuset、三变体和四标准库子进程；无JAX/模型，cntest物理模型准入未尝试，OS28不能证明目标OS112修复。待审v2 pin`e5d4d858a7fa760b2739da47489f01222bead021`增加全机hwloc只读视图；cnall/ibc11b02n24/4billable CPUs/300秒只dry-run，最坏0.333333核时、未核实CNY0.016667/0.023333，paid0。CLI退出0与物理准入status分别审查，不采用hint/TPC或生产绑定修改。
+更新：2026-10-16。先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：2026-10-16新明确授权的唯一cnall无模型诊断已提交job15895364；截至2026-10-16T02:14:39Z仍PENDING/Resources，固定ibc11b02n24当前CPUAlloc53/56，仅余3个scheduler CPU，4CPU请求未获allocation。新attempt/独立registry先于唯一sbatch落盘，submission_count1/remaining0；不取消、改限制或重提。PrivateData=jobs使占用job ID/end不可见，不能给出释放ETA；scontrol的2027 StartTime不是实际启动。
+
+可独立审阅[历史成功节点4worker候选](CPU4_N32_PILOT_REVIEW.md)：只在原提交wrapper增加nodelist=ibc11b09n32，复用bae03d9e及原259936…参考准入，无生产代码diff/新pin；4CPU/4worker/90分钟，最坏6核时、未核实CNY0.30/0.42。历史单核实际准入+当前IDLE快照不是当前4物理核证明，未来pilot仍须原pre-JAX精确核门实证；不以跑完n24或解决所有集群节点为前置，尚未批准/提交模型pilot。
 
 CPU路线仍为成熟B1程序并发调度独立任务，48核是待验证目标，CPU48/B64 vmap路线关闭。[v3单次pilot终态](CPU_SCALAR_POOL_PILOT_V3_RESULT.md)：job15869035，pin`bae03d9ef78726f00987737cdc58eac705a922ae`，cnall/4CPU/ibc11b02n24、FAILED1:0/4秒；affinity`[24,25,79,80]`只3个(socket,core)，pre-JAX门阻断、0worker，额度关闭。[遥测修复与免费验证](CPU_SCALAR_POOL_TELEMETRY_FIX.md)、[首次pool4终态](CPU_SCALAR_POOL_PILOT_RESULT.md)、[原方案](CPU_SCALAR_POOL_PLAN.md)与[验证记录](CPU_SCALAR_POOL_VALIDATION.md)保留。
 

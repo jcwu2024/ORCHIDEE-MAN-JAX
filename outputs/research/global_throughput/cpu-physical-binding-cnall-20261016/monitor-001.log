@@ -1,0 +1,32 @@
+2026-10-16T01:58:22Z
+JobId=15895364 JobName=orchjax-cpu-bind
+   UserId=liwei(10341) GroupId=users(10000) MCS_label=N/A
+   Priority=1 Nice=0 Account=users QOS=defaultqos
+   JobState=PENDING Reason=Resources Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:00 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-10-16T09:56:13 EligibleTime=2026-10-16T09:56:13
+   AccrueTime=2026-10-16T09:56:13
+   StartTime=2027-10-15T17:59:21 EndTime=2027-10-15T18:04:21 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-16T09:58:16 Scheduler=Main
+   Partition=cnall AllocNode:Sid=ibc12b01n05:113913
+   ReqNodeList=ibc11b02n24 ExcNodeList=(null)
+   NodeList=
+   NumNodes=1-1 NumCPUs=4 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   TRES=cpu=4,mem=1M,node=1,billing=4
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=0 MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null)
+   Command=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2/scripts/hpc/slurm_global_cpu_binding_diagnostic.sh
+   WorkDir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2
+   StdErr=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2-15895364.log
+   StdIn=/dev/null
+   StdOut=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2-15895364.log
+   Power=
+   
+
+             JOBID  PARTITION                     NAME ST       TIME TIME_LIMIT NODELIST(REASON)
+          15895364      cnall         orchjax-cpu-bind PD       0:00       5:00 (Resources)
+15895364|PENDING|0:0|0|4||None assigned|00:00:00|0

@@ -1,0 +1,11 @@
+{
+  "all_prior_records_unchanged": true,
+  "full_registry_copied": false,
+  "new_key": "global_cpu_physical_binding_cnall_single_20261016",
+  "paid_sbatch_invocations": 1,
+  "paid_submissions_remaining": 0,
+  "prior_record_count": 52,
+  "registry_after_sha256": "23b5fe6403cda9acc567f70bd25460b980b2d795c313d8bf72fcf310614a59f4",
+  "registry_before_sha256": "3bbbca89a518de294059facfd29c24cbe72a1892a4bb52077ecb2b859ab0bfe5",
+  "schema": "cpu_binding_cnall_registry_submission_receipt_v1"
+}

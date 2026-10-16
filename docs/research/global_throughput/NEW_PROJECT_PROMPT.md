@@ -3,7 +3,7 @@
 在现有`E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput`本地项目中使用；无需新clone或切换他人的工作树。
 
 ```text
-你接替全球物理模型吞吐主管。固定cwd/top-level E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput，branch research/global-throughput。先核对Git与ORCJAX实际jax_orchidee.__file__；不写main或daily树，不切他人分支。先读AGENTS.md及docs/research/global_throughput/{CPU_PHYSICAL_BINDING_DIAGNOSTIC,README,SERVER_BENCHMARK,SUPERVISOR_HANDOFF}.md；旧PILOT_V3_RESULT/TELEMETRY_FIX/PILOT_RESULT/PLAN/VALIDATION按需查证。
+你接替全球物理模型吞吐主管。固定cwd/top-level E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput，branch research/global-throughput。先核对Git与ORCJAX实际jax_orchidee.__file__；不写main或daily树，不切他人分支。先读AGENTS.md及docs/research/global_throughput/{CPU_PHYSICAL_BINDING_DIAGNOSTIC,CPU4_N32_PILOT_REVIEW,README,SERVER_BENCHMARK,SUPERVISOR_HANDOFF}.md；旧PILOT_V3_RESULT/TELEMETRY_FIX/PILOT_RESULT/PLAN/VALIDATION按需查证。
 
 主管主模型GPT-6 Astra，独立执行聊天GPT-6.1 Sol，各自effort沿用用户选择；不以子代理或替代聊天改变关系。主管01a128d2-3ec2-77a1-8d51-1665c220d2ca；独立执行01a128df-4038-72b0-83a7-144dd939cd76。执行交付后已停止；不擅自联系、轮询、唤醒或创建自动任务。
 
@@ -11,9 +11,9 @@
 
 已有SingleRunner/PoolRunner及本轮必要harness/轻量协议验证。每worker独立状态、原时间递推、单核线程变量1，任务唯一分配、完整输出汇总；启动编译有界并记录cache真实命中，controller也在预算内。没有48worker可驻留或有效48核吞吐的证据。旧scalar19.94GiB HWM包含编译/整组输出，不能线性承诺48进程。
 
-最新已完成免费无模型绑定诊断15878262/cntest/ibtest01/4CPU，COMPLETED0:0/6秒；pin766423b7762ee9ad42ea2bdc9cadb6d805c9ec47。job及step_batch/0/1/2 cpusets均0-3，cores/none/安全选择三变体exit0，四标准库子进程各自证明job/current cgroup后绑定单核；无JAX/模型，cntest physical_model_admission未尝试。OS28不等于目标OS112，不证明none为生产修复。36raw字节已核。默认hwloc受限L#不能判原抽象47-50映射；待审v2 e5d4d858a7fa760b2739da47489f01222bead021/ref codex/global-cpu-physical-binding-v2仅增加whole-system只读视图和三核test fixture修正，核心算法不变、15tests通过，v2未compute执行、不重复免费job。
+最新：2026-10-16新明确授权的唯一cnall无模型诊断已提交job15895364；截至2026-10-16T02:14:39Z仍PENDING/Resources，固定ibc11b02n24当前CPUAlloc53/56，仅余3个scheduler CPU，4CPU请求未获allocation。新attempt/独立registry先于唯一sbatch落盘，submission_count1/remaining0；不取消、改限制或重提。PrivateData=jobs使占用job ID/end不可见，不能给出释放ETA；scontrol的2027 StartTime不是实际启动。 既有免费15878262/v1只证OS28节点机制，不证明OS112修复；v2有whole-system只读采集但尚未获allocation，原15tests通过、生产核门/科学不改。
 
-当前待审对象为cnall/ibc11b02n24（复现故障节点，可能排队）、1node/1task/4billable CPUs/0GPU/300秒、nonexclusive/no-requeue/不设mem；cwd /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2。未来精确命令bash /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/PROPOSED_CNALL_DIAGNOSTIC.sh；SHA886de67a8bdf92e73425a8e1a333b95fdf35902ca8de2ffa2817d48aff19545d，目标dry-run通过。最坏0.333333核时、未核实CNY0.016667/0.023333；尚未批准/提交、paid0。CLI退出0不是physical_model_admission.status通过。仅在明确同job allocation/current step交集中证明恰好4核后可选每核一个CPU；若父只有3核须拒绝，不能创造第四核。无生产绑定/hint/TPC修改或模型retry。
+可独立审阅[历史成功节点4worker候选](CPU4_N32_PILOT_REVIEW.md)：只在原提交wrapper增加nodelist=ibc11b09n32，复用bae03d9e及原259936…参考准入，无生产代码diff/新pin；4CPU/4worker/90分钟，最坏6核时、未核实CNY0.30/0.42。历史单核实际准入+当前IDLE快照不是当前4物理核证明，未来pilot仍须原pre-JAX精确核门实证；不以跑完n24或解决所有集群节点为前置，尚未批准/提交模型pilot。 精确未来命令bash /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/PROPOSED_CPU4_N32_PILOT.sh；SHA3c638d1d37960c640494a43bab46296a007fe70601b10e56f8381def01c852cc。诊断与模型pilot授权分开，不重提已消费的诊断grant。
 
 最近paid pilot仍为job15869035，pin bae03d9ef78726f00987737cdc58eac705a922ae，ref codex/global-cpu-scalar-pool-v3，目录.../runtime/worktrees/global-throughput-cpu-scalar-pool-v3。实际cnall/ibc11b02n24/4allocated CPUs，FAILED1:0/4秒；remaining0/no retry。nvidia-smi失败warning后到srun/pre-JAX入口，affinity[24,25,79,80]被物理门拒绝，JAX_imported=false/model_execution=false，0worker。RUN_ROOT仅launch-context，所有lower/compile/cache/RSS/HWM、760 strict/reset、first/warm与pool利用率均not reached；无192GB支持/否定48worker的证据。
 
@@ -31,5 +31,5 @@ v5保存证据已短结论收尾于CPU48_V5_SAVED_ANALYSIS.md：760叶复核只�
 
 GPU B1024×2 job15671732为64真点×32重复=28672 lane-days，wrapper95.848153921s/299.139825 lane-days/s；是旧pin容量背景，不是2048异质点或独立member验收，CPU64点pilot尚非同量对比。B2048已OOM关闭；新碳核心生命周期job15769234数值失败也关闭，不重跑/追深层归因。历史对照tree75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba与研究分支两项碳修复分开保留，旧科学接受不转授新tree。
 
-全部旧及v3 paid额度关闭，不retry/延长/恢复余额，不重生成scalar、不跑GPU/B2048、不重建环境。本开场不授权后续诊断执行、额外部署或paid提交。服务端只写/WORK/liwei_work/jcwu/；登录节点不计算，复用项目canonical CPU/GPU环境。遵守docs/WORKSPACE_MANAGEMENT.md及main共享docs/deployment-explore1000.md。当前只接班和审查具体下一对象，任何后续执行按明确授权。
+全部旧及v3 paid额度关闭，不retry/延长/恢复余额，不重生成scalar、不跑GPU/B2048、不重建环境。本开场不授权后续诊断执行、额外部署或paid提交。服务端只写/WORK/liwei_work/jcwu/；登录节点不计算，复用项目canonical CPU/GPU环境。遵守docs/WORKSPACE_MANAGEMENT.md及main共享docs/deployment-explore1000.md。保留唯一pending15895364和原限制；n32 proposal可独立审阅。任何新提交或live限制变更均不由本开场授权，不建自动任务。
 ```

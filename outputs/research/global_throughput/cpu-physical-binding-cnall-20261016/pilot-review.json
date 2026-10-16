@@ -1,0 +1,76 @@
+{
+  "CPU_scalar_stage_sha256": "1cddeaf80c2fc36f173835a5ff1bd4d8d520b144d4c96289ef6fe86dde898dfa",
+  "JAX_imported": false,
+  "authorized": false,
+  "code_diff": "none; reuse existing immutable benchmark/launcher/admission; only submission wrapper comments and nodelist differ",
+  "command": "bash /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-cnall-20261016/PROPOSED_CPU4_N32_PILOT.sh",
+  "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3",
+  "diagnostic_dependency": "job15895364 is pending and gives no new n24 cause. This n32 placement-only proposal is independently reviewable from historical actual single-core admission plus current availability; future pilot must prove4 physical cores through the original pre-JAX gate. Completing n24 or every cluster node is not a prerequisite.",
+  "execution_commit": "bae03d9ef78726f00987737cdc58eac705a922ae",
+  "execution_ref": "codex/global-cpu-scalar-pool-v3",
+  "identity": {
+    "actual_science_source_sha256": "b33450cae9cd8c9b2d5f7c6075fe270f461887edc09c77417c5e820a5c18fab8",
+    "baseline_ref": "133e35aec7b83b9d79888c46092f64d518e97299",
+    "certified_science_sha256": "11b6db89c467c25bee347528838844c5ca7e1c36dd1adb5bbdc082b5513fc2f5",
+    "execution_code_dir": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu-scalar-pool-v3",
+    "execution_commit": "bae03d9ef78726f00987737cdc58eac705a922ae",
+    "gpu_reference_path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model/stage_B4_group_references.pkl",
+    "gpu_reference_sha256": "a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6",
+    "job_id": null,
+    "physical_science_tree_oid": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+    "prepared_input_path": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl",
+    "prepared_input_sha256": "be83763773c2e515bc15743befa3f26beee885ccbcb14f387e15b13c387a4dc7"
+  },
+  "new_model_or_free_jobs": 0,
+  "node_evidence": "historical job15820467 OS56/CPU0 singleton SMT and actual scalar admission; current scheduler IDLE0/load0.01 at2026-10-16T02:04:07Z is availability only, not current OS/4core proof",
+  "pre_JAX_gate": "existing package/core exact4 admit remains fatal before JAX or workers; new allocation must independently pass",
+  "proposal_sha256": "3c638d1d37960c640494a43bab46296a007fe70601b10e56f8381def01c852cc",
+  "reference_arrays_opened": false,
+  "resources": {
+    "GPUs": 0,
+    "billable_CPUs": 4,
+    "exclusive": false,
+    "memory_reservation": null,
+    "no_requeue": true,
+    "nodelist": "ibc11b09n32",
+    "nodes": 1,
+    "partition": "cnall",
+    "tasks": 1,
+    "wall_seconds": 5400,
+    "workers": 4
+  },
+  "runtime_limits": {
+    "RLIMIT_AS": null,
+    "host_MemAvailable_guard_GiB": 64,
+    "pool_command_timeout_seconds": 300,
+    "pool_memory_abort_GiB": 64,
+    "pool_start_concurrency": 1,
+    "pool_start_timeout_seconds": 1200
+  },
+  "scalar_admission_sha256": "259936bb09f5d0006895b1f5ae17fa298c0baada07edcb23b2355ed892ef796a",
+  "schema": "global_cpu4_historical_node_pilot_review_v1",
+  "scientific_contract": "unchanged native dtypes/760 masks, atol1e-8/rtol1e-10, discrete exact, original strict CPU/reset and existing GPU exploratory policy; no scientific acceptance transfer",
+  "submitted": false,
+  "workload": {
+    "blocks": [
+      [
+        2,
+        8
+      ],
+      [
+        9,
+        15
+      ]
+    ],
+    "half_hours_per_day": 48,
+    "output_leaves": 760,
+    "point_days": 896,
+    "unique_points": 64
+  },
+  "worst_case": {
+    "CNY_at_0_05": 0.3,
+    "CNY_at_0_07": 0.42,
+    "allocated_core_hours": 6,
+    "rates_verified": false
+  }
+}

@@ -1,0 +1,30 @@
+single attempt and independent registry record persisted; invoking approved command once
+{"GPUs": 0, "JAX_imported": false, "authorized": true, "billable_CPUs": 4, "command": ["bash", "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/PROPOSED_CNALL_DIAGNOSTIC.sh"], "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2", "exclusive": false, "execution_commit": "e5d4d858a7fa760b2739da47489f01222bead021", "job_id": "15895364", "memory_reservation": null, "model_execution": false, "new_authorization_date": "2026-10-16", "no_automatic_retry": true, "no_requeue": true, "nodelist": "ibc11b02n24", "nodes": 1, "paid_sbatch_invocations": 1, "paid_submissions_remaining": 0, "partition": "cnall", "proposal_sha256": "886de67a8bdf92e73425a8e1a333b95fdf35902ca8de2ffa2817d48aff19545d", "rates_verified": false, "returncode": 0, "schema": "cpu_binding_cnall_single_submission_v1", "state": "submitted_no_retry", "stderr": "", "stdout": "15895364\n", "tasks": 1, "utc": "2026-10-16T01:56:13.572253+00:00", "wall_seconds": 300, "worst_case_CNY_at_0_05": 0.016666666666666666, "worst_case_CNY_at_0_07": 0.023333333333333334, "worst_case_allocated_core_hours": 0.3333333333333333}
+JobId=15895364 JobName=orchjax-cpu-bind
+   UserId=liwei(10341) GroupId=users(10000) MCS_label=N/A
+   Priority=1 Nice=0 Account=users QOS=defaultqos
+   JobState=PENDING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:00 TimeLimit=00:05:00 TimeMin=N/A
+   SubmitTime=2026-10-16T09:56:13 EligibleTime=2026-10-16T09:56:13
+   AccrueTime=Unknown
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-16T09:56:13 Scheduler=Main
+   Partition=cnall AllocNode:Sid=ibc12b01n05:113913
+   ReqNodeList=ibc11b02n24 ExcNodeList=(null)
+   NodeList=
+   NumNodes=1-1 NumCPUs=4 NumTasks=1 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   TRES=cpu=4,mem=1M,node=1,billing=4
+   Socks/Node=* NtasksPerN:B:S:C=0:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=0 MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null)
+   Command=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2/scripts/hpc/slurm_global_cpu_binding_diagnostic.sh
+   WorkDir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2
+   StdErr=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2-15895364.log
+   StdIn=/dev/null
+   StdOut=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/cnall-v2-15895364.log
+   Power=
+   
+

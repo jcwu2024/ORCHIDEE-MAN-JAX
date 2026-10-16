@@ -1,0 +1,67 @@
+{
+  "JAX_imported": false,
+  "actual_completed_parent_charge": "not yet available; pending job has no allocation at snapshot; do not report requested CPU count as executed work",
+  "actual_parent_elapsed_seconds": null,
+  "allocation_received": false,
+  "allocation_step_task_cpuset_evidence": "not reached in this job",
+  "automations_created": false,
+  "causal_conclusion": "No new cnall allocation/topology experiment has executed. Original job15869035 task mask has3 physical keys, but allocation-vs-step-vs-task cause remains unresolved.",
+  "execution_commit": "e5d4d858a7fa760b2739da47489f01222bead021",
+  "job_id": "15895364",
+  "model_execution": false,
+  "next_pilot": {
+    "authorized": false,
+    "current_OS_topology_or_4physical_core_proof": false,
+    "execution_commit": "bae03d9ef78726f00987737cdc58eac705a922ae",
+    "gate": "original exact package/core4 pre-JAX admission remains fatal",
+    "nodelist": "ibc11b09n32",
+    "proposal_sha256": "3c638d1d37960c640494a43bab46296a007fe70601b10e56f8381def01c852cc",
+    "scope": "placement-only review candidate; production code unchanged",
+    "submitted": false
+  },
+  "no_cancellation_or_live_request_change": true,
+  "occupying_jobs_visibility": {
+    "IDs_and_end_times_visible": false,
+    "PrivateData": "jobs",
+    "all_visible_queue_empty": true,
+    "release_ETA_established": false
+  },
+  "paid_sbatch_invocations": 1,
+  "paid_submissions_remaining": 0,
+  "physical_model_admission": {
+    "batch": "not reached",
+    "current-cores": "not reached",
+    "unbound": "not reached",
+    "unbound-selected": "not reached"
+  },
+  "proposal_sha256": "886de67a8bdf92e73425a8e1a333b95fdf35902ca8de2ffa2817d48aff19545d",
+  "proved_blocker": "fixed target has only3 unallocated scheduler CPUs for a4CPU request; Resources pending; no authorization to change node or create another diagnostic job",
+  "raw_archive_sha256": "cb1633aab49c27b0f2a589e2bd2e5f484de2ff44b37e5f9e0fdeafe019260472",
+  "raw_files_verified": 29,
+  "reason": "Resources",
+  "reference_arrays_opened": false,
+  "request": {
+    "GPUs": 0,
+    "billable_CPUs": 4,
+    "exclusive": false,
+    "memory_reservation": null,
+    "no_requeue": true,
+    "nodelist": "ibc11b02n24",
+    "nodes": 1,
+    "partition": "cnall",
+    "tasks": 1,
+    "wall_seconds": 300
+  },
+  "run_root_created": false,
+  "scheduler_2027_StartTime": "pending scheduling estimate only; not an actual start or credible release ETA",
+  "schema": "cpu_binding_cnall_single_result_v1",
+  "second_scheduler_job_submitted": false,
+  "snapshot_utc": "2026-10-16T02:14:39Z",
+  "state": "PENDING",
+  "target_node_snapshot": {
+    "CPUAlloc": 53,
+    "CPUTot": 56,
+    "scheduler_CPUs_remaining": 3
+  },
+  "terminal": false
+}

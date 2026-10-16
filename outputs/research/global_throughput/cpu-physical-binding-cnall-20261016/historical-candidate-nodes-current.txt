@@ -1,0 +1,36 @@
+NodeName=ibc11b09n32 Arch=x86_64 CoresPerSocket=28 
+   CPUAlloc=0 CPUEfctv=56 CPUTot=56 CPULoad=0.01
+   AvailableFeatures=(null)
+   ActiveFeatures=(null)
+   Gres=(null)
+   NodeAddr=ibc11b09n32 NodeHostName=ibc11b09n32 Version=22.05.7
+   OS=Linux 3.10.0-1160.el7.nosig.x86_64 #1 SMP Sun Apr 24 08:26:01 CST 2022 
+   RealMemory=1 AllocMem=0 FreeMem=145369 Sockets=2 Boards=1
+   State=IDLE ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A
+   Partitions=cnall 
+   BootTime=2026-06-03T21:00:10 SlurmdStartTime=2026-06-04T12:21:28
+   LastBusyTime=2026-10-16T06:09:12
+   CfgTRES=cpu=56,mem=1M,billing=56
+   AllocTRES=
+   CapWatts=n/a
+   CurrentWatts=0 AveWatts=0
+   ExtSensorsJoules=n/s ExtSensorsWatts=0 ExtSensorsTemp=n/s
+
+NodeName=ibc12b03n02 Arch=x86_64 CoresPerSocket=28 
+   CPUAlloc=56 CPUEfctv=56 CPUTot=56 CPULoad=8.24
+   AvailableFeatures=(null)
+   ActiveFeatures=(null)
+   Gres=(null)
+   NodeAddr=ibc12b03n02 NodeHostName=ibc12b03n02 Version=22.05.7
+   OS=Linux 3.10.0-1160.el7.nosig.x86_64 #1 SMP Sun Apr 24 08:26:01 CST 2022 
+   RealMemory=1 AllocMem=0 FreeMem=114220 Sockets=2 Boards=1
+   State=ALLOCATED ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A
+   Partitions=cnall 
+   BootTime=2026-06-15T11:31:30 SlurmdStartTime=2026-06-15T14:38:24
+   LastBusyTime=2026-10-15T05:27:05
+   CfgTRES=cpu=56,mem=1M,billing=56
+   AllocTRES=cpu=56
+   CapWatts=n/a
+   CurrentWatts=0 AveWatts=0
+   ExtSensorsJoules=n/s ExtSensorsWatts=0 ExtSensorsTemp=n/s
+

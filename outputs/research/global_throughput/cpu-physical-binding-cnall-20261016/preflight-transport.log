@@ -1,0 +1,19 @@
+{"JAX_imported": false, "clean": true, "execution_commit": "e5d4d858a7fa760b2739da47489f01222bead021", "model_execution": false, "new_registry_key": "global_cpu_physical_binding_cnall_single_20261016", "new_registry_key_absent": true, "no_prior_attempt": true, "no_prior_run_root": true, "no_same_named_active_or_today_job": true, "prior_registry_record_count": 52, "proposal_sha256": "886de67a8bdf92e73425a8e1a333b95fdf35902ca8de2ffa2817d48aff19545d", "registry_before_sha256": "3bbbca89a518de294059facfd29c24cbe72a1892a4bb52077ecb2b859ab0bfe5", "schema": "cpu_binding_cnall_preflight_v1", "source_files": [{"LF_only": true, "git_blob": "8dd83130f89eb399889dedb61c661d89796a70ff", "path": "scripts/dev/global_cpu_binding_diagnostic.py", "sha256": "4b5cdf940acb89dc0f2e8c502b042630214f0c68f5b8b5c29c4caa70dc97ff06"}, {"LF_only": true, "git_blob": "182c0d497decfb7236ec9f27c66bd472c3ae4db7", "path": "scripts/hpc/slurm_global_cpu_binding_diagnostic.sh", "sha256": "4beba814a69dd507530516dc1b69fa060e3143c0f6b2293f9cc2ad56891444ad"}, {"LF_only": true, "git_blob": "687cb2c0acf291dcb62a566d79a6245eca086969", "path": "tests/unit/test_global_cpu_binding_diagnostic.py", "sha256": "321e8089c5e2f83eeb60dba0d1e04f811836ca008ea591ee83685ad71d0e83c3"}], "utc": "2026-10-16T01:54:23.481320+00:00"}
+NodeName=ibc11b02n24 Arch=x86_64 CoresPerSocket=28 
+   CPUAlloc=53 CPUEfctv=56 CPUTot=56 CPULoad=53.01
+   AvailableFeatures=(null)
+   ActiveFeatures=(null)
+   Gres=(null)
+   NodeAddr=ibc11b02n24 NodeHostName=ibc11b02n24 Version=22.05.7
+   OS=Linux 3.10.0-1160.el7.nosig.x86_64 #1 SMP Sun Apr 24 08:26:01 CST 2022 
+   RealMemory=1 AllocMem=0 FreeMem=127613 Sockets=2 Boards=1
+   State=MIXED ThreadsPerCore=1 TmpDisk=0 Weight=1 Owner=N/A MCS_label=N/A
+   Partitions=cnall 
+   BootTime=2026-06-03T09:49:29 SlurmdStartTime=2026-06-03T09:54:12
+   LastBusyTime=2026-08-31T23:00:57
+   CfgTRES=cpu=56,mem=1M,billing=56
+   AllocTRES=cpu=53
+   CapWatts=n/a
+   CurrentWatts=0 AveWatts=0
+   ExtSensorsJoules=n/s ExtSensorsWatts=0 ExtSensorsTemp=n/s
+

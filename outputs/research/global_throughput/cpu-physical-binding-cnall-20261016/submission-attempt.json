@@ -1,0 +1,33 @@
+{
+  "GPUs": 0,
+  "JAX_imported": false,
+  "authorized": true,
+  "billable_CPUs": 4,
+  "command": [
+    "bash",
+    "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu-physical-binding-20261015/PROPOSED_CNALL_DIAGNOSTIC.sh"
+  ],
+  "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-cpu-physical-binding-v2",
+  "exclusive": false,
+  "execution_commit": "e5d4d858a7fa760b2739da47489f01222bead021",
+  "memory_reservation": null,
+  "model_execution": false,
+  "new_authorization_date": "2026-10-16",
+  "no_automatic_retry": true,
+  "no_requeue": true,
+  "nodelist": "ibc11b02n24",
+  "nodes": 1,
+  "paid_sbatch_invocations": 1,
+  "paid_submissions_remaining": 0,
+  "partition": "cnall",
+  "proposal_sha256": "886de67a8bdf92e73425a8e1a333b95fdf35902ca8de2ffa2817d48aff19545d",
+  "rates_verified": false,
+  "schema": "cpu_binding_cnall_single_submission_v1",
+  "state": "single_attempt_consumed_before_sbatch",
+  "tasks": 1,
+  "utc": "2026-10-16T01:56:13.572253+00:00",
+  "wall_seconds": 300,
+  "worst_case_CNY_at_0_05": 0.016666666666666666,
+  "worst_case_CNY_at_0_07": 0.023333333333333334,
+  "worst_case_allocated_core_hours": 0.3333333333333333
+}

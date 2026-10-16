@@ -1,0 +1,19 @@
+{
+  "JAX_imported": false,
+  "document_links_checked_before_generated_integrity": 67,
+  "git_diff_check_passed": true,
+  "meaningful_new_checks": [
+    "targetBash syntax and actual argument expansion of placement-only wrapper; no sbatch/model",
+    "source/pin/clean and original admission checksum",
+    "read-only node/queue/partition and privacy configuration",
+    "git diff --check and document local links"
+  ],
+  "model_pilot_submitted": false,
+  "new_test_suite_run": false,
+  "pilot_wrapper_diff": "comments and --nodelist only; code/admission/science unchanged",
+  "production_code_changed": false,
+  "reference_arrays_opened": false,
+  "reused_evidence": "v2 diagnostic15tests; unchanged model14startup/18launcher/81interfaces; free reference load15866448",
+  "schema": "cpu_binding_cnall_local_validation_v1",
+  "utc": "2026-10-16T02:36:32.376812+00:00"
+}
