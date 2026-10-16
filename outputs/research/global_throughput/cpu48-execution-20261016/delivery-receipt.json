@@ -1,0 +1,237 @@
+{
+  "files": {
+    ".gitattributes": {
+      "bytes": 12977,
+      "sha256": "92b49f27087bd401c6a9da9c0c72ec658bd03cd0e41d9291c68146bfc02d0a4b"
+    },
+    "docs/research/global_throughput/CPU48_EXECUTION_RESULT.md": {
+      "bytes": 7228,
+      "sha256": "db3758f3cdeda099c4d37b0740874fcf8a63926687f8d174072c844549fa4fbc"
+    },
+    "docs/research/global_throughput/CPU48_PREPARATION.md": {
+      "bytes": 11311,
+      "sha256": "cf4c5aae35d9946616febbd29bd50447318a9fb1d9718a52d3d62c9090bf4665"
+    },
+    "docs/research/global_throughput/NEW_PROJECT_PROMPT.md": {
+      "bytes": 8340,
+      "sha256": "bc104494383cba7cc93c7bc861f8b5eceaf3f92bd590b7cb471408b211756716"
+    },
+    "docs/research/global_throughput/README.md": {
+      "bytes": 8213,
+      "sha256": "9fde80f639d7e81fd349f3207362b2ed6e26018b095c4fa20155e7cd6ca8081a"
+    },
+    "docs/research/global_throughput/SERVER_BENCHMARK.md": {
+      "bytes": 10691,
+      "sha256": "60d881c435941e2639caa595313f2ef0e59c4f72468addab6f1832cfcf7e7abf"
+    },
+    "docs/research/global_throughput/SUPERVISOR_HANDOFF.md": {
+      "bytes": 8783,
+      "sha256": "972734731390e95b77ffd19ae9a7559d8c628c595d18b72f0126a549239f3538"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/analyze-terminal.py": {
+      "bytes": 5231,
+      "sha256": "9251c1405c36f56b7ceebec2ede8f7a48edfebb22ed7d9336c80a01121b0b55c"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/authorization-ledger.json": {
+      "bytes": 2022,
+      "sha256": "13a6caee2f79f46546344064ba27de0c51174f5e8f79e5a143c26e0982903679"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/collect-terminal.py": {
+      "bytes": 1420,
+      "sha256": "2fe2eb4d8b43620709727f9831c6f2c8125f6e0e32e2abb3e5f5c99a5d178a74"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/collect-terminal.sh": {
+      "bytes": 2573,
+      "sha256": "df57dc952baff400b0d141a7e6d2e947f3fe5cbdcb7e2d046183fd7ab348fb96"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/deploy.py": {
+      "bytes": 4666,
+      "sha256": "96054a73cd0bf3cba488354515372e725135fb57ccf13ae1f52c4c30825b93fd"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/deployment-and-target-shell-verification-result.json": {
+      "bytes": 232,
+      "sha256": "d37f907579e8cdc5057416293a74dc3c5bd3d2f0796ac8ba80bf54ee7e53ef94"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/deployment-and-target-shell-verification.txt": {
+      "bytes": 5872,
+      "sha256": "7f092a64d12f3d1601235966061c4c7fd171212432c5ee00801654eabfd2228f"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/deployment-path-claim-result.json": {
+      "bytes": 213,
+      "sha256": "cd5ba9da9d9a7e66fba9d18aeaf2e84507cbc460a08bae139fd1197b7fc7ba57"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/deployment-path-claim.txt": {
+      "bytes": 11,
+      "sha256": "536250a09a5fe5f5faf325ee309c2f9200017a2f382d5ebb4f655b2f7e55c253"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/deployment-receipt.json": {
+      "bytes": 1118,
+      "sha256": "fe05714e803f18c49e653b8354f7f11b2e3795785719d9203de38026ed30127e"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/git-compat": {
+      "bytes": 397,
+      "sha256": "f08921665d1feae0800c58c785dee68edfa697a29df759fe6810976cb02bc4f7"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/monitor-initial-result.json": {
+      "bytes": 207,
+      "sha256": "545d0b87ef88e850c7cfbab06094425b27a408f155f4a9b277594f25d3a4740d"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/monitor-initial.txt": {
+      "bytes": 2097,
+      "sha256": "336c467f1f9464ced453e1a5a4d33ed564ac62f7bb0449c0f1500b8f3e39a308"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/monitor.py": {
+      "bytes": 1408,
+      "sha256": "49ea20e29daa8bd73120821fe772030903e3725179fb30e75bcace03fcabd534"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/readonly-compatibility-cln01-transport-error.txt": {
+      "bytes": 1106,
+      "sha256": "1fbaeec42cd32ea09e2b84b9e3ec52f9594ea20723cee06507d190e14bdbcc31"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/readonly-compatibility-cln01.txt": {
+      "bytes": 2212,
+      "sha256": "ced6dad675825107f98fdf7650c3b14e6ae93e3d0524c5b1f13adf7139e347ab"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/readonly-compatibility-result.json": {
+      "bytes": 415,
+      "sha256": "5e7f4a6bf49c72dc2ede24ad0aefb360e55d1b162abb8db0249b10584fafcb9a"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/readonly-compatibility.sh": {
+      "bytes": 1234,
+      "sha256": "75e8ed7faeb6cd957d60c31e46c5770e27d51cb878c20c2a368662efdc636497"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/remote_ops.py": {
+      "bytes": 1561,
+      "sha256": "ad903d5b51cf0d0e5908663c15de9d888ef6f6771264e7ee20f34a019db1e89e"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/single-submission-result.json": {
+      "bytes": 209,
+      "sha256": "0faa816d641f3db2eff46055833c32c2f9f64b5bf9d1a3b78dc5320da8798676"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/single-submission.txt": {
+      "bytes": 229,
+      "sha256": "545620c396c949d1816efa264b8cb21404973bf4cc4dbc2337377376b82609a3"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/stage-files.txt": {
+      "bytes": 4853,
+      "sha256": "b13803368ac56ef9aab2eb72cd63c550e2551ffadf26ac91fe6ac8346fae3b2c"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/submission-attempt-started.json": {
+      "bytes": 222,
+      "sha256": "a04d4e9cc4ef444befb9bc0da91f81e52c4726d383fce575602683718088faf2"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/submit-once.sh": {
+      "bytes": 1883,
+      "sha256": "2fd2cea8dc0a0bb9dbe50dba2ede9069c969b582a14e7896a9b624856d5ba924"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/submit.py": {
+      "bytes": 1645,
+      "sha256": "2ebe2236d027aed6914d84ec6dda3ab48755ee9fb7e58b06ac799928a2d74850"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/PATH.txt": {
+      "bytes": 142,
+      "sha256": "cfbd5c27a104dab977a3a38c5c9e0256e5e2682ae15d6103a9edcb63a818d133"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/approved-resources.txt": {
+      "bytes": 113,
+      "sha256": "de265a9a495ac94ebabfdfbb3d9c497e93199aad76cc4b313814675795f01156"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/collected-utc.txt": {
+      "bytes": 21,
+      "sha256": "1120b1223573813d75c31020422566414c6d5e42ad5a28feb9b3a5ff06cfa3ce"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/execution-and-protocol-state.txt": {
+      "bytes": 839,
+      "sha256": "c231cacf001c146669f090219b0d886decf792136695e5387986d83c0dcc9636"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/execution-commit.txt": {
+      "bytes": 41,
+      "sha256": "cb384223c6eaad293e5b42f5fe47280d2a8e332e9164d0003a74c7ae10fed983"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/initial-scontrol.txt": {
+      "bytes": 1421,
+      "sha256": "56339f4ff0460be48b2210beaa31bec2e0a1d62325d5b0d54547b578b68fd0f1"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/job-id.txt": {
+      "bytes": 9,
+      "sha256": "4effae38a574d9f5d1b63ff6382b4715ea610b94d274ce4c9c16d0e74537850f"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/pinned-startup-parser.txt": {
+      "bytes": 2416,
+      "sha256": "7d0d90dea047218616db94d0cbeb882c8a53f03f9fe8331a731bd3a05da539f1"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/receipt-utc.txt": {
+      "bytes": 21,
+      "sha256": "e3775efcf95dc95368660c3a3d726eeede5aef8acf289d47b8c5cc8b8784e2a5"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/request-start-local.txt": {
+      "bytes": 25,
+      "sha256": "7a7ec8036b6c58b315ac0406d0b0e21746fc5c876ff640f21a6afe333f49d9e0"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/request-start-utc.txt": {
+      "bytes": 21,
+      "sha256": "e3775efcf95dc95368660c3a3d726eeede5aef8acf289d47b8c5cc8b8784e2a5"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/sacct-all-rows.psv": {
+      "bytes": 472,
+      "sha256": "e6e1b01a91d33019880dd3d364c79c00168ab6627cbf61487c63eaf74f1fc886"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/sacct-parent.psv": {
+      "bytes": 328,
+      "sha256": "10959f0aaa76c0693a41cc05871afed5c24b68cccf703c044de3fc0a910a0e2d"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/sbatch-exit.txt": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/sbatch.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/sbatch.stdout": {
+      "bytes": 29,
+      "sha256": "41583cdd49917d5014ca5de6c4bbe23810337d7f8fa98bcf176fcd2b8a7f8a61"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/scontrol-details.txt": {
+      "bytes": 1568,
+      "sha256": "f4ac9988ff879c9e1c082dd3fc062364ac84909a52940300f490543fdd1327ce"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/scontrol-one-line.txt": {
+      "bytes": 1395,
+      "sha256": "80b9d9f440e27b3b61d26eb953e2f4542a784db1364856ad641a78ca292f1062"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/stdout.txt": {
+      "bytes": 46,
+      "sha256": "86bd0e552138acf0b89ee4affea5d2cd48393b727b23d799a55bc1969708ac29"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-analysis.json": {
+      "bytes": 4684,
+      "sha256": "2ae7b4b052a5abdb831d83d181357042df5860dfa9cedfe333a6a5fb8ca14fe1"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-collection-result.json": {
+      "bytes": 211,
+      "sha256": "f80e9ab6e15eaf4660d506b621e5be7cd78aaccbd60d39651c5860ef88d2f000"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/terminal-collection.txt": {
+      "bytes": 1330,
+      "sha256": "dbd12917f8a60673969b0b0dee25aaedaa390c0156bb0640c9a68335b2122281"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/verification.json": {
+      "bytes": 5205,
+      "sha256": "282e2a79560c7312af13b9361020e03db28eb983e929b9ac0f14984b9c74a0ba"
+    },
+    "outputs/research/global_throughput/cpu48-execution-20261016/verify-delivery.py": {
+      "bytes": 7755,
+      "sha256": "438ed1ae7ffbaad73da03fbfa9245813c7841f5bcc203db3153aa2ece391b9bf"
+    }
+  },
+  "job_id": "15916204",
+  "owner_actions": "local docs and compact records only; no staging/commit/push/bundle or further remote action",
+  "receipt_self_excluded_from_hashes": true,
+  "remaining": 0,
+  "schema": "cpu48-terminal-delivery-receipt-v1",
+  "stage_file_count": 57,
+  "stage_manifest": "outputs/research/global_throughput/cpu48-execution-20261016/stage-files.txt",
+  "status": "READY_FOR_PARENT_REVIEW",
+  "submission_count": 1
+}

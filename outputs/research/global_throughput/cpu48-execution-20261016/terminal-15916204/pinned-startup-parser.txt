@@ -1,0 +1,35 @@
+fi
+[[ $# -eq 0 ]] || { echo 'usage: launcher [--dry-run]' >&2; exit 2; }
+[[ -n ${SLURM_JOB_ID:-} && ${SLURM_JOB_PARTITION:-} == cnall && ${SLURM_NTASKS:-} == 12 && ${SLURM_JOB_NUM_NODES:-} == 12 && ${SLURM_CPUS_PER_TASK:-} == 4 ]] || exit 2
+for path in "$PYTHON" "$ENTRY" "$ENV_ENTRY" "$PREPARED_INPUT" "$GPU_REFERENCE_DIR" "$CPU_REFERENCE_DIR" "$CPU_REFERENCE_ADMISSION_RECORD"; do
+  [[ -e $path ]] || { echo "missing: $path" >&2; exit 2; }
+done
+[[ $(git -C "$CODE_DIR" rev-parse HEAD) == "$EXPECTED_EXECUTION_COMMIT" ]] || { echo 'execution pin mismatch' >&2; exit 2; }
+[[ -z $(git -C "$CODE_DIR" status --porcelain --untracked-files=all) ]] || { echo 'execution checkout must be clean' >&2; exit 2; }
+[[ ! -e $RUN_ROOT ]] || { echo 'RUN_ROOT must be new; no resume or implicit retry' >&2; exit 2; }
+job_record=$("$SLURM_BIN/scontrol" show job -o "$SLURM_JOB_ID")
+allocated_tres= allocated_cpus= allocated_nodes=
+for item in $job_record; do
+  case "$item" in AllocTRES=*) allocated_tres=${item#AllocTRES=};; NumCPUs=*) allocated_cpus=${item#NumCPUs=};; NumNodes=*) allocated_nodes=${item#NumNodes=};; esac
+done
+[[ $allocated_cpus == 48 && $allocated_nodes == 12 && -n $allocated_tres ]] || { echo 'requires parent48 CPU/12node exact allocation' >&2; exit 2; }
+export ORCHJAX_SLURM_ALLOC_TRES=$allocated_tres
+export ORCHJAX_SLURM_ALLOC_CPUS=$allocated_cpus
+export ORCHJAX_SLURM_ALLOC_NODES=$allocated_nodes
+export ORCHJAX_PARENT_CPU_COUNT=48
+export ORCHJAX_SLURM_ALLOC_TRES_SOURCE=AllocTRES
+export PYTHONDONTWRITEBYTECODE=1
+export ORCHIDEE_REPO_ROOT=$CODE_DIR
+export ORCHIDEE_DATA_ROOT=$PROJECT/runtime/data
+export ORCHIDEE_REFERENCE_ROOT=$PROJECT/reference
+export ORCHIDEE_OUTPUT_ROOT=$RUN_ROOT
+mkdir -p "$(dirname "$RUN_ROOT")" "$PROJECT/runtime/logs"
+mkdir "$RUN_ROOT" || { echo 'RUN_ROOT already claimed; no concurrent entry/resume' >&2; exit 2; }
+export ORCHJAX_CPU48_RUN_TOKEN="$SLURM_JOB_ID-$$-$RANDOM-$RANDOM"
+printf '{"schema":"cpu48-independent-launch-owner-v1","job_id":"%s","run_token":"%s","execution_commit":"%s"}\n' \
+  "$SLURM_JOB_ID" "$ORCHJAX_CPU48_RUN_TOKEN" "$EXPECTED_EXECUTION_COMMIT" > "$RUN_ROOT/run-owner.json"
+printf '%s\n' "$job_record" > "$RUN_ROOT/parent-allocation.txt"
+date -u +%FT%TZ > "$RUN_ROOT/launch-utc.txt"
+# One blocking step, no background children or node-wide reservation. srun
+# propagates rank failure; Slurm90min remains the hard whole-allocation limit.
+"${command[@]}"

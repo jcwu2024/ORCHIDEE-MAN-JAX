@@ -1,0 +1,15 @@
+{
+  "Git_version": "real /usr/bin/git1.8.3.1; no fabricated version/output",
+  "PATH_prefix": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-execution-20261016/compat-bin",
+  "direct_vs_compat_HEAD_status": "equal; clean",
+  "execution_commit": "2b44546da83ebdda11c2f0071744b22e14d028d3",
+  "new_model_preflight_or_jobs": false,
+  "remote_code": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-independent-20261016",
+  "remote_output": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-execution-20261016",
+  "remote_proposal": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-preparation-20261016/PROPOSED_CPU48_INDEPENDENT.sh",
+  "runtime_git_adapter_sha256": "f08921665d1feae0800c58c785dee68edfa697a29df759fe6810976cb02bc4f7",
+  "schema": "cpu48-exact-deployment-v1",
+  "shared_mirror_environment_old_trees_modified": false,
+  "status": "PASS",
+  "target_shell_actual_dry_run": "PASS original approved proposal and pinned launcher; no sbatch"
+}

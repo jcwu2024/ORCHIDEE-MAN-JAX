@@ -1,6 +1,6 @@
-# CPU48独立B1：唯一待审批执行对象
+# CPU48独立B1：准备合同（单次已终态）
 
-更新：2026-10-16。本阶段仅本地准备，**没有提交、部署、模型执行、JAX lower/compile或toy compile；新执行尚未授权**。旧n32与全部旧paid额度保持关闭，不重跑GPU或n32。父主管保留科学/路线决策、研究commit和bundle。
+更新：2026-10-16。本页保留已审阅准备合同。后续唯一批准执行job15916204已FAILED2:0/1秒，真实父48CPU/12node正确，因AllocTRES/TRES字段兼容问题在RUN_ROOT/srun/JAX前误拒；0rank/0worker、submission1/remaining0，详见[执行终态](CPU48_EXECUTION_RESULT.md)。准备时没有模型/编译；本次也未到达模型，不retry或恢复旧grant。父主管保留科学/路线决策、研究commit和bundle。
 
 当前推荐 **cnall，12nodes × 1rank/node × 4CPU/rank = 48allocated CPUs，48个持久独立B1 worker**。新入口为 `scripts/dev/benchmark_global_cpu48_independent.py`，新launcher为 `scripts/hpc/slurm_global_cpu48_independent.sh`；不重开旧CPU B64/vmap或DIFFUCO路线。controller及rank0协调均共享各自worker0核，没有第49核，也不请求exclusive。
 
@@ -21,7 +21,7 @@ rank0的**同一个monotonic时钟**在写全局command前启动，直到收齐�
 | 比较对象 | 完成工作 | wrapper边界与限制 |
 | --- | --- | --- |
 | GPU已测B1024×2 | 同有序2048任务、28672 lane-days；95.848153921s中位 | host materialization；不含本方案跨节点共享FS通信；科学版本固定于历史pin |
-| CPU48本对象 | 准备同有序2048任务、28672 lane-days；尚未运行 | 另含跨节点serialization/FS全量gather，成本真实计入；可比较完成吞吐/费用，不能称完全相同计时路径 |
+| CPU48本对象 | 准备同有序2048任务、28672 lane-days；唯一提交在启动核验失败，任务未运行 | 另含跨节点serialization/FS全量gather；本次未到达该路径，没有可比较吞吐/费用 |
 
 ## 数值准入与数据
 
@@ -57,10 +57,12 @@ prepared SHA `be83763773c2e515bc15743befa3f26beee885ccbcb14f387e15b13c387a4dc7`�
 
 已复用[n32终态](CPU4_N32_PILOT_REVIEW.md)、[物理绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)和既有81接口/18launcher/14startup检查，不重复模型或广泛回归。新增检查只限stdlib协议/资源/完整shard读回、AST和真实Bash参数展开dry-run，见[verification.json](../../../outputs/research/global_throughput/cpu48-preparation-20261016/verification.json)。这些检查不证明真实12node通信、JAX数值、cache命中、RSS/PSS或吞吐；最小双worker cache/PSS验证也未执行，不另开支线。
 
-精确待审批命令见[PROPOSED_CPU48_INDEPENDENT.sh](../../../outputs/research/global_throughput/cpu48-preparation-20261016/PROPOSED_CPU48_INDEPENDENT.sh)与[launcher-dry-run.txt](../../../outputs/research/global_throughput/cpu48-preparation-20261016/launcher-dry-run.txt)。尚无远端部署/提交；本地pin与admission可审阅不授予paid/free额度。后续批准必须覆盖上述资源、90min、working directory、精确命令和最坏费用。
+原精确审批命令见[PROPOSED_CPU48_INDEPENDENT.sh](../../../outputs/research/global_throughput/cpu48-preparation-20261016/PROPOSED_CPU48_INDEPENDENT.sh)与[launcher-dry-run.txt](../../../outputs/research/global_throughput/cpu48-preparation-20261016/launcher-dry-run.txt)。该对象随后经主管单次批准部署/提交，已终态失败并关闭，见执行终态；这些材料不授予重提额度。任何新对象仍须覆盖资源、时限、working directory、精确命令和最坏费用。
 
-proposal在提交前清除所有继承 `SBATCH_*`，再用显式CLI固定cnall/12nodes/12tasks/每node1task/每task4CPU/90min/no-requeue/chdir；已对该脚本执行不提交的实际参数展开，包含恶意资源覆盖fixture，见[proposal-dry-run.txt](../../../outputs/research/global_throughput/cpu48-preparation-20261016/proposal-dry-run.txt)。这不改变执行pin，也未调用sbatch。
+proposal在提交前清除所有继承 `SBATCH_*`，再用显式CLI固定cnall/12nodes/12tasks/每node1task/每task4CPU/90min/no-requeue/chdir；已对该脚本执行不提交的实际参数展开，包含恶意资源覆盖fixture，见[proposal-dry-run.txt](../../../outputs/research/global_throughput/cpu48-preparation-20261016/proposal-dry-run.txt)。这不改变执行pin；准备时的dry-run未调用sbatch，后续唯一实际提交见[执行终态](CPU48_EXECUTION_RESULT.md)。
 
-## 终态收集合同（尚未执行）
+## 原终态收集合同与本次完成状态
 
-Slurm进入终态后才收完整parent sacct/scontrol、stdout、terminal/failure、12rank report及worker cache/资源元数据、pin/admission。首次/reset/current完整数组分片继续保留原处，使用运行时已记录SHA，不额外下载或批量重hash。失败/timeout同样保留partial，不自动resume/retry。成功必须同时满足parent COMPLETED0:0、12rank清理后terminal、2048个实际task各自CPU/reset完整760叶严格通过及实际GPU task/source结果；不能把历史3失败source写成3/2048，新结果若重现应为96重复task。科学接受仍false；本段不授权或执行任何远端收集。
+原合同要求Slurm进入终态后才收完整parent sacct/scontrol、stdout、terminal/failure、12rank report及worker cache/资源元数据、pin/admission。首次/reset/current完整数组分片继续保留原处，使用运行时已记录SHA，不额外下载或批量重hash。失败/timeout同样保留partial，不自动resume/retry。成功必须同时满足parent COMPLETED0:0、12rank清理后terminal、2048个实际task各自CPU/reset完整760叶严格通过及实际GPU task/source结果；不能把历史3失败source写成3/2048，新结果若重现应为96重复task。科学接受仍false。
+
+本次已按唯一执行授权完成终态原始元数据收集和核对；0rank/0worker、RUN_ROOT不存在，未生成科学数组，也未到达上述成功合同。原始证据、计费及未到达项见[执行终态](CPU48_EXECUTION_RESULT.md)。授权额度已关闭，本页不授权后续收集、重试或新工作。

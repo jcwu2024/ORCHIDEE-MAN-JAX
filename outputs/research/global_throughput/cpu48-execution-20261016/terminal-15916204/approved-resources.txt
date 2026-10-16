@@ -1,0 +1,1 @@
+cnall12nodes/12tasks/4CPU,total48,0GPU,90min,nonexclusive,no-mem,no-requeue;worst72coreh,CNY3.60/5.04 unverified

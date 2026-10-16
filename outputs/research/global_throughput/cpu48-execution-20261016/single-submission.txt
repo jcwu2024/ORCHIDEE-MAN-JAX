@@ -1,0 +1,6 @@
+/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-preparation-20261016/PROPOSED_CPU48_INDEPENDENT.sh: OK
+Submitted batch job 15916204
+durable_job_id=15916204
+submission_exit=0
+
+STDERR:

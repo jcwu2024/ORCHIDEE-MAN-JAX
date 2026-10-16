@@ -1,0 +1,30 @@
+utc=2026-10-16T15:18:32Z
+host=bash_version=4.2.46(2)-release
+path=/usr/local/bin:/usr/bin
+git
+:git_C_probe_begin
+
+git_C_probe_exit=129
+
+STDERR:
+bash: line 3: set: -
+: invalid option
+set: usage: set [-abefhkmnptuvxBCHP] [-o option-name] [--] [arg ...]
+bash: line 6: $'hostname\r': command not found
+bash: line 9: type: git
+: not found
+Unknown option: --version
+usage: git [--version] [--help] [-c name=value]
+           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]
+           [-p|--paginate|--no-pager] [--no-replace-objects] [--bare]
+           [--git-dir=<path>] [--work-tree=<path>] [--namespace=<name>]
+           <command> [<args>]
+Unknown option: -C
+usage: git [--version] [--help] [-c name=value]
+           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]
+           [-p|--paginate|--no-pager] [--no-replace-objects] [--bare]
+           [--git-dir=<path>] [--work-tree=<path>] [--namespace=<name>]
+           <command> [<args>]
+bash: line 18: syntax error near unexpected token `else'
+bash: line 18: `else printf 'not_present\n'; fi
+'

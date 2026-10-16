@@ -1,6 +1,6 @@
 # 全球物理模型吞吐研究
 
-本轮新增[CPU48独立B1准备](CPU48_PREPARATION.md)：唯一待审批对象为cnall 12nodes×4CPU=48、90min，复用GPU同有序2048容量任务（64真实source×32重复，28672 lane-days），48worker各42/43任务；全局stdlib准入屏障与rank0统一monotonic计时、全量wrapper跨节点gather。此阶段仅本地pin/stdlib协议/实际Bash dry-run和材料，未部署、提交、模型或JAX编译；最坏72corehours，未核实CNY3.60/5.04。旧n32结果与closed grants不变，cache共同模板候选不混入baseline。
+最新[CPU48单次执行终态](CPU48_EXECUTION_RESULT.md)：唯一批准job15916204已FAILED2:0/1秒；实际cnall12nodes/48allocated与billingCPU/0GPU正确，但launcher只解析AllocTRES=、真实scontrol返回TRES=，在RUN_ROOT/srun/JAX前误拒，0rank/0worker。submission1/remaining0，已关闭、不retry/resume/requeue。完整父仅0.013333333核时，未核实CNY0.000666667/0.000933333，steps不另加。本次没有760数值门、cache/驻留、first/warm或2048同量性能结果；原pin/proposal不变。下一最小修正仅建议字段兼容及非dry-run startup fixture，未实施、未授权新作业；原[准备合同](CPU48_PREPARATION.md)与n32证据保留。
 
 更新：2026-10-16。**当前CPU目标是在48核allocation内并发调度成熟独立单点程序，测完整任务吞吐和单位成本。停止推进64点vmap大程序路线。** GPU实用配置仍为已测B1024；不要求CPU凑相同batch形状，不把历史B64末位差异归因闭合作为前置。
 
@@ -31,7 +31,7 @@
 | [既有CPU1/GPU背景比较](../../../outputs/research/global_throughput/cpu-gpu-b1024-comparison-20261011/CURRENT_RESULT.md) | 不同总工作量的归一化参考；其历史B64下一步已被本方案替代。费率0.05/0.07元allocated-core-hour与GPU2.20元/card-hour均保留为未核实情景，GPU辅助CPU另计。 |
 | [碳核心同步](../../../outputs/research/global_throughput/carbon-core-sync-20261011/CURRENT_RESULT.md) | 研究分支保留两项碳修复；历史性能/物理对照pin不随分支HEAD改变，不将旧验收转授新科学版本。 |
 
-严格同量CPU/GPU B1024比较仍缺：CPU相同有序2048任务、输入分布/时间窗的实测及来源/完整输出审查；本次已完成64真点/896 point-days。不同分块合法；现有GPU重复样本不能证明真实669点或集合成员扩展。CPU48扩展、年度/50年、同机Fortran加速、10×、训练/AD及普遍科学验收均未取得。
+严格同量CPU/GPU B1024比较仍缺：CPU相同有序2048任务、输入分布/时间窗的实测及来源/完整输出审查；n32已完成64真点/896 point-days，本次CPU48未启动模型。不同分块合法；现有GPU重复样本不能证明真实669点或集合成员扩展。CPU48扩展、年度/50年、同机Fortran加速、10×、训练/AD及普遍科学验收均未取得。
 
 ## 范围与保留合同
 

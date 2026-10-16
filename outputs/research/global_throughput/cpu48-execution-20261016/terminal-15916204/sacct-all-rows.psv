@@ -1,0 +1,4 @@
+JobIDRaw|JobName|State|ExitCode|ElapsedRaw|AllocCPUS|NNodes|NodeList|AllocTRES|CPUTimeRAW|TotalCPU|UserCPU|SystemCPU|MaxRSS
+15916204|orchjax-cpu48-b1|FAILED|2:0|1|48|12|ibc11b08n[12-23]|billing=48,cpu=48,node=12|48|00:00.263|00:00.041|00:00.222|
+15916204.batch|batch|FAILED|2:0|1|4|1|ibc11b08n12|cpu=4,mem=0,node=1|4|00:00.227|00:00.033|00:00.193|0
+15916204.extern|extern|COMPLETED|0:0|1|48|12|ibc11b08n[12-23]|billing=48,cpu=48,node=12|48|00:00.035|00:00.007|00:00.028|0

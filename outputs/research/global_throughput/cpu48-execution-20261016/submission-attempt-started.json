@@ -1,0 +1,5 @@
+{
+  "remote_script": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-execution-20261016/submit-once.sh",
+  "reconcile_on_missing_receipt": true,
+  "no_automatic_retry": true
+}

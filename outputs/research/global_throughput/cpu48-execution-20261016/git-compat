@@ -1,0 +1,10 @@
+#!/bin/bash
+# Runtime-private adapter for the two approved launcher's leading git -C calls.
+# No Git implementation/version/output substitution. Other arguments pass exact.
+set -euo pipefail
+while [[ ${1:-} == -C ]]; do
+  [[ $# -ge 2 ]] || { printf 'git compatibility adapter: -C requires a directory\n' >&2; exit 129; }
+  if [[ -n $2 ]]; then cd -- "$2"; fi
+  shift 2
+done
+exec /usr/bin/git "$@"

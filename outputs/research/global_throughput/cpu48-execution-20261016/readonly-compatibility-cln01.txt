@@ -1,0 +1,55 @@
+utc=2026-10-16T15:18:55Z
+host=ibcln01
+bash_version=4.2.46(2)-release
+path=/usr/local/bin:/usr/bin
+git is /usr/bin/git
+git: /usr/bin/git /usr/share/man/man1/git.1.gz
+git version 1.8.3.1
+git_C_probe_begin
+git_C_probe_exit=129
+canonical_cpu_git=not_present
+target_checkout=not_present
+old_n32_git_usage_begin
+
+export PYTHONDONTWRITEBYTECODE=1
+export JAX_ENABLE_X64=true
+export JAX_PLATFORMS=cpu
+export OMP_NUM_THREADS=1
+export OPENBLAS_NUM_THREADS=1
+export MKL_NUM_THREADS=1
+export NUMEXPR_NUM_THREADS=1
+export MALLOC_ARENA_MAX=2
+export ORCHIDEE_REPO_ROOT=$CODE_DIR
+export ORCHIDEE_DATA_ROOT=$PROJECT/runtime/data
+
+common=(--cpu-budget 4 --sizes "${sizes[@]}" --prepared-input "$PREPARED_INPUT"
+  --gpu-reference-dir "$GPU_REFERENCE_DIR" --cpu-reference-dir "$CPU_REFERENCE_DIR"
+  --config "$CONFIG" --warm-repeats 5 --validation-mode "$VALIDATION_MODE"
+  --cpu-reference-role "$CPU_REFERENCE_ROLE")
+pool=(--mode pool "${common[@]}" --output-dir "$RUN_ROOT/pool4")
+pool+=(--memory-guard-gib "$POOL_MEMORY_GUARD_GIB" --pool-memory-limit-gib "$POOL_MEMORY_LIMIT_GIB"
+  --pool-workers "$POOL_WORKERS" --pool-start-concurrency "$POOL_START_CONCURRENCY"
+  --pool-start-timeout-seconds "$POOL_START_TIMEOUT_SECONDS"
+  --pool-command-timeout-seconds "$POOL_COMMAND_TIMEOUT_SECONDS" --cache-mode "$CACHE_MODE"
+  --require-child-environment)
+if [[ $CACHE_MODE == persistent ]]; then pool+=(--cache-root "$CACHE_ROOT"); fi
+if [[ -n $POOL_WORKER_ADDRESS_SPACE_GIB ]]; then pool+=(--pool-worker-address-space-gib "$POOL_WORKER_ADDRESS_SPACE_GIB"); fi
+if [[ -n $CPU_REFERENCE_ADMISSION_RECORD ]]; then
+scheduler_capacity_begin
+PARTITION AVAIL NODES STATE CPUS MEMORY
+cnall up 88 drain* 56 1
+cnall up 165 down* 56 1
+cnall up 10 drng 56 1
+cnall up 7 drain 56 1
+cnall up 31 mix 56 1
+cnall up 298 alloc 56 1
+cnall up 186 idle 56 1
+scheduler_capacity_end
+
+STDERR:
+Unknown option: -C
+usage: git [--version] [--help] [-c name=value]
+           [--exec-path[=<path>]] [--html-path] [--man-path] [--info-path]
+           [-p|--paginate|--no-pager] [--no-replace-objects] [--bare]
+           [--git-dir=<path>] [--work-tree=<path>] [--namespace=<name>]
+           <command> [<args>]

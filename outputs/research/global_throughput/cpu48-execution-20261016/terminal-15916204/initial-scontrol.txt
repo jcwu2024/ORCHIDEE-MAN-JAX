@@ -1,0 +1,28 @@
+JobId=15916204 JobName=orchjax-cpu48-b1
+   UserId=liwei(10341) GroupId=users(10000) MCS_label=N/A
+   Priority=1 Nice=0 Account=users QOS=defaultqos
+   JobState=PENDING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:00:00 TimeLimit=01:30:00 TimeMin=N/A
+   SubmitTime=2026-10-16T23:25:18 EligibleTime=2026-10-16T23:25:18
+   AccrueTime=Unknown
+   StartTime=Unknown EndTime=Unknown Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-16T23:25:18 Scheduler=Main
+   Partition=cnall AllocNode:Sid=ibc12b01n05:90437
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=
+   NumNodes=12-12 NumCPUs=48 NumTasks=12 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   TRES=cpu=48,mem=12M,node=12,billing=48
+   Socks/Node=* NtasksPerN:B:S:C=1:0:*:* CoreSpec=*
+   MinCPUsNode=4 MinMemoryNode=0 MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null)
+   Command=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-independent-20261016/scripts/hpc/slurm_global_cpu48_independent.sh
+   WorkDir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX
+   StdErr=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_cpu48_independent_15916204.txt
+   StdIn=/dev/null
+   StdOut=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_cpu48_independent_15916204.txt
+   Power=
+   
+

@@ -1,0 +1,140 @@
+{
+  "AST_files": [
+    "analyze-terminal.py",
+    "collect-terminal.py",
+    "deploy.py",
+    "monitor.py",
+    "remote_ops.py",
+    "submit.py",
+    "verify-delivery.py"
+  ],
+  "JAX_imported": false,
+  "actual_package_path_without_import": "E:\\ORCHIDEE-MAN-JAX\\runtime\\worktrees\\global-throughput\\jax_orchidee\\__init__.py",
+  "bash_n_files": [
+    "collect-terminal.sh",
+    "git-compat",
+    "readonly-compatibility.sh",
+    "submit-once.sh"
+  ],
+  "branch": "research/global-throughput",
+  "checked_document_links": [
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "CPU48_PREPARATION.md"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "../../../outputs/research/global_throughput/cpu48-execution-20261016/authorization-ledger.json"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "../../../outputs/research/global_throughput/cpu48-execution-20261016/terminal-analysis.json"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "../../../outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "../../../outputs/research/global_throughput/cpu48-execution-20261016/deployment-receipt.json"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "../../../outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/scontrol-one-line.txt"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "../../../outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/pinned-startup-parser.txt"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "../../../outputs/research/global_throughput/cpu48-execution-20261016/terminal-15916204/sacct-all-rows.psv"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "CPU4_N32_PILOT_REVIEW.md"
+    ],
+    [
+      "CPU48_EXECUTION_RESULT.md",
+      "../../../outputs/research/global_throughput/gpu-capacity-2048-preparation-20261009/CURRENT_RESULT.md"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "CPU48_EXECUTION_RESULT.md"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/gpu-capacity-2048-preparation-20261009/CURRENT_RESULT.md"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/cpu48-preparation-20261016/execution-code-pin.json"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/cpu48-preparation-20261016/resource-budget.json"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/cpu48-preparation-20261016/resource-readonly.txt"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/cpu48-preparation-20261016/cache-key-audit.md"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "CPU4_N32_PILOT_REVIEW.md"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "CPU_PHYSICAL_BINDING_DIAGNOSTIC.md"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/cpu48-preparation-20261016/verification.json"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/cpu48-preparation-20261016/PROPOSED_CPU48_INDEPENDENT.sh"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/cpu48-preparation-20261016/launcher-dry-run.txt"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "../../../outputs/research/global_throughput/cpu48-preparation-20261016/proposal-dry-run.txt"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "CPU48_EXECUTION_RESULT.md"
+    ],
+    [
+      "CPU48_PREPARATION.md",
+      "CPU48_EXECUTION_RESULT.md"
+    ]
+  ],
+  "diff_check": "PASS",
+  "execution_checkout_clean": true,
+  "execution_pin": "2b44546da83ebdda11c2f0071744b22e14d028d3",
+  "no_remote_operations_model_compile_or_broad_tests": true,
+  "package_resolution": "explicit declared checkout first on sys.path; no package imported",
+  "parsed_JSON_files_before_delivery": 10,
+  "python": "C:\\Users\\admin\\.conda\\envs\\ORCJAX\\python.exe",
+  "raw_metadata_hash_count": 19,
+  "remaining": 0,
+  "research_HEAD": "f0cae91b29c2957bad178b0e4adadc90fa334e0e",
+  "reused_evidence": "previous terminal-analysis assertions and 28 stdlib preparation checks; not rerun",
+  "schema": "cpu48-terminal-local-delivery-verification-v1",
+  "science_tree": "75d8b1e9ccc9ef55d25344c66ad88d3742b3b3ba",
+  "scope": "saved metadata, small proposal/admission/adapter hashes, source pin, AST, bash-n, JSON, changed docs/links, diff whitespace only",
+  "small_hashes": {
+    "outputs/research/global_throughput/cpu48-execution-20261016/git-compat": "f08921665d1feae0800c58c785dee68edfa697a29df759fe6810976cb02bc4f7",
+    "outputs/research/global_throughput/cpu48-preparation-20261016/PROPOSED_CPU48_INDEPENDENT.sh": "9efd4ac017a892b8392fb060fe11a8e7b769a83796aa54644c03efae3b993775",
+    "outputs/research/global_throughput/cpu48-preparation-20261016/scalar-admission.json": "f729c04c00be5aeb6e0cf49d27b5e571972fb5b45644e1ea6fd2b846bf0762b5"
+  },
+  "staged_files": 0,
+  "status": "PASS",
+  "submission_count": 1
+}

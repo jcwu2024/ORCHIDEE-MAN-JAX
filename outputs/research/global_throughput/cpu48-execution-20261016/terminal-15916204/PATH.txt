@@ -1,0 +1,1 @@
+/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-execution-20261016/compat-bin:/usr/local/bin:/usr/bin

@@ -1,0 +1,10 @@
+RUN_ROOT_exists=false
+rank_count=0
+worker_count=0
+protocol_receipts=not_created
+execution_HEAD=2b44546da83ebdda11c2f0071744b22e14d028d3
+execution_status_begin
+execution_status_end
+approved_proposal_sha256=9efd4ac017a892b8392fb060fe11a8e7b769a83796aa54644c03efae3b993775  /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-preparation-20261016/PROPOSED_CPU48_INDEPENDENT.sh
+admission_sha256=f729c04c00be5aeb6e0cf49d27b5e571972fb5b45644e1ea6fd2b846bf0762b5  /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-preparation-20261016/scalar-admission.json
+runtime_git_adapter_sha256=f08921665d1feae0800c58c785dee68edfa697a29df759fe6810976cb02bc4f7  /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-execution-20261016/compat-bin/git

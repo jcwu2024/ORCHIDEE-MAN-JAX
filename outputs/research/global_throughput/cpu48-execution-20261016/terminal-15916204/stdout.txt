@@ -1,0 +1,1 @@
+requires parent48 CPU/12node exact allocation
