@@ -5,9 +5,9 @@
 ```text
 你接替全球物理模型吞吐主管。固定cwd/top-level E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput，branch research/global-throughput。先核对Git与ORCJAX实际jax_orchidee.__file__；不写main或daily树，不切他人分支。先读AGENTS.md及docs/research/global_throughput/{CPU48_PREPARATION,CPU_PHYSICAL_BINDING_DIAGNOSTIC,CPU4_N32_PILOT_REVIEW,README,SERVER_BENCHMARK,SUPERVISOR_HANDOFF}.md；旧PILOT_V3_RESULT/TELEMETRY_FIX/PILOT_RESULT/PLAN/VALIDATION按需查证。
 
-主管主模型GPT-6 Astra，独立执行聊天GPT-6.1 Sol，各自effort沿用用户选择；不以子代理或替代聊天改变关系。主管01a128d2-3ec2-77a1-8d51-1665c220d2ca；独立执行01a128df-4038-72b0-83a7-144dd939cd76。执行交付后已停止；不擅自联系、轮询、唤醒或创建自动任务。
+主管主模型GPT-6 Astra，独立执行聊天GPT-6.1 Sol，各自effort沿用用户选择；不以子代理或替代聊天改变关系。主管01a128d2-3ec2-77a1-8d51-1665c220d2ca；独立执行01a128df-4038-72b0-83a7-144dd939cd76。本轮job15941055已终态关闭，交付本地commit/full bundle后停止；不擅自联系、轮询、唤醒或创建自动任务。
 
-最新[CPU48启动修复与新候选](CPU48_STARTUP_FIX.md)：已修复AllocTRES/TRES兼容、严格重复/预算/GPU与来源核验，改用原生Git1.8兼容路径；本地及test01实际Bash4.2.46/Git1.8.3.1非dry-run记录型srun机制矩阵通过。入口12rank屏障到首次worker连接及失败清理另有stdlib机制证据，替身边界明确；不是模型或科学准入。新独立pin/admission/proposal待主管验收，未授权或执行sbatch，资源仍cnall12nodes×4CPU=48、0GPU、90min，最坏72核时、未核实CNY3.60/5.04。旧[失败终态](CPU48_EXECUTION_RESULT.md)job15916204与旧pin/证据/grant原样保留，CLOSED1/0；本轮没有新吞吐、760数值门、cache/驻留或2048同量结果。
+最新[CPU48启动修复单次执行终态](CPU48_STARTUP_FIXED_EXECUTION.md)：job15941055已COMPLETED0:0，12node真实exact4物理核门、48worker与父+12rank清理终态均完整。相同有序2048任务/28672 lane-days：CPU strict及reset各2048/2048 PASS、每task760叶；GPU实际1952 PASS/96有限超差，来源6/11/37各32次，scientific_acceptance=false。5次warm core/wrapper中位102.696600/118.583894秒，wrapper241.786630 lane-days/s；完整父4609秒×48CPU=61.453333核时，未核实CNY3.072667/4.301733。新额度CLOSED1/0，旧job15916204原样保留；不retry/requeue/延时或扩大资源。
 
 最新用户方向优先：CPU复用成熟独立单点B1程序，在真实48核allocation边界内并发调度独立任务，测完整任务吞吐和单位成本。停止CPU64点vmap大程序后续准备，不把B64/scalar末位差异归因闭合作为前置。GPU实用配置仍B1024，CPU可不同分块，但同量比较须同总任务/输入分布/时间窗。
 

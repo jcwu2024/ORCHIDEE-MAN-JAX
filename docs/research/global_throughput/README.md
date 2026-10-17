@@ -1,8 +1,8 @@
 # 全球物理模型吞吐研究
 
-最新[CPU48启动修复与新候选](CPU48_STARTUP_FIX.md)：已修复AllocTRES/TRES兼容、严格重复/预算/GPU与来源核验，改用原生Git1.8兼容路径；本地及test01实际Bash4.2.46/Git1.8.3.1非dry-run记录型srun机制矩阵通过。入口12rank屏障到首次worker连接及失败清理另有stdlib机制证据，替身边界明确；不是模型或科学准入。新独立pin/admission/proposal待主管验收，未授权或执行sbatch，资源仍cnall12nodes×4CPU=48、0GPU、90min，最坏72核时、未核实CNY3.60/5.04。旧[失败终态](CPU48_EXECUTION_RESULT.md)job15916204与旧pin/证据/grant原样保留，CLOSED1/0；本轮没有新吞吐、760数值门、cache/驻留或2048同量结果。
+最新[CPU48启动修复单次执行终态](CPU48_STARTUP_FIXED_EXECUTION.md)：job15941055已COMPLETED0:0，12node真实exact4物理核门、48worker与父+12rank清理终态均完整。相同有序2048任务/28672 lane-days：CPU strict及reset各2048/2048 PASS、每task760叶；GPU实际1952 PASS/96有限超差，来源6/11/37各32次，scientific_acceptance=false。5次warm core/wrapper中位102.696600/118.583894秒，wrapper241.786630 lane-days/s；完整父4609秒×48CPU=61.453333核时，未核实CNY3.072667/4.301733。新额度CLOSED1/0，旧job15916204原样保留；不retry/requeue/延时或扩大资源。
 
-更新：2026-10-16。**当前CPU目标是在48核allocation内并发调度成熟独立单点程序，测完整任务吞吐和单位成本。停止推进64点vmap大程序路线。** GPU实用配置仍为已测B1024；不要求CPU凑相同batch形状，不把历史B64末位差异归因闭合作为前置。
+更新：2026-10-18。**当前CPU目标是在48核allocation内并发调度成熟独立单点程序，测完整任务吞吐和单位成本。停止推进64点vmap大程序路线。** GPU实用配置仍为已测B1024；不要求CPU凑相同batch形状，不把历史B64末位差异归因闭合作为前置。
 
 最新先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
 
@@ -31,7 +31,7 @@
 | [既有CPU1/GPU背景比较](../../../outputs/research/global_throughput/cpu-gpu-b1024-comparison-20261011/CURRENT_RESULT.md) | 不同总工作量的归一化参考；其历史B64下一步已被本方案替代。费率0.05/0.07元allocated-core-hour与GPU2.20元/card-hour均保留为未核实情景，GPU辅助CPU另计。 |
 | [碳核心同步](../../../outputs/research/global_throughput/carbon-core-sync-20261011/CURRENT_RESULT.md) | 研究分支保留两项碳修复；历史性能/物理对照pin不随分支HEAD改变，不将旧验收转授新科学版本。 |
 
-严格同量CPU/GPU B1024比较仍缺：CPU相同有序2048任务、输入分布/时间窗的实测及来源/完整输出审查；n32已完成64真点/896 point-days，本次CPU48未启动模型。不同分块合法；现有GPU重复样本不能证明真实669点或集合成员扩展。CPU48扩展、年度/50年、同机Fortran加速、10×、训练/AD及普遍科学验收均未取得。
+CPU48现已取得相同有序2048任务、64真点×32重复、28672 lane-days的探索吞吐及完整输出审查；CPU strict/reset通过，GPU96有限超差保留。既有GPU同量warm wrapper95.848154秒/299.139825 lane-days/s，本次CPU118.583894秒/241.786630 lane-days/s；GPU观察吞吐约1.2372×，CPU wrapper另含跨节点完整序列化与shared-FS汇集，边界有差异。CPU48单位warm wrapper费用情景2.757252e-6/3.860153e-6元/lane-day，高于GPU2.228612e-6/2.302899e-6；完整启动父费用另列。现有重复样本不能证明真实669点或集合成员扩展；年度/50年、同机Fortran加速、10×、训练/AD及普遍科学验收均未取得。
 
 ## 范围与保留合同
 

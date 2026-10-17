@@ -1,0 +1,36 @@
+global-cpu48-startup-fix-295a885.bundle: OK
+/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/PROPOSED_CPU48_STARTUP_FIXED.sh: OK
+/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json: OK
+The bundle contains these 6 refs:
+295a885250ee80add1421a32f05792a03a315f0b refs/heads/research/global-throughput
+d47ecd91870b1f4d88c70758c8da7e3e341690bb refs/heads/codex/global-cpu48-startup-fix-20261017
+2b44546da83ebdda11c2f0071744b22e14d028d3 refs/heads/codex/global-cpu48-independent-20261016
+bae03d9ef78726f00987737cdc58eac705a922ae refs/heads/codex/global-cpu-scalar-pool-v3
+766423b7762ee9ad42ea2bdc9cadb6d805c9ec47 refs/heads/codex/global-cpu-physical-binding-v1
+e5d4d858a7fa760b2739da47489f01222bead021 refs/heads/codex/global-cpu-physical-binding-v2
+The bundle records a complete history.
+Cloning into '/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017'...
+git version 1.8.3.1
+GNU bash, version 4.2.46(2)-release (x86_64-redhat-linux-gnu)
+remaining_sbatch_variables=
+sbatch_command=/rmprog/slurm/v22.05.7/bin/sbatch -p cnall -N12 -n12 --ntasks-per-node=1 -c4 -t01:30:00 --no-requeue --chdir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/hpc/slurm_global_cpu48_independent.sh 
+fixed_plan: partition=cnall nodes=12 tasks=12 cpus_per_task=4 total_cpus=48 gpu=0 wall=01:30:00 nonexclusive=true memory_reservation=none no_requeue=true
+execution_commit=d47ecd91870b1f4d88c70758c8da7e3e341690bb command=/rmprog/slurm/v22.05.7/bin/srun --nodes=12 --ntasks=12 --ntasks-per-node=1 --cpus-per-task=4 --cpu-bind=cores --kill-on-bad-exit=1 --wait=20 /usr/bin/time -v /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-dry-run --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-dry-run/scalar-worker-cache --startup-global-deadline-seconds 3600 
+2026-10-17T16:57:44Z
+
+STDERR:
+/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fixed-execution-20261018/global-cpu48-startup-fix-295a885.bundle is okay
+From /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fixed-execution-20261018/global-cpu48-startup-fix-295a885.bundle
+ * [new branch]      codex/global-cpu48-startup-fix-20261017 -> codex/global-cpu48-startup-fix-20261017
+Note: checking out 'd47ecd91870b1f4d88c70758c8da7e3e341690bb'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by performing another checkout.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -b with the checkout command again. Example:
+
+  git checkout -b new_branch_name
+
+HEAD is now at d47ecd9... Fix CPU48 allocation startup admission; preparation only, no execution grant

@@ -1,12 +1,12 @@
 # 服务器吞吐合同：独立单点CPU worker与GPU B1024
 
-最新[CPU48启动修复与新候选](CPU48_STARTUP_FIX.md)：已修复AllocTRES/TRES兼容、严格重复/预算/GPU与来源核验，改用原生Git1.8兼容路径；本地及test01实际Bash4.2.46/Git1.8.3.1非dry-run记录型srun机制矩阵通过。入口12rank屏障到首次worker连接及失败清理另有stdlib机制证据，替身边界明确；不是模型或科学准入。新独立pin/admission/proposal待主管验收，未授权或执行sbatch，资源仍cnall12nodes×4CPU=48、0GPU、90min，最坏72核时、未核实CNY3.60/5.04。旧[失败终态](CPU48_EXECUTION_RESULT.md)job15916204与旧pin/证据/grant原样保留，CLOSED1/0；本轮没有新吞吐、760数值门、cache/驻留或2048同量结果。
+最新[CPU48启动修复单次执行终态](CPU48_STARTUP_FIXED_EXECUTION.md)：job15941055已COMPLETED0:0，12node真实exact4物理核门、48worker与父+12rank清理终态均完整。相同有序2048任务/28672 lane-days：CPU strict及reset各2048/2048 PASS、每task760叶；GPU实际1952 PASS/96有限超差，来源6/11/37各32次，scientific_acceptance=false。5次warm core/wrapper中位102.696600/118.583894秒，wrapper241.786630 lane-days/s；完整父4609秒×48CPU=61.453333核时，未核实CNY3.072667/4.301733。新额度CLOSED1/0，旧job15916204原样保留；不retry/requeue/延时或扩大资源。
 
-更新：2026-10-16。先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
+更新：2026-10-18。先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
 
 最新[n32模型pilot终态](CPU4_N32_PILOT_REVIEW.md)：新独立授权的n32模型pilot15897520已COMPLETED/0:0，完整父3371秒、4allocated CPUs；真实pre-JAX exact4门PASS，4/4 worker ready。CPU内部strict：1/1 PASS，0 FAIL，leaves=[760]；reset：1/1 PASS，0 FAIL，leaves=[760]。5次warm core/wrapper中位35.202924/36.553777秒，wrapper 24.511831 point-days/s。GPU门和scientific false单列；不把stage strict聚合与CPU strict混同。submission1/remaining0、已关闭，不retry或扩48。
 
-CPU路线仍为成熟B1程序并发调度独立任务，48核是待验证目标，CPU48/B64 vmap路线关闭。[v3单次pilot终态](CPU_SCALAR_POOL_PILOT_V3_RESULT.md)：job15869035，pin`bae03d9ef78726f00987737cdc58eac705a922ae`，cnall/4CPU/ibc11b02n24、FAILED1:0/4秒；affinity`[24,25,79,80]`只3个(socket,core)，pre-JAX门阻断、0worker，额度关闭。[遥测修复与免费验证](CPU_SCALAR_POOL_TELEMETRY_FIX.md)、[首次pool4终态](CPU_SCALAR_POOL_PILOT_RESULT.md)、[原方案](CPU_SCALAR_POOL_PLAN.md)与[验证记录](CPU_SCALAR_POOL_VALIDATION.md)保留。
+CPU路线仍为成熟B1程序并发调度独立任务，48核独立B1路径已取得本次同量探索测量，CPU48/B64 vmap路线关闭。[v3单次pilot终态](CPU_SCALAR_POOL_PILOT_V3_RESULT.md)：job15869035，pin`bae03d9ef78726f00987737cdc58eac705a922ae`，cnall/4CPU/ibc11b02n24、FAILED1:0/4秒；affinity`[24,25,79,80]`只3个(socket,core)，pre-JAX门阻断、0worker，额度关闭。[遥测修复与免费验证](CPU_SCALAR_POOL_TELEMETRY_FIX.md)、[首次pool4终态](CPU_SCALAR_POOL_PILOT_RESULT.md)、[原方案](CPU_SCALAR_POOL_PLAN.md)与[验证记录](CPU_SCALAR_POOL_VALIDATION.md)保留。
 
 ## 不变的科学与任务合同
 
@@ -45,7 +45,7 @@ worker数显式受allocation预算和任务数约束；48核模式不会默认�
 | 首次CPU pool4 pilot | job15866488，计划64真点/896 point-days；launcher遥测失败，零物理worker | 无完成工作、数值门或性能数据，不构成B1024同总量比较或48核结果 |
 | v3 CPU pool4 pilot | job15869035，计划同为64真点/896 point-days；pre-JAX物理核准入失败，零worker | Slurm4CPU不等于本次4物理核；760 strict/reset、first/warm、cache/驻留全not reached |
 
-正式CPU/GPU吞吐比较允许不同分块，但总任务数、真实点分布、初态、forcing/参数和时间窗口须匹配；重复任务要分别记task_id与source point index，不能当独立member。若使用GPU现有64×32背景，CPU也需相同有序2048任务实测与来源审查；既有pilot接口以64真实点为边界；新增独立CPU48对象只准备相同有序2048任务，尚未执行，不重跑GPU。真正669异质点、不同成员或长期运行须另定义输入并验证。
+正式CPU/GPU吞吐比较允许不同分块，但总任务数、真实点分布、初态、forcing/参数和时间窗口须匹配；重复任务要分别记task_id与source point index，不能当独立member。若使用GPU现有64×32背景，CPU也需相同有序2048任务实测与来源审查；既有pilot接口以64真实点为边界；本次CPU48已完成相同有序2048任务及实际task/source全树审查，GPU保留96有限超差任务，科学接受false；GPU复用既有结果。真正669异质点、不同成员或长期运行须另定义输入并验证。
 
 ## 指标与成本
 

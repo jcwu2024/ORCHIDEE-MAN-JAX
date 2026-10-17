@@ -1,0 +1,14 @@
+{
+  "returncode": 0,
+  "command": [
+    "ssh",
+    "-o",
+    "BatchMode=yes",
+    "-o",
+    "ConnectTimeout=12",
+    "cln01",
+    "bash",
+    "-s"
+  ],
+  "stdout_file": "watch-053.txt"
+}

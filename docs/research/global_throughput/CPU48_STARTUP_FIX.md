@@ -1,5 +1,7 @@
 # CPU48启动兼容修复与新候选
 
+本页记录2026-10-17候选准备阶段；后续用户“继续。”与主管精确新授权已进入[单次执行job15941055](CPU48_STARTUP_FIXED_EXECUTION.md)。以下未提交状态只对应准备阶段，冻结proposal字节不改。
+
 更新：2026-10-17。已修复job15916204暴露的Slurm allocation字段兼容问题，完成本地与test01真实非dry-run启动机制检查。**本阶段只准备候选，未授权或执行sbatch；旧job15916204及所有历史grant保持CLOSED、submission1/remaining0。** 本次无模型、JAX import/lower/compile或新性能/数值结果。
 
 ## 修复与实际控制流证据

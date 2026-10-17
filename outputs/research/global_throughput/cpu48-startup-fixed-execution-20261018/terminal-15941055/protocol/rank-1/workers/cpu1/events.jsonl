@@ -1,0 +1,6 @@
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5727019757032394, "rss_bytes": 693911552, "assigned_point_indices": [5, 53, 101, 149, 197, 245, 293, 341, 389, 437, 485, 533, 581, 629, 677, 725, 773, 821, 869, 917, 965, 1013, 1061, 1109, 1157, 1205, 1253, 1301, 1349, 1397, 1445, 1493, 1541, 1589, 1637, 1685, 1733, 1781, 1829, 1877, 1925, 1973, 2021], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5786675550043583, "rss_bytes": 692879360, "landpoint_id": "127.0-095.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.583040487021208, "rss_bytes": 692879360}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.703428791835904, "rss_bytes": 905338880}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 717.5420128256083, "rss_bytes": 4702547968}
+{"phase": "pool_worker_ready", "elapsed_seconds": 720.002091711387, "rss_bytes": 4732129280, "cpu": 1}

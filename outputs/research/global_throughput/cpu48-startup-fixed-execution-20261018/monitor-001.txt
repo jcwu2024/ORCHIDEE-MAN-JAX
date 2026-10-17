@@ -1,0 +1,132 @@
+remote_utc=2026-10-17T17:04:39Z
+squeue_begin
+15941055|RUNNING|ibc12b04n[21-32]|3:36|1:30:00|12|48
+scontrol_begin
+JobId=15941055 JobName=orchjax-cpu48-b1
+   UserId=liwei(10341) GroupId=users(10000) MCS_label=N/A
+   Priority=1 Nice=0 Account=users QOS=defaultqos
+   JobState=RUNNING Reason=None Dependency=(null)
+   Requeue=0 Restarts=0 BatchFlag=1 Reboot=0 ExitCode=0:0
+   DerivedExitCode=0:0
+   RunTime=00:03:36 TimeLimit=01:30:00 TimeMin=N/A
+   SubmitTime=2026-10-18T01:01:02 EligibleTime=2026-10-18T01:01:02
+   AccrueTime=2026-10-18T01:01:02
+   StartTime=2026-10-18T01:01:03 EndTime=2026-10-18T02:31:03 Deadline=N/A
+   SuspendTime=None SecsPreSuspend=0 LastSchedEval=2026-10-18T01:01:03 Scheduler=Main
+   Partition=cnall AllocNode:Sid=ibc12b01n05:60773
+   ReqNodeList=(null) ExcNodeList=(null)
+   NodeList=ibc12b04n[21-32]
+   BatchHost=ibc12b04n21
+   NumNodes=12 NumCPUs=48 NumTasks=12 CPUs/Task=4 ReqB:S:C:T=0:0:*:*
+   TRES=cpu=48,node=12,billing=48
+   Socks/Node=* NtasksPerN:B:S:C=1:0:*:* CoreSpec=*
+   JOB_GRES=(null)
+     Nodes=ibc12b04n[21-31] CPU_IDs=0-3 Mem=0 GRES=
+     Nodes=ibc12b04n32 CPU_IDs=0,2,16-17 Mem=0 GRES=
+   MinCPUsNode=4 MinMemoryNode=0 MinTmpDiskNode=0
+   Features=(null) DelayBoot=00:00:00
+   OverSubscribe=OK Contiguous=0 Licenses=(null) Network=(null)
+   Command=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/hpc/slurm_global_cpu48_independent.sh
+   WorkDir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX
+   StdErr=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_cpu48_independent_15941055.txt
+   StdIn=/dev/null
+   StdOut=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/logs/global_cpu48_independent_15941055.txt
+   Power=
+   
+
+sacct_parent_begin
+JobIDRaw|JobName|State|ExitCode|ElapsedRaw|AllocCPUS|NNodes|NodeList|AllocTRES|TotalCPU|UserCPU|SystemCPU|Submit|Start|End|TimelimitRaw
+15941055|orchjax-cpu48-b1|RUNNING|0:0|216|48|12|ibc12b04n[21-32]|billing=48,cpu=48,node=12|00:00:00|00:00:00|00:00:00|2026-10-18T01:01:02|2026-10-18T01:01:03|Unknown|90
+protocol_files_begin
+admission-0.json
+admission-1.json
+admission-10.json
+admission-11.json
+admission-2.json
+admission-3.json
+admission-4.json
+admission-5.json
+admission-6.json
+admission-7.json
+admission-8.json
+admission-9.json
+admission-release.json
+launch-utc.txt
+parent-allocation.txt
+rank-0.claim
+rank-1.claim
+rank-10.claim
+rank-11.claim
+rank-2.claim
+rank-3.claim
+rank-4.claim
+rank-5.claim
+rank-6.claim
+rank-7.claim
+rank-8.claim
+rank-9.claim
+run-owner.json
+stdout_tail_begin
+allocation_source=TRES allocated_TRES=cpu=48,node=12,billing=48
+{"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 81466, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 60240, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 37681, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 95935, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 62599, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 54622, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 97876, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 2, 16, 17], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation o{"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 39933, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 53438, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 87097, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 103121, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or{"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 42040, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+ effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+r effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.688866125419736, "rss_bytes": 669122560, "assigned_point_indices": [40, 88, 136, 184, 232, 280, 328, 376, 424, 472, 520, 568, 616, 664, 712, 760, 808, 856, 904, 952, 1000, 1048, 1096, 1144, 1192, 1240, 1288, 1336, 1384, 1432, 1480, 1528, 1576, 1624, 1672, 1720, 1768, 1816, 1864, 1912, 1960, 2008], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.698993859812617, "rss_bytes": 669143040, "landpoint_id": "073.0-115.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.703547686338425, "rss_bytes": 669143040}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.6993883941322565, "rss_bytes": 679845888, "assigned_point_indices": [0, 48, 96, 144, 192, 240, 288, 336, 384, 432, 480, 528, 576, 624, 672, 720, 768, 816, 864, 912, 960, 1008, 1056, 1104, 1152, 1200, 1248, 1296, 1344, 1392, 1440, 1488, 1536, 1584, 1632, 1680, 1728, 1776, 1824, 1872, 1920, 1968, 2016], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.707583207637072, "rss_bytes": 679854080, "landpoint_id": "001.0-071.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.700452899560332, "rss_bytes": 688750592, "assigned_point_indices": [20, 68, 116, 164, 212, 260, 308, 356, 404, 452, 500, 548, 596, 644, 692, 740, 788, 836, 884, 932, 980, 1028, 1076, 1124, 1172, 1220, 1268, 1316, 1364, 1412, 1460, 1508, 1556, 1604, 1652, 1700, 1748, 1796, 1844, 1892, 1940, 1988, 2036], "transiently_loaded_points": 64}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.707491226494312, "rss_bytes": 675676160, "assigned_point_indices": [16, 64, 112, 160, 208, 256, 304, 352, 400, 448, 496, 544, 592, 640, 688, 736, 784, 832, 880, 928, 976, 1024, 1072, 1120, 1168, 1216, 1264, 1312, 1360, 1408, 1456, 1504, 1552, 1600, 1648, 1696, 1744, 1792, 1840, 1888, 1936, 1984, 2032], "transiently_loaded_points": 64}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.698677957057953, "rss_bytes": 694890496, "assigned_point_indices": [4, 52, 100, 148, 196, 244, 292, 340, 388, 436, 484, 532, 580, 628, 676, 724, 772, 820, 868, 916, 964, 1012, 1060, 1108, 1156, 1204, 1252, 1300, 1348, 1396, 1444, 1492, 1540, 1588, 1636, 1684, 1732, 1780, 1828, 1876, 1924, 1972, 2020], "transiently_loaded_points": 64}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.71207083389163, "rss_bytes": 679854080}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.715005064383149, "rss_bytes": 675684352, "landpoint_id": "103.0-099.0", "entries_before": 0, "entries_after": 0}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.708626434206963, "rss_bytes": 688758784, "landpoint_id": "169.0-097.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.706212881952524, "rss_bytes": 687017984, "assigned_point_indices": [28, 76, 124, 172, 220, 268, 316, 364, 412, 460, 508, 556, 604, 652, 700, 748, 796, 844, 892, 940, 988, 1036, 1084, 1132, 1180, 1228, 1276, 1324, 1372, 1420, 1468, 1516, 1564, 1612, 1660, 1708, 1756, 1804, 1852, 1900, 1948, 1996, 2044], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.7064820025116205, "rss_bytes": 694890496, "landpoint_id": "215.0-115.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.713914157822728, "rss_bytes": 694427648, "assigned_point_indices": [32, 80, 128, 176, 224, 272, 320, 368, 416, 464, 512, 560, 608, 656, 704, 752, 800, 848, 896, 944, 992, 1040, 1088, 1136, 1184, 1232, 1280, 1328, 1376, 1424, 1472, 1520, 1568, 1616, 1664, 1712, 1760, 1808, 1856, 1904, 1952, 2000], "transiently_loaded_points": 64}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.713460694998503, "rss_bytes": 688758784}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.719339517876506, "rss_bytes": 675684352}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.713500136509538, "rss_bytes": 687017984, "landpoint_id": "225.0-101.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.711251275613904, "rss_bytes": 694910976}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.721068613231182, "rss_bytes": 694427648, "landpoint_id": "295.0-061.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.717744208872318, "rss_bytes": 687017984}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.71683781966567, "rss_bytes": 680914944, "assigned_point_indices": [12, 60, 108, 156, 204, 252, 300, 348, 396, 444, 492, 540, 588, 636, 684, 732, 780, 828, 876, 924, 972, 1020, 1068, 1116, 1164, 1212, 1260, 1308, 1356, 1404, 1452, 1500, 1548, 1596, 1644, 1692, 1740, 1788, 1836, 1884, 1932, 1980, 2028], "transiently_loaded_points": 64}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.7254685536026955, "rss_bytes": 694427648}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.724904946982861, "rss_bytes": 680923136, "landpoint_id": "087.0-107.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.729080094024539, "rss_bytes": 680923136}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.734637543559074, "rss_bytes": 681857024, "assigned_point_indices": [24, 72, 120, 168, 216, 264, 312, 360, 408, 456, 504, 552, 600, 648, 696, 744, 792, 840, 888, 936, 984, 1032, 1080, 1128, 1176, 1224, 1272, 1320, 1368, 1416, 1464, 1512, 1560, 1608, 1656, 1704, 1752, 1800, 1848, 1896, 1944, 1992, 2040], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.741903906688094, "rss_bytes": 681857024, "landpoint_id": "101.0-099.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.746152222156525, "rss_bytes": 681857024}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.7359159756451845, "rss_bytes": 693321728, "assigned_point_indices": [36, 84, 132, 180, 228, 276, 324, 372, 420, 468, 516, 564, 612, 660, 708, 756, 804, 852, 900, 948, 996, 1044, 1092, 1140, 1188, 1236, 1284, 1332, 1380, 1428, 1476, 1524, 1572, 1620, 1668, 1716, 1764, 1812, 1860, 1908, 1956, 2004], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.742693539708853, "rss_bytes": 691245056, "landpoint_id": "319.0-085.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.746450636535883, "rss_bytes": 691245056}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.753951229155064, "rss_bytes": 669446144, "assigned_point_indices": [8, 56, 104, 152, 200, 248, 296, 344, 392, 440, 488, 536, 584, 632, 680, 728, 776, 824, 872, 920, 968, 1016, 1064, 1112, 1160, 1208, 1256, 1304, 1352, 1400, 1448, 1496, 1544, 1592, 1640, 1688, 1736, 1784, 1832, 1880, 1928, 1976, 2024], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.763573745265603, "rss_bytes": 669446144, "landpoint_id": "025.0-109.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.767762202769518, "rss_bytes": 669446144}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 6.323396986350417, "rss_bytes": 668459008, "assigned_point_indices": [44, 92, 140, 188, 236, 284, 332, 380, 428, 476, 524, 572, 620, 668, 716, 764, 812, 860, 908, 956, 1004, 1052, 1100, 1148, 1196, 1244, 1292, 1340, 1388, 1436, 1484, 1532, 1580, 1628, 1676, 1724, 1772, 1820, 1868, 1916, 1964, 2012], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 6.335948484018445, "rss_bytes": 667430912, "landpoint_id": "139.0-071.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 6.341127652674913, "rss_bytes": 667430912}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 62.61352599225938, "rss_bytes": 905805824}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 62.619332583621144, "rss_bytes": 905879552}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 62.99551322311163, "rss_bytes": 905596928}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.2311957962811, "rss_bytes": 905703424}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.35574188828468, "rss_bytes": 905814016}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.47536273114383, "rss_bytes": 905838592}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.71171762794256, "rss_bytes": 905990144}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.79997467249632, "rss_bytes": 905498624}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.85538385808468, "rss_bytes": 905486336}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.9824903588742, "rss_bytes": 905248768}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 65.35350871644914, "rss_bytes": 905445376}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 70.84339153766632, "rss_bytes": 905379840}
+
+STDERR:

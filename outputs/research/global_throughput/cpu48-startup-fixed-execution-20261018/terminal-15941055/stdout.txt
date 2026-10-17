@@ -1,0 +1,577 @@
+allocation_source=TRES allocated_TRES=cpu=48,node=12,billing=48
+{"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 81466, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 60240, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 37681, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 95935, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 62599, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 54622, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 97876, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 2, 16, 17], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation o{"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 39933, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 53438, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 87097, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or {"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 103121, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or{"schema": "global_cpu_child_prejax_v1", "status": "exec_boundary_ready", "pid": 42040, "thread_budget": 1, "thread_policy": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "actual_environment": {"OMP_NUM_THREADS": "1", "MKL_NUM_THREADS": "1", "OPENBLAS_NUM_THREADS": "1", "NUMEXPR_NUM_THREADS": "1", "XLA_FLAGS": null, "JAX_PLATFORMS": "cpu", "JAX_ENABLE_X64": "true", "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": [], "affinity": [0, 1, 2, 3], "JAX_imported": false, "model_execution": false, "inherited_transport_policy": {"environment": {"OMP_NUM_THREADS": null, "MKL_NUM_THREADS": null, "OPENBLAS_NUM_THREADS": null, "NUMEXPR_NUM_THREADS": null, "XLA_FLAGS": null, "JAX_PLATFORMS": null, "JAX_ENABLE_X64": null, "PYTHONDONTWRITEBYTECODE": "1"}, "unexpected_policy_keys": []}, "error": null, "scope": "pre-JAX child entry; thread budget does not prove allocation or effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+ effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+r effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+effective parallelism"}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.688866125419736, "rss_bytes": 669122560, "assigned_point_indices": [40, 88, 136, 184, 232, 280, 328, 376, 424, 472, 520, 568, 616, 664, 712, 760, 808, 856, 904, 952, 1000, 1048, 1096, 1144, 1192, 1240, 1288, 1336, 1384, 1432, 1480, 1528, 1576, 1624, 1672, 1720, 1768, 1816, 1864, 1912, 1960, 2008], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.698993859812617, "rss_bytes": 669143040, "landpoint_id": "073.0-115.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.703547686338425, "rss_bytes": 669143040}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.6993883941322565, "rss_bytes": 679845888, "assigned_point_indices": [0, 48, 96, 144, 192, 240, 288, 336, 384, 432, 480, 528, 576, 624, 672, 720, 768, 816, 864, 912, 960, 1008, 1056, 1104, 1152, 1200, 1248, 1296, 1344, 1392, 1440, 1488, 1536, 1584, 1632, 1680, 1728, 1776, 1824, 1872, 1920, 1968, 2016], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.707583207637072, "rss_bytes": 679854080, "landpoint_id": "001.0-071.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.700452899560332, "rss_bytes": 688750592, "assigned_point_indices": [20, 68, 116, 164, 212, 260, 308, 356, 404, 452, 500, 548, 596, 644, 692, 740, 788, 836, 884, 932, 980, 1028, 1076, 1124, 1172, 1220, 1268, 1316, 1364, 1412, 1460, 1508, 1556, 1604, 1652, 1700, 1748, 1796, 1844, 1892, 1940, 1988, 2036], "transiently_loaded_points": 64}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.707491226494312, "rss_bytes": 675676160, "assigned_point_indices": [16, 64, 112, 160, 208, 256, 304, 352, 400, 448, 496, 544, 592, 640, 688, 736, 784, 832, 880, 928, 976, 1024, 1072, 1120, 1168, 1216, 1264, 1312, 1360, 1408, 1456, 1504, 1552, 1600, 1648, 1696, 1744, 1792, 1840, 1888, 1936, 1984, 2032], "transiently_loaded_points": 64}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.698677957057953, "rss_bytes": 694890496, "assigned_point_indices": [4, 52, 100, 148, 196, 244, 292, 340, 388, 436, 484, 532, 580, 628, 676, 724, 772, 820, 868, 916, 964, 1012, 1060, 1108, 1156, 1204, 1252, 1300, 1348, 1396, 1444, 1492, 1540, 1588, 1636, 1684, 1732, 1780, 1828, 1876, 1924, 1972, 2020], "transiently_loaded_points": 64}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.71207083389163, "rss_bytes": 679854080}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.715005064383149, "rss_bytes": 675684352, "landpoint_id": "103.0-099.0", "entries_before": 0, "entries_after": 0}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.708626434206963, "rss_bytes": 688758784, "landpoint_id": "169.0-097.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.706212881952524, "rss_bytes": 687017984, "assigned_point_indices": [28, 76, 124, 172, 220, 268, 316, 364, 412, 460, 508, 556, 604, 652, 700, 748, 796, 844, 892, 940, 988, 1036, 1084, 1132, 1180, 1228, 1276, 1324, 1372, 1420, 1468, 1516, 1564, 1612, 1660, 1708, 1756, 1804, 1852, 1900, 1948, 1996, 2044], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.7064820025116205, "rss_bytes": 694890496, "landpoint_id": "215.0-115.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.713914157822728, "rss_bytes": 694427648, "assigned_point_indices": [32, 80, 128, 176, 224, 272, 320, 368, 416, 464, 512, 560, 608, 656, 704, 752, 800, 848, 896, 944, 992, 1040, 1088, 1136, 1184, 1232, 1280, 1328, 1376, 1424, 1472, 1520, 1568, 1616, 1664, 1712, 1760, 1808, 1856, 1904, 1952, 2000], "transiently_loaded_points": 64}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.713460694998503, "rss_bytes": 688758784}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.719339517876506, "rss_bytes": 675684352}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.713500136509538, "rss_bytes": 687017984, "landpoint_id": "225.0-101.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.711251275613904, "rss_bytes": 694910976}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.721068613231182, "rss_bytes": 694427648, "landpoint_id": "295.0-061.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.717744208872318, "rss_bytes": 687017984}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.71683781966567, "rss_bytes": 680914944, "assigned_point_indices": [12, 60, 108, 156, 204, 252, 300, 348, 396, 444, 492, 540, 588, 636, 684, 732, 780, 828, 876, 924, 972, 1020, 1068, 1116, 1164, 1212, 1260, 1308, 1356, 1404, 1452, 1500, 1548, 1596, 1644, 1692, 1740, 1788, 1836, 1884, 1932, 1980, 2028], "transiently_loaded_points": 64}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.7254685536026955, "rss_bytes": 694427648}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.724904946982861, "rss_bytes": 680923136, "landpoint_id": "087.0-107.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.729080094024539, "rss_bytes": 680923136}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.734637543559074, "rss_bytes": 681857024, "assigned_point_indices": [24, 72, 120, 168, 216, 264, 312, 360, 408, 456, 504, 552, 600, 648, 696, 744, 792, 840, 888, 936, 984, 1032, 1080, 1128, 1176, 1224, 1272, 1320, 1368, 1416, 1464, 1512, 1560, 1608, 1656, 1704, 1752, 1800, 1848, 1896, 1944, 1992, 2040], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.741903906688094, "rss_bytes": 681857024, "landpoint_id": "101.0-099.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.746152222156525, "rss_bytes": 681857024}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.7359159756451845, "rss_bytes": 693321728, "assigned_point_indices": [36, 84, 132, 180, 228, 276, 324, 372, 420, 468, 516, 564, 612, 660, 708, 756, 804, 852, 900, 948, 996, 1044, 1092, 1140, 1188, 1236, 1284, 1332, 1380, 1428, 1476, 1524, 1572, 1620, 1668, 1716, 1764, 1812, 1860, 1908, 1956, 2004], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.742693539708853, "rss_bytes": 691245056, "landpoint_id": "319.0-085.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.746450636535883, "rss_bytes": 691245056}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 5.753951229155064, "rss_bytes": 669446144, "assigned_point_indices": [8, 56, 104, 152, 200, 248, 296, 344, 392, 440, 488, 536, 584, 632, 680, 728, 776, 824, 872, 920, 968, 1016, 1064, 1112, 1160, 1208, 1256, 1304, 1352, 1400, 1448, 1496, 1544, 1592, 1640, 1688, 1736, 1784, 1832, 1880, 1928, 1976, 2024], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 5.763573745265603, "rss_bytes": 669446144, "landpoint_id": "025.0-109.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 5.767762202769518, "rss_bytes": 669446144}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 6.323396986350417, "rss_bytes": 668459008, "assigned_point_indices": [44, 92, 140, 188, 236, 284, 332, 380, 428, 476, 524, 572, 620, 668, 716, 764, 812, 860, 908, 956, 1004, 1052, 1100, 1148, 1196, 1244, 1292, 1340, 1388, 1436, 1484, 1532, 1580, 1628, 1676, 1724, 1772, 1820, 1868, 1916, 1964, 2012], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 6.335948484018445, "rss_bytes": 667430912, "landpoint_id": "139.0-071.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 6.341127652674913, "rss_bytes": 667430912}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 62.61352599225938, "rss_bytes": 905805824}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 62.619332583621144, "rss_bytes": 905879552}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 62.99551322311163, "rss_bytes": 905596928}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.2311957962811, "rss_bytes": 905703424}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.35574188828468, "rss_bytes": 905814016}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.47536273114383, "rss_bytes": 905838592}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.71171762794256, "rss_bytes": 905990144}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.79997467249632, "rss_bytes": 905498624}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.85538385808468, "rss_bytes": 905486336}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 63.9824903588742, "rss_bytes": 905248768}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 65.35350871644914, "rss_bytes": 905445376}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 70.84339153766632, "rss_bytes": 905379840}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 755.7355489991605, "rss_bytes": 4703498240}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 755.719145052135, "rss_bytes": 4705034240}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 756.4753379095346, "rss_bytes": 4704907264}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 756.6791611332446, "rss_bytes": 4727955456}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 756.9734504185617, "rss_bytes": 4704489472}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 757.3701700586826, "rss_bytes": 4702408704}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 757.465843366459, "rss_bytes": 4704972800}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 758.0720989089459, "rss_bytes": 4727562240}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 758.0807209294289, "rss_bytes": 4703940608}
+{"phase": "pool_worker_ready", "elapsed_seconds": 758.1208344176412, "rss_bytes": 4732497920, "cpu": 0}
+{"phase": "pool_worker_ready", "elapsed_seconds": 758.1136466749012, "rss_bytes": 4734173184, "cpu": 0}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 758.3134788069874, "rss_bytes": 4704903168}
+{"phase": "pool_worker_ready", "elapsed_seconds": 758.636167742312, "rss_bytes": 4727476224, "cpu": 0}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 758.7928035706282, "rss_bytes": 4705742848}
+{"phase": "pool_worker_ready", "elapsed_seconds": 758.8243907280266, "rss_bytes": 4750974976, "cpu": 0}
+{"phase": "pool_worker_ready", "elapsed_seconds": 759.3080647792667, "rss_bytes": 4733308928, "cpu": 0}
+{"phase": "pool_worker_ready", "elapsed_seconds": 759.7661332972348, "rss_bytes": 4732358656, "cpu": 0}
+{"phase": "pool_worker_ready", "elapsed_seconds": 759.8048533536494, "rss_bytes": 4734889984, "cpu": 0}
+{"phase": "pool_worker_ready", "elapsed_seconds": 760.271958258003, "rss_bytes": 4726734848, "cpu": 0}
+{"phase": "pool_worker_ready", "elapsed_seconds": 760.3881392218173, "rss_bytes": 4756832256, "cpu": 0}
+{"phase": "pool_worker_ready", "elapsed_seconds": 760.6774582117796, "rss_bytes": 4733710336, "cpu": 0}
+{"phase": "pool_worker_ready", "elapsed_seconds": 761.1244045458734, "rss_bytes": 4735348736, "cpu": 0}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5656446758657694, "rss_bytes": 686063616, "assigned_point_indices": [21, 69, 117, 165, 213, 261, 309, 357, 405, 453, 501, 549, 597, 645, 693, 741, 789, 837, 885, 933, 981, 1029, 1077, 1125, 1173, 1221, 1269, 1317, 1365, 1413, 1461, 1509, 1557, 1605, 1653, 1701, 1749, 1797, 1845, 1893, 1941, 1989, 2037], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.575239658355713, "rss_bytes": 686071808, "landpoint_id": "189.0-091.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.580157056450844, "rss_bytes": 686071808}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5831266343593597, "rss_bytes": 689594368, "assigned_point_indices": [37, 85, 133, 181, 229, 277, 325, 373, 421, 469, 517, 565, 613, 661, 709, 757, 805, 853, 901, 949, 997, 1045, 1093, 1141, 1189, 1237, 1285, 1333, 1381, 1429, 1477, 1525, 1573, 1621, 1669, 1717, 1765, 1813, 1861, 1909, 1957, 2005], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5885014794766903, "rss_bytes": 689602560, "landpoint_id": "313.0-079.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.592749908566475, "rss_bytes": 689602560}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5642018914222717, "rss_bytes": 682364928, "assigned_point_indices": [33, 81, 129, 177, 225, 273, 321, 369, 417, 465, 513, 561, 609, 657, 705, 753, 801, 849, 897, 945, 993, 1041, 1089, 1137, 1185, 1233, 1281, 1329, 1377, 1425, 1473, 1521, 1569, 1617, 1665, 1713, 1761, 1809, 1857, 1905, 1953, 2001], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.571871303021908, "rss_bytes": 682381312, "landpoint_id": "213.0-117.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5765588004142046, "rss_bytes": 682381312}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.6955791879445314, "rss_bytes": 677646336, "assigned_point_indices": [25, 73, 121, 169, 217, 265, 313, 361, 409, 457, 505, 553, 601, 649, 697, 745, 793, 841, 889, 937, 985, 1033, 1081, 1129, 1177, 1225, 1273, 1321, 1369, 1417, 1465, 1513, 1561, 1609, 1657, 1705, 1753, 1801, 1849, 1897, 1945, 1993, 2041], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.7056755609810352, "rss_bytes": 677654528, "landpoint_id": "099.0-085.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.709876114502549, "rss_bytes": 677654528}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5393195934593678, "rss_bytes": 685092864, "assigned_point_indices": [29, 77, 125, 173, 221, 269, 317, 365, 413, 461, 509, 557, 605, 653, 701, 749, 797, 845, 893, 941, 989, 1037, 1085, 1133, 1181, 1229, 1277, 1325, 1373, 1421, 1469, 1517, 1565, 1613, 1661, 1709, 1757, 1805, 1853, 1901, 1949, 1997, 2045], "transiently_loaded_points": 64}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5727019757032394, "rss_bytes": 693911552, "assigned_point_indices": [5, 53, 101, 149, 197, 245, 293, 341, 389, 437, 485, 533, 581, 629, 677, 725, 773, 821, 869, 917, 965, 1013, 1061, 1109, 1157, 1205, 1253, 1301, 1349, 1397, 1445, 1493, 1541, 1589, 1637, 1685, 1733, 1781, 1829, 1877, 1925, 1973, 2021], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.545335805043578, "rss_bytes": 685092864, "landpoint_id": "213.0-065.0", "entries_before": 0, "entries_after": 0}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5786675550043583, "rss_bytes": 692879360, "landpoint_id": "127.0-095.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5497513078153133, "rss_bytes": 685092864}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.583040487021208, "rss_bytes": 692879360}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.77293898537755, "rss_bytes": 683560960, "assigned_point_indices": [1, 49, 97, 145, 193, 241, 289, 337, 385, 433, 481, 529, 577, 625, 673, 721, 769, 817, 865, 913, 961, 1009, 1057, 1105, 1153, 1201, 1249, 1297, 1345, 1393, 1441, 1489, 1537, 1585, 1633, 1681, 1729, 1777, 1825, 1873, 1921, 1969, 2017], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.77897135168314, "rss_bytes": 683569152, "landpoint_id": "069.0-119.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.783410720527172, "rss_bytes": 683569152}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5706440340727568, "rss_bytes": 680574976, "assigned_point_indices": [17, 65, 113, 161, 209, 257, 305, 353, 401, 449, 497, 545, 593, 641, 689, 737, 785, 833, 881, 929, 977, 1025, 1073, 1121, 1169, 1217, 1265, 1313, 1361, 1409, 1457, 1505, 1553, 1601, 1649, 1697, 1745, 1793, 1841, 1889, 1937, 1985, 2033], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5824386533349752, "rss_bytes": 679559168, "landpoint_id": "277.0-105.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.586895128712058, "rss_bytes": 679559168}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.585641710087657, "rss_bytes": 675049472, "assigned_point_indices": [41, 89, 137, 185, 233, 281, 329, 377, 425, 473, 521, 569, 617, 665, 713, 761, 809, 857, 905, 953, 1001, 1049, 1097, 1145, 1193, 1241, 1289, 1337, 1385, 1433, 1481, 1529, 1577, 1625, 1673, 1721, 1769, 1817, 1865, 1913, 1961, 2009], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5928671285510063, "rss_bytes": 675057664, "landpoint_id": "021.0-111.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5975478310137987, "rss_bytes": 675057664}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.582885053008795, "rss_bytes": 681656320, "assigned_point_indices": [13, 61, 109, 157, 205, 253, 301, 349, 397, 445, 493, 541, 589, 637, 685, 733, 781, 829, 877, 925, 973, 1021, 1069, 1117, 1165, 1213, 1261, 1309, 1357, 1405, 1453, 1501, 1549, 1597, 1645, 1693, 1741, 1789, 1837, 1885, 1933, 1981, 2029], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5924475956708193, "rss_bytes": 681672704, "landpoint_id": "293.0-113.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.597127316519618, "rss_bytes": 681672704}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.548872508108616, "rss_bytes": 685568000, "assigned_point_indices": [9, 57, 105, 153, 201, 249, 297, 345, 393, 441, 489, 537, 585, 633, 681, 729, 777, 825, 873, 921, 969, 1017, 1065, 1113, 1161, 1209, 1257, 1305, 1353, 1401, 1449, 1497, 1545, 1593, 1641, 1689, 1737, 1785, 1833, 1881, 1929, 1977, 2025], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.559843320399523, "rss_bytes": 685576192, "landpoint_id": "139.0-067.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5642714891582727, "rss_bytes": 685576192}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.56728807091713, "rss_bytes": 905285632}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.6129552051425, "rss_bytes": 905400320}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.73841290175915, "rss_bytes": 906182656}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.507263420149684, "rss_bytes": 905687040}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.703428791835904, "rss_bytes": 905338880}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.61258706450462, "rss_bytes": 905318400}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.73753286525607, "rss_bytes": 906338304}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.778841404244304, "rss_bytes": 905666560}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.70142043568194, "rss_bytes": 905510912}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 802.6309971790761, "rss_bytes": 4705652736}
+{"phase": "pool_worker_ready", "elapsed_seconds": 805.0987981949002, "rss_bytes": 4733595648, "cpu": 0}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 44.36559610441327, "rss_bytes": 906489856}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 47.05740483663976, "rss_bytes": 905490432}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.692166728898883, "rss_bytes": 681140224, "assigned_point_indices": [45, 93, 141, 189, 237, 285, 333, 381, 429, 477, 525, 573, 621, 669, 717, 765, 813, 861, 909, 957, 1005, 1053, 1101, 1149, 1197, 1245, 1293, 1341, 1389, 1437, 1485, 1533, 1581, 1629, 1677, 1725, 1773, 1821, 1869, 1917, 1965, 2013], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.699714619666338, "rss_bytes": 681148416, "landpoint_id": "283.0-091.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.704429669305682, "rss_bytes": 681148416}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 36.42540422268212, "rss_bytes": 905572352}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 714.8211855776608, "rss_bytes": 4702318592}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 714.0746059603989, "rss_bytes": 4701335552}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 716.0161445010453, "rss_bytes": 4702527488}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 716.9677659347653, "rss_bytes": 4701229056}
+{"phase": "pool_worker_ready", "elapsed_seconds": 717.2957636229694, "rss_bytes": 4731052032, "cpu": 1}
+{"phase": "pool_worker_ready", "elapsed_seconds": 716.5498532690108, "rss_bytes": 4731080704, "cpu": 1}
+{"phase": "pool_worker_ready", "elapsed_seconds": 718.3286731988192, "rss_bytes": 4725272576, "cpu": 1}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 716.026345776394, "rss_bytes": 4723789824}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 717.5420128256083, "rss_bytes": 4702547968}
+{"phase": "pool_worker_ready", "elapsed_seconds": 719.4538980927318, "rss_bytes": 4731076608, "cpu": 1}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 717.2863575723022, "rss_bytes": 4723789824}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 717.793047497049, "rss_bytes": 4725874688}
+{"phase": "pool_worker_ready", "elapsed_seconds": 718.4979528728873, "rss_bytes": 4753711104, "cpu": 1}
+{"phase": "pool_worker_ready", "elapsed_seconds": 720.002091711387, "rss_bytes": 4732129280, "cpu": 1}
+{"phase": "pool_worker_ready", "elapsed_seconds": 720.155360724777, "rss_bytes": 4748713984, "cpu": 1}
+{"phase": "pool_worker_ready", "elapsed_seconds": 719.7576277796179, "rss_bytes": 4754067456, "cpu": 1}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 720.7296032607555, "rss_bytes": 4725305344}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.543400689959526, "rss_bytes": 655204352, "assigned_point_indices": [38, 86, 134, 182, 230, 278, 326, 374, 422, 470, 518, 566, 614, 662, 710, 758, 806, 854, 902, 950, 998, 1046, 1094, 1142, 1190, 1238, 1286, 1334, 1382, 1430, 1478, 1526, 1574, 1622, 1670, 1718, 1766, 1814, 1862, 1910, 1958, 2006], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.552694760262966, "rss_bytes": 655204352, "landpoint_id": "301.0-091.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5580126848071814, "rss_bytes": 655204352}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5571663323789835, "rss_bytes": 714420224, "assigned_point_indices": [30, 78, 126, 174, 222, 270, 318, 366, 414, 462, 510, 558, 606, 654, 702, 750, 798, 846, 894, 942, 990, 1038, 1086, 1134, 1182, 1230, 1278, 1326, 1374, 1422, 1470, 1518, 1566, 1614, 1662, 1710, 1758, 1806, 1854, 1902, 1950, 1998, 2046], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5764106176793575, "rss_bytes": 714432512, "landpoint_id": "283.0-095.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5810050275176764, "rss_bytes": 714432512}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5931131280958652, "rss_bytes": 698179584, "assigned_point_indices": [34, 82, 130, 178, 226, 274, 322, 370, 418, 466, 514, 562, 610, 658, 706, 754, 802, 850, 898, 946, 994, 1042, 1090, 1138, 1186, 1234, 1282, 1330, 1378, 1426, 1474, 1522, 1570, 1618, 1666, 1714, 1762, 1810, 1858, 1906, 1954, 2002], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.609536040574312, "rss_bytes": 698179584, "landpoint_id": "101.0-111.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.614765625447035, "rss_bytes": 698179584}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.566082427278161, "rss_bytes": 673714176, "assigned_point_indices": [22, 70, 118, 166, 214, 262, 310, 358, 406, 454, 502, 550, 598, 646, 694, 742, 790, 838, 886, 934, 982, 1030, 1078, 1126, 1174, 1222, 1270, 1318, 1366, 1414, 1462, 1510, 1558, 1606, 1654, 1702, 1750, 1798, 1846, 1894, 1942, 1990, 2038], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5816065222024918, "rss_bytes": 673722368, "landpoint_id": "131.0-065.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.586896598339081, "rss_bytes": 673722368}
+{"phase": "pool_worker_ready", "elapsed_seconds": 723.1478233169764, "rss_bytes": 4754182144, "cpu": 1}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 725.7406059801579, "rss_bytes": 4704219136}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5128271002322435, "rss_bytes": 675504128, "assigned_point_indices": [10, 58, 106, 154, 202, 250, 298, 346, 394, 442, 490, 538, 586, 634, 682, 730, 778, 826, 874, 922, 970, 1018, 1066, 1114, 1162, 1210, 1258, 1306, 1354, 1402, 1450, 1498, 1546, 1594, 1642, 1690, 1738, 1786, 1834, 1882, 1930, 1978, 2026], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5208139531314373, "rss_bytes": 675504128, "landpoint_id": "215.0-119.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.525615530088544, "rss_bytes": 675504128}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5280941799283028, "rss_bytes": 655691776, "assigned_point_indices": [6, 54, 102, 150, 198, 246, 294, 342, 390, 438, 486, 534, 582, 630, 678, 726, 774, 822, 870, 918, 966, 1014, 1062, 1110, 1158, 1206, 1254, 1302, 1350, 1398, 1446, 1494, 1542, 1590, 1638, 1686, 1734, 1782, 1830, 1878, 1926, 1974, 2022], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.536712719127536, "rss_bytes": 654663680, "landpoint_id": "299.0-115.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5418122205883265, "rss_bytes": 654663680}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5874753072857857, "rss_bytes": 697200640, "assigned_point_indices": [18, 66, 114, 162, 210, 258, 306, 354, 402, 450, 498, 546, 594, 642, 690, 738, 786, 834, 882, 930, 978, 1026, 1074, 1122, 1170, 1218, 1266, 1314, 1362, 1410, 1458, 1506, 1554, 1602, 1650, 1698, 1746, 1794, 1842, 1890, 1938, 1986, 2034], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.604047218337655, "rss_bytes": 697200640, "landpoint_id": "215.0-113.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.608570273965597, "rss_bytes": 697200640}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5945186503231525, "rss_bytes": 713715712, "assigned_point_indices": [14, 62, 110, 158, 206, 254, 302, 350, 398, 446, 494, 542, 590, 638, 686, 734, 782, 830, 878, 926, 974, 1022, 1070, 1118, 1166, 1214, 1262, 1310, 1358, 1406, 1454, 1502, 1550, 1598, 1646, 1694, 1742, 1790, 1838, 1886, 1934, 1982, 2030], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.6009099800139666, "rss_bytes": 713732096, "landpoint_id": "287.0-085.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.605501225218177, "rss_bytes": 712704000}
+{"phase": "pool_worker_ready", "elapsed_seconds": 728.0611896403134, "rss_bytes": 4727148544, "cpu": 1}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5724105406552553, "rss_bytes": 668893184, "assigned_point_indices": [42, 90, 138, 186, 234, 282, 330, 378, 426, 474, 522, 570, 618, 666, 714, 762, 810, 858, 906, 954, 1002, 1050, 1098, 1146, 1194, 1242, 1290, 1338, 1386, 1434, 1482, 1530, 1578, 1626, 1674, 1722, 1770, 1818, 1866, 1914, 1962, 2010], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.579367021098733, "rss_bytes": 668901376, "landpoint_id": "309.0-119.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.592906314879656, "rss_bytes": 668901376}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 731.4830625336617, "rss_bytes": 4700581888}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.6130767092108727, "rss_bytes": 692862976, "assigned_point_indices": [2, 50, 98, 146, 194, 242, 290, 338, 386, 434, 482, 530, 578, 626, 674, 722, 770, 818, 866, 914, 962, 1010, 1058, 1106, 1154, 1202, 1250, 1298, 1346, 1394, 1442, 1490, 1538, 1586, 1634, 1682, 1730, 1778, 1826, 1874, 1922, 1970, 2018], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.6461039185523987, "rss_bytes": 691830784, "landpoint_id": "319.0-057.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.652917118743062, "rss_bytes": 691830784}
+{"phase": "pool_worker_ready", "elapsed_seconds": 733.9669027589262, "rss_bytes": 4730859520, "cpu": 1}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.548513511195779, "rss_bytes": 681996288, "assigned_point_indices": [26, 74, 122, 170, 218, 266, 314, 362, 410, 458, 506, 554, 602, 650, 698, 746, 794, 842, 890, 938, 986, 1034, 1082, 1130, 1178, 1226, 1274, 1322, 1370, 1418, 1466, 1514, 1562, 1610, 1658, 1706, 1754, 1802, 1850, 1898, 1946, 1994, 2042], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5693130791187286, "rss_bytes": 681996288, "landpoint_id": "307.0-117.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5741022434085608, "rss_bytes": 681996288}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.48772123642266, "rss_bytes": 905789440}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.699527103453875, "rss_bytes": 905580544}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.74328106828034, "rss_bytes": 906301440}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.608174312859774, "rss_bytes": 905728000}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.61344552785158, "rss_bytes": 905478144}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.60608411952853, "rss_bytes": 905621504}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.586566124111414, "rss_bytes": 905486336}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.68017139099538, "rss_bytes": 906276864}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.71543470583856, "rss_bytes": 905531392}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.87755035609007, "rss_bytes": 906309632}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.69709528051317, "rss_bytes": 905691136}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 748.5222838371992, "rss_bytes": 4724670464}
+{"phase": "pool_worker_ready", "elapsed_seconds": 751.1327906288207, "rss_bytes": 4753678336, "cpu": 2}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.6974050775170326, "rss_bytes": 696090624, "assigned_point_indices": [46, 94, 142, 190, 238, 286, 334, 382, 430, 478, 526, 574, 622, 670, 718, 766, 814, 862, 910, 958, 1006, 1054, 1102, 1150, 1198, 1246, 1294, 1342, 1390, 1438, 1486, 1534, 1582, 1630, 1678, 1726, 1774, 1822, 1870, 1918, 1966, 2014], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.7057628333568573, "rss_bytes": 696107008, "landpoint_id": "315.0-097.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.711196519434452, "rss_bytes": 696107008}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 36.170312732458115, "rss_bytes": 905379840}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 714.8936828728765, "rss_bytes": 4701757440}
+{"phase": "pool_worker_ready", "elapsed_seconds": 717.3291278872639, "rss_bytes": 4730183680, "cpu": 2}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 715.3892631307244, "rss_bytes": 4724596736}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 716.885866208002, "rss_bytes": 4702674944}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 716.2691087778658, "rss_bytes": 4702568448}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 713.5445009265095, "rss_bytes": 4725149696}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 715.5425730124116, "rss_bytes": 4701339648}
+{"phase": "pool_worker_ready", "elapsed_seconds": 717.8670992609113, "rss_bytes": 4754018304, "cpu": 2}
+{"phase": "pool_worker_ready", "elapsed_seconds": 718.5243067611009, "rss_bytes": 4725219328, "cpu": 2}
+{"phase": "pool_worker_ready", "elapsed_seconds": 719.3430427182466, "rss_bytes": 4732866560, "cpu": 2}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 715.9643466621637, "rss_bytes": 4702261248}
+{"phase": "pool_worker_ready", "elapsed_seconds": 715.840632038191, "rss_bytes": 4747886592, "cpu": 2}
+{"phase": "pool_worker_ready", "elapsed_seconds": 718.0072585344315, "rss_bytes": 4731125760, "cpu": 2}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 714.4486328363419, "rss_bytes": 4724535296}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 717.5591487959027, "rss_bytes": 4726165504}
+{"phase": "pool_worker_ready", "elapsed_seconds": 718.4173682890832, "rss_bytes": 4732010496, "cpu": 2}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5372829511761665, "rss_bytes": 660406272, "assigned_point_indices": [39, 87, 135, 183, 231, 279, 327, 375, 423, 471, 519, 567, 615, 663, 711, 759, 807, 855, 903, 951, 999, 1047, 1095, 1143, 1191, 1239, 1287, 1335, 1383, 1431, 1479, 1527, 1575, 1623, 1671, 1719, 1767, 1815, 1863, 1911, 1959, 2007], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.544175149872899, "rss_bytes": 659378176, "landpoint_id": "067.0-115.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5485107116401196, "rss_bytes": 659378176}
+{"phase": "pool_worker_ready", "elapsed_seconds": 716.8626159913838, "rss_bytes": 4753756160, "cpu": 2}
+{"phase": "pool_worker_ready", "elapsed_seconds": 720.065376797691, "rss_bytes": 4756201472, "cpu": 2}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5181316323578358, "rss_bytes": 678952960, "assigned_point_indices": [23, 71, 119, 167, 215, 263, 311, 359, 407, 455, 503, 551, 599, 647, 695, 743, 791, 839, 887, 935, 983, 1031, 1079, 1127, 1175, 1223, 1271, 1319, 1367, 1415, 1463, 1511, 1559, 1607, 1655, 1703, 1751, 1799, 1847, 1895, 1943, 1991, 2039], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.527344971895218, "rss_bytes": 677920768, "landpoint_id": "101.0-091.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5323806144297123, "rss_bytes": 676892672}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5115865282714367, "rss_bytes": 700211200, "assigned_point_indices": [35, 83, 131, 179, 227, 275, 323, 371, 419, 467, 515, 563, 611, 659, 707, 755, 803, 851, 899, 947, 995, 1043, 1091, 1139, 1187, 1235, 1283, 1331, 1379, 1427, 1475, 1523, 1571, 1619, 1667, 1715, 1763, 1811, 1859, 1907, 1955, 2003], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5179629642516375, "rss_bytes": 700219392, "landpoint_id": "357.0-051.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.522515932098031, "rss_bytes": 700219392}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.542632579803467, "rss_bytes": 688738304, "assigned_point_indices": [31, 79, 127, 175, 223, 271, 319, 367, 415, 463, 511, 559, 607, 655, 703, 751, 799, 847, 895, 943, 991, 1039, 1087, 1135, 1183, 1231, 1279, 1327, 1375, 1423, 1471, 1519, 1567, 1615, 1663, 1711, 1759, 1807, 1855, 1903, 1951, 1999, 2047], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5502515826374292, "rss_bytes": 688754688, "landpoint_id": "299.0-091.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.555177681148052, "rss_bytes": 688754688}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5161184817552567, "rss_bytes": 696905728, "assigned_point_indices": [19, 67, 115, 163, 211, 259, 307, 355, 403, 451, 499, 547, 595, 643, 691, 739, 787, 835, 883, 931, 979, 1027, 1075, 1123, 1171, 1219, 1267, 1315, 1363, 1411, 1459, 1507, 1555, 1603, 1651, 1699, 1747, 1795, 1843, 1891, 1939, 1987, 2035], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5239860247820616, "rss_bytes": 696913920, "landpoint_id": "209.0-057.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5280893612653017, "rss_bytes": 696913920}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.497267235070467, "rss_bytes": 677244928, "assigned_point_indices": [11, 59, 107, 155, 203, 251, 299, 347, 395, 443, 491, 539, 587, 635, 683, 731, 779, 827, 875, 923, 971, 1019, 1067, 1115, 1163, 1211, 1259, 1307, 1355, 1403, 1451, 1499, 1547, 1595, 1643, 1691, 1739, 1787, 1835, 1883, 1931, 1979, 2027], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5065808966755867, "rss_bytes": 677253120, "landpoint_id": "285.0-087.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5114039666950703, "rss_bytes": 677253120}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.529685555025935, "rss_bytes": 684453888, "assigned_point_indices": [7, 55, 103, 151, 199, 247, 295, 343, 391, 439, 487, 535, 583, 631, 679, 727, 775, 823, 871, 919, 967, 1015, 1063, 1111, 1159, 1207, 1255, 1303, 1351, 1399, 1447, 1495, 1543, 1591, 1639, 1687, 1735, 1783, 1831, 1879, 1927, 1975, 2023], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5364904534071684, "rss_bytes": 684453888, "landpoint_id": "221.0-087.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.540641887113452, "rss_bytes": 684453888}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 716.8014063555747, "rss_bytes": 4702674944}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.542393784970045, "rss_bytes": 683384832, "assigned_point_indices": [43, 91, 139, 187, 235, 283, 331, 379, 427, 475, 523, 571, 619, 667, 715, 763, 811, 859, 907, 955, 1003, 1051, 1099, 1147, 1195, 1243, 1291, 1339, 1387, 1435, 1483, 1531, 1579, 1627, 1675, 1723, 1771, 1819, 1867, 1915, 1963, 2011], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5630114693194628, "rss_bytes": 682352640, "landpoint_id": "357.0-053.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5681901816278696, "rss_bytes": 682373120}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5363430064171553, "rss_bytes": 689713152, "assigned_point_indices": [15, 63, 111, 159, 207, 255, 303, 351, 399, 447, 495, 543, 591, 639, 687, 735, 783, 831, 879, 927, 975, 1023, 1071, 1119, 1167, 1215, 1263, 1311, 1359, 1407, 1455, 1503, 1551, 1599, 1647, 1695, 1743, 1791, 1839, 1887, 1935, 1983, 2031], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.542512184008956, "rss_bytes": 689721344, "landpoint_id": "229.0-073.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5464625488966703, "rss_bytes": 689721344}
+{"phase": "pool_worker_ready", "elapsed_seconds": 719.0760722756386, "rss_bytes": 4725424128, "cpu": 2}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 715.3107848893851, "rss_bytes": 4701003776}
+{"phase": "pool_worker_ready", "elapsed_seconds": 717.7931807320565, "rss_bytes": 4730810368, "cpu": 2}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5640690457075834, "rss_bytes": 705220608, "assigned_point_indices": [3, 51, 99, 147, 195, 243, 291, 339, 387, 435, 483, 531, 579, 627, 675, 723, 771, 819, 867, 915, 963, 1011, 1059, 1107, 1155, 1203, 1251, 1299, 1347, 1395, 1443, 1491, 1539, 1587, 1635, 1683, 1731, 1779, 1827, 1875, 1923, 1971, 2019], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.5698587857186794, "rss_bytes": 705220608, "landpoint_id": "331.0-057.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.573957094922662, "rss_bytes": 705220608}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.5759802237153053, "rss_bytes": 689057792, "assigned_point_indices": [27, 75, 123, 171, 219, 267, 315, 363, 411, 459, 507, 555, 603, 651, 699, 747, 795, 843, 891, 939, 987, 1035, 1083, 1131, 1179, 1227, 1275, 1323, 1371, 1419, 1467, 1515, 1563, 1611, 1659, 1707, 1755, 1803, 1851, 1899, 1947, 1995, 2043], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.590749304741621, "rss_bytes": 689065984, "landpoint_id": "089.0-105.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.5952782928943634, "rss_bytes": 689065984}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.23806166648865, "rss_bytes": 905826304}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.38055798783898, "rss_bytes": 905682944}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.34608493745327, "rss_bytes": 906305536}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.259363582357764, "rss_bytes": 905445376}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.35156165622175, "rss_bytes": 906035200}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.32461134903133, "rss_bytes": 905932800}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.26160764321685, "rss_bytes": 905351168}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.3459163159132, "rss_bytes": 905465856}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.5030826292932, "rss_bytes": 905576448}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.364261120557785, "rss_bytes": 906498048}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 34.61244192160666, "rss_bytes": 905633792}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 741.6012641806155, "rss_bytes": 4725542912}
+{"phase": "pool_worker_ready", "elapsed_seconds": 744.2293981257826, "rss_bytes": 4754194432, "cpu": 16}
+{"phase": "pool_selected_inputs_retained", "elapsed_seconds": 3.646928194910288, "rss_bytes": 696184832, "assigned_point_indices": [47, 95, 143, 191, 239, 287, 335, 383, 431, 479, 527, 575, 623, 671, 719, 767, 815, 863, 911, 959, 1007, 1055, 1103, 1151, 1199, 1247, 1295, 1343, 1391, 1439, 1487, 1535, 1583, 1631, 1679, 1727, 1775, 1823, 1871, 1919, 1967, 2015], "transiently_loaded_points": 64}
+{"phase": "independent_scalar_nested_cache_cleared", "elapsed_seconds": 3.661580853164196, "rss_bytes": 696193024, "landpoint_id": "253.0-111.0", "entries_before": 0, "entries_after": 0}
+{"phase": "pool_scalar_once_lower_start", "elapsed_seconds": 3.6665447540581226, "rss_bytes": 695156736}
+{"phase": "pool_scalar_once_compile_start", "elapsed_seconds": 36.149324813857675, "rss_bytes": 905400320}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 699.5572324860841, "rss_bytes": 4702597120}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 698.7752998769283, "rss_bytes": 4702007296}
+{"phase": "pool_worker_ready", "elapsed_seconds": 701.9502396639436, "rss_bytes": 4731498496, "cpu": 3}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 700.6111236512661, "rss_bytes": 4724830208}
+{"phase": "pool_worker_ready", "elapsed_seconds": 701.2358099166304, "rss_bytes": 4732178432, "cpu": 3}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 696.774512572214, "rss_bytes": 4725293056}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 699.6501190047711, "rss_bytes": 4703432704}
+{"phase": "pool_worker_ready", "elapsed_seconds": 703.1106053590775, "rss_bytes": 4754771968, "cpu": 3}
+{"phase": "pool_worker_ready", "elapsed_seconds": 699.2039342261851, "rss_bytes": 4755103744, "cpu": 3}
+{"phase": "pool_worker_ready", "elapsed_seconds": 702.0854859910905, "rss_bytes": 4733325312, "cpu": 3}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 704.8740625306964, "rss_bytes": 4702867456}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 702.2791482824832, "rss_bytes": 4724953088}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 704.2800298444927, "rss_bytes": 4724842496}
+{"phase": "pool_worker_ready", "elapsed_seconds": 707.1466997470707, "rss_bytes": 4725600256, "cpu": 3}
+{"phase": "pool_worker_ready", "elapsed_seconds": 704.6830503251404, "rss_bytes": 4754894848, "cpu": 3}
+{"phase": "pool_worker_ready", "elapsed_seconds": 706.5658188033849, "rss_bytes": 4747943936, "cpu": 3}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 704.381696453318, "rss_bytes": 4724830208}
+{"phase": "pool_worker_ready", "elapsed_seconds": 706.7804978974164, "rss_bytes": 4753248256, "cpu": 3}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 701.8241469468921, "rss_bytes": 4724510720}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 699.184554675594, "rss_bytes": 4702560256}
+{"phase": "pool_worker_ready", "elapsed_seconds": 704.0865095537156, "rss_bytes": 4748013568, "cpu": 3}
+{"phase": "pool_worker_ready", "elapsed_seconds": 701.6201325915754, "rss_bytes": 4732755968, "cpu": 3}
+{"phase": "pool_scalar_once_compiled", "elapsed_seconds": 739.9149503298104, "rss_bytes": 4724813824}
+{"phase": "pool_worker_ready", "elapsed_seconds": 742.539361525327, "rss_bytes": 4754030592, "cpu": 17}
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7626.00
+	System time (seconds): 139.34
+	Percent of CPU this job got: 168%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20485600
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10506
+	Minor (reclaiming a frame) page faults: 52512191
+	Voluntary context switches: 1014006
+	Involuntary context switches: 802215
+	Swaps: 0
+	File system inputs: 2629384
+	File system outputs: 1160344
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7104.60
+	System time (seconds): 122.51
+	Percent of CPU this job got: 156%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20484492
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10435
+	Minor (reclaiming a frame) page faults: 42988912
+	Voluntary context switches: 1024045
+	Involuntary context switches: 802517
+	Swaps: 0
+	File system inputs: 2624792
+	File system outputs: 1185080
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7068.55
+	System time (seconds): 123.99
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cp	Percent of CPU this job got: 156%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7059.33
+	System time (seconds): 121.54
+	Percent of CPU this job got: 155%
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20482428
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10418
+	Minor (reclaiming a frame) page faults: 40254659
+	Voluntary context switches: 1023583
+	Involuntary context switches: 801268
+	Swaps: 0
+	File system inputs: 2623624
+	File system outputs: 1157944
+	Socket messages sent: 0
+u48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7112.41
+	System time (seconds): 118.91
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20485196
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10392
+	Minor (reclaiming a frame) page faults: 41245692
+	Voluntary context switches: 1023384
+	Involuntary context switches: 800250
+	Swaps: 0
+	File system inputs: 2625056
+	File system outputs: 1185104
+	Percent of CPU this job got: 157%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Maximum resident set size (kbytes): 20482472
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10419
+	Minor (reclaiming a frame) page faults: 42530136
+	Voluntary context switches: 1023687
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cp	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cp	Involuntary context switches: 798637
+	Swaps: 0
+	File system inputs: 2624248
+	File system outputs: 1185088
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+u48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 6947.18
+	System time (seconds): 120.27
+	Percent of CPU this job got: 153%
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cp	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20484972
+u48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 6952.91
+	System time (seconds): 126.97
+	Percent of CPU this job got: 153%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10427
+	Minor (reclaiming a frame) page faults: 39573275
+	Voluntary context switches: 1025352
+	Involuntary context switches: 799183
+	Swaps: 0
+	File system inputs: 2624608
+	File system outputs: 1160320
+u48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 6889.46
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	System time (seconds): 113.26
+	Percent of CPU this job got: 152%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20484480
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10416
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cp	Maximum resident set size (kbytes): 20484524
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10423
+	Minor (reclaiming a frame) page faults: 49990878
+	Voluntary context switches: 1022848
+	Involuntary context switches: 798830
+	Swaps: 0
+	File system inputs: 2624496
+	File system outputs: 1159752
+	Socket messages sent: 0
+	Socket messages received: 0
+	Minor (reclaiming a frame) page faults: 39762844
+	Voluntary context switches: 1025411
+	Involuntary context switches: 794228
+	Swaps: 0
+	File system inputs: 2624248
+	File system outputs: 1160320
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cp	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7036.28
+	System time (seconds): 118.03
+	Percent of CPU this job got: 155%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+u48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7093.99
+	System time (seconds): 118.36
+	Percent of CPU this job got: 156%
+u48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7034.10
+	System time (seconds): 129.30
+	Percent of CPU this job got: 155%
+	Maximum resident set size (kbytes): 20484316
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10411
+	Minor (reclaiming a frame) page faults: 40265663
+	Voluntary context switches: 1023447
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:44
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20484460
+	Average resident set size (kbytes): 0
+	Involuntary context switches: 799986
+	Swaps: 0
+	File system inputs: 2623592
+	File system outputs: 1158544
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Maximum resident set size (kbytes): 20483488
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10377
+	Minor (reclaiming a frame) page faults: 40707146
+	Voluntary context switches: 1023611
+	Major (requiring I/O) page faults: 10400
+	Minor (reclaiming a frame) page faults: 40631985
+	Voluntary context switches: 1023830
+	Involuntary context switches: 799100
+	Swaps: 0
+	File system inputs: 3345776
+	File system outputs: 1185104
+	Socket messages sent: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Involuntary context switches: 801067
+	Swaps: 0
+	File system inputs: 2627040
+	File system outputs: 1174744
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Page size (bytes): 4096
+	Exit status: 0
+	Command being timed: "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/global_cpu_child_environment.py --thread-budget 1 -- /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/.venvs/orcjax_cpu/bin/python /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/scripts/dev/benchmark_global_cpu48_independent.py --prepared-input /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/round4-inputs-remote-canonical/prepared_inputs_remote_64.pkl --gpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/gpu-round4/model --cpu-reference-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-b64-execution-v3-20261012/15820467/scalar --cpu-reference-admission-record /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json --expected-cpu-reference-admission-sha256 d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a --expected-gpu-reference-sha256 a3a871e69d8bcb06565f463da43f864938aa5cedeb998cd61c2f1224c14555b6 --config /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput-cpu48-startup-fix-20261017/configs/orchidee_man_250919.yaml --truth-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX --output-dir /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055 --cache-root /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/server-benchmark/cpu48-independent-15941055/scalar-worker-cache --startup-global-deadline-seconds 3600"
+	User time (seconds): 7262.29
+	System time (seconds): 138.27
+	Percent of CPU this job got: 160%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:16:45
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 20484628
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 10418
+	Minor (reclaiming a frame) page faults: 42193077
+	Voluntary context switches: 1035938
+	Involuntary context switches: 814452
+	Swaps: 0
+	File system inputs: 15021376
+	File system outputs: 2265304
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

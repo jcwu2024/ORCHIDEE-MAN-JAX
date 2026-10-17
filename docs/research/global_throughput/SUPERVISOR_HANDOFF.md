@@ -1,14 +1,14 @@
 # 全球吞吐主管交接
 
-最新[CPU48启动修复与新候选](CPU48_STARTUP_FIX.md)：已修复AllocTRES/TRES兼容、严格重复/预算/GPU与来源核验，改用原生Git1.8兼容路径；本地及test01实际Bash4.2.46/Git1.8.3.1非dry-run记录型srun机制矩阵通过。入口12rank屏障到首次worker连接及失败清理另有stdlib机制证据，替身边界明确；不是模型或科学准入。新独立pin/admission/proposal待主管验收，未授权或执行sbatch，资源仍cnall12nodes×4CPU=48、0GPU、90min，最坏72核时、未核实CNY3.60/5.04。旧[失败终态](CPU48_EXECUTION_RESULT.md)job15916204与旧pin/证据/grant原样保留，CLOSED1/0；本轮没有新吞吐、760数值门、cache/驻留或2048同量结果。
+最新[CPU48启动修复单次执行终态](CPU48_STARTUP_FIXED_EXECUTION.md)：job15941055已COMPLETED0:0，12node真实exact4物理核门、48worker与父+12rank清理终态均完整。相同有序2048任务/28672 lane-days：CPU strict及reset各2048/2048 PASS、每task760叶；GPU实际1952 PASS/96有限超差，来源6/11/37各32次，scientific_acceptance=false。5次warm core/wrapper中位102.696600/118.583894秒，wrapper241.786630 lane-days/s；完整父4609秒×48CPU=61.453333核时，未核实CNY3.072667/4.301733。新额度CLOSED1/0，旧job15916204原样保留；不retry/requeue/延时或扩大资源。
 
-更新：2026-10-16。用户已纠正CPU方案：**复用成熟独立单点程序，把独立任务并发调度到48核，测完成吞吐与单位成本；停止CPU B64 vmap大程序路线。** GPU工程选择仍为B1024。有限末位差异深层归因不是CPU基线前置；科学严格失败、历史费用和输出完整保留。
+更新：2026-10-18。用户已纠正CPU方案：**复用成熟独立单点程序，把独立任务并发调度到48核，测完成吞吐与单位成本；停止CPU B64 vmap大程序路线。** GPU工程选择仍为B1024。有限末位差异深层归因不是CPU基线前置；科学严格失败、历史费用和输出完整保留。
 
 先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)及[4worker模型终态](CPU4_N32_PILOT_REVIEW.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。 原v3 pilot15869035/4CPU/4秒pre-JAX失败、0worker及所有旧额度关闭均保留。
 
 ## 角色与工作树
 
-当前主管聊天`01a128d2-3ec2-77a1-8d51-1665c220d2ca`，独立Sol执行聊天`01a128df-4038-72b0-83a7-144dd939cd76`。主管主模型GPT-6 Astra、执行主模型GPT-6.1 Sol，各自effort沿用用户选择；内部子代理不替代这两个独立聊天。本轮执行交付commit/push后停止，不发消息、轮询或自动唤醒主管，不创建替代聊天/自动任务。
+当前主管聊天`01a128d2-3ec2-77a1-8d51-1665c220d2ca`，独立Sol执行聊天`01a128df-4038-72b0-83a7-144dd939cd76`。主管主模型GPT-6 Astra、执行主模型GPT-6.1 Sol，各自effort沿用用户选择；内部子代理不替代这两个独立聊天。本轮执行交付本地commit与verified full bundle后停止，不重试GitHub/proxy/push，不发消息、轮询或自动唤醒主管，不创建替代聊天/自动任务。
 
 固定本地cwd/top-level `E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput`、branch `research/global-throughput`；actual `jax_orchidee.__file__`必须在同工作树。不得写main、daily或切另一树分支。规则见[工作树管理](../../WORKSPACE_MANAGEMENT.md)、[共享部署入口](../../../../../../docs/deployment-explore1000.md)。旧主管/执行聊天只作历史保留。
 

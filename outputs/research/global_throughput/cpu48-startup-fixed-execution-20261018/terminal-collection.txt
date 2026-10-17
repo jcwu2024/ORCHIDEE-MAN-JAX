@@ -1,0 +1,11 @@
+collected_dir=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fixed-execution-20261018/terminal-15941055
+JobIDRaw|JobName|State|ExitCode|ElapsedRaw|AllocCPUS|NNodes|NodeList|AllocTRES|CPUTimeRAW|TotalCPU|UserCPU|SystemCPU|Submit|Start|End|TimelimitRaw
+15941055|orchjax-cpu48-b1|COMPLETED|0:0|4609|48|12|ibc12b04n[21-32]|billing=48,cpu=48,node=12|221232|00:00:00|00:00:00|00:00:00|2026-10-18T01:01:02|2026-10-18T01:01:03|2026-10-18T02:17:52|90
+execution_HEAD=d47ecd91870b1f4d88c70758c8da7e3e341690bb
+execution_status_begin
+execution_status_end
+approved_proposal_sha256=c008067c04ba6152db4e6050482cc78db5d32854585f9be56c6718a302fab8e3  /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/PROPOSED_CPU48_STARTUP_FIXED.sh
+admission_sha256=d7a831105bc2c4df6333014cb64535c463626fc50e9b689b8c7d5a0e70429c1a  /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/scalar-admission.json
+alternate_dependencies=none
+
+STDERR:

@@ -1,0 +1,6 @@
+/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fix-20261017/PROPOSED_CPU48_STARTUP_FIXED.sh: OK
+Submitted batch job 15941055
+durable_job_id=15941055
+submission_exit=0
+
+STDERR:

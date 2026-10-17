@@ -1,0 +1,2 @@
+JobIDRaw|JobName|State|ExitCode|ElapsedRaw|AllocCPUS|NNodes|NodeList|AllocTRES|CPUTimeRAW|TotalCPU|UserCPU|SystemCPU|Submit|Start|End|TimelimitRaw
+15941055|orchjax-cpu48-b1|COMPLETED|0:0|4609|48|12|ibc12b04n[21-32]|billing=48,cpu=48,node=12|221232|00:00:00|00:00:00|00:00:00|2026-10-18T01:01:02|2026-10-18T01:01:03|2026-10-18T02:17:52|90

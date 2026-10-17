@@ -1,0 +1,108 @@
+{
+  "Slurm": {
+    "SLURM_CLUSTER_NAME": "tansuo1000",
+    "SLURM_CONF": "/ram/var/spool/slurm/d/conf-cache/slurm.conf",
+    "SLURM_CPUS_ON_NODE": "4",
+    "SLURM_CPUS_PER_TASK": "4",
+    "SLURM_CPU_BIND": "quiet,mask_cpu:0x0000000000000F",
+    "SLURM_CPU_BIND_LIST": "0x0000000000000F",
+    "SLURM_CPU_BIND_TYPE": "mask_cpu:",
+    "SLURM_CPU_BIND_VERBOSE": "quiet",
+    "SLURM_DISTRIBUTION": "cyclic",
+    "SLURM_GTIDS": "7",
+    "SLURM_JOBID": "15941055",
+    "SLURM_JOB_ACCOUNT": "users",
+    "SLURM_JOB_CPUS_PER_NODE": "4(x12)",
+    "SLURM_JOB_CPUS_PER_NODE_PACK_GROUP_0": "4(x12)",
+    "SLURM_JOB_GID": "10000",
+    "SLURM_JOB_ID": "15941055",
+    "SLURM_JOB_NAME": "orchjax-cpu48-b1",
+    "SLURM_JOB_NODELIST": "ibc12b04n[21-32]",
+    "SLURM_JOB_NUM_NODES": "12",
+    "SLURM_JOB_PARTITION": "cnall",
+    "SLURM_JOB_QOS": "defaultqos",
+    "SLURM_JOB_UID": "10341",
+    "SLURM_JOB_USER": "liwei",
+    "SLURM_LAUNCH_NODE_IPADDR": "12.12.4.21",
+    "SLURM_LOCALID": "0",
+    "SLURM_NNODES": "12",
+    "SLURM_NODEID": "7",
+    "SLURM_NODELIST": "ibc12b04n[21-32]",
+    "SLURM_NODE_ALIASES": "(null)",
+    "SLURM_NPROCS": "12",
+    "SLURM_NTASKS": "12",
+    "SLURM_NTASKS_PER_NODE": "1",
+    "SLURM_PRIO_PROCESS": "0",
+    "SLURM_PROCID": "7",
+    "SLURM_SRUN_COMM_HOST": "12.12.4.21",
+    "SLURM_SRUN_COMM_PORT": "43492",
+    "SLURM_STEPID": "0",
+    "SLURM_STEP_ID": "0",
+    "SLURM_STEP_LAUNCHER_PORT": "43492",
+    "SLURM_STEP_NODELIST": "ibc12b04n[21-32]",
+    "SLURM_STEP_NUM_NODES": "12",
+    "SLURM_STEP_NUM_TASKS": "12",
+    "SLURM_STEP_TASKS_PER_NODE": "1(x12)",
+    "SLURM_SUBMIT_DIR": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX",
+    "SLURM_SUBMIT_HOST": "ibcln01",
+    "SLURM_TASKS_PER_NODE": "1(x12)",
+    "SLURM_TASK_PID": "95934",
+    "SLURM_TOPOLOGY_ADDR": "ibc12b04n28",
+    "SLURM_TOPOLOGY_ADDR_PATTERN": "node",
+    "SLURM_UMASK": "0022",
+    "SLURM_WORKING_CLUSTER": "tansuo1000:ibrmserver01:6817:9728:109"
+  },
+  "admission_passed": true,
+  "controller_shares_worker0_core": true,
+  "hostname": "ibc12b04n28",
+  "loadavg": [
+    0.0,
+    0.01,
+    0.05
+  ],
+  "memory_admission": {
+    "MemAvailable_bytes": 184092880896,
+    "conservative_required_bytes": 68719476736,
+    "scope": "host RSS estimate, not a Slurm whole-node memory reservation or OOM guarantee"
+  },
+  "original_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "parent_allocated_CPUs": 48,
+  "rank": 7,
+  "selected_logical_cpus": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "topology": [
+    {
+      "SMT_siblings": "0",
+      "logical_cpu": 0,
+      "package_id": 0,
+      "physical_core_id": 0
+    },
+    {
+      "SMT_siblings": "1",
+      "logical_cpu": 1,
+      "package_id": 0,
+      "physical_core_id": 1
+    },
+    {
+      "SMT_siblings": "2",
+      "logical_cpu": 2,
+      "package_id": 0,
+      "physical_core_id": 2
+    },
+    {
+      "SMT_siblings": "3",
+      "logical_cpu": 3,
+      "package_id": 0,
+      "physical_core_id": 3
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "JAX_model_GPU_reference_or_accepted_mechanism_reruns": false,
+  "frozen_proposal_admission_bytes": "unchanged",
+  "job_id": "15941055",
+  "new_submission_collection_shell_syntax": "PASS",
+  "python_scripts_AST": 11,
+  "remaining": 0,
+  "result_doc_links_verified": 8,
+  "saved_metadata_gate_cleanup_cache_ledger_registry_checks": "PASS",
+  "schema": "cpu48-startup-fixed-execution-delivery-verification-v1",
+  "scientific_arrays_downloaded_or_bulk_rehashed": false,
+  "source_code_changed": false,
+  "status": "PASS",
+  "submission_count": 1
+}

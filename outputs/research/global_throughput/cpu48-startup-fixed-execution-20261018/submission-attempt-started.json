@@ -1,0 +1,5 @@
+{
+  "remote_script": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/outputs/research/global_throughput/cpu48-startup-fixed-execution-20261018/submit-once.sh",
+  "no_retry": true,
+  "ambiguity_requires_readonly_reconciliation": true
+}
