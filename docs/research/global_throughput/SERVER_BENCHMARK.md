@@ -1,8 +1,10 @@
 # 服务器吞吐合同：独立单点CPU worker与GPU B1024
 
+**2026-10-22：本合同对应的CPU48/GPU B1024同量性能基准已完成，阶段结论见[总结](PHASE_SUMMARY.md)。本页保留执行合同与历史来源，不作为待运行任务；当前没有新增作业或诊断授权。**
+
 最新[CPU48启动修复单次执行终态](CPU48_STARTUP_FIXED_EXECUTION.md)：job15941055已COMPLETED0:0，12node真实exact4物理核门、48worker与父+12rank清理终态均完整。相同有序2048任务/28672 lane-days：CPU strict及reset各2048/2048 PASS、每task760叶；GPU实际1952 PASS/96有限超差，来源6/11/37各32次，scientific_acceptance=false。5次warm core/wrapper中位102.696600/118.583894秒，wrapper241.786630 lane-days/s；完整父4609秒×48CPU=61.453333核时，未核实CNY3.072667/4.301733。新额度CLOSED1/0，旧job15916204原样保留；不retry/requeue/延时或扩大资源。
 
-更新：2026-10-18。先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
+历史资源说明（2026-10-18）：按需读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)。唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
 
 最新[n32模型pilot终态](CPU4_N32_PILOT_REVIEW.md)：新独立授权的n32模型pilot15897520已COMPLETED/0:0，完整父3371秒、4allocated CPUs；真实pre-JAX exact4门PASS，4/4 worker ready。CPU内部strict：1/1 PASS，0 FAIL，leaves=[760]；reset：1/1 PASS，0 FAIL，leaves=[760]。5次warm core/wrapper中位35.202924/36.553777秒，wrapper 24.511831 point-days/s。GPU门和scientific false单列；不把stage strict聚合与CPU strict混同。submission1/remaining0、已关闭，不retry或扩48。
 
@@ -40,6 +42,7 @@ worker数显式受allocation预算和任务数约束；48核模式不会默认�
 | --- | --- | --- |
 | CPU1 FULL64 | job15820467，64真点×14天=896 point-days；core127.074984秒、wrapper121.382450秒；有原GPU有限差异和scientific false | 不是CPU4/48结果，不能乘48当实测 |
 | GPU B1024×2 | job15671732，64真点×32重复=2048任务，28672 lane-days；core81.772918770秒，wrapper95.848153921秒（299.139825 lane-days/s） | 是重复容量样本，不代表2048异质点/独立member；历史pin验收不能转授当前研究科学树 |
+| CPU48独立B1 | job15941055，12节点各4worker，完成相同2048任务/28672 lane-days；core102.696600秒、wrapper118.583894秒（241.786630 lane-days/s）；CPU strict/reset各2048/2048 PASS | CPU wrapper另含跨节点全量汇集；GPU96有限超差保留；不证明单节点48worker、独立成员或长期运行 |
 | 旧GPU B64 | job15579869，64真点/896 point-days；wrapper6.222332641秒 | 可作同量小工作量背景，已被B1024实用选择取代为主问题；不重跑 |
 | 本次n32 CPU pool4 | job15897520，COMPLETED，已完成64真点/896 point-days每次；5次warm core/wrapper中位35.202924/36.553777秒，wrapper 24.511831 point-days/s | CPU strict/reset与GPU门分列见当前终态；无48worker或GPU B1024同总量结果 |
 | 首次CPU pool4 pilot | job15866488，计划64真点/896 point-days；launcher遥测失败，零物理worker | 无完成工作、数值门或性能数据，不构成B1024同总量比较或48核结果 |

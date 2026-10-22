@@ -1,18 +1,20 @@
 # 全球物理模型吞吐研究
 
+**2026-10-22阶段收口：先读[阶段总结](PHASE_SUMMARY.md)。本轮GPU B1024与CPU48同量性能基准已完成；已测负载下沿用GPU B1024，CPU48保留为对照。当前没有待执行实验，所有既有额度关闭。以下历史诊断不再是当前工作单。**
+
 最新[CPU48启动修复单次执行终态](CPU48_STARTUP_FIXED_EXECUTION.md)：job15941055已COMPLETED0:0，12node真实exact4物理核门、48worker与父+12rank清理终态均完整。相同有序2048任务/28672 lane-days：CPU strict及reset各2048/2048 PASS、每task760叶；GPU实际1952 PASS/96有限超差，来源6/11/37各32次，scientific_acceptance=false。5次warm core/wrapper中位102.696600/118.583894秒，wrapper241.786630 lane-days/s；完整父4609秒×48CPU=61.453333核时，未核实CNY3.072667/4.301733。新额度CLOSED1/0，旧job15916204原样保留；不retry/requeue/延时或扩大资源。
 
-更新：2026-10-18。**当前CPU目标是在48核allocation内并发调度成熟独立单点程序，测完整任务吞吐和单位成本。停止推进64点vmap大程序路线。** GPU实用配置仍为已测B1024；不要求CPU凑相同batch形状，不把历史B64末位差异归因闭合作为前置。
+2026-10-18完成测量：成熟独立单点程序已在48核allocation内完成同量任务吞吐和单位成本测量；CPU64点vmap路线已停止。GPU实用配置仍为已测B1024，不要求CPU凑相同batch形状。2026-10-22主管整理阶段结论，不新增实验。
 
-最新先读[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明。
+历史资源问题按需查[物理核绑定诊断](CPU_PHYSICAL_BINDING_DIAGNOSTIC.md)：唯一无模型诊断15895364已COMPLETED0:0/6秒；同job allocation cpuset[18,64,74,81]只有3个sysfs package/core keys，cores/none准入均FAIL、selector blocked。none不能补回第四核；内部Slurm/plugin机制仍未独立证明，不作为当前结项前置。
 
 最新[n32模型pilot终态](CPU4_N32_PILOT_REVIEW.md)：新独立授权的n32模型pilot15897520已COMPLETED/0:0，完整父3371秒、4allocated CPUs；真实pre-JAX exact4门PASS，4/4 worker ready。CPU内部strict：1/1 PASS，0 FAIL，leaves=[760]；reset：1/1 PASS，0 FAIL，leaves=[760]。5次warm core/wrapper中位35.202924/36.553777秒，wrapper 24.511831 point-days/s。GPU门和scientific false单列；不把stage strict聚合与CPU strict混同。submission1/remaining0、已关闭，不retry或扩48。
 
 [v3单次pilot终态](CPU_SCALAR_POOL_PILOT_V3_RESULT.md)仍是job15869035/ibc11b02n24/4allocated CPUs、FAILED1:0/4秒；affinity`[24,25,79,80]`仅3个不同(socket,core)，物理门在JAX前阻断，0worker。所有编译/cache/内存/760 strict/reset/first/warm指标not reached；该paid授权remaining=0，不重提。[遥测修复与免费验证](CPU_SCALAR_POOL_TELEMETRY_FIX.md)、旧[首次pilot结果](CPU_SCALAR_POOL_PILOT_RESULT.md)、81项接口检查及参考加载15866448均复用。另读[服务器合同](SERVER_BENCHMARK.md)及[主管交接](SUPERVISOR_HANDOFF.md)。
 
-## 当前可复用内容与缺口
+## 可复用执行路径与历史限制
 
-- `SingleRunner`已有一次编译B1后串行遍历点的成熟执行路径；`PoolRunner`已有spawn持久worker、独立状态、单核绑定、轮转分配与完整唯一点汇总。本次扩展这条pool路径，按实际allocation限制worker数，分批启动编译，保留完整输出和严格门。
+- `SingleRunner`保留一次编译B1后串行遍历点的路径；`PoolRunner`保留spawn持久worker、独立状态、单核绑定、轮转分配与完整结果汇总。CPU48已完成12节点各4worker扩展，按实际allocation限制worker数，分批启动编译，保留完整输出和严格门。
 - 旧scalar job15820467的FULL64串行热core/wrapper中位127.074984/121.382450秒，896 point-days。它是一核探索记录，具有原GPU有限容差失败与科学接受false，不能称48核扩展结果。
 - 该进程postcompile RSS约5.18GB、warm约5.57GB、HWM约19.94GiB；包含编译和整组输入/输出。持久化复用能摊薄启动，本次四worker各有cache MISS且无hit，不承诺跨worker共享收益。没有证据保证48个进程能装进单个192GB节点。
 - 首次job15866488止于launcher遥测；v3 job15869035止于pre-JAX物理核准入。两个RUN_ROOT均只有launch-context，无物理worker。Slurm计4CPU但task affinity仅3物理key，原job/step masks未知，不能把billable CPU数当已验证物理核数。免费诊断只证机制；本次v2诊断已证新job allocation只有3核，n32模型pilot独立执行并在终态报告单列，不实施hint/TPC或模型重试。192GB是否支持48worker仍证据不足。
