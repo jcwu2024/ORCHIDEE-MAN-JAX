@@ -9,10 +9,11 @@ ported from source before it can be trusted.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 from typing import Mapping, NamedTuple
 
-from jax import config, core, jit, tree_util
+from jax import ShapeDtypeStruct, closure_convert, config, core, enable_x64, jit, tree_util
 from jax.experimental import checkify
 
 config.update("jax_enable_x64", True)
@@ -2221,6 +2222,22 @@ def thermosoil_cond_nopft(
     )
 
 
+_FROZEN_PROFILE_ERROR = "profil_froz differs across PFTs; Fortran aborts this path"
+
+
+@cache
+def _staged_frozen_profile_check(x64_enabled: bool):
+    def require_shared_profile(valid):
+        checkify.check(valid, _FROZEN_PROFILE_ERROR)
+
+    # Keep the staged scalar check and its error metadata together after JIT
+    # cache release. Restaging the check allocates a new Checkify error code
+    # and changes the persistent key of every compiled caller.
+    # Checkify uses the default integer width for its diagnostic code.
+    with enable_x64(x64_enabled):
+        return closure_convert(checkify.checkify(require_shared_profile), ShapeDtypeStruct((), jnp.bool_))
+
+
 def thermosoil_frozen_profile_mean(profil_froz):
     """Return the shared frozen fraction, preserving the source abort.
 
@@ -2234,9 +2251,11 @@ def thermosoil_frozen_profile_mean(profil_froz):
     profil_min = jnp.min(profil_froz, axis=2)
     profil_differs = jnp.any(jnp.abs(profil_max - profil_min) > 0.0)
     if isinstance(profil_differs, core.Tracer):
-        checkify.check(~profil_differs, "profil_froz differs across PFTs; Fortran aborts this path")
+        check, operands = _staged_frozen_profile_check(config.jax_enable_x64)
+        error, _ = check(~profil_differs, *operands)
+        checkify.check_error(error)
     elif bool(profil_differs):
-        raise ValueError("profil_froz differs across PFTs; Fortran aborts this path")
+        raise ValueError(_FROZEN_PROFILE_ERROR)
     return profil_min
 
 

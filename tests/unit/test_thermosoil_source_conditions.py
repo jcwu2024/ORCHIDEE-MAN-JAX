@@ -59,6 +59,40 @@ def test_functional_error_survives_nonfinal_scan_iteration():
         checkify.check_error(error)
 
 
+def test_frozen_profile_check_keeps_the_same_lowering_after_cache_release():
+    record = reference("thermosoil_source_abort_reference.json")
+    bad = jnp.asarray(oracle.decode(record["guard_input"]["profil_froz"]))
+    good = jnp.broadcast_to(bad[:, :, :1], bad.shape)
+    checked = jax.jit(checkify.checkify(thermosoil.thermosoil_frozen_profile_mean))
+    first_lowering = checked.lower(good).as_text()
+
+    jax.clear_caches()
+
+    assert checked.lower(good).as_text() == first_lowering
+    error, shared = checked(good)
+    checkify.check_error(error)
+    np.testing.assert_array_equal(shared, good[:, :, 0])
+    error, _ = checked(bad)
+    with pytest.raises(ValueError, match=record["expected_error"]):
+        checkify.check_error(error)
+
+
+def test_frozen_profile_check_uses_the_callers_diagnostic_integer_width():
+    record = reference("thermosoil_source_abort_reference.json")
+    profiles = oracle.decode(record["guard_input"]["profil_froz"])
+    checked = jax.jit(checkify.checkify(thermosoil.thermosoil_frozen_profile_mean))
+    for x64_enabled, dtype in ((True, jnp.float64), (False, jnp.float32), (True, jnp.float64)):
+        with jax.enable_x64(x64_enabled):
+            bad = jnp.asarray(profiles, dtype=dtype)
+            good = jnp.broadcast_to(bad[:, :, :1], bad.shape)
+            error, shared = checked(good)
+            checkify.check_error(error)
+            assert shared.dtype == dtype
+            error, _ = checked(bad)
+            with pytest.raises(ValueError, match=record["expected_error"]):
+                checkify.check_error(error)
+
+
 def test_unfunctionalized_jit_cannot_silently_skip_source_check():
     with pytest.raises(ValueError, match="checkify.checkify"):
         jax.jit(thermosoil.thermosoil_frozen_profile_mean)(jnp.zeros((1, 2, 14)))
