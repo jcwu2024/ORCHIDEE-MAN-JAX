@@ -75,15 +75,19 @@ def transition_sechiba_finalize_source_state(
             "SECHIBA transition provenance missing: "
             f"updates={sorted(missing_update_provenance)}, carries={sorted(missing_carry_provenance)}"
         )
-    fields = {name: updates[name] for name in update_names}
-    fields.update({name: previous[name] for name in carry_names})
+    # The named mapping also defines the compiled carry layout. Materialize it
+    # in the same order across processes, after validating ownership as sets.
+    updated_fields = tuple(sorted(update_names))
+    carried_fields = tuple(sorted(carry_names))
+    fields = {name: updates[name] for name in updated_fields}
+    fields.update({name: previous[name] for name in carried_fields})
     provenance = {
-        **{name: tuple(update_provenance[name]) for name in update_names},
-        **{name: tuple(carry_provenance[name]) for name in carry_names},
+        **{name: tuple(update_provenance[name]) for name in updated_fields},
+        **{name: tuple(carry_provenance[name]) for name in carried_fields},
     }
     return SechibaFinalizeStateTransition(
         fields=fields,
-        updated_fields=tuple(sorted(update_names)),
-        carried_fields=tuple(sorted(carry_names)),
+        updated_fields=updated_fields,
+        carried_fields=carried_fields,
         provenance_by_field=provenance,
     )

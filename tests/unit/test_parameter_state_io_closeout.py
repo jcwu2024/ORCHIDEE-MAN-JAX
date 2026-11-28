@@ -382,6 +382,28 @@ def test_conditional_refsoc_lifecycle_requires_explicit_phase_ownership() -> Non
     assert "refSOC_1d" in transition.carried_fields
 
 
+def test_sechiba_finalize_transition_uses_stable_compiled_field_order() -> None:
+    from jax_orchidee.sechiba.restart_lifecycle import transition_sechiba_finalize_source_state
+
+    previous = sechiba_finalize_source_state_from_restart(_synthetic_sechiba(14))
+    previous["refSOC_1d"] = np.array([42500.125])
+    updates = {name: np.full_like(previous[name], 2) for name in ("rstruct", "qsurf", "cgrnd")}
+    carried = tuple(name for name in reversed(previous) if name not in updates)
+    result = transition_sechiba_finalize_source_state(
+        previous, updates=updates, carried_fields=carried,
+        update_provenance={name: ("current process owner",) for name in updates},
+        carry_provenance={name: ("audited carry owner",) for name in carried},
+    )
+
+    # The mapping order becomes the field order in DriverFastStateSpec.
+    expected = tuple(sorted(updates)) + tuple(sorted(carried))
+    assert tuple(result.fields) == tuple(result.provenance_by_field) == expected
+    for name, value in updates.items():
+        assert result.fields[name] is value
+    for name in carried:
+        assert result.fields[name] is previous[name]
+
+
 def test_initialized_refsoc_first_writer_scaffold_ordinary_and_compact_carry(monkeypatch) -> None:
     _exercise_initialized_refsoc_transport(monkeypatch, enabled=True)
 
