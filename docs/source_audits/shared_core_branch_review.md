@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 土壤冻融检查的跨年编译复用
+
+主线运行支持提交 `72e481d2b7e49c8ab866b4ec5307e1e81f2e0a0f`。日尺度 `f898282a` 和全球效率 `ffe77a00` 的已查快照含更早的冻结剖面检查。将来同步到使用该编译路径的研究线时，要连同 `d2d48e6d` 在编译扫描中传递 Fortran 源中止的改动一起核对。此次改动在 `jax_orchidee/sechiba/thermosoil.py` 中按诊断整数宽度保存同一标量检查，配套 `tests/unit/test_thermosoil_source_conditions.py` 验证清缓存后再次编译、精度切换和错误输入。两条研究线集中同步时再按各自的设备和真实调用验证。[实跑范围与来源](../../outputs/reviews/main-physics-20261128/explore1000-359-cross-year-cache/README.md) · [验收回执](../../outputs/reviews/main-physics-20261128/explore1000-359-cross-year-cache-acceptance/controller-acceptance.json)
+
 ## SECHIBA 收尾字段顺序与编译复用
 
 主线运行支持提交 `83021f5598f145f600648995f2e0d3bf1b62c44d`。日尺度 `f898282a` 和全球效率 `ffe77a00` 的已查快照都按集合顺序生成收尾状态，源头可追到复查前的 `7333b46c`。使用该状态组装编译输入的研究线，集中同步时应移植 `jax_orchidee/sechiba/restart_lifecycle.py` 的有序字段构建及已有参数状态测试中的顺序回归。更新字段和继承字段分别沿用本组排序，原值和来源仍按字段名承接。主线已用既有第 17520 步前驱验证同年重算，原四项年度指标和年末物理值逐值复现。本项登记在运行支持中，模型修正台账仍至 C108。[来源与复现](../../outputs/reviews/main-physics-20261128/explore1000-359-compile-reuse/attribution.md) · [验收回执](../../outputs/reviews/main-physics-20261128/explore1000-359-compile-reuse-acceptance/controller-acceptance.json)
