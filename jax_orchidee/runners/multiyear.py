@@ -798,12 +798,18 @@ def main(argv: list[str] | None = None, *, request: RunRequest | None = None) ->
     checkpoint_outputs: list[dict[str, str]] = []
     failed = False
     release_jit_caches = args.release_jit_caches == "on"
+    runtime = request.identity["runtime"]
+    year_start_lowerings = {} if (
+        release_jit_caches and args.compiled_day_block_size > 0
+        and len(day_counts) - start_offset > 1
+        and not runtime["disable_jit"] and runtime["backend"] == "cpu" and runtime["x64"]
+    ) else None
 
     for offset, ndays in enumerate(day_counts[start_offset:], start=start_offset):
         year = int(args.start_year) + offset
         handoff_gap_count: int | None = None
         year_start = time.perf_counter()
-        if offset == 0 and previous_state is not None:
+        if offset > 0 or previous_state is not None:
             gaps = driver_year_handoff_state_gaps(previous_state)
             handoff_gap_count = len(gaps)
             run = paper_1961_driver_restart_year_multiday_modelout_lite_run(
@@ -822,8 +828,9 @@ def main(argv: list[str] | None = None, *, request: RunRequest | None = None) ->
                 compiled_day_block_size=args.compiled_day_block_size,
                 release_jit_caches=release_jit_caches,
                 use_numpy_accumulator=args.numpy_accumulator == "on",
+                year_start_lowerings=year_start_lowerings,
             )
-        elif offset == 0:
+        else:
             if args.initial_state == "cold-start":
                 run = paper_1961_driver_cold_start_multiday_modelout_lite_run(
                     args.config,
@@ -860,26 +867,6 @@ def main(argv: list[str] | None = None, *, request: RunRequest | None = None) ->
                     release_jit_caches=release_jit_caches,
                     use_numpy_accumulator=args.numpy_accumulator == "on",
                 )
-        else:
-            gaps = driver_year_handoff_state_gaps(previous_state)
-            handoff_gap_count = len(gaps)
-            run = paper_1961_driver_restart_year_multiday_modelout_lite_run(
-                args.config,
-                previous_year_end_state=previous_state,
-                year=year,
-                ndays=ndays,
-                used_run_def_path=args.run_def,
-                reference_run_dir=reference_run_dir,
-                module_jit=args.module_jit == "on",
-                diffuco_local_jit=args.diffuco_local_jit == "on",
-                single_pass_daily_fold=args.single_pass_daily_fold == "on",
-                use_static_jit_daily_carbon=args.use_static_jit_daily_carbon == "on",
-                prebuild_day_payloads=args.prebuild_day_payloads == "on",
-                use_compiled_sechiba_day=args.compiled_sechiba_day == "on",
-                compiled_day_block_size=args.compiled_day_block_size,
-                release_jit_caches=release_jit_caches,
-                use_numpy_accumulator=args.numpy_accumulator == "on",
-            )
         _block_until_ready(run)
         elapsed = time.perf_counter() - year_start
         summaries.append(

@@ -13,6 +13,8 @@ from typing import Mapping, NamedTuple
 
 from jax import config, jit
 
+from jax_orchidee.runtime import call_year_start_kernel
+
 config.update("jax_enable_x64", True)
 
 import numpy as np
@@ -10012,7 +10014,9 @@ def run_hydrol_first_step_module_from_precall(
         selected_module_inputs["pref_soil_veg"] = tuple(int(value) for value in np.asarray(selected_module_inputs["pref_soil_veg"]).tolist())
         if "peat_tiles" in selected_module_inputs:
             selected_module_inputs["peat_tiles"] = tuple(int(value) for value in selected_module_inputs["peat_tiles"])
-        module, diagnostics, output_arrays, moisture_arrays = _hydrol_module_closure_core_jit(
+        module, diagnostics, output_arrays, moisture_arrays = call_year_start_kernel(
+            _hydrol_module_closure_core_jit,
+            HYDROL_MODULE_CLOSURE_JIT_STATIC_ARGNAMES,
             **selected_module_inputs,
             nroot=nroot,
             peat_hydro_water_stress=peat_hydro if peat_hydro_water_stress is None else peat_hydro_water_stress,

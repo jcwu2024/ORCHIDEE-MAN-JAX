@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import gc
+import hashlib
 import json
 import os
+import pickle
 import sys
 import time
 from dataclasses import dataclass, fields as dataclass_fields, replace
@@ -17,6 +19,8 @@ import numpy as np
 import jax
 import jax.numpy as jnp
 from jax.experimental import checkify
+
+from jax_orchidee.runtime import call_year_start_kernel, reuse_year_start_lowerings
 
 from jax_orchidee.coupled import (
     PaperCaseStomateBundleSourceKwargs,
@@ -9671,22 +9675,23 @@ def _paper_compiled_ok_leak_fold(
     return final_carry, selected_outputs, daily_transfers
 
 
+_PAPER_OK_LEAK_FOLD_STATIC_ARGS = (
+    "nslm",
+    "ndeep",
+    "sro_bottom",
+    "dt_sechiba",
+    "tf_doc_dt_days",
+    "frozen_respiration_func",
+    "moist_func_moyano",
+    "ok_tf_doc",
+    "perma_peat",
+    "conc_doc_rain",
+    "retain_step_results",
+    "capture_daily_transfers",
+)
 _paper_compiled_ok_leak_fold_jit = jax.jit(
     _paper_compiled_ok_leak_fold,
-    static_argnames=(
-        "nslm",
-        "ndeep",
-        "sro_bottom",
-        "dt_sechiba",
-        "tf_doc_dt_days",
-        "frozen_respiration_func",
-        "moist_func_moyano",
-        "ok_tf_doc",
-        "perma_peat",
-        "conc_doc_rain",
-        "retain_step_results",
-        "capture_daily_transfers",
-    ),
+    static_argnames=_PAPER_OK_LEAK_FOLD_STATIC_ARGS,
 )
 
 
@@ -9917,7 +9922,9 @@ def _paper_half_hour_ok_leak_fold_from_entries(
                     jnp.zeros_like(initial_depth), zero_ind,
                     ok_args["veget_mask"], firstcall=True,
                 )
-            final_carry, last_result, daily_transfers = _paper_compiled_ok_leak_fold_jit(
+            final_carry, last_result, daily_transfers = call_year_start_kernel(
+                _paper_compiled_ok_leak_fold_jit,
+                _PAPER_OK_LEAK_FOLD_STATIC_ARGS,
                 initial=_compiled_ok_leak_carry_from_mapping(current)._replace(active_layer=active_layer),
                 steps=series,
                 static_inputs=static_inputs,
@@ -11524,6 +11531,26 @@ class _CompiledLaterDayBlockCacheEntry:
 _COMPILED_LATER_DAY_BLOCK_CACHE: dict[tuple[object, ...], _CompiledLaterDayBlockCacheEntry] = {}
 
 
+def _later_day_compilation_identity(context):
+    """Fingerprint the prepared inputs captured by the compiled later-day body."""
+    setup = _source_clock_setup(context)
+    bundle = context.first_step_bundle
+    # The compiled series supplies meteorology/CO2 and source dates. The
+    # first-step STOMATE boundary belongs to the initialization path alone.
+    static_context = replace(
+        context,
+        first_step_bundle=replace(bundle, year=0, forcing=None, co2_ppm=0.0, ccanopy=None),
+        first_step_stomate_boundary=None,
+        source_clock_setup=None,
+    )
+    clock_layout = replace(setup.binding, run_id="compiled-later-day", initialization_istp=0)
+    return hashlib.sha256(pickle.dumps((static_context, clock_layout), protocol=5)).digest()
+
+
+def _block_state_with_binding(state, binding):
+    return replace(state, source_clock_runtime=replace(state.source_clock_runtime, binding=binding))
+
+
 def release_driver_jit_caches(*, year: int, boundary: str) -> None:
     """Release idle process-local executables after the caller has synchronized."""
     def mapping_count():
@@ -12705,15 +12732,17 @@ def _paper_compiled_later_day_block_executable(
     prebound_hydrol_runtime_static_tables: HydrolRuntimeStaticTables,
     daily_carbon_dispatch: Mapping[str, object],
     stomate_parameter_values: DriverCompiledStomateParameterValues | None = None,
+    landpoint_payload: Mapping[str, object] | None = None,
+    annual_lowerings: dict | None = None,
     capture_pre_daily_training_boundaries: bool = False,
     training_output_projector=None,
     training_output_projector_key: str | None = None,
 ):
-    """Compile a block specialized to one immutable prepared-context instance.
+    """Return a block executable bound to the current prepared context.
 
-    Remaining context fields are captured by ``transition`` rather than passed
-    as dynamic packs. Equivalent but distinct contexts therefore compile
-    separately; repeated use of the same prepared context still shares a block.
+    Each call validates forcing against the current clock. A multi-year CPU
+    run can reuse the lowering when the captured context and input layout
+    match. The loaded executable is cached for the current context.
     """
 
     check_cwrr = _effective_hydrol_check_cwrr(context)
@@ -12851,13 +12880,8 @@ def _paper_compiled_later_day_block_executable(
             (forcing_days, science_day_numbers),
         )
 
-    compiled_executable = jax.jit(checkify.checkify(transition)).lower(
-        initial,
-        block_forcing,
-        block_day_numbers,
-        stomate_parameter_values,
-        _compiled_hydrol_table_arrays(prebound_hydrol_runtime_static_tables),
-        _compiled_landpoint_payload(
+    if landpoint_payload is None:
+        landpoint_payload = _compiled_landpoint_payload(
             _paper_1961_later_day_transition_inputs(
                 context=context,
                 current_state=initial_state,
@@ -12868,7 +12892,14 @@ def _paper_compiled_later_day_block_executable(
                 static_trace_fields=None,
                 prebuild_day_payloads=True,
             ).compiled_base_payload_template
-        ),
+        )
+    arguments = (
+        initial,
+        block_forcing,
+        block_day_numbers,
+        stomate_parameter_values,
+        _compiled_hydrol_table_arrays(prebound_hydrol_runtime_static_tables),
+        landpoint_payload,
         context.first_step_restart_state.stomate,
         {
             name: value
@@ -12876,12 +12907,53 @@ def _paper_compiled_later_day_block_executable(
             if name != "provenance"
         },
         _compiled_diffuco_parameter_values(context),
-    ).compile()
+    )
+    binding = compiled_binding = None
+    reuse_lowering = (
+        annual_lowerings is not None
+        and jax.device_count() == 1
+        and not context.hydrol_tides
+        and block_forcing.watchout is None
+        and not capture_pre_daily_training_boundaries
+    )
+    if reuse_lowering:
+        lowering = None
+        binding = compiled_binding = initial.source_clock_runtime.binding
+        cache_owner = _paper_compiled_later_day_block_executable
+        cached_lowering = annual_lowerings.get(cache_owner)
+        identity = _later_day_compilation_identity(context)
+
+        def input_layout(compiler_binding):
+            data = (_block_state_with_binding(initial, compiler_binding), *arguments[1:])
+            leaves, layout = jax.tree_util.tree_flatten(data)
+            return layout, tuple(jax.typeof(leaf) for leaf in leaves)
+
+        static_key = (identity, mineral_imin, mineral_imax, dispatch_key,
+                      jax.config.jax_enable_x64, jax.config.jax_default_matmul_precision,
+                      jax.config.jax_default_device)
+        if cached_lowering is not None:
+            old_key, old_layout, old_binding, old_lowering = cached_lowering
+            if old_key == static_key and old_layout == input_layout(old_binding):
+                lowering, compiled_binding = old_lowering, old_binding
+        if lowering is None:
+            lowering = jax.jit(checkify.checkify(transition)).lower(*arguments)
+            annual_lowerings[cache_owner] = (static_key, input_layout(binding), binding, lowering)
+        # Keep only the lowering between years. Use the original options on
+        # each load, with no executable retained by the lowering object.
+        compiled_executable = lowering.compile(compiler_options={})
+    else:
+        compiled_executable = jax.jit(checkify.checkify(transition)).lower(*arguments).compile()
+
     def executable(initial_runtime_state, forcing_days, *args):
         _effective_hydrol_check_cwrr(context)
         _validate_compiled_source_clock_series(context, initial_runtime_state, forcing_days, whole_days=True)
+        if compiled_binding != binding:
+            initial_runtime_state = _block_state_with_binding(initial_runtime_state, compiled_binding)
         source_error, result = compiled_executable(initial_runtime_state, forcing_days, *args)
         checkify.check_error(source_error)
+        if compiled_binding != binding:
+            next_state, outputs = result
+            result = _block_state_with_binding(next_state, binding), outputs
         return result
     if len(_COMPILED_LATER_DAY_BLOCK_CACHE) >= 8:
         _COMPILED_LATER_DAY_BLOCK_CACHE.pop(
@@ -12906,6 +12978,7 @@ def _paper_run_compiled_later_day_blocks(
     block_size: int,
     daily_modelout: list[DriverDailyModelout],
     release_jit_caches: bool = False,
+    annual_lowerings: dict | None = None,
 ) -> tuple[DriverPreviousStepStatePacket, int]:
     """Advance all complete later-day blocks and return the tail start day."""
 
@@ -12974,6 +13047,8 @@ def _paper_run_compiled_later_day_blocks(
                 prebound_hydrol_runtime_static_tables=prebound_tables,
                 daily_carbon_dispatch=daily_carbon_dispatch,
                 stomate_parameter_values=stomate_parameter_values,
+                landpoint_payload=landpoint_payload,
+                annual_lowerings=annual_lowerings,
             )
         initial_values = fast_state_from_previous_packet(
             previous_state
@@ -13241,6 +13316,7 @@ def paper_1961_driver_restart_year_multiday_modelout_lite_run(
     prepared_context: Paper1961PreparedDriverContext | None = None,
     run_mode: str = "new_native_run",
     run_id: str | None = None,
+    year_start_lowerings: dict | None = None,
 ) -> DriverLiteMultiDayModeloutRun:
     """Run a forcing year and return the effective immutable run context.
 
@@ -13287,26 +13363,27 @@ def paper_1961_driver_restart_year_multiday_modelout_lite_run(
     stopped_day_index: int | None = None
     missing_components: tuple[str, ...] = ()
 
-    first = paper_1961_driver_restart_year_start_day_result(
-        config_path,
-        previous_year_end_state=previous_year_end_state,
-        year=year,
-        fixed_format_trace_dir=fixed_format_trace_dir,
-        static_trace_fields=static_trace_fields,
-        used_run_def_path=used_run_def_path,
-        reference_run_dir=reference_run_dir,
-        prepared_context=prepared_context,
-        run_mode=run_mode,
-        run_id=run_id,
-        module_jit=module_jit,
-        diffuco_local_jit=diffuco_local_jit,
-        single_pass_daily_fold=single_pass_daily_fold,
-        use_numpy_accumulator=use_numpy_accumulator,
-        use_static_jit_daily_carbon=use_static_jit_daily_carbon,
-        prebuild_day_payloads=prebuild_day_payloads,
-        use_compiled_sechiba_day=use_compiled_sechiba_day,
-        retain_stomate_step_results=False,
-    )
+    with reuse_year_start_lowerings(year_start_lowerings):
+        first = paper_1961_driver_restart_year_start_day_result(
+            config_path,
+            previous_year_end_state=previous_year_end_state,
+            year=year,
+            fixed_format_trace_dir=fixed_format_trace_dir,
+            static_trace_fields=static_trace_fields,
+            used_run_def_path=used_run_def_path,
+            reference_run_dir=reference_run_dir,
+            prepared_context=prepared_context,
+            run_mode=run_mode,
+            run_id=run_id,
+            module_jit=module_jit,
+            diffuco_local_jit=diffuco_local_jit,
+            single_pass_daily_fold=single_pass_daily_fold,
+            use_numpy_accumulator=use_numpy_accumulator,
+            use_static_jit_daily_carbon=use_static_jit_daily_carbon,
+            prebuild_day_payloads=prebuild_day_payloads,
+            use_compiled_sechiba_day=use_compiled_sechiba_day,
+            retain_stomate_step_results=False,
+        )
     steps_per_stomate = first.steps_per_stomate
     context = first.prepared_context or prepared_context
     previous_state = first.day_end_state
@@ -13333,6 +13410,7 @@ def paper_1961_driver_restart_year_multiday_modelout_lite_run(
             block_size=int(compiled_day_block_size),
             daily_modelout=daily_modelout,
             release_jit_caches=release_jit_caches,
+            annual_lowerings=year_start_lowerings if run_mode == "new_native_run" else None,
         )
 
     if stopped_day_index is None:

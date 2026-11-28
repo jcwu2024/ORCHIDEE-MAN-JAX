@@ -7,7 +7,7 @@ Fortran owner: slowproc.f90::slowproc_main 556-610.
 from __future__ import annotations
 
 from collections import namedtuple
-from dataclasses import fields, make_dataclass, replace
+from dataclasses import MISSING, fields, make_dataclass, replace
 import hashlib
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -528,20 +528,44 @@ def test_actual_ordinary_runtime_wrapper_and_builder_execute_with_scaffold_spy(m
     assert int(result.next_state.source_clock_runtime.last_applied_istp) == 48
 
 
-def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_context(monkeypatch):
+@pytest.mark.parametrize("prebound_landpoint", (False, True))
+def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_context(monkeypatch, prebound_landpoint):
+    from jax_orchidee.driver.bundle import DriverFirstStepBundle
+    from jax_orchidee.sechiba.thermosoil import thermosoil_frozen_profile_mean
+
     context, scalars, tables, arrays, diffuco = _compiled_fixture(monkeypatch, source_start=1)
     context.run_def_values.update(DYNPEAT_PC="TRUE", JUDGE_PC="TRUE", PC_LIM="25")
     context.runtime = NS(dt_stomate=86400., dt_sechiba=1800.)
+    season_fields = {
+        name: jnp.asarray(0.) for name in orch.StomateRestartSeasonState._fields if name != "provenance"
+    }
     context.first_step_restart_state = NS(stomate=jnp.asarray(0.),
-        stomate_readstart=NS(season_state=NS(provenance=(), _asdict=lambda: {"provenance": ()})))
-    monkeypatch.setattr(orch, "StomateRestartSeasonState", lambda **kwargs: NS(**kwargs))
+        stomate_readstart=NS(season_state=orch.StomateRestartSeasonState(**season_fields, provenance=())))
+    if prebound_landpoint:
+        context.first_step_bundle = DriverFirstStepBundle(
+            year=1961, domain=None, forcing=NS(swdown=1.), run_scalars=None, vegetation=None,
+            co2_ppm=317.27, ccanopy=np.asarray([317.27]), water_table=None, restart_anchors=None,
+            static_trace_fields=None, missing_geometry_fields=(), missing_static_fields=(),
+        )
+        context_type = orch.Paper1961PreparedDriverContext
+        context = context_type(**{
+            field.name: getattr(context, field.name, None) for field in fields(context_type)
+            if hasattr(context, field.name) or field.default is MISSING
+        })
     monkeypatch.setattr(orch, "_compiled_landpoint_payload", lambda *a: {})
-    monkeypatch.setattr(orch, "_paper_1961_later_day_transition_inputs",
-                        lambda **kwargs: NS(compiled_base_payload_template=_payload_template()))
+    input_builds = []
+
+    def prepare_inputs(**kwargs):
+        input_builds.append(kwargs["start"])
+        return NS(compiled_base_payload_template=_payload_template())
+
+    monkeypatch.setattr(orch, "_paper_1961_later_day_transition_inputs", prepare_inputs)
     trace_calls = []
     def calendar_day(config_path, *, previous_state, prepared_context, compiled_forcing_series,
                      model_day_number, **kwargs):
         trace_calls.append("calendar-only-day")
+        profile = jnp.stack((jnp.asarray(0.), compiled_forcing_series.swdown[0, 0] - 1.))
+        thermosoil_frozen_profile_mean(profile.reshape(1, 1, 2))
         def body(state, clock):
             next_state = orch._apply_driver_source_calendar(state, context=prepared_context, source_clock=clock)
             return next_state, None
@@ -559,12 +583,17 @@ def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_cont
                   year=1961, block_forcing=blocks, block_day_numbers=day_numbers,
                   prebound_hydrol_runtime_static_tables=tables, daily_carbon_dispatch={},
                   stomate_parameter_values=None)
+    if prebound_landpoint:
+        kwargs["landpoint_payload"] = {}
+        kwargs["annual_lowerings"] = {}
     # No scientific parameter producer is entered by the calendar-only lower.
     monkeypatch.setattr(orch, "_compiled_stomate_parameter_values", lambda *a: None)
     executable, spec = orch._paper_compiled_later_day_block_executable(**kwargs)
     again, again_spec = orch._paper_compiled_later_day_block_executable(**kwargs)
     assert again is executable and again_spec == spec
-    result, outputs = executable(initial, blocks, day_numbers, None, arrays, {}, jnp.asarray(0.), {}, diffuco)
+    assert input_builds == ([] if prebound_landpoint else [0])
+    block_arguments = (day_numbers, None, arrays, {}, jnp.asarray(0.), season_fields, diffuco)
+    result, outputs = executable(initial, blocks, *block_arguments)
     assert int(result.tstep) == 143
     assert int(result.source_clock_runtime.last_applied_istp) == 144
     _mirrors(result, [2., 0., 0.], [1., 0., 1.])
@@ -577,7 +606,7 @@ def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_cont
     for left, right in zip(jax.tree_util.tree_leaves(result), jax.tree_util.tree_leaves(ordinary), strict=True):
         np.testing.assert_array_equal(left, right)
     before_reuse = len(trace_calls)
-    reused, _ = executable(initial, blocks, day_numbers, None, arrays, {}, jnp.asarray(0.), {}, diffuco)
+    reused, _ = executable(initial, blocks, *block_arguments)
     assert len(trace_calls) == before_reuse
     assert int(reused.source_clock_runtime.last_applied_istp) == 144
     later_initial = replace(result, tstep=143)
@@ -588,10 +617,48 @@ def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_cont
     later_executable, _ = orch._paper_compiled_later_day_block_executable(
         **{**kwargs, "initial_state": later_packet, "block_forcing": later_blocks})
     assert later_executable is executable
-    later, _ = later_executable(later_initial, later_blocks, day_numbers, None, arrays, {}, jnp.asarray(0.), {}, diffuco)
+    later, _ = later_executable(later_initial, later_blocks, *block_arguments)
     assert len(trace_calls) == before_reuse
     assert int(later.source_clock_runtime.last_applied_istp) == 288
     _mirrors(later, [5., 0., 0.], [1., 0., 1.])
+
+    if prebound_landpoint and jax.device_count() == 1:
+        orch.release_driver_jit_caches(year=1961, boundary="after_year")
+        setup = context.source_clock_setup
+        new_binding = replace(setup.binding, run_id="synthetic-next-native-run", initialization_istp=17520)
+        new_runtime = replace(setup.runtime, binding=new_binding, last_applied_istp=np.int64(17520),
+                              anchor_source_istp=np.int64(17521))
+        next_context = replace(
+            context,
+            source_clock_setup=replace(setup, binding=new_binding, runtime=new_runtime, forcing_year=1962),
+            first_step_bundle=replace(context.first_step_bundle, year=1962, forcing=NS(swdown=2.),
+                                      co2_ppm=318.05, ccanopy=np.asarray([318.05])),
+        )
+        next_packet = _packet(next_context)
+        next_input = fast_state_from_previous_packet(next_packet)
+        next_series = _forcing_series(next_context, next_input, 144)
+        next_blocks = jax.tree_util.tree_map(lambda a: a.reshape((3, 48) + a.shape[1:]), next_series)
+        next_kwargs = {**kwargs, "context": next_context, "initial_state": next_packet, "block_forcing": next_blocks}
+        new_executable, _ = orch._paper_compiled_later_day_block_executable(**next_kwargs)
+        assert len(trace_calls) == before_reuse
+        carried, _ = new_executable(next_input, next_blocks, *block_arguments)
+        assert carried.source_clock_runtime.binding == new_binding
+        assert int(carried.source_clock_runtime.last_applied_istp) == 17664
+        with pytest.raises(SourceClockError, match="binding"):
+            new_executable(initial, next_blocks, *block_arguments)
+
+        wrong_year = next_blocks._replace(
+            source_clock=next_blocks.source_clock._replace(year=next_blocks.source_clock.year - 1))
+        with pytest.raises(SourceClockError, match="date"):
+            new_executable(next_input, wrong_year, *block_arguments)
+
+        mismatched_profiles = next_blocks._replace(swdown=next_blocks.swdown + 1)
+        with pytest.raises(ValueError, match="profil_froz differs across PFTs"):
+            new_executable(next_input, mismatched_profiles, *block_arguments)
+
+        changed_context = replace(next_context, run_def_values={**context.run_def_values, "PC_LIM": "30"})
+        orch._paper_compiled_later_day_block_executable(**{**next_kwargs, "context": changed_context})
+        assert len(trace_calls) > before_reuse
 
 
 def test_single_compiled_day_rejects_two_consecutive_days_of_forcing(monkeypatch):

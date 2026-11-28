@@ -160,6 +160,46 @@ def test_cache_release_drops_both_executable_owners(monkeypatch, capsys):
     assert (event["year"], event["boundary"], event["driver_cache_entries"]) == (1962, "after_year", 2)
 
 
+def test_year_start_reuses_only_the_matching_explicit_kernel_after_cache_release(monkeypatch):
+    import jax
+    import numpy as np
+
+    from jax_orchidee.runtime import call_year_start_kernel, reuse_year_start_lowerings
+
+    native = jax.jit(lambda *, values, increment: values + increment, static_argnames=("increment",))
+    retained = {}
+
+    def step(values, increment):
+        return call_year_start_kernel(native, ("increment",), values=values, increment=increment)
+
+    with reuse_year_start_lowerings(retained):
+        np.testing.assert_array_equal(step(np.array([1.0]), 2), [3.0])
+        first = retained[native][1]
+        jax.clear_caches()
+        np.testing.assert_array_equal(step(np.array([4.0]), 2), [6.0])
+        assert retained[native][1] is first
+
+        # Nested compilation must use the original transformation-compatible JIT.
+        np.testing.assert_array_equal(jax.jit(lambda values: step(values, 3))(np.array([4.0])), [7.0])
+        assert retained[native][1] is first
+
+        np.testing.assert_array_equal(step(np.array([4.0]), 3), [7.0])
+        second = retained[native][1]
+        assert second is not first
+        np.testing.assert_array_equal(step(np.array([4.0, 5.0]), 3), [7.0, 8.0])
+        assert retained[native][1] is not second
+        assert len(retained) == 1
+
+    third = retained[native][1]
+    np.testing.assert_array_equal(step(np.array([4.0, 5.0]), 4), [8.0, 9.0])
+    assert retained[native][1] is third
+
+    monkeypatch.setattr(jax, "device_count", lambda: 2)
+    with reuse_year_start_lowerings(retained):
+        np.testing.assert_array_equal(step(np.array([4.0, 5.0]), 4), [8.0, 9.0])
+    assert retained[native][1] is third
+
+
 def test_archived_fortran_history_pft_slot_resolves_from_named_stable_layout():
     assert _paper_reference_pft_index("configs/orchidee_man_250919.yaml") == 13
 
