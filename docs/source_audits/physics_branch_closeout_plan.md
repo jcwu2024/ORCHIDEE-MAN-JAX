@@ -70,7 +70,7 @@
 
 Explore1000 的正式批量入口已用 1、2、4、8 核分别从冷启动跑完 359 点的 1961–1963 年，每条路线在同一进程内接续两次年末状态。每种配置均通过 12 项年度指标、84 项数值诊断和 4 条三年序列。按分配核时，1 核每个合格点年耗 0.223 核时。用该站实测后两年的耗时外推，全部 33,450 点年约需 6,795–7,864 核时、340–393 元。首批八点各 50 年的输入已在本机备齐，计划每点 1 核，最多同时跑 8 点，初次分配上限 5.60 元。[核数及科学验收](../../outputs/reviews/main-physics-20261128/explore1000-359-cpu-scaling-acceptance/controller-acceptance.json) · [分批预算与假设](../../outputs/reviews/main-physics-20261128/explore1000-359-cpu-scaling/first-batch-plan.md)
 
-一核热跑在新进程中完成 365 天用了 571.71 秒，其中第 2–365 天的 52 个七日块同步计算共 45.05 秒，主块的后端编译与加载用 244.85 秒。下一步用同一前驱、同一满年请求和同一平台核对持久缓存命中，再沿下一年合法时钟实测跨年复用及年度数值。[分段计时与待核对的缓存键](../../outputs/reviews/main-physics-20261128/explore1000-359-cpu-scaling/cache-analysis.md)
+主线 `83021f55` 已固定 SECHIBA 收尾字段顺序。359 点从同一前驱重算完整 1962 年，第二进程实用磁盘上的七日块，后端编译由 311.19 秒降到零，全年入口用时从 1,026.11 秒降到 285.98 秒。实际接续 1963 年时仍需编译。同一进程两处运行时检查的错误编号随重新跟踪改变，另一节点的新进程还观察到编译选项的缓存键分项改变。下一步用同一节点的合法跨年续跑验证可安全复用的范围，按实测全年时间更新预算。[分段计时、源步与状态](../../outputs/reviews/main-physics-20261128/explore1000-359-compile-reuse/README.md) · [验收回执](../../outputs/reviews/main-physics-20261128/explore1000-359-compile-reuse-acceptance/controller-acceptance.json)
 
 C106 已修复默认后续日的 OK_LEAK 调度。319 的同输入第二日已核对 48 次碳库存承接、日末 LPJ 和正式重启。下一包核对论文驱动从文件启动的**第一日**，沿实际调用确认初始库存、半小时更新次数和末步库存的日末接收。两天交界以现存第 17568 步文件为参照。具名同相位原生水热、年度碳通量及 669 点矩阵仍需各自的实测。[验收回执](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair-acceptance/controller-acceptance.json) · [后续日入口与历史证据](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair/impact/README.md)
 

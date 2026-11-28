@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## SECHIBA 收尾字段顺序与编译复用
+
+主线运行支持提交 `83021f5598f145f600648995f2e0d3bf1b62c44d`。日尺度 `f898282a` 和全球效率 `ffe77a00` 的已查快照都按集合顺序生成收尾状态，源头可追到复查前的 `7333b46c`。使用该状态组装编译输入的研究线，集中同步时应移植 `jax_orchidee/sechiba/restart_lifecycle.py` 的有序字段构建及已有参数状态测试中的顺序回归。更新字段和继承字段分别沿用本组排序，原值和来源仍按字段名承接。主线已用既有第 17520 步前驱验证同年重算，原四项年度指标和年末物理值逐值复现。本项登记在运行支持中，模型修正台账仍至 C108。[来源与复现](../../outputs/reviews/main-physics-20261128/explore1000-359-compile-reuse/attribution.md) · [验收回执](../../outputs/reviews/main-physics-20261128/explore1000-359-compile-reuse-acceptance/controller-acceptance.json)
+
 ## 论文多点验收工具（结果协议 2）
 
 探索 CPU 上的编译缓存选项已纳入主线 `0789cc8f977db7f080b475fccf2b30ff6535ec78`。集中同步时，使用论文批量验收或多年度 CPU 运行器的研究线可按需移植 `--release-jit-caches`，涉及 `jax_orchidee/driver/orchestration.py`、`jax_orchidee/runners/acceptance.py`、`jax_orchidee/runners/multiyear.py` 及现有验收回归。默认关闭，开启后在首日完成及年末交接处释放进程内编译缓存，所选设置进入运行身份。该项登记为运行支持，实测覆盖探索 CPU x64 单进程三年。[来源、代码与实跑](../../outputs/reviews/main-physics-20261128/explore1000-359-three-year-acceptance/README.md)
