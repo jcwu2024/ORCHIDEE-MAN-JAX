@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 续年首日及七日块的编译准备
+
+主线运行支持提交 `6925e8f864e6169c032bbf054c0b20c2d6e0922d`。日尺度 `f898282a` 和全球效率 `ffe77a00` 各有自己的七日块与续年入口。使用主线单点 CPU 长程入口的研究线，同步时一并核对 `runtime.py`、`runners/multiyear.py`、`driver/orchestration.py` 和 `sechiba/hydrol.py` 及两份现有验收测试。主线调用在开启缓存释放、CPU 双精度且单设备时复用编译准备。七日块还检查上下文、输入布局、当年的源时钟及过程分派，并对潮汐、WATCHOUT 和训练投影沿用各自入口。主线测量覆盖 359 点连续四年。训练变换、GPU 及全球多点分块仍需在使用该逻辑的研究线上按各自入口实测。[代码与适用范围](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-throughput/v3/timing-scope.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-throughput-acceptance/controller-acceptance.json)
+
 ## 土壤冻融检查的跨年编译复用
 
 主线运行支持提交 `72e481d2b7e49c8ab866b4ec5307e1e81f2e0a0f`。日尺度 `f898282a` 和全球效率 `ffe77a00` 的已查快照含更早的冻结剖面检查。将来同步到使用该编译路径的研究线时，要连同 `d2d48e6d` 在编译扫描中传递 Fortran 源中止的改动一起核对。此次改动在 `jax_orchidee/sechiba/thermosoil.py` 中按诊断整数宽度保存同一标量检查，配套 `tests/unit/test_thermosoil_source_conditions.py` 验证清缓存后再次编译、精度切换和错误输入。两条研究线集中同步时再按各自的设备和真实调用验证。[实跑范围与来源](../../outputs/reviews/main-physics-20261128/explore1000-359-cross-year-cache/README.md) · [验收回执](../../outputs/reviews/main-physics-20261128/explore1000-359-cross-year-cache-acceptance/controller-acceptance.json)
