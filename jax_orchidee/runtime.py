@@ -43,6 +43,11 @@ def reuse_year_start_lowerings(lowerings):
         _year_start_lowerings.reset(token)
 
 
+def current_year_start_lowerings():
+    """Return the annual runner's startup compilation cache, if in scope."""
+    return _year_start_lowerings.get()
+
+
 def call_year_start_kernel(kernel, static_names, /, **kwargs):
     """Run an argument-only JIT, retaining one lowering per startup kernel.
 
@@ -50,7 +55,7 @@ def call_year_start_kernel(kernel, static_names, /, **kwargs):
     The driver's global cache release frees the loaded startup programs before
     the much larger later-day block is prepared.
     """
-    lowerings = _year_start_lowerings.get()
+    lowerings = current_year_start_lowerings()
     if lowerings is None:
         return kernel(**kwargs)
 

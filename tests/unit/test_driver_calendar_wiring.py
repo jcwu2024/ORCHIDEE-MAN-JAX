@@ -404,6 +404,96 @@ def test_actual_compiled_scan_builder_executes_dynamic_clock_only_delegate_and_r
     assert orch._paper_compiled_sechiba_scan(**{**kwargs, "context": new_context}) is not scan
 
 
+def test_native_year_start_scan_reuses_lowering_after_release_and_checks_live_inputs(monkeypatch):
+    from jax_orchidee.driver.bundle import DriverFirstStepBundle
+    from jax_orchidee.runtime import reuse_year_start_lowerings
+    from jax_orchidee.sechiba.thermosoil import thermosoil_frozen_profile_mean
+
+    if jax.default_backend() != "cpu" or jax.device_count() != 1 or not jax.config.jax_enable_x64:
+        pytest.skip("the annual lowering route is enabled on single-device CPU x64")
+    context, scalars, tables, arrays, diffuco = _compiled_fixture(
+        monkeypatch, source_start=1, date=(1962, 1, 1),
+    )
+    context.first_step_bundle = DriverFirstStepBundle(
+        year=1962, domain=None, forcing=NS(swdown=1.), run_scalars=scalars,
+        vegetation=None, co2_ppm=318.05, ccanopy=np.asarray([318.05]), water_table=None,
+        restart_anchors=None, static_trace_fields=None, missing_geometry_fields=(), missing_static_fields=(),
+    )
+    context_type = orch.Paper1961PreparedDriverContext
+    context = context_type(**{
+        field.name: getattr(context, field.name, None) for field in fields(context_type)
+        if hasattr(context, field.name) or field.default is MISSING
+    })
+    trace_calls = []
+
+    def clock_and_profile(config_path, *, previous_state, prepared_context, source_clock, prebuilt_base_payload, **kwargs):
+        trace_calls.append(source_clock)
+        forcing = prebuilt_base_payload
+        profile = jnp.stack((jnp.asarray(0.), forcing.swdown[0] - 1.))
+        thermosoil_frozen_profile_mean(profile.reshape(1, 1, 2))
+        state = orch._apply_driver_source_calendar(previous_state, context=prepared_context, source_clock=source_clock)
+        value = source_clock.istp + forcing.ccanopy[0]
+        return NS(next_state=state, entry_payload={name: value for name in orch._COMPILED_STOMATE_ENTRY_FIELDS})
+
+    monkeypatch.setattr(orch, "_paper_1961_next_step_runtime_result_compact", clock_and_profile)
+    template = _payload_template()
+
+    def prepare(current, canopy, payload=template):
+        first = _apply(current, _packet(current), 0)
+        state = fast_state_from_previous_packet(first)
+        # Step 0 was already executed by the real host owner.
+        series = _forcing_series(current, state, 3, start=1)
+        series = series._replace(ccanopy=series.ccanopy * canopy)
+        scan = orch._paper_compiled_sechiba_scan(
+            config_path=current.config_path, context=current, base_payload_template=payload,
+            run_scalars=scalars, runtime_spec=state.spec, hydrol_static_template={},
+            hydrol_runtime_static_tables=tables,
+        )
+        return scan, state, series
+
+    setup = context.source_clock_setup
+    binding = replace(setup.binding, run_id="next-native-run", initialization_istp=17520)
+    clock = replace(setup.runtime, binding=binding, last_applied_istp=np.int64(17520),
+                    anchor_source_istp=np.int64(17521))
+    next_year = replace(
+        context,
+        source_clock_setup=replace(setup, binding=binding, runtime=clock, forcing_year=1963),
+        first_step_bundle=replace(context.first_step_bundle, year=1963, forcing=NS(swdown=20.),
+                                  co2_ppm=318.57, ccanopy=np.asarray([318.57])),
+    )
+    cache = {}
+    scan_args = ({}, (), arrays, None, diffuco)
+    with reuse_year_start_lowerings(cache):
+        scan, state, series = prepare(context, 318.05)
+        closed, entries, _ = scan(state, series, *scan_args)
+        assert int(closed.source_clock_runtime.last_applied_istp) == 4
+        np.testing.assert_allclose(entries[0], [320.05, 321.05, 322.05])
+        compiled = cache[orch._paper_compiled_sechiba_scan][-1]
+        count = len(trace_calls)
+        orch.release_driver_jit_caches(year=1962, boundary="after_year")
+
+        scan, live, weather = prepare(next_year, 318.57)
+        result, entries, _ = scan(live, weather, *scan_args)
+        assert result.source_clock_runtime.binding == binding
+        assert int(result.source_clock_runtime.last_applied_istp) == 17524
+        np.testing.assert_allclose(entries[0], np.arange(17522, 17525) + 318.57)
+        assert cache[orch._paper_compiled_sechiba_scan][-1] is compiled
+        assert len(trace_calls) == count
+        with pytest.raises(SourceClockError, match="binding"):
+            scan(state, weather, *scan_args)
+        wrong_year = weather._replace(source_clock=weather.source_clock._replace(year=weather.source_clock.year - 1))
+        with pytest.raises(SourceClockError, match="date"):
+            scan(live, wrong_year, *scan_args)
+        with pytest.raises(ValueError, match="profil_froz differs across PFTs"):
+            scan(live, weather._replace(swdown=weather.swdown + 1.), *scan_args)
+
+        changed = replace(next_year, run_def_values={"PC_LIM": "13"})
+        scan, live, weather = prepare(changed, 318.57)
+        scan(live, weather, *scan_args)
+        assert cache[orch._paper_compiled_sechiba_scan][-1] is not compiled
+        assert len(trace_calls) > count
+
+
 @pytest.mark.parametrize("fast", [False, True], ids=["ordinary-packet", "compact-fast"])
 def test_actual_later_halfhour_adapter_transports_nontrivial_source_offset(monkeypatch, fast):
     context = _context(source_start=17)

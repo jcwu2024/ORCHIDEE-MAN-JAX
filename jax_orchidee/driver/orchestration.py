@@ -20,7 +20,11 @@ import jax
 import jax.numpy as jnp
 from jax.experimental import checkify
 
-from jax_orchidee.runtime import call_year_start_kernel, reuse_year_start_lowerings
+from jax_orchidee.runtime import (
+    call_year_start_kernel,
+    current_year_start_lowerings,
+    reuse_year_start_lowerings,
+)
 
 from jax_orchidee.coupled import (
     PaperCaseStomateBundleSourceKwargs,
@@ -11551,6 +11555,30 @@ def _block_state_with_binding(state, binding):
     return replace(state, source_clock_runtime=replace(state.source_clock_runtime, binding=binding))
 
 
+def _compile_annual_clock_bound_kernel(jitted, arguments, *, cache, owner, static_key):
+    """Load a matching lowering with the original compiler-side clock metadata."""
+    state, *other_arguments = arguments
+    binding = state.source_clock_runtime.binding
+    static_key = (static_key, jax.config.jax_enable_x64, jax.config.jax_default_matmul_precision,
+                  jax.config.jax_default_device)
+
+    def layout_for(compiler_binding):
+        data = (_block_state_with_binding(state, compiler_binding), *other_arguments)
+        leaves, layout = jax.tree_util.tree_flatten(data)
+        return layout, tuple(jax.typeof(leaf) for leaf in leaves)
+
+    cached = cache.get(owner)
+    if cached is not None:
+        old_key, old_layout, old_binding, old_lowering = cached
+        if old_key == static_key and old_layout == layout_for(old_binding):
+            return old_lowering.compile(compiler_options={}), old_binding
+    # An empty option set preserves the default compiler settings and keeps
+    # the mapped executable off the Lowered object across the release boundary.
+    lowered = jitted.lower(*arguments)
+    cache[owner] = (static_key, layout_for(binding), binding, lowered)
+    return lowered.compile(compiler_options={}), binding
+
+
 def release_driver_jit_caches(*, year: int, boundary: str) -> None:
     """Release idle process-local executables after the caller has synchronized."""
     def mapping_count():
@@ -11971,6 +11999,40 @@ def _paper_compiled_sechiba_scan(
     def admitted_scan(initial_state, forcing_series, *args):
         _effective_hydrol_check_cwrr(context)
         _validate_compiled_source_clock_series(context, initial_state, forcing_series)
+        annual_lowerings = current_year_start_lowerings()
+        if (
+            annual_lowerings is not None and not capture_daily_flux_labels
+            and not context.hydrol_tides and forcing_series.watchout is None
+            and not isinstance(initial_state.tstep, jax.core.Tracer)
+            and int(initial_state.tstep) == 0 and jax.default_backend() == "cpu"
+            and jax.device_count() == 1 and jax.config.jax_enable_x64 and not jax.config.jax_disable_jit
+        ):
+            # The scan replaces the weather and landpoint fields on every step.
+            # Retain the metadata fields left on that template and the static
+            # subset of the HYDROL template in the compilation identity.
+            template_identity = hashlib.sha256(pickle.dumps((
+                (base_payload_template.kjpindex, base_payload_template.nbindex,
+                 base_payload_template.missing_fields, base_payload_template.soilclass_sub_index,
+                 base_payload_template.soilclass_sub_area),
+                run_scalars, static_hydrol_template, static_diffuco_kwargs, static_diffuco_parameters,
+            ), protocol=5)).digest()
+            static_key = (_later_day_compilation_identity(context), str(Path(config_path).resolve()),
+                          template_identity, mineral_imin, mineral_imax, hydrol_dynamic_names,
+                          diffuco_dynamic_names)
+            live_binding = initial_state.source_clock_runtime.binding
+            executable, compiled_binding = _compile_annual_clock_bound_kernel(
+                compiled, (initial_state, forcing_series, *args), cache=annual_lowerings,
+                owner=_paper_compiled_sechiba_scan, static_key=static_key,
+            )
+            compiled_state = (
+                initial_state if live_binding == compiled_binding
+                else _block_state_with_binding(initial_state, compiled_binding)
+            )
+            source_error, (state, entries, fluxes) = executable(compiled_state, forcing_series, *args)
+            checkify.check_error(source_error)
+            if live_binding != compiled_binding:
+                state = _block_state_with_binding(state, live_binding)
+            return state, entries, fluxes
         source_error, result = compiled(initial_state, forcing_series, *args)
         checkify.check_error(source_error)
         return result
@@ -12917,30 +12979,12 @@ def _paper_compiled_later_day_block_executable(
         and not capture_pre_daily_training_boundaries
     )
     if reuse_lowering:
-        lowering = None
-        binding = compiled_binding = initial.source_clock_runtime.binding
-        cache_owner = _paper_compiled_later_day_block_executable
-        cached_lowering = annual_lowerings.get(cache_owner)
-        identity = _later_day_compilation_identity(context)
-
-        def input_layout(compiler_binding):
-            data = (_block_state_with_binding(initial, compiler_binding), *arguments[1:])
-            leaves, layout = jax.tree_util.tree_flatten(data)
-            return layout, tuple(jax.typeof(leaf) for leaf in leaves)
-
-        static_key = (identity, mineral_imin, mineral_imax, dispatch_key,
-                      jax.config.jax_enable_x64, jax.config.jax_default_matmul_precision,
-                      jax.config.jax_default_device)
-        if cached_lowering is not None:
-            old_key, old_layout, old_binding, old_lowering = cached_lowering
-            if old_key == static_key and old_layout == input_layout(old_binding):
-                lowering, compiled_binding = old_lowering, old_binding
-        if lowering is None:
-            lowering = jax.jit(checkify.checkify(transition)).lower(*arguments)
-            annual_lowerings[cache_owner] = (static_key, input_layout(binding), binding, lowering)
-        # Keep only the lowering between years. Use the original options on
-        # each load, with no executable retained by the lowering object.
-        compiled_executable = lowering.compile(compiler_options={})
+        binding = initial.source_clock_runtime.binding
+        static_key = (_later_day_compilation_identity(context), mineral_imin, mineral_imax, dispatch_key)
+        compiled_executable, compiled_binding = _compile_annual_clock_bound_kernel(
+            jax.jit(checkify.checkify(transition)), arguments, cache=annual_lowerings,
+            owner=_paper_compiled_later_day_block_executable, static_key=static_key,
+        )
     else:
         compiled_executable = jax.jit(checkify.checkify(transition)).lower(*arguments).compile()
 
