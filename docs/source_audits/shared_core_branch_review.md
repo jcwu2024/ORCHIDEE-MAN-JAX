@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 跨年复用已装入的七日程序
+
+主线运行支持提交 `54f6cca9ee34ccb59f7040e41b6e493a812714ad`。在单核 Linux CPU 双精度七日块运行中，显式开启 `ORCHJAX_RETAIN_LOADED_LATER_BLOCK=1` 并启用年度缓存清理后，兼容的暖年可共享一个已装入的程序。静态配置和输入布局用于选择程序，各年的状态、气象、CO₂ 和源时钟逐次传入。达到映射预算、正常结束或异常退出时释放持有的程序。日尺度 `f898282a` 与全球效率 `ffe77a00` 各有自己的后续日分块入口。将来在相应单点入口采用时，一起核对 `runtime.py`、`runners/multiyear.py`、`runners/run_identity.py`、`driver/orchestration.py` 以及两份运行器回归。多设备及训练的生命周期按各自调用者验证。[适用条件和分支依赖](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-acceptance/controller-acceptance.json)
+
 ## 年首余下 47 个半小时的 SECHIBA 扫描
 
 主线运行支持提交 `b5e9ccac508c88a38195b42419c9f07e13f49605`，承接 `6925e8f8` 的年度缓存及源时钟检查。日尺度 `f898282a` 和全球效率 `ffe77a00` 各有自己的 `_paper_compiled_sechiba_scan`。以后移植到使用同一单点 CPU 入口的研究线时，一起核对 `driver/orchestration.py`、`runtime.py` 和现有日历回归。年度缓存只持有编译中间表示。每次执行前先用当前绑定核验时钟，当前初态、气象、CO₂ 及格点实参均送进扫描，返回时恢复该年的绑定并传播冻融检查的错误。全球多设备、日尺度训练及可选潮汐或 WATCHOUT 路径按各自入口验证。[扫描依赖与适用范围](../../outputs/reviews/main-physics-20261129/explore1000-359-annual-reentry/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-annual-reentry-acceptance/controller-acceptance.json)

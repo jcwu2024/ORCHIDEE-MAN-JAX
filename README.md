@@ -132,6 +132,14 @@ This option is off by default. Use the same setting across all compiled shards
 and when resuming a batch. The on-disk JAX compilation cache is available to
 subsequent years.
 
+For a multi-year CPU x64 run pinned to one Linux CPU, set
+`ORCHJAX_RETAIN_LOADED_LATER_BLOCK=1` alongside `--release-jit-caches on`
+to keep one compatible seven-day executable loaded across years. Each year
+supplies its own weather, CO₂, clock and initial state. If the process has too
+little mapping headroom or cannot read its mapping count, the runner releases
+the retained program and loads it annually for the rest of the run. The option
+defaults to off and forms part of the recorded run identity.
+
 For a formal aggregate, supply the same site manifest used for validation.
 The command reports missing and unexpected site IDs and verifies the shard
 assignments before reporting a pass.
