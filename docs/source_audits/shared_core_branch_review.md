@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 年初 HYDROL 水力表复用
+
+主线运行支持提交 `994da5295a994b73a1ab2bf1ff7968461a5d3f8e` 在单设备 CPU 双精度的年度启动作用域中，保存一份按实际建表输入核对的 HYDROL 水力表。土类、有效饱和含水量、以米计的深度网格、矿质土系数、深度订正参数和泥炭开关共同决定能否复用。年初水分按当年状态计算。原建表过程可追溯到 `7333b46c`，年界土热恢复接线来自 `fd0fe514`。日尺度 `f898282a` 和全球效率 `ffe77a00` 均有自己的 `hydrol_var_init`。以后有分支需要这一优化时，先核对它本身的逐年初始化调用与缓存作用域，再验证土类、refSOC、深度参数或泥炭开关改变时会重新建表。[建表输入与调用来源](../../outputs/reviews/main-physics-20261129/explore1000-359-first-day/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-first-day-acceptance/controller-acceptance.json)
+
 ## 跨年复用已装入的七日程序
 
 主线运行支持提交 `54f6cca9ee34ccb59f7040e41b6e493a812714ad`。在单核 Linux CPU 双精度七日块运行中，显式开启 `ORCHJAX_RETAIN_LOADED_LATER_BLOCK=1` 并启用年度缓存清理后，兼容的暖年可共享一个已装入的程序。静态配置和输入布局用于选择程序，各年的状态、气象、CO₂ 和源时钟逐次传入。达到映射预算、正常结束或异常退出时释放持有的程序。日尺度 `f898282a` 与全球效率 `ffe77a00` 各有自己的后续日分块入口。将来在相应单点入口采用时，一起核对 `runtime.py`、`runners/multiyear.py`、`runners/run_identity.py`、`driver/orchestration.py` 以及两份运行器回归。多设备及训练的生命周期按各自调用者验证。[适用条件和分支依赖](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-acceptance/controller-acceptance.json)

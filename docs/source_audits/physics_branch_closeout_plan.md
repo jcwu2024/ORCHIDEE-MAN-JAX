@@ -70,7 +70,7 @@
 
 Explore1000 的正式批量入口已用 1、2、4、8 核分别从冷启动跑完 359 点的 1961–1963 年，每条路线在同一进程内接续两次年末状态。每种配置均通过 12 项年度指标、84 项数值诊断和 4 条三年序列。按分配核时，1 核每个合格点年耗 0.223 核时。用该站实测后两年的耗时外推，全部 33,450 点年约需 6,795–7,864 核时、340–393 元。首批八点各 50 年的输入已在本机备齐，计划每点 1 核，最多同时跑 8 点，初次分配上限 5.60 元。[核数及科学验收](../../outputs/reviews/main-physics-20261128/explore1000-359-cpu-scaling-acceptance/controller-acceptance.json) · [分批预算与假设](../../outputs/reviews/main-physics-20261128/explore1000-359-cpu-scaling/first-batch-plan.md)
 
-359 点的单核程序已能复用编译准备及已装入内存的七日程序。主线 `54f6cca9` 的反序配对中，1963、1964 两个完整年度各节省约 21 秒，两种运行顺序均量到约 19 秒的装入收益。最终源码从冷启动跑满四年，论文指标及逐年状态完成核对。下一步按正常续年的实际调用测量年首约一分钟的开销，检验可复用部分对全年耗时的影响。八点和 669 点正式批次暂缓。[配对计时与原门](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block/README.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-acceptance/controller-acceptance.json)
+359 点从 1961 年冷启动连续至 1964 年。继七日程序跨年保留后，`994da529` 复用输入相同的 HYDROL 水力表，探索同核反序对照中，两个暖年分别从 119.58、121.91 秒降至 113.61、115.84 秒。四年的论文指标、年度诊断及年末状态已核对。下一轮在 52 个七日块上查逐步输入的构造开销，以同一前驱和当年实际气象验证整年收益。八点与 669 点正式批次暂缓。[全年与首日计时](../../outputs/reviews/main-physics-20261129/explore1000-359-first-day/README.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-first-day-acceptance/controller-acceptance.json)
 
 C106 已修复默认后续日的 OK_LEAK 调度。319 的同输入第二日已核对 48 次碳库存承接、日末 LPJ 和正式重启。下一包核对论文驱动从文件启动的**第一日**，沿实际调用确认初始库存、半小时更新次数和末步库存的日末接收。两天交界以现存第 17568 步文件为参照。具名同相位原生水热、年度碳通量及 669 点矩阵仍需各自的实测。[验收回执](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair-acceptance/controller-acceptance.json) · [后续日入口与历史证据](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair/impact/README.md)
 
