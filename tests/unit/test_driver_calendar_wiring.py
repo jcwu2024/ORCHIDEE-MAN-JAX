@@ -404,6 +404,72 @@ def test_actual_compiled_scan_builder_executes_dynamic_clock_only_delegate_and_r
     assert orch._paper_compiled_sechiba_scan(**{**kwargs, "context": new_context}) is not scan
 
 
+def test_annual_input_projection_reuses_only_unchanged_file_and_selection(tmp_path):
+    from jax_orchidee.runtime import read_year_start_input, reuse_year_start_lowerings
+
+    source = tmp_path / "static-input"
+    source.write_text("old")
+    reads = []
+
+    def read(path, point):
+        result = (path.read_text(), point)
+        reads.append(result)
+        return result
+
+    def load(point):
+        return read_year_start_input(read, source, point, files=(source,), selection=(point,))
+
+    with reuse_year_start_lowerings({}):
+        assert load(359) == load(359) == ("old", 359)
+        assert reads == [("old", 359)]
+        assert load(1) == ("old", 1)
+        replacement = tmp_path / "new-static-input"
+        replacement.write_text("changed")
+        replacement.replace(source)
+        assert load(1) == ("changed", 1)
+        assert reads == [("old", 359), ("old", 1), ("changed", 1)]
+    assert load(1) == ("changed", 1)
+    assert len(reads) == 4
+
+
+def test_annual_restart_template_tracks_defaults_for_a_relocated_case(tmp_path):
+    from unittest.mock import patch
+
+    from jax_orchidee.driver.init import DEFAULT_USED_RUN_DEF, _values_with_materialized_defaults
+    from jax_orchidee.runtime import reuse_year_start_lowerings
+
+    workspace = tmp_path / "model"
+    config_path = tmp_path / "cases" / "case.yaml"
+    config_path.parent.mkdir()
+    config_path.write_text(f"paths:\n  workspace_root: {workspace.as_posix()}\n")
+    config = orch.load_case_config(config_path)
+    config["pft_catalog"] = {"path": tmp_path / "catalog.json"}
+    defaults = workspace / DEFAULT_USED_RUN_DEF
+    defaults.parent.mkdir(parents=True)
+    key = "EXT_COEFF_VEGETFRAC__00014"
+    defaults.write_text(f"{key}=0.2\n")
+    stomate = tmp_path / "stomate_start.nc"
+    stomate.write_bytes(b"first")
+
+    def read(path, *, root, run_dir, run_def_path):
+        values = _values_with_materialized_defaults(path, {}, (key,))
+        return float(values[key]), (run_dir / "stomate_start.nc").read_bytes()
+
+    args = (config_path, tmp_path / "run.def", tmp_path, config)
+    with patch.object(orch, "reference_case_first_step_restart_state", side_effect=read) as reader:
+        with reuse_year_start_lowerings({}):
+            assert orch._read_reference_restart_template(*args) == (0.2, b"first")
+            assert orch._read_reference_restart_template(*args) == (0.2, b"first")
+            assert reader.call_count == 1
+            defaults.write_text(f"{key}=0.375\n")
+            assert orch._read_reference_restart_template(*args) == (0.375, b"first")
+            stomate.unlink()
+            with pytest.raises(FileNotFoundError):
+                orch._read_reference_restart_template(*args)
+            stomate.write_bytes(b"second")
+            assert orch._read_reference_restart_template(*args) == (0.375, b"second")
+
+
 def test_native_year_start_scan_reuses_lowering_after_release_and_checks_live_inputs(monkeypatch):
     from jax_orchidee.driver.bundle import DriverFirstStepBundle
     from jax_orchidee.runtime import reuse_year_start_lowerings

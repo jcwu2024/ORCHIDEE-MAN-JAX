@@ -288,12 +288,9 @@ def reference_run_def_path(config_path: str | Path) -> Path:
     return Path(config["paths"]["workspace_root"]) / DEFAULT_REFERENCE_RUN_DEF
 
 
-def _default_used_run_def_path(config_path: str | Path) -> Path:
-    """Resolve the audited run.def with materialized Fortran getin defaults."""
-
-    config = load_case_config(config_path)
-    root = Path(config["paths"]["workspace_root"])
-    return root / DEFAULT_USED_RUN_DEF
+def materialized_run_def_defaults_path(config: dict[str, Any]) -> Path:
+    """Locate the archived Fortran getin defaults in the configured workspace."""
+    return Path(config["paths"]["workspace_root"]) / DEFAULT_USED_RUN_DEF
 
 
 def _values_with_materialized_defaults(
@@ -313,7 +310,7 @@ def _values_with_materialized_defaults(
     missing = [key for key in required_keys if key not in values]
     if not missing:
         return values
-    used_path = _default_used_run_def_path(config_path)
+    used_path = materialized_run_def_defaults_path(load_case_config(config_path))
     if not used_path.exists():
         raise KeyError(f"run.def is missing {missing!r} and audited used_run.def was not found at {used_path}")
     materialized = parse_run_def(used_path)

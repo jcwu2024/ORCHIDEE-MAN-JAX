@@ -25,6 +25,7 @@ from jax_orchidee.runtime import (
     call_year_start_kernel,
     current_year_start_lowerings,
     process_mapping_count,
+    read_year_start_input,
     reuse_year_start_lowerings,
 )
 
@@ -132,6 +133,7 @@ from jax_orchidee.driver.dim2 import CP_AIR, GRAVITY, Dim2Switches, validate_dim
 from jax_orchidee.driver.init import (
     RunScalars,
     initialize_imposed_vegetation_state,
+    materialized_run_def_defaults_path,
     parse_run_def,
     parse_run_def_bool,
     parse_run_def_float,
@@ -817,6 +819,26 @@ def _select_run_def_pft_vector(
     )
 
 
+def _read_reference_restart_template(config_path, run_def_path, reference_run_dir, config):
+    """Read the reference template using the annual runner's input cache when available."""
+    template_files = ()
+    if reference_run_dir is not None and current_year_start_lowerings() is not None:
+        template_dir = Path(reference_run_dir)
+        template_files = (
+            config_path, run_def_path, config["pft_catalog"]["path"],
+            materialized_run_def_defaults_path(config),
+            *(template_dir / f"{owner}_start.nc" for owner in ("driver", "sechiba", "stomate")),
+        )
+    return read_year_start_input(
+        reference_case_first_step_restart_state,
+        config_path,
+        files=template_files,
+        root=Path(config_path).resolve().parents[1],
+        run_dir=reference_run_dir,
+        run_def_path=run_def_path,
+    )
+
+
 def _validated_prepared_pft_axis(
     values,
     *,
@@ -900,11 +922,8 @@ def _prepare_paper_1961_driver_context_cached(
             config_path, domain=first_step_bundle.domain, year=first_step_bundle.year,
             model_tstep=0, **forcing_controls,
         )
-    first_step_restart_state = reference_case_first_step_restart_state(
-        config_path,
-        root=Path(config_path).resolve().parents[1],
-        run_dir=reference_run_dir,
-        run_def_path=run_def_path,
+    first_step_restart_state = _read_reference_restart_template(
+        config_path, run_def_path, reference_run_dir, forcing_config
     )
     first_step_stomate_boundary = paper_1961_first_step_stomate_boundary(
         config_path,

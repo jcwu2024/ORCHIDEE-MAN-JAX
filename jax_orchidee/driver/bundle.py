@@ -36,6 +36,7 @@ from jax_orchidee.driver.trace import (
     read_static_fields_from_fixed_format_trace_dir,
 )
 from jax_orchidee.parameters.pft_catalog import load_pft_catalog, read_pft_layout_from_netcdf
+from jax_orchidee.runtime import current_year_start_lowerings, read_year_start_input
 
 
 MISSING_GEOMETRY_FIELDS = (
@@ -429,10 +430,24 @@ def load_paper_1961_first_step_bundle(
         static_truth = read_static_fields_from_fixed_format_trace_dir(trace_dir)
     else:
         static_truth = static_trace_fields or StaticTraceFields()
-    static_truth = _static_fields_with_local_inputs(
-        config_path,
-        domain=domain,
-        static_fields=static_truth,
+    local_input_files = ()
+    selection = ()
+    if (
+        current_year_start_lowerings() is not None
+        and fixed_format_trace_dir is None and static_trace_fields is None
+        and domain.resolution is not None
+    ):
+        config = load_case_config(config_path)
+        salinity, tide = (config["drivers"][name] for name in ("salinity", "tide"))
+        local_input_files = (config_path, config["static_inputs"]["soilclass_file"], salinity["file"], tide["file"])
+        geometry = (np.asarray(domain.lalo), np.asarray(domain.resolution))
+        selection = (
+            salinity["variable"], tide["variable"],
+            tuple((array.shape, array.dtype, array.tobytes()) for array in geometry),
+        )
+    static_truth = read_year_start_input(
+        _static_fields_with_local_inputs, config_path, domain=domain,
+        static_fields=static_truth, files=local_input_files, selection=selection,
     )
 
     missing_geometry = _missing_geometry_after_domain(domain)

@@ -148,6 +148,30 @@ def current_year_start_lowerings():
     return _year_start_lowerings.get()
 
 
+def read_year_start_input(reader, /, *args, files, selection=(), **kwargs):
+    """Reuse an unchanged input projection within the same annual runner."""
+    annual = current_year_start_lowerings()
+    if annual is None or not files:
+        return reader(*args, **kwargs)
+
+    versions = []
+    for file in files:
+        path = Path(file).resolve()
+        try:
+            stat = path.stat()
+            version = (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+        except FileNotFoundError:
+            version = None
+        versions.append((path, version))
+    identity = (selection, tuple(versions))
+    cached = annual.get(reader)
+    if cached is not None and cached[0] == identity:
+        return cached[1]
+    result = reader(*args, **kwargs)
+    annual[reader] = (identity, result)
+    return result
+
+
 def call_year_start_kernel(kernel, static_names, /, **kwargs):
     """Run an argument-only JIT, retaining one lowering per startup kernel.
 
