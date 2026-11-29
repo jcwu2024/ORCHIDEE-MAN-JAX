@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 七日块的气象读者与水文开关
+
+主线运行支持提交 `5fc614fffb9daaa8efa1b9c7204ae743f326fd9b` 涉及 `driver/domain.py`、`driver/orchestration.py` 和四份现有驱动测试。11 月 19 日的 `7b351964` 接通潮位 READ103/104 及有效 `CHECK_CWRR`，每半小时重复扫描配置。逐步重选格点气象读者的实现至少可追至 `7333b46c`。主线现于每日及块接收处核对有效开关，按本年气象头、格点索引和读入设置绑定读者，逐步使用实际时钟、潮流和 WATCHOUT 游标。以后移植到使用该入口的日尺度或全球效率分支时，配套核对两条潮流、小时和六小时气象、跨年源步、多格点选择与各自设备的缓存作用域。此次验收范围为单点 CPU 双精度。[源定义、回归及分支依赖](../../outputs/reviews/main-physics-20261129/explore1000-359-block-forcing/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-block-forcing-acceptance/controller-acceptance.json)
+
 ## 年初 HYDROL 水力表复用
 
 主线运行支持提交 `994da5295a994b73a1ab2bf1ff7968461a5d3f8e` 在单设备 CPU 双精度的年度启动作用域中，保存一份按实际建表输入核对的 HYDROL 水力表。土类、有效饱和含水量、以米计的深度网格、矿质土系数、深度订正参数和泥炭开关共同决定能否复用。年初水分按当年状态计算。原建表过程可追溯到 `7333b46c`，年界土热恢复接线来自 `fd0fe514`。日尺度 `f898282a` 和全球效率 `ffe77a00` 均有自己的 `hydrol_var_init`。以后有分支需要这一优化时，先核对它本身的逐年初始化调用与缓存作用域，再验证土类、refSOC、深度参数或泥炭开关改变时会重新建表。[建表输入与调用来源](../../outputs/reviews/main-physics-20261129/explore1000-359-first-day/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-first-day-acceptance/controller-acceptance.json)
