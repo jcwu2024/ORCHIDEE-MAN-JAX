@@ -13,7 +13,7 @@ from typing import Mapping, NamedTuple
 
 from jax import config, jit
 
-from jax_orchidee.runtime import call_year_start_kernel
+from jax_orchidee.runtime import call_year_start_kernel, current_year_start_lowerings
 
 config.update("jax_enable_x64", True)
 
@@ -6010,22 +6010,9 @@ def hydrol_var_init(
     )
     if nroot.shape[0] == 1 and npts != 1:
         nroot = jnp.broadcast_to(nroot, (npts, nvm, nslm))
-    mineral_tables = build_mineral_cwrr_tables(
-        njsc,
-        mcs,
-        znh_m,
-        mcr=soil["mcr"],
-        nvan=soil["nvan"],
-        avan=soil["avan"],
-        ks=soil["ks"],
-        **depth.table_kwargs(),
+    mineral_tables, peat_tables = _hydrol_var_init_tables(
+        njsc, mcs, znh_m, soil, depth, peat_hydro=bool(peat_hydro),
     )
-    peat_tables = None
-    if bool(peat_hydro):
-        peat_tables = build_peat_cwrr_tables(
-            znh_m,
-            **depth.table_kwargs(),
-        )
 
     shape3 = (npts, nslm, nstm)
     if mc is None:
@@ -6193,6 +6180,34 @@ def hydrol_var_init(
             "fortran_source/ORCHIDEE/src_parameters/constantes_soil_var.f90 lines 135-167,250-273",
         ),
     )
+
+
+def _hydrol_var_init_tables(njsc, mcs, z_m, soil, depth, *, peat_hydro):
+    """Reuse source tables for identical inputs within the annual startup scope."""
+    mineral_inputs = dict(njsc=njsc, mcs=mcs, z_m=z_m, mcr=soil.mcr, nvan=soil.nvan, avan=soil.avan, ks=soil.ks)
+    controls = depth.table_kwargs()
+    annual = current_year_start_lowerings()
+    reuse = (
+        annual is not None and jax.default_backend() == "cpu" and jax.device_count() == 1
+        and jax.config.jax_enable_x64 and not jax.config.jax_disable_jit
+    )
+    if reuse:
+        # hydrol_var_init 4150–4306 uses only these inputs for the tables.
+        # Key the original metre grid and the exact scalar/array representations.
+        numeric_inputs = (*mineral_inputs.values(), *controls.values())
+        key = (
+            peat_hydro, jax.config.jax_default_device, jax.config.jax_default_matmul_precision,
+            tuple((jax.typeof(value), np.asarray(value).tobytes()) for value in numeric_inputs),
+        )
+        entry = annual.get(_hydrol_var_init_tables)
+        if entry is not None and entry[0] == key:
+            return entry[1]
+    mineral = build_mineral_cwrr_tables(**mineral_inputs, **controls)
+    peat = build_peat_cwrr_tables(z_m, **controls) if peat_hydro else None
+    tables = (mineral, peat)
+    if reuse:
+        annual[_hydrol_var_init_tables] = key, tables
+    return tables
 
 
 def build_mineral_cwrr_tables(

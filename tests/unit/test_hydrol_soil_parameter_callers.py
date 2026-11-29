@@ -411,6 +411,55 @@ def test_actual_restart_initialization_rejects_enabled_refsoc_without_the_field(
             source, context=context, payload=NS(), altmax=np.zeros((1, 2)))
 
 
+def test_annual_hydrol_init_reuses_only_the_matching_cwrr_tables(monkeypatch):
+    import jax
+
+    from jax_orchidee.runtime import reuse_year_start_lowerings
+
+    if (jax.default_backend() != "cpu" or jax.device_count() != 1
+            or not jax.config.jax_enable_x64 or jax.config.jax_disable_jit):
+        pytest.skip("annual CWRR table reuse requires a single CPU device with x64")
+    context, source = _restart_initialization_case(with_refsoc=True)
+    original = h.build_mineral_cwrr_tables
+    builds = []
+
+    def record_build(*args, **inputs):
+        tables = original(*args, **inputs, imax=5)
+        builds.append(tables)
+        return tables
+
+    def initialize(state, depth=None):
+        grid = context.cwrr_grid
+        return h.hydrol_var_init(
+            **state, soiltile=context.first_step_bundle.vegetation.soiltile,
+            znh_m=grid.znh, dnh_m=grid.dnh, dlh_m=grid.dlh,
+            humcste=context.hydrol_humcste, altmax=np.zeros((1, 2)),
+            use_refSOC_hydrol=True, soil_parameters=context.hydrol_soil_parameters,
+            depth_parameters=depth,
+        )
+
+    monkeypatch.setattr(h, "build_mineral_cwrr_tables", record_build)
+    with reuse_year_start_lowerings({}):
+        first = initialize(source)
+        next_year = initialize({**source, "mc": source["mc"] + .015})
+        assert len(builds) == 1 and next_year.mineral_tables is first.mineral_tables
+        assert not np.array_equal(next_year.tmc, first.tmc)
+        changed_refs = initialize({**source, "refSOC_1d": source["refSOC_1d"] * .8})
+        assert len(builds) == 2 and changed_refs.mineral_tables is not first.mineral_tables
+        assert not np.array_equal(changed_refs.mineral_tables.mc_lin, first.mineral_tables.mc_lin)
+        changed_depth = initialize(source, h.hydrol_depth_parameters({"KFACT_DECAY_RATE": 3.0}))
+        assert len(builds) == 3 and changed_depth.mineral_tables is not first.mineral_tables
+        assert not np.array_equal(changed_depth.mineral_tables.kfact, first.mineral_tables.kfact)
+        changed_texture = initialize({**source, "njsc": np.asarray([7])})
+        assert len(builds) == 4 and changed_texture.mineral_tables is not first.mineral_tables
+        assert not np.array_equal(changed_texture.mineral_tables.mc_lin, first.mineral_tables.mc_lin)
+
+    direct = initialize(source)
+    assert len(builds) == 5 and direct.mineral_tables is not first.mineral_tables
+    for key in ("mc_lin", "a_lin", "b_lin", "d_lin", "kfact"):
+        np.testing.assert_array_equal(getattr(direct.mineral_tables, key), getattr(first.mineral_tables, key))
+
+
 @pytest.fixture(scope="module")
 def depth_driver_tables():
     """Small real tables isolate depth changes while keeping soil unchanged."""
