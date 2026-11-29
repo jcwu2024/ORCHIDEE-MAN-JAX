@@ -1,8 +1,12 @@
 # 主线进度
 
+2026-11-30，**359 点在 Explore1000 单核连续跑到 1967 年。1965–1967 三个已预热年份的完整耗时在轻记录组为 99.78、100.00、102.16 秒，在换序分项组为 126.43、126.15、128.95 秒。** 两组都复用了首日扫描和七日程序。分项组每年约 72 秒用于年界到首日清理，后 364 日的 52 次块调用及等待结果约 44 秒，块间气象与结果处理等约 9 秒。两组同节点异核且有重叠，发布版相对前版的整年差随顺序反向。新增三个点年均过原 Fortran 四项年度门；累计 **5 站、13 个不同点年、52/52 项论文年值**。[逐年原件与计时边界](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years-acceptance/controller-acceptance.json)
+
+主线 `3583bdff` 在标准单点入口直接读指定格点的全年气象。探索上，热文件读者由 1.56–1.79 秒降到约 0.10 秒，进程读取字节计数减少 88%。两次完整续年分别由 107.63 降至 98.73 秒、101.83 降至 92.56 秒，可直接归于读取的节省为每年 1.46–1.69 秒。集群实跑的是按维度名选格的候选。主控用两个水平轴同名的 NetCDF 文件复现了候选选错格点，发布版改按原 `(time, y, x)` 位置切片。三份原 CRUNCEP 年文件各 13,142 个数组元素与旧读者和集群候选的本机对照逐值相同，120 项本地回归通过。科学修正台账到 C108。[集群气象配对](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years/forcing/README.md) · [最终读者的原文件对照](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years-acceptance/final-reader-original-files.json)
+
 2026-11-30，**359 点在 Explore1000 单核连续运行到 1964 年，年首后 47 个半小时步可以复用上一年已装入的 SECHIBA 程序。** 主线 `52e35a39` 将它接入现有的可选缓存。原先一次装入实测 6.47 秒。两组从同一份 1961 年末状态自然续跑，1964 年均确认复用了 1963 年的程序。候选先跑时，全年由 107.86 增至 129.30 秒，两臂三年进程的系统 CPU 用时相差 85.77 秒。同一节点换核、交换顺序、使用同一批 69 个缓存文件复测，全年由 103.44 降至 95.39 秒，其中年首从 51.23 降至 43.63 秒。两组中，每年 132,860 个日输出值及 369 个年末数组都与对应基线逐值一致，四项论文指标通过原年度门。[配对记录与资源](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup-acceptance/controller-acceptance.json)
 
-另测九段与四段冻结水文查表，两版在原生临界样本、下游写回及年度结果上一致。四段版在探索的两次完整暖年各用 131.96、92.14 秒，九段版对应为 97.23、89.90 秒。Windows 的节时只按该平台记录。下一次用连续多个均已预热的年份估计稳定吞吐，首年编译单计。[水文与首日分项](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/verified-first.json) · [修订和移植依赖](shared_core_branch_review.md#跨年复用已装入的七日程序)
+另测九段与四段冻结水文查表，两版在原生临界样本、下游写回及年度结果上一致。四段版在探索的两次完整暖年各用 131.96、92.14 秒，九段版对应为 97.23、89.90 秒。Windows 的节时只按该平台记录。[水文与首日分项](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/verified-first.json) · [修订和移植依赖](shared_core_branch_review.md#跨年复用已装入的七日程序)
 
 2026-11-30，**主线 `7cfa5ede` 将冻结土壤含水量查表从九段缩为四段。** 复查时 C78 为了使 JAX 在临界含水量处选中原 Fortran 的档位，逐段保存中间值。这次保留影响档位的乘积、含水量赋值和除法舍入，减少了循环内的数据传递。原矿质土、泥炭样本从选档到入渗、土壤求解和水分写回均通过。主控另用四组固定土壤参数，只改变临界点附近的冻结比例，单、双精度合计 1,944 次判断在九段和四段实现上均与逐步计算相同。[原式和边界反例](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual/number-review/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual-acceptance/controller-acceptance.json)
 

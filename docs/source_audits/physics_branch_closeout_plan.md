@@ -72,7 +72,9 @@ Explore1000 的正式批量入口已用 1、2、4、8 核分别从冷启动跑�
 
 359 点已用普通入口连续跑过 1961–1964。`f32703eb` 修复同年重复取得七日程序的开销，直接省 23.43 秒。两个历史快照的 1961 年块执行差在两次实验中分别为 24.21 秒和 20.61 秒。主线 `7cfa5ede` 把 C78 冻结水文查表的九段循环收为四段，源档位与下游水分写回有原生对照。正常接续 1964 年的两次 Windows 单核对照各省约 0.94 和 4.46 秒，八项论文年值及每年 369 个末态数组均完成核验。探索上的两次同核对照中，九段和四段均通过科学核验，四段暖年实测约 92–132 秒。[已编译块的版本差](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-runtime-gap/README.md) · [水文精度与全年验收](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual-acceptance/controller-acceptance.json)
 
-年首扫描在 `52e35a39` 中可随七日程序跨年保留。两组对照都从上一年自产状态续跑，逐日结果相同。候选先跑时暖年慢 21.44 秒，换序配对时快 8.05 秒。下一步用同站连续多个已预热的年份量出稳定耗时和波动，核对年首装入、块执行、年末写出和程序映射的变化，再更新首批八点与 669 点的预算。[探索实测](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup-acceptance/controller-acceptance.json)
+年首扫描在 `52e35a39` 中可随七日程序跨年保留。两组对照都从上一年自产状态续跑，逐日结果相同。候选先跑时暖年慢 21.44 秒，换序配对时快 8.05 秒。该包记录了两种顺序与缓存起点。[探索实测](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup-acceptance/controller-acceptance.json)
+
+359 点在 Explore1000 的 1965–1967 年实证两份程序连续复用，轻记录的完整暖年约 100–102 秒，分项组约 126–129 秒。气象输入 `3583bdff` 将单点读者在有文件缓存时的直接用时降至约 0.10 秒。下一步查每个年首约 8.8 秒的土热状态恢复，测出真实计算与重复装入各占多少，并核对当前进程映射余量。暖年预算仍须结合部署环境、首年编译和其他点的实际运行更新。[稳态分项](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years/verified.json) · [最终版本验收](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years-acceptance/controller-acceptance.json)
 
 C106 已修复默认后续日的 OK_LEAK 调度。319 的同输入第二日已核对 48 次碳库存承接、日末 LPJ 和正式重启。下一包核对论文驱动从文件启动的**第一日**，沿实际调用确认初始库存、半小时更新次数和末步库存的日末接收。两天交界以现存第 17568 步文件为参照。具名同相位原生水热、年度碳通量及 669 点矩阵仍需各自的实测。[验收回执](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair-acceptance/controller-acceptance.json) · [后续日入口与历史证据](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair/impact/README.md)
 
