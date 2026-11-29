@@ -21,8 +21,10 @@ import jax.numpy as jnp
 from jax.experimental import checkify
 
 from jax_orchidee.runtime import (
+    AnnualLoadedBlock,
     call_year_start_kernel,
     current_year_start_lowerings,
+    process_mapping_count,
     reuse_year_start_lowerings,
 )
 
@@ -11555,7 +11557,7 @@ def _block_state_with_binding(state, binding):
     return replace(state, source_clock_runtime=replace(state.source_clock_runtime, binding=binding))
 
 
-def _compile_annual_clock_bound_kernel(jitted, arguments, *, cache, owner, static_key):
+def _compile_annual_clock_bound_kernel(jitted, arguments, *, cache, owner, static_key, retained_block=None):
     """Load a matching lowering with the original compiler-side clock metadata."""
     state, *other_arguments = arguments
     binding = state.source_clock_runtime.binding
@@ -11571,25 +11573,24 @@ def _compile_annual_clock_bound_kernel(jitted, arguments, *, cache, owner, stati
     if cached is not None:
         old_key, old_layout, old_binding, old_lowering = cached
         if old_key == static_key and old_layout == layout_for(old_binding):
+            if retained_block is not None:
+                return retained_block.select(old_lowering), old_binding
             return old_lowering.compile(compiler_options={}), old_binding
+    if retained_block is not None:
+        retained_block.clear("incompatible_specialization")
     # An empty option set preserves the default compiler settings and keeps
     # the mapped executable off the Lowered object across the release boundary.
     lowered = jitted.lower(*arguments)
     cache[owner] = (static_key, layout_for(binding), binding, lowered)
+    if retained_block is not None:
+        return retained_block.select(lowered), binding
     return lowered.compile(compiler_options={}), binding
 
 
 def release_driver_jit_caches(*, year: int, boundary: str) -> None:
     """Release idle process-local executables after the caller has synchronized."""
-    def mapping_count():
-        try:
-            with Path("/proc/self/maps").open(encoding="utf-8", errors="replace") as mappings:
-                return sum(1 for _ in mappings)
-        except OSError:
-            return None
-
     started = time.perf_counter()
-    before = mapping_count()
+    before = process_mapping_count()
     entries = len(_COMPILED_SECHIBA_SCAN_CACHE) + len(_COMPILED_LATER_DAY_BLOCK_CACHE)
     _COMPILED_SECHIBA_SCAN_CACHE.clear()
     _COMPILED_LATER_DAY_BLOCK_CACHE.clear()
@@ -11598,7 +11599,7 @@ def release_driver_jit_caches(*, year: int, boundary: str) -> None:
     print(json.dumps({
         "event": "driver_jit_cache_release", "year": year, "boundary": boundary,
         "pid": os.getpid(), "driver_cache_entries": entries,
-        "maps_before": before, "maps_after": mapping_count(),
+        "maps_before": before, "maps_after": process_mapping_count(),
         "time_unix": time.time(), "elapsed_seconds": time.perf_counter() - started,
     }), file=sys.stderr, flush=True)
 
@@ -12007,6 +12008,9 @@ def _paper_compiled_sechiba_scan(
             and int(initial_state.tstep) == 0 and jax.default_backend() == "cpu"
             and jax.device_count() == 1 and jax.config.jax_enable_x64 and not jax.config.jax_disable_jit
         ):
+            retained = annual_lowerings.get(AnnualLoadedBlock)
+            if retained is not None:
+                retained.check_live_headroom()
             # The scan replaces the weather and landpoint fields on every step.
             # Retain the metadata fields left on that template and the static
             # subset of the HYDROL template in the compilation identity.
@@ -12984,8 +12988,12 @@ def _paper_compiled_later_day_block_executable(
         compiled_executable, compiled_binding = _compile_annual_clock_bound_kernel(
             jax.jit(checkify.checkify(transition)), arguments, cache=annual_lowerings,
             owner=_paper_compiled_later_day_block_executable, static_key=static_key,
+            retained_block=annual_lowerings.get(AnnualLoadedBlock),
         )
     else:
+        retained = None if annual_lowerings is None else annual_lowerings.get(AnnualLoadedBlock)
+        if retained is not None:
+            retained.clear("unsupported_specialization")
         compiled_executable = jax.jit(checkify.checkify(transition)).lower(*arguments).compile()
 
     def executable(initial_runtime_state, forcing_days, *args):
@@ -13032,6 +13040,9 @@ def _paper_run_compiled_later_day_blocks(
     if release_jit_caches:
         jax.block_until_ready((previous_state.fields_by_component, [day.modelout_fields for day in daily_modelout]))
         jax.effects_barrier()
+        retained = None if annual_lowerings is None else annual_lowerings.get(AnnualLoadedBlock)
+        if retained is not None:
+            retained.observe_startup()
         release_driver_jit_caches(year=year, boundary="before_later_day_blocks")
     first_block_inputs = _paper_1961_later_day_transition_inputs(
         context=context,

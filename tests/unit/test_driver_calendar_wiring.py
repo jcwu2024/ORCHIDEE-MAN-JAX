@@ -618,11 +618,13 @@ def test_actual_ordinary_runtime_wrapper_and_builder_execute_with_scaffold_spy(m
     assert int(result.next_state.source_clock_runtime.last_applied_istp) == 48
 
 
-@pytest.mark.parametrize("prebound_landpoint", (False, True))
-def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_context(monkeypatch, prebound_landpoint):
+@pytest.mark.parametrize("cache_mode", ("original", "lowering", "loaded"))
+def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_context(monkeypatch, cache_mode):
+    from jax_orchidee import runtime
     from jax_orchidee.driver.bundle import DriverFirstStepBundle
     from jax_orchidee.sechiba.thermosoil import thermosoil_frozen_profile_mean
 
+    prebound_landpoint = cache_mode != "original"
     context, scalars, tables, arrays, diffuco = _compiled_fixture(monkeypatch, source_start=1)
     context.run_def_values.update(DYNPEAT_PC="TRUE", JUDGE_PC="TRUE", PC_LIM="25")
     context.runtime = NS(dt_stomate=86400., dt_sechiba=1800.)
@@ -661,7 +663,11 @@ def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_cont
             return next_state, None
         state, _ = jax.lax.scan(body, previous_state, compiled_forcing_series.source_clock)
         return NS(day_end_state=state, daily_modelout=NS(
-            modelout_fields={"growth_day": state.component_fields(SLOW)["growth_day"]},
+            modelout_fields={
+                "growth_day": state.component_fields(SLOW)["growth_day"],
+                "weather": compiled_forcing_series.temp_air[0],
+                "co2": compiled_forcing_series.ccanopy[0],
+            },
             modelout=jnp.asarray(model_day_number)))
     monkeypatch.setattr(orch, "paper_1961_driver_later_day_runtime_result", calendar_day)
     initial_packet = _packet(context)
@@ -676,6 +682,11 @@ def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_cont
     if prebound_landpoint:
         kwargs["landpoint_payload"] = {}
         kwargs["annual_lowerings"] = {}
+    retained = None
+    if cache_mode == "loaded" and jax.device_count() == 1:
+        monkeypatch.setattr(runtime, "process_mapping_count", lambda: 18500)
+        retained = runtime.AnnualLoadedBlock(map_limit=65530, observed_startup_growth=30000)
+        kwargs["annual_lowerings"][runtime.AnnualLoadedBlock] = retained
     # No scientific parameter producer is entered by the calendar-only lower.
     monkeypatch.setattr(orch, "_compiled_stomate_parameter_values", lambda *a: None)
     executable, spec = orch._paper_compiled_later_day_block_executable(**kwargs)
@@ -713,6 +724,8 @@ def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_cont
     _mirrors(later, [5., 0., 0.], [1., 0., 1.])
 
     if prebound_landpoint and jax.device_count() == 1:
+        loaded = None if retained is None else retained.executable
+        assert retained is None or loaded is not None
         orch.release_driver_jit_caches(year=1961, boundary="after_year")
         setup = context.source_clock_setup
         new_binding = replace(setup.binding, run_id="synthetic-next-native-run", initialization_istp=17520)
@@ -728,12 +741,18 @@ def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_cont
         next_input = fast_state_from_previous_packet(next_packet)
         next_series = _forcing_series(next_context, next_input, 144)
         next_blocks = jax.tree_util.tree_map(lambda a: a.reshape((3, 48) + a.shape[1:]), next_series)
+        next_blocks = next_blocks._replace(ccanopy=jnp.full_like(next_blocks.ccanopy, 318.05))
         next_kwargs = {**kwargs, "context": next_context, "initial_state": next_packet, "block_forcing": next_blocks}
         new_executable, _ = orch._paper_compiled_later_day_block_executable(**next_kwargs)
         assert len(trace_calls) == before_reuse
+        assert retained is None or retained.executable is loaded
         carried, _ = new_executable(next_input, next_blocks, *block_arguments)
         assert carried.source_clock_runtime.binding == new_binding
         assert int(carried.source_clock_runtime.last_applied_istp) == 17664
+        observed_weather = next_blocks._replace(temp_air=next_blocks.temp_air + 1)
+        _, new_outputs = new_executable(next_input, observed_weather, *block_arguments)
+        np.testing.assert_array_equal(new_outputs[0]["weather"], observed_weather.temp_air[:, 0])
+        np.testing.assert_array_equal(new_outputs[0]["co2"], next_blocks.ccanopy[:, 0])
         with pytest.raises(SourceClockError, match="binding"):
             new_executable(initial, next_blocks, *block_arguments)
 
@@ -749,6 +768,10 @@ def test_actual_compiled_block_builder_and_executable_carry_clock_and_reuse_cont
         changed_context = replace(next_context, run_def_values={**context.run_def_values, "PC_LIM": "30"})
         orch._paper_compiled_later_day_block_executable(**{**next_kwargs, "context": changed_context})
         assert len(trace_calls) > before_reuse
+        if retained is not None:
+            assert retained.executable is not None and retained.executable is not loaded
+            retained.clear("final_year")
+            assert retained.executable is retained.lowering is None
 
 
 def test_single_compiled_day_rejects_two_consecutive_days_of_forcing(monkeypatch):

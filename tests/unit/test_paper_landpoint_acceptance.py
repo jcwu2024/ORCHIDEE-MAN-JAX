@@ -160,6 +160,67 @@ def test_cache_release_drops_both_executable_owners(monkeypatch, capsys):
     assert (event["year"], event["boundary"], event["driver_cache_entries"]) == (1962, "after_year", 2)
 
 
+def test_loaded_annual_block_evicts_on_pressure_and_keeps_the_release_policy(monkeypatch):
+    from jax_orchidee import runtime
+
+    mapping_count = 700
+    monkeypatch.setattr(runtime, "process_mapping_count", lambda: mapping_count)
+
+    class Lowering:
+        def __init__(self):
+            self.loads = 0
+
+        def compile(self, *, compiler_options):
+            assert compiler_options == {}
+            self.loads += 1
+            return object()
+
+    cache = runtime.AnnualLoadedBlock(map_limit=65530)
+    cache.begin_year(1962)
+    mapping_count = 30700
+    cache.observe_startup()
+    mapping_count = 18700
+    lowering = Lowering()
+    executable = cache.select(lowering)
+    cache.begin_year(1963)
+    assert cache.select(lowering) is executable and lowering.loads == 1
+
+    # Foregoing retention before startup still allows the original disk load.
+    mapping_count = 45000
+    cache.begin_year(1964)
+    assert cache.executable is None and not cache.enabled
+    mapping_count = 18700
+    assert cache.select(lowering) is not executable
+    assert cache.executable is None and lowering.loads == 2
+
+    unavailable = runtime.AnnualLoadedBlock(map_limit=65530)
+    mapping_count = None
+    unavailable.begin_year(1962)
+    unavailable.observe_startup()
+    unavailable.select(lowering)
+    assert unavailable.executable is unavailable.lowering is None
+    assert not unavailable.enabled and lowering.loads == 3
+
+    # A normal load can consume enough maps to preclude keeping that object.
+    over_budget_after_load = runtime.AnnualLoadedBlock(map_limit=65530)
+    mapping_count = 700
+    over_budget_after_load.begin_year(1962)
+    mapping_count = 30700
+    over_budget_after_load.observe_startup()
+    mapping_count = 700
+    original_compile = lowering.compile
+
+    def compile_then_measure(*, compiler_options):
+        nonlocal mapping_count
+        value = original_compile(compiler_options=compiler_options)
+        mapping_count = 30000
+        return value
+
+    monkeypatch.setattr(lowering, "compile", compile_then_measure)
+    assert over_budget_after_load.select(lowering) is not None
+    assert not over_budget_after_load.enabled and over_budget_after_load.executable is None
+
+
 def test_year_start_reuses_only_the_matching_explicit_kernel_after_cache_release(monkeypatch):
     import jax
     import numpy as np

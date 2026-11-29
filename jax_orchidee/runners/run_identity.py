@@ -74,7 +74,7 @@ def _source_digest() -> str:
 def runtime_identity() -> dict:
     import jax
 
-    return {
+    identity = {
         "source_sha256": _source_digest(),
         "python": platform.python_version(),
         "platform": [platform.system(), platform.machine()],
@@ -85,6 +85,9 @@ def runtime_identity() -> dict:
         "matmul_precision": jax.config.jax_default_matmul_precision,
         "xla_flags": os.environ.get("XLA_FLAGS"),
     }
+    if os.environ.get("ORCHJAX_RETAIN_LOADED_LATER_BLOCK") == "1":
+        identity["retain_loaded_later_block"] = True
+    return identity
 
 
 def write_atomic(path: Path, data: bytes) -> None:

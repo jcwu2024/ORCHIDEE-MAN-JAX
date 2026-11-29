@@ -2,10 +2,110 @@
 
 from __future__ import annotations
 
+import json
 import os
+import sys
 from contextlib import contextmanager
 from contextvars import ContextVar
+from dataclasses import dataclass
 from pathlib import Path
+
+
+def process_mapping_count() -> int | None:
+    """Read the current Linux process's live virtual memory areas."""
+    try:
+        with Path("/proc/self/maps").open("rb") as mappings:
+            return sum(1 for _ in mappings)
+    except OSError:
+        return None
+
+
+@dataclass
+class AnnualLoadedBlock:
+    """An opt-in slot for one loaded seven-day CPU executable."""
+
+    map_limit: int
+    year: int | None = None
+    startup_start_maps: int | None = None
+    observed_startup_growth: int = 0
+    enabled: bool = True
+    lowering: object | None = None
+    executable: object | None = None
+
+    @classmethod
+    def on_single_linux_cpu(cls):
+        if sys.platform != "linux":
+            return None
+        try:
+            if len(os.sched_getaffinity(0)) != 1:
+                return None
+            limit = int(Path("/proc/sys/vm/max_map_count").read_text(encoding="ascii"))
+        except (OSError, ValueError):
+            return None
+        return cls(limit)
+
+    def _reserve(self) -> int:
+        # Allow for transient work between sampled startup boundaries.
+        return max(4096, self.observed_startup_growth // 4)
+
+    def begin_year(self, year: int) -> None:
+        self.year = year
+        if not self.enabled:
+            return
+        current = process_mapping_count()
+        if current is None or (
+            self.executable is not None
+            and current + self.observed_startup_growth + self._reserve() >= self.map_limit
+        ):
+            self.disable("startup_map_budget")
+        self.startup_start_maps = current
+
+    def check_live_headroom(self) -> None:
+        if self.executable is not None:
+            current = process_mapping_count()
+            if current is None or current + self._reserve() >= self.map_limit:
+                self.disable("live_map_budget")
+
+    def observe_startup(self) -> None:
+        if not self.enabled:
+            return
+        current = process_mapping_count()
+        if current is None or self.startup_start_maps is None:
+            self.disable("startup_maps_unavailable")
+            return
+        self.observed_startup_growth = max(self.observed_startup_growth, current - self.startup_start_maps)
+        self.check_live_headroom()
+
+    def record(self, action: str, **details) -> None:
+        print(json.dumps({
+            "event": "loaded_later_day_block", "action": action, "year": self.year,
+            "pid": os.getpid(), "maps": process_mapping_count(), "map_limit": self.map_limit, **details,
+        }), file=sys.stderr, flush=True)
+
+    def select(self, lowering):
+        if self.lowering is lowering and self.executable is not None:
+            self.record("reuse", executable_id=id(self.executable))
+            return self.executable
+        self.clear("incompatible_lowering")
+        executable = lowering.compile(compiler_options={})
+        if self.enabled and self.observed_startup_growth > 0:
+            current = process_mapping_count()
+            if current is None or current + self.observed_startup_growth + self._reserve() >= self.map_limit:
+                self.disable("retention_map_budget")
+            else:
+                self.lowering, self.executable = lowering, executable
+        self.record("load", executable_id=id(executable), retained=self.executable is not None)
+        return executable
+
+    def disable(self, reason: str) -> None:
+        self.enabled = False
+        self.clear(reason)
+        self.record("fallback", reason=reason)
+
+    def clear(self, reason: str) -> None:
+        if self.executable is not None:
+            self.lowering = self.executable = None
+            self.record("release", reason=reason)
 
 
 def configure_jax_compilation_cache(root: str | Path) -> Path | None:
@@ -69,6 +169,9 @@ def call_year_start_kernel(kernel, static_names, /, **kwargs):
     leaves, layout = jax.tree_util.tree_flatten(dynamic)
     if any(isinstance(leaf, jax.core.Tracer) for leaf in leaves):
         return kernel(**kwargs)
+    retained = lowerings.get(AnnualLoadedBlock)
+    if retained is not None:
+        retained.check_live_headroom()
     specialization = (
         tuple((name, type(kwargs[name]), kwargs[name]) for name in static_names if name in kwargs),
         layout, tuple(jax.typeof(leaf) for leaf in leaves),

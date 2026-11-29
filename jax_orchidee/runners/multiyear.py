@@ -7,6 +7,7 @@ import os
 import pickle
 import sys
 import time
+from contextlib import ExitStack
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -19,7 +20,7 @@ ROOT = Path(
 sys.path.insert(0, str(ROOT))
 OUTPUT_ROOT = Path(os.environ.get("ORCHIDEE_OUTPUT_ROOT", ROOT / "outputs")).expanduser()
 
-from jax_orchidee.runtime import configure_jax_compilation_cache  # noqa: E402
+from jax_orchidee.runtime import AnnualLoadedBlock, configure_jax_compilation_cache  # noqa: E402
 
 configure_jax_compilation_cache(ROOT)
 
@@ -748,6 +749,11 @@ def parse_run_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None, *, request: RunRequest | None = None) -> int:
+    with ExitStack() as cleanup:
+        return _run_multiyear(argv, request=request, cleanup=cleanup)
+
+
+def _run_multiyear(argv, *, request, cleanup):
     if request is None:
         request = prepare_run(parse_run_args(argv))
     args = request.args
@@ -804,11 +810,28 @@ def main(argv: list[str] | None = None, *, request: RunRequest | None = None) ->
         and len(day_counts) - start_offset > 1
         and not runtime["disable_jit"] and runtime["backend"] == "cpu" and runtime["x64"]
     ) else None
+    retained_block = None
+    if (
+        year_start_lowerings is not None and args.compiled_day_block_size == 7
+        and runtime.get("retain_loaded_later_block")
+    ):
+        retained_block = AnnualLoadedBlock.on_single_linux_cpu()
+        if retained_block is not None:
+            year_start_lowerings[AnnualLoadedBlock] = retained_block
+
+            def release_retained_at_exit():
+                if retained_block.executable is not None:
+                    retained_block.clear("run_exit")
+                    release_driver_jit_caches(year=retained_block.year, boundary="run_exit")
+
+            cleanup.callback(release_retained_at_exit)
 
     for offset, ndays in enumerate(day_counts[start_offset:], start=start_offset):
         year = int(args.start_year) + offset
         handoff_gap_count: int | None = None
         year_start = time.perf_counter()
+        if retained_block is not None:
+            retained_block.begin_year(year)
         if offset > 0 or previous_state is not None:
             gaps = driver_year_handoff_state_gaps(previous_state)
             handoff_gap_count = len(gaps)
@@ -904,6 +927,8 @@ def main(argv: list[str] | None = None, *, request: RunRequest | None = None) ->
             )
         if release_jit_caches:
             _block_until_ready(previous_state.fields_by_component)
+            if retained_block is not None and offset + 1 == len(day_counts):
+                retained_block.clear("final_year")
             release_driver_jit_caches(year=year, boundary="after_year")
 
     payload = {
