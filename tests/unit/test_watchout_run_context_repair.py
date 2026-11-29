@@ -61,6 +61,24 @@ def _immutable(context):
     return kind(**vars(context))
 
 
+def test_native_standard_forcing_reuses_the_same_prepared_context(tmp_path, monkeypatch):
+    original = _immutable(_case(tmp_path, monkeypatch, watchout=False))
+    assert o._paper_context_drag_mode(original) is False
+    step = o._paper_1961_step_bundle_from_context(original, year=1961, tstep=0)
+    assert not step.forcing.is_watchout
+    admitted = o._paper_native_initialization_context(original, year=1961, step=step)
+    assert admitted is original
+    assert o._paper_context_after_initial_main(admitted) is original
+
+    declared = replace(original, run_def_values={**original.run_def_values, "CDRAG_FROM_GCM": "TRUE"})
+    changed = o._paper_native_initialization_context(declared, year=1961, step=step)
+    assert changed is not declared
+    assert changed.source_clock_setup is declared.source_clock_setup
+    assert o._paper_context_drag_mode(changed) is True
+    assert o._paper_context_drag_mode(declared) is False
+    assert changed.watchout_initialize_main_tstep is None
+
+
 @pytest.mark.parametrize("override,expected", [(None, True), (False, False), (True, True)])
 def test_cached_preparation_uses_actual_initialize_substep(tmp_path, monkeypatch, override, expected):
     source = _case(tmp_path, monkeypatch, override=override)

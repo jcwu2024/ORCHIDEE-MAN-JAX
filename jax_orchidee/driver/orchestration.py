@@ -6287,12 +6287,20 @@ def _paper_native_initialization_context(context, *, year, step=None):
     """
     if step is None:
         step = _paper_1961_step_bundle_from_context(context, year=year, tstep=0)
+    drag_mode = _paper_initial_drag_mode(context.run_def_values, step.forcing)
+    drag_options = context.diffuco_pft14_static_kwargs
+    # Only WATCHOUT reads this marker to recompute the supplied SWnet at
+    # first main. For ordinary forcing the prepared context can already carry
+    # the correct SAVE selection and remain the owner of its compiled block.
+    first_main_tstep = 0 if bool(getattr(step.forcing, "is_watchout", False)) else None
+    if drag_options.get("ldq_cdrag_from_gcm") == drag_mode:
+        if context.watchout_initialize_main_tstep == first_main_tstep:
+            return context
+    else:
+        drag_options = {**drag_options, "ldq_cdrag_from_gcm": drag_mode}
     return replace(
-        context, watchout_initialize_main_tstep=0,
-        diffuco_pft14_static_kwargs={
-            **context.diffuco_pft14_static_kwargs,
-            "ldq_cdrag_from_gcm": _paper_initial_drag_mode(context.run_def_values, step.forcing),
-        },
+        context, watchout_initialize_main_tstep=first_main_tstep,
+        diffuco_pft14_static_kwargs=drag_options,
     )
 
 
