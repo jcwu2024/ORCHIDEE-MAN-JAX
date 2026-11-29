@@ -253,7 +253,16 @@ def _weather_stubs(monkeypatch, prepared):
 def test_real_compiled_forcing_producer_has_validated_dynamic_tide_leaves(prepared, monkeypatch):
     context = prepared.context
     _weather_stubs(monkeypatch, prepared)
+    admissions = []
+    admit = driver._effective_hydrol_check_cwrr
+
+    def observe_admission(current):
+        admissions.append(current)
+        return admit(current)
+
+    monkeypatch.setattr(driver, "_effective_hydrol_check_cwrr", observe_admission)
     forcing = driver._paper_compiled_forcing_day(context, year=1961, start_tstep=0, steps_per_stomate=2)
+    assert admissions == [context]
     np.testing.assert_array_equal(forcing.hydrol_tide_forcing.wtp_tide, [308.33, 329.])
     np.testing.assert_array_equal(forcing.hydrol_tide_forcing.dwtp_tide, [44.83, 20.67])
     previous = _previous(context, tstep=-1)
@@ -276,6 +285,9 @@ def test_real_compiled_forcing_producer_has_validated_dynamic_tide_leaves(prepar
         driver._validate_compiled_source_clock_series(context, previous, bad)
     with pytest.raises(TideForcingError, match="lacks bound"):
         driver._validate_compiled_source_clock_series(context, previous, forcing._replace(hydrol_tide_forcing=None))
+    monkeypatch.setitem(context.run_def_values, "check_cwrr", "TRUE")
+    with pytest.raises(NotImplementedError, match="CHECK_CWRR=true"):
+        driver._paper_compiled_forcing_day(context, year=1961, start_tstep=0, steps_per_stomate=2)
 
 
 def test_restart_origin_is_explicit_and_local_rebase_does_not_reset_it(prepared):

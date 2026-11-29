@@ -19,6 +19,7 @@ import xarray as xr
 from jax_orchidee.driver.domain import (
     ForcingStep,
     _read_forcing_land_cache,
+    bind_forcing_model_step_reader,
     read_domain_grid,
     read_forcing_first_step,
     read_forcing_model_step_cached,
@@ -105,6 +106,15 @@ def test_ordinary_substeps_match_independent_original_fortran_payload(tmp_path, 
     config, domain = _case(tmp_path)
     actual = read_forcing_model_step_cached(config, domain=domain, model_tstep=case["model_tstep"], split=2, nb_spread=1)
     _assert_expected(actual, case["expected"])
+
+
+def test_bound_watchout_reader_preserves_forward_and_backward_cursor(tmp_path):
+    config, domain = _case(tmp_path, daily=True)
+    reader = bind_forcing_model_step_reader(config, domain=domain, year=1961, split=24, nb_spread=6)
+    first, *_, last = FIXTURE["daily"]["cases"]
+    for case in (first, last, first, last):
+        actual = reader(model_tstep=case["model_tstep"])
+        _assert_expected(actual, case["expected"])
 
 
 @pytest.mark.parametrize("case", FIXTURE["split1"]["cases"], ids=lambda c: str(c["model_tstep"]))

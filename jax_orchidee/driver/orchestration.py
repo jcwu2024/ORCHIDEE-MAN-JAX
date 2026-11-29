@@ -10,7 +10,7 @@ import pickle
 import sys
 import time
 from dataclasses import dataclass, fields as dataclass_fields, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 from types import SimpleNamespace
 from pathlib import Path
 from typing import Mapping, NamedTuple
@@ -124,7 +124,10 @@ from jax_orchidee.parameters.soil import (
     require_supported_hydrol_check_cwrr, resolve_hydrol_check_cwrr,
     resolve_hydrol_zwt_force, resolve_peat_turnover_parameters,
 )
-from jax_orchidee.driver.domain import load_case_config, read_annual_co2, read_forcing_model_step_cached, read_forcing_step
+from jax_orchidee.driver.domain import (
+    bind_forcing_model_step_reader, load_case_config, read_annual_co2,
+    read_forcing_model_step_cached, read_forcing_step,
+)
 from jax_orchidee.driver.dim2 import CP_AIR, GRAVITY, Dim2Switches, validate_dim2_switches
 from jax_orchidee.driver.init import (
     RunScalars,
@@ -517,32 +520,35 @@ def _bind_context_hydrol_tides(context, setup, *, previous=None, run_mode="new_n
     return replace(context, **updates)
 
 
+def _driver_hydrol_tide_values(context, *, tstep, source_clock_runtime=None,
+                              source_clock=None, tide_values=None) -> TideForcingValues:
+    """Resolve the two source-clock records or consume admitted numeric leaves."""
+    if not context.hydrol_tides:
+        return TideForcingValues(np.float64(0.0), np.float64(0.0))
+    run = getattr(context, "hydrol_tide_run", None)
+    if run is None or run.source_clock_binding_key != _source_clock_setup(context).binding.binding_key:
+        raise TideForcingError("active HYDROL tides require a bound native-run stream origin")
+    if tide_values is None:
+        if source_clock is None:
+            source_clock = _driver_source_clock_payload(context, source_clock_runtime, tstep=tstep)
+        if isinstance(source_clock.istp, jax.core.Tracer):
+            raise TideForcingError("compiled HYDROL tides require host-prefetched READ103/104 leaves")
+        return tide_forcing_for_source_istp(run, source_clock.istp)
+    if source_clock is not None and not isinstance(source_clock.istp, jax.core.Tracer):
+        expected = tide_forcing_for_source_istp(run, source_clock.istp)
+        if any(not np.array_equal(actual, reference) for actual, reference in zip(tide_values, expected, strict=True)):
+            raise TideForcingError("prefetched HYDROL tide pair disagrees with the source stream record")
+    return tide_values
+
+
 def _driver_hydrol_controls(context, *, tstep, source_clock_runtime=None,
                             source_clock=None, tide_values=None) -> dict[str, object]:
-    """Host-prefetched tide leaves and a static, effective CHECK_CWRR gate.
-
-    Compiled callers supply admitted numeric leaves. No text IO, calendar
-    modulo, host conversion of traced indices or derivative occurs in JIT.
-    """
+    """Host-prefetched tide leaves and a static, effective CHECK_CWRR gate."""
     check = _effective_hydrol_check_cwrr(context)
-    if not context.hydrol_tides:
-        pair = TideForcingValues(np.float64(0.0), np.float64(0.0))
-    else:
-        run = getattr(context, "hydrol_tide_run", None)
-        if run is None or run.source_clock_binding_key != _source_clock_setup(context).binding.binding_key:
-            raise TideForcingError("active HYDROL tides require a bound native-run stream origin")
-        if tide_values is None:
-            if source_clock is None:
-                source_clock = _driver_source_clock_payload(context, source_clock_runtime, tstep=tstep)
-            if isinstance(source_clock.istp, jax.core.Tracer):
-                raise TideForcingError("compiled HYDROL tides require host-prefetched READ103/104 leaves")
-            pair = tide_forcing_for_source_istp(run, source_clock.istp)
-        else:
-            pair = tide_values
-            if source_clock is not None and not isinstance(source_clock.istp, jax.core.Tracer):
-                expected = tide_forcing_for_source_istp(run, source_clock.istp)
-                if any(not np.array_equal(actual, reference) for actual, reference in zip(pair, expected, strict=True)):
-                    raise TideForcingError("prefetched HYDROL tide pair disagrees with the source stream record")
+    pair = _driver_hydrol_tide_values(
+        context, tstep=tstep, source_clock_runtime=source_clock_runtime,
+        source_clock=source_clock, tide_values=tide_values,
+    )
     return {"check_cwrr": check, "wtp_tide": pair.wtp_tide, "dwtp_tide": pair.dwtp_tide}
 
 
@@ -11636,6 +11642,7 @@ def _paper_compiled_forcing_day(
     start_tstep: int,
     steps_per_stomate: int,
     source_clock_runtime: SourceClockRuntime | None = None,
+    read_forcing=None,
 ) -> DriverCompiledHalfHourForcing:
     """Stack one forcing day without constructing state-dependent process inputs."""
 
@@ -11650,22 +11657,23 @@ def _paper_compiled_forcing_day(
     tide_height = first.static_trace_fields.tide_height
     if salinity is None or tide_height is None:
         raise ValueError("compiled forcing assembly requires salinity and tide fields")
+    if read_forcing is None:
+        read_forcing = partial(
+            read_forcing_model_step_cached, context.config_path, domain=first.domain, year=year,
+            **paper_forcing_read_kwargs(
+                first.forcing, dt_sechiba=context.dt_sechiba, split=context.forcing_split,
+                nb_spread=context.forcing_nb_spread, run_def_values=context.run_def_values,
+            ),
+        )
 
     def land_vector(value):
         return np.asarray(value, dtype=np.float64).reshape(-1)
 
     def forcing_at(tstep: int) -> DriverCompiledHalfHourForcing:
         clock = _driver_source_clock_payload(context, source_clock_runtime, tstep=tstep)
-        controls = _driver_hydrol_controls(context, tstep=tstep, source_clock=clock)
-        forcing = read_forcing_model_step_cached(
-            context.config_path,
-            domain=first.domain,
-            year=year,
+        tide = _driver_hydrol_tide_values(context, tstep=tstep, source_clock=clock)
+        forcing = read_forcing(
             model_tstep=_paper_forcing_model_tstep(context, year=year, tstep=tstep),
-            **paper_forcing_read_kwargs(
-                first.forcing, dt_sechiba=context.dt_sechiba, split=context.forcing_split,
-                nb_spread=context.forcing_nb_spread, run_def_values=context.run_def_values,
-            ),
         )
         return DriverCompiledHalfHourForcing(
             zlev=land_vector(forcing.zlev),
@@ -11687,7 +11695,7 @@ def _paper_compiled_forcing_day(
             salinity=salinity,
             tide_height=tide_height,
             source_clock=clock,
-            hydrol_tide_forcing=TideForcingValues(controls["wtp_tide"], controls["dwtp_tide"]),
+            hydrol_tide_forcing=tide,
             watchout=(DriverCompiledWatchoutForcing(**intersurf_watchout_coupling_fields(forcing, npts=first.domain.nbindex))
                       if bool(getattr(forcing, "is_watchout", False)) else None),
         )
@@ -13070,6 +13078,14 @@ def _paper_run_compiled_later_day_blocks(
         if name != "provenance"
     }
     diffuco_parameter_values = _compiled_diffuco_parameter_values(context)
+    first = context.first_step_bundle
+    read_forcing = bind_forcing_model_step_reader(
+        context.config_path, domain=first.domain, year=year,
+        **paper_forcing_read_kwargs(
+            first.forcing, dt_sechiba=context.dt_sechiba, split=context.forcing_split,
+            nb_spread=context.forcing_nb_spread, run_def_values=context.run_def_values,
+        ),
+    )
     executable = None
     runtime_spec = None
     while next_day_index + int(block_size) - 1 <= int(ndays):
@@ -13083,6 +13099,7 @@ def _paper_run_compiled_later_day_blocks(
                 start_tstep=(day_index - 1) * steps_per_stomate,
                 steps_per_stomate=steps_per_stomate,
                 source_clock_runtime=previous_state.source_clock_runtime,
+                read_forcing=read_forcing,
             )
             for day_index in block_day_indices
         )

@@ -12,7 +12,7 @@ import math
 import os
 from copy import deepcopy
 from dataclasses import dataclass, replace
-from functools import lru_cache
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -1199,6 +1199,23 @@ def read_forcing_model_step_cached(
     see ``_forcing_model_step_from_cached_point`` for line-level provenance.
     """
 
+    read = bind_forcing_model_step_reader(
+        config_path, domain=domain, year=year, split=split,
+        nb_spread=nb_spread, netrad_cons=netrad_cons,
+    )
+    return read(model_tstep=int(model_tstep))
+
+
+def bind_forcing_model_step_reader(
+    config_path: str | Path,
+    *,
+    domain: DomainGrid,
+    year: int,
+    split: int,
+    nb_spread: int,
+    netrad_cons: bool = False,
+):
+    """Bind the selected file and land indices for a single forcing year."""
     config_resolved = str(Path(config_path).resolve())
     land_indices_key = tuple(
         (int(i), int(j)) for i, j in np.asarray(domain.forcing_indices_zero_based, dtype=np.int64)
@@ -1216,10 +1233,10 @@ def read_forcing_model_step_cached(
             config_resolved, int(year), land_indices_key, int(split), int(nb_spread), float(cache.dt_force),
             _array_tuple_key(domain.lon), _array_tuple_key(domain.lat), local_land_indices_key, bool(netrad_cons), id(cache),
         )
-        return cursor.read(int(model_tstep))
-    return _forcing_model_step_from_cached_point(
+        return cursor.read
+    return partial(
+        _forcing_model_step_from_cached_point,
         cache,
-        model_tstep=int(model_tstep),
         split=int(split),
         nb_spread=int(nb_spread),
         lon=domain.lon,

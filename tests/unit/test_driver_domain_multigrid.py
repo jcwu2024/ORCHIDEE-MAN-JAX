@@ -7,6 +7,7 @@ import xarray as xr
 
 from jax_orchidee.driver.domain import (
     _fortran_time_zone,
+    bind_forcing_model_step_reader,
     read_domain_grid,
     read_forcing_model_step_cached,
     read_forcing_step,
@@ -152,8 +153,14 @@ def test_read_forcing_model_step_cached_handles_multiland_no_solar_split(tmp_pat
     np.testing.assert_allclose(forcing.PSurf, np.asarray([[2050.0], [2060.0], [2061.0]]))
     np.testing.assert_allclose(forcing.Rainf, np.asarray([[12000.0], [12020.0], [12022.0]]))
     np.testing.assert_allclose(forcing.Snowf, np.asarray([[14000.0], [14020.0], [14022.0]]))
-    np.testing.assert_allclose(forcing.SWdown, np.asarray([[8000.0], [8010.0], [8011.0]]))
+    # readdim2::forcing_read_interpol 1608-1618 interpolates hourly SWdown
+    # at NETRAD_CONS=false and uses the current record at NETRAD_CONS=true.
+    np.testing.assert_array_equal(forcing.SWdown, [[8050.0], [8060.0], [8061.0]])
     np.testing.assert_allclose(forcing.LWdown, np.asarray([[9050.0], [9060.0], [9061.0]]))
+    read = bind_forcing_model_step_reader(
+        config_path, domain=grid, year=1961, split=2, nb_spread=1, netrad_cons=True,
+    )
+    np.testing.assert_array_equal(read(model_tstep=0).SWdown, [[8000.0], [8010.0], [8011.0]])
 
 
 def test_read_forcing_model_step_cached_handles_multiland_solarang_compression(tmp_path):

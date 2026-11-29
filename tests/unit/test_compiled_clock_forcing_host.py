@@ -19,9 +19,10 @@ def test_actual_compiled_forcing_day_uses_source_frame_independent_of_weather_ye
         "zlev", "zlevuv", "u", "v", "qair", "temp_air", "pb", "precip_rain",
         "precip_snow", "lwdown", "swdown")})
     context = NS(config_path="synthetic-forcing.yml", dt_sechiba=1800.,
+        run_def_values={}, hydrol_tides=False,
         forcing_split=1, forcing_nb_spread=1,
         source_clock_setup=SourceClockSetup(binding, runtime, None, None, None),
-        first_step_bundle=NS(domain=NS(nbindex=3), static_trace_fields=NS(
+        first_step_bundle=NS(domain=NS(nbindex=3), forcing=forcing, static_trace_fields=NS(
             salinity=np.asarray([1., 2., 3.]), tide_height=np.asarray([4., 5., 6.]))))
     calls = []
     monkeypatch.setattr(orch, "read_annual_co2", lambda path, year: 400.)
