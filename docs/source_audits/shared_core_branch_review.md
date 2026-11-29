@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 年首静态输入和参考重启模板
+
+主线运行支持提交 `b4f7998df63c75fc9a1447173cb16b313cb9ed34` 在 CPU 双精度多年运行的年度作用域内，按文件版本、点位几何和变量名复用静态输入，按有效配置、PFT 目录表、真实默认参数路径和三份指定文件复用参考模板。输入读者和缓存共用 Fortran 默认值文件的定位函数，配置可放在独立于模型根的目录。当年的气象、CO₂、源钟及自产前驱仍由当年入口传递。后续移植到使用该入口的研究线时，连同 `runtime.py`、`driver/bundle.py`、`driver/init.py`、`driver/orchestration.py` 和日历回归一起核对各自的只读输入、点位选择与缓存生命周期。集群已有四条四年观测，默认参数路径修订另有实际模板和迁移配置回归。[科学检查及适用范围](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/README.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution-acceptance/controller-acceptance.json)
+
 ## 七日块的气象读者与水文开关
 
 主线运行支持提交 `5fc614fffb9daaa8efa1b9c7204ae743f326fd9b` 涉及 `driver/domain.py`、`driver/orchestration.py` 和四份现有驱动测试。11 月 19 日的 `7b351964` 接通潮位 READ103/104 及有效 `CHECK_CWRR`，每半小时重复扫描配置。逐步重选格点气象读者的实现至少可追至 `7333b46c`。主线现于每日及块接收处核对有效开关，按本年气象头、格点索引和读入设置绑定读者，逐步使用实际时钟、潮流和 WATCHOUT 游标。以后移植到使用该入口的日尺度或全球效率分支时，配套核对两条潮流、小时和六小时气象、跨年源步、多格点选择与各自设备的缓存作用域。此次验收范围为单点 CPU 双精度。[源定义、回归及分支依赖](../../outputs/reviews/main-physics-20261129/explore1000-359-block-forcing/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-block-forcing-acceptance/controller-acceptance.json)
