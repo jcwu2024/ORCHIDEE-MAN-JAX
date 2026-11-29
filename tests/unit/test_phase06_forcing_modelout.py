@@ -43,6 +43,41 @@ def test_real_forcing_landpoint_component_matches_original_fortran_all_fields(ca
                                            rtol=1e-12, atol=1e-14)
 
 
+@pytest.mark.parametrize("horizontal_dims", [
+    ("y", "x"),
+    pytest.param(("n", "n"), marks=pytest.mark.filterwarnings("ignore:Duplicate dimension names present:UserWarning")),
+])
+def test_paper_point_cache_selects_before_reading_annual_weather(tmp_path, monkeypatch, horizontal_dims):
+    from jax_orchidee.driver.domain import _read_forcing_land_cache
+
+    weather_names = ("Tair", "PSurf", "Qair", "Wind_E", "Wind_N", "Rainf", "Snowf", "SWdown", "LWdown")
+    values = np.arange(36, dtype=np.float32).reshape(4, 3, 3)
+    values[2, 1, 0] = np.nan
+    fields = {
+        name: (("time_counter", *horizontal_dims), values + index)
+        for index, name in enumerate(weather_names)
+    }
+    fields.update(Areas=(("y", "x"), np.full((3, 3), 3.0)), contfrac=(("y", "x"), np.full((3, 3), 0.5)),
+                  Height_Lev1=((), 2.0), Height_Levuv=((), 10.0))
+    path = tmp_path / "forcing.nc"
+    xr.Dataset(fields).to_netcdf(path, format="NETCDF3_64BIT")
+    config = tmp_path / "case.json"
+    config.write_text(json.dumps({"drivers": {"atmospheric_forcing": {"file_pattern": str(path)}}}), encoding="utf-8")
+    load_values = xr.Variable.values.fget
+
+    def read_point(field):
+        if "time_counter" in field.dims:
+            assert field.dims == ("time_counter",), "select the point before loading annual weather"
+        return load_values(field)
+
+    monkeypatch.setattr(xr.Variable, "values", property(read_point))
+    cached = _read_forcing_land_cache(str(config), 1961, ((0, 1),))
+    for offset, name in enumerate(weather_names):
+        actual = getattr(cached, name)
+        assert actual.shape == (4, 1, 1) and actual.dtype == np.float64
+        np.testing.assert_array_equal(actual[:, 0, 0], values[:, 1, 0] + offset)
+
+
 def _file_to_bundle(tmp_path, case, step):
     from jax_orchidee.driver.bundle import DriverStepBundle
     from jax_orchidee.driver.domain import DomainGrid, _forcing_model_step_from_cached_point, _read_forcing_land_cache

@@ -360,8 +360,14 @@ def _read_forcing_land_cache(config_path: str, year: int, land_indices_key: tupl
     with xr.open_dataset(forcing_path, decode_times=False) as ds:
         if "levels" in ds:
             return _read_watchout_land_cache(ds, config, land_i, land_j)
+
         def series_at(name: str) -> np.ndarray:
-            values = np.asarray(ds[name].values, dtype=np.float64)
+            field = ds[name]
+            if land_i.size == 1 and field.ndim == 3:
+                # Slice (time, y, x) before loading, including grids with a shared dimension name.
+                point = field.variable[:, int(land_j[0]), int(land_i[0])]
+                return np.asarray(point.values, dtype=np.float64).reshape(-1, 1, 1)
+            values = np.asarray(field.values, dtype=np.float64)
             return values[:, land_j, land_i].reshape((values.shape[0], land_i.size, 1))
 
         Areas = _land_column_values(_as_fortran_2d(ds, "Areas"), land_i, land_j)
