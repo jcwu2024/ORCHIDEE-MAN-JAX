@@ -1,6 +1,10 @@
 # 主线进度
 
-2026-11-29，**同机同核热跑 359 点完整 1961 年，七月可取得的代码用 82.77 秒，当前发布基线用 138.60 秒，相差 55.82 秒。** 两边均在 Windows 逻辑 CPU 0、JAX 0.10.1 双精度下从相同输入预热，再从相同初态重算并同步全部日输出和末态。各自的四项年值通过原门，两版的中间状态和部分末态有差异。另在当前版同进程主动清理 JIT 缓存，清理用时 9.34 秒，随后同年重跑用时 183.51 秒，较热重跑多 44.92 秒。[同机版本对照](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/history/replay-results.md) · [修订来源与分段计时](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/attribution.md)
+2026-11-29，**359 点在本机同一核上预热后重跑 1961 年，分段测得新版比七月快照多用 48.53 秒。** 取得七日程序多用 24.58 秒，其中 13.69 秒用于从磁盘读取已编译的程序。52 次执行并等待块结果多用 24.21 秒，其余阶段合计抵消约 0.26 秒。两版都按原顺序处理 365 日，C65 的冻土检查、C98 的活动层更新和 C108 的泥炭参数接线均有源码依据，各项耗时还待同输入实测。[计时与科学工作量](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap/README.md) · [逐阶段数据](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap/verified.json)
+
+主线 `f32703eb` 修复了普通 CRUNCEP 输入重复启动时的一处额外开销。修复有效配置隔离和 WATCHOUT 首步气象后，同样的普通输入也会复制配置对象，使驱动重新取得已装入的程序。现在核对实际拖曳选项和首步相位，相同时沿用原对象。正式入口同进程重算同一年，取得七日程序从 23.448 降至 0.016 秒，全年从 158.59 降至 115.91 秒。后者另含 19.26 秒尚未独立归因。四次完整年度的 10,950 个日输出数组和 369 个末态数组逐值相同。用同一份真实 1962 年末状态接续的八日也逐值相同。此次用了本机单核，真实多年吞吐沿用独立的自然续年计时。[主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap-acceptance/controller-acceptance.json) · [修复与同步范围](shared_core_branch_review.md)
+
+此前独立对照在同机同核热跑 359 点完整 1961 年，七月可取得的代码用 82.77 秒，当时发布的 `2acb104c` 用 138.60 秒，相差 55.82 秒。两边均在 Windows 逻辑 CPU 0、JAX 0.10.1 双精度下从相同输入预热，再从相同初态重算并同步全部日输出和末态。各自的四项年值通过原门，两版的中间状态和部分末态有差异。另在当前版同进程主动清理 JIT 缓存，清理用时 9.34 秒，随后同年重跑用时 183.51 秒，较热重跑多 44.92 秒。[同机版本对照](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/history/replay-results.md) · [修订来源与分段计时](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/attribution.md)
 
 主线 `b4f7998d` 在年度驱动内复用静态土壤、盐度、潮位投影和固定参考重启模板。本机两个真实暖年首日各少解码一次，完整首日从 36.34、36.01 秒降至 31.41、31.12 秒。探索上的两轮各自在同核比较普通入口。一轮候选慢 30.12、29.63 秒，另一轮快 6.34、6.78 秒。两轮使用的核和初始缓存不同，首次候选整进程多耗 125.99 秒系统 CPU，整年收益仍待同条件计时。四条四年路线各通过 16 项论文年值、112 项诊断、四条序列，各年 369 个末态数组与已验档逐值相同。[全部配对](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/README.md) · [终审界限](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/review/terminal-review.md)
 
@@ -20,7 +24,7 @@
 
 七月的 Windows CPU 记录中，预热后完整 365 日为 31.14 秒。7 份 50 年实跑的 336 个后续点年，引擎耗时中位数为 58.53 秒，原档缺单核绑定记录。另在探索同一型号、同一节点测试复查前的 10 月 10 日版 `7cae3e02`，1961 年引擎用时 661.02 秒，接续 1962 年时 LLVM 内存申请失败。十月版在该平台的完整热续年耗时仍未知。[七月原计时](../../outputs/performance/compiled_multiday_block_acceptance_20260719.json) · [十月原版对照](../../outputs/reviews/main-physics-20261128/explore1000-359-cross-year-cache/october-verified.json)
 
-下一步在同核、相同输入和缓存条件下分段核对 55.82 秒的同年热跑差距，分别测首日、后续 364 日气象准备、52 次已编译程序执行及其余宿主工作。真实续年从自产前驱推进，另按普通入口核对年末写出、科学数值及完整耗时。八点和 669 点批次暂缓。[已取得的首日及续年实测](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/attribution.md)
+下一步用同一组水热与碳过程实参，定位 52 次七日块同步执行多出的 24.21 秒，再用真实年末状态接续，验证可省的工作及整年收益。八点和 669 点批次等单点性能核实后启动。[版本间实际计算的差异](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap/science-delta.md)
 
 2026-11-28，**多点验收工具已修复，代码提交为 `82736475`。** 当次运行异常、非零退出或没有产生新结果时，即使目录中有旧的通过记录，接受点数也为零。正式汇总现在逐个核对点号。请求 001 和 069，实收 001 和 319 时，两行数值可以各自过门，整批仍会报告缺 069、多 319。319 在 1961 年末中断后从第 17521 步续至 1962 年末第 35040 步，两年的年度输出和年末状态均与同输入连续运行一致。本次按验收工具的结果协议 2 登记。主线累计 108 项模型修正或支持补齐，涉及 60 个生产提交，其中 102 项有复查前证据。[主控验收](../../outputs/reviews/main-physics-20261128/integrated-acceptance-runner-acceptance/controller-acceptance.json) · [公开命令](../../README.md#validate-landpoints) · [两研究分支同步记录](shared_core_branch_review.md)
 

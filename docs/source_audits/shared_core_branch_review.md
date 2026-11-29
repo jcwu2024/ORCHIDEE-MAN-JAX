@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 普通气象冷启动复用已准备的上下文
+
+主线运行支持提交 `f32703eb3b4d53568ede48c788ca86474c710d44`。主块缓存从 `8a772de6` 起用上下文对象区分不同有效参数。`aa14d042` 接入原模型用首个气象记录选取的拖曳模式和 WATCHOUT 首次主调用。普通 CRUNCEP 的有效选项相同且首步标记已就绪时，现在返回同一个对象。将来日尺度或全球效率分支采用该入口时，一起核对 `driver/orchestration.py` 的真实首输入、有效参数隔离、WATCHOUT 首次标记及其退休位置，并带上普通气象同年重入和显式拖曳覆盖的回归。此次计时覆盖本机单点 CPU 双精度的同年重算。[代码来源和测量范围](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap/README.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap-acceptance/controller-acceptance.json)
+
 ## 年首静态输入和参考重启模板
 
 主线运行支持提交 `b4f7998df63c75fc9a1447173cb16b313cb9ed34` 在 CPU 双精度多年运行的年度作用域内，按文件版本、点位几何和变量名复用静态输入，按有效配置、PFT 目录表、真实默认参数路径和三份指定文件复用参考模板。输入读者和缓存共用 Fortran 默认值文件的定位函数，配置可放在独立于模型根的目录。当年的气象、CO₂、源钟及自产前驱仍由当年入口传递。后续移植到使用该入口的研究线时，连同 `runtime.py`、`driver/bundle.py`、`driver/init.py`、`driver/orchestration.py` 和日历回归一起核对各自的只读输入、点位选择与缓存生命周期。集群已有四条四年观测，默认参数路径修订另有实际模板和迁移配置回归。[科学检查及适用范围](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution/README.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-attribution-acceptance/controller-acceptance.json)
