@@ -11590,7 +11590,9 @@ def _block_state_with_binding(state, binding):
     return replace(state, source_clock_runtime=replace(state.source_clock_runtime, binding=binding))
 
 
-def _compile_annual_clock_bound_kernel(jitted, arguments, *, cache, owner, static_key, retained_block=None):
+def _compile_annual_clock_bound_kernel(
+    jitted, arguments, *, cache, owner, static_key, retained_block=None, startup_scan=False,
+):
     """Load a matching lowering with the original compiler-side clock metadata."""
     state, *other_arguments = arguments
     binding = state.source_clock_runtime.binding
@@ -11607,16 +11609,21 @@ def _compile_annual_clock_bound_kernel(jitted, arguments, *, cache, owner, stati
         old_key, old_layout, old_binding, old_lowering = cached
         if old_key == static_key and old_layout == layout_for(old_binding):
             if retained_block is not None:
-                return retained_block.select(old_lowering), old_binding
+                select = retained_block.select_startup_scan if startup_scan else retained_block.select
+                return select(old_lowering), old_binding
             return old_lowering.compile(compiler_options={}), old_binding
     if retained_block is not None:
-        retained_block.clear("incompatible_specialization")
+        if startup_scan:
+            retained_block.clear_startup_scan("incompatible_specialization")
+        else:
+            retained_block.clear("incompatible_specialization")
     # An empty option set preserves the default compiler settings and keeps
     # the mapped executable off the Lowered object across the release boundary.
     lowered = jitted.lower(*arguments)
     cache[owner] = (static_key, layout_for(binding), binding, lowered)
     if retained_block is not None:
-        return retained_block.select(lowered), binding
+        select = retained_block.select_startup_scan if startup_scan else retained_block.select
+        return select(lowered), binding
     return lowered.compile(compiler_options={}), binding
 
 
@@ -12061,7 +12068,7 @@ def _paper_compiled_sechiba_scan(
             live_binding = initial_state.source_clock_runtime.binding
             executable, compiled_binding = _compile_annual_clock_bound_kernel(
                 compiled, (initial_state, forcing_series, *args), cache=annual_lowerings,
-                owner=_paper_compiled_sechiba_scan, static_key=static_key,
+                owner=_paper_compiled_sechiba_scan, static_key=static_key, retained_block=retained, startup_scan=True,
             )
             compiled_state = (
                 initial_state if live_binding == compiled_binding

@@ -22,7 +22,7 @@ def process_mapping_count() -> int | None:
 
 @dataclass
 class AnnualLoadedBlock:
-    """An opt-in slot for one loaded seven-day CPU executable."""
+    """Opt-in CPU executable retention under the process mapping budget."""
 
     map_limit: int
     year: int | None = None
@@ -31,6 +31,7 @@ class AnnualLoadedBlock:
     enabled: bool = True
     lowering: object | None = None
     executable: object | None = None
+    startup_scan: tuple[object, object] | None = None
 
     @classmethod
     def on_single_linux_cpu(cls):
@@ -48,22 +49,32 @@ class AnnualLoadedBlock:
         # Allow for transient work between sampled startup boundaries.
         return max(4096, self.observed_startup_growth // 4)
 
+    def _has_headroom(self, current: int | None, extra: int = 0) -> bool:
+        return current is not None and current + extra + self._reserve() < self.map_limit
+
+    def _maps_after_startup_eviction(self, reason: str, extra: int = 0) -> int | None:
+        current = process_mapping_count()
+        if self.startup_scan is not None and not self._has_headroom(current, extra):
+            self.clear_startup_scan(reason)
+            current = process_mapping_count()
+        return current
+
     def begin_year(self, year: int) -> None:
         self.year = year
         if not self.enabled:
             return
-        current = process_mapping_count()
+        current = self._maps_after_startup_eviction("startup_map_budget", self.observed_startup_growth)
         if current is None or (
             self.executable is not None
-            and current + self.observed_startup_growth + self._reserve() >= self.map_limit
+            and not self._has_headroom(current, self.observed_startup_growth)
         ):
             self.disable("startup_map_budget")
         self.startup_start_maps = current
 
     def check_live_headroom(self) -> None:
         if self.executable is not None:
-            current = process_mapping_count()
-            if current is None or current + self._reserve() >= self.map_limit:
+            current = self._maps_after_startup_eviction("live_map_budget")
+            if not self._has_headroom(current):
                 self.disable("live_map_budget")
 
     def observe_startup(self) -> None:
@@ -97,12 +108,34 @@ class AnnualLoadedBlock:
         self.record("load", executable_id=id(executable), retained=self.executable is not None)
         return executable
 
+    def select_startup_scan(self, lowering):
+        cached = self.startup_scan
+        if cached is not None and cached[0] is lowering:
+            self.record("startup_scan_reuse", executable_id=id(cached[1]))
+            return cached[1]
+        self.clear_startup_scan("incompatible_lowering")
+        del cached
+        executable = lowering.compile(compiler_options={})
+        # Keep the extra mapping once the seven-day program has been admitted.
+        # A new seven-day compile releases the startup slot.
+        if self.executable is not None and self._has_headroom(process_mapping_count()):
+            self.startup_scan = (lowering, executable)
+        if self.enabled:
+            self.record("startup_scan_load", executable_id=id(executable), retained=self.startup_scan is not None)
+        return executable
+
+    def clear_startup_scan(self, reason: str) -> None:
+        if self.startup_scan is not None:
+            self.startup_scan = None
+            self.record("startup_scan_release", reason=reason)
+
     def disable(self, reason: str) -> None:
         self.enabled = False
         self.clear(reason)
         self.record("fallback", reason=reason)
 
     def clear(self, reason: str) -> None:
+        self.clear_startup_scan(reason)
         if self.executable is not None:
             self.lowering = self.executable = None
             self.record("release", reason=reason)

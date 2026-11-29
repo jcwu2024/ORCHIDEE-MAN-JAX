@@ -85,11 +85,13 @@ def test_actual_year_start_thermal_block_obeys_source_lifecycle(run_mode, suppor
                  and "restart_thermosoil_initialization_supported" in ast.unparse(n.test))
     old_capacity, old_temperature, old_hydro = object(), object(), object()
     new_capacity, new_temperature, new_diagnostic = object(), object(), object()
-    source, altmax, payload, context = object(), object(), object(), object()
+    altmax, payload, context = object(), object(), object()
+    file_refsoc, hydrol_refsoc = object(), object()
+    source = {"mc": object(), "refSOC_1d": file_refsoc}
     fields = {"sechiba_finalize_state": source,
         "slowproc_stomate_previous_step_state": {"altmax": altmax},
         "thermosoil_previous_step_state": {"pcapa_en": old_capacity, "temp_sol_beg": old_temperature},
-        "hydrol_previous_step_state": {"temp_hydro": old_hydro}}
+        "hydrol_previous_step_state": {"temp_hydro": old_hydro, "refSOC_1d": hydrol_refsoc}}
     calls = []
 
     def initialize(actual_source, **kwargs):
@@ -102,7 +104,9 @@ def test_actual_year_start_thermal_block_obeys_source_lifecycle(run_mode, suppor
         restart_thermosoil_initial_fields=initialize)
     exec(compile(ast.Module(body=[block], type_ignores=[]), str(orch.__file__), "exec"), namespace)
     if initializes:
-        assert calls == [(source, {"context": context, "payload": payload, "altmax": altmax})]
+        assert calls == [({"mc": source["mc"], "refSOC_1d": hydrol_refsoc},
+                          {"context": context, "payload": payload, "altmax": altmax})]
+        assert source["refSOC_1d"] is file_refsoc
         assert fields["thermosoil_previous_step_state"]["pcapa_en"] is new_capacity
         assert fields["thermosoil_previous_step_state"]["temp_sol_beg"] is new_temperature
         assert fields["thermosoil_previous_step_state"]["stempdiag"] is new_diagnostic

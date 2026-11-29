@@ -470,9 +470,10 @@ def test_annual_restart_template_tracks_defaults_for_a_relocated_case(tmp_path):
             assert orch._read_reference_restart_template(*args) == (0.375, b"second")
 
 
-def test_native_year_start_scan_reuses_lowering_after_release_and_checks_live_inputs(monkeypatch):
+@pytest.mark.parametrize("retain_program", [False, True])
+def test_native_year_start_scan_reuses_lowering_after_release_and_checks_live_inputs(monkeypatch, retain_program):
     from jax_orchidee.driver.bundle import DriverFirstStepBundle
-    from jax_orchidee.runtime import reuse_year_start_lowerings
+    from jax_orchidee import runtime
     from jax_orchidee.sechiba.thermosoil import thermosoil_frozen_profile_mean
 
     if jax.default_backend() != "cpu" or jax.device_count() != 1 or not jax.config.jax_enable_x64:
@@ -528,13 +529,19 @@ def test_native_year_start_scan_reuses_lowering_after_release_and_checks_live_in
                                   co2_ppm=318.57, ccanopy=np.asarray([318.57])),
     )
     cache = {}
+    if retain_program:
+        monkeypatch.setattr(runtime, "process_mapping_count", lambda: 100)
+        loaded = runtime.AnnualLoadedBlock(map_limit=65530, executable=object())
+        cache[runtime.AnnualLoadedBlock] = loaded
     scan_args = ({}, (), arrays, None, diffuco)
-    with reuse_year_start_lowerings(cache):
+    with runtime.reuse_year_start_lowerings(cache):
         scan, state, series = prepare(context, 318.05)
         closed, entries, _ = scan(state, series, *scan_args)
         assert int(closed.source_clock_runtime.last_applied_istp) == 4
         np.testing.assert_allclose(entries[0], [320.05, 321.05, 322.05])
         compiled = cache[orch._paper_compiled_sechiba_scan][-1]
+        if retain_program:
+            program = loaded.startup_scan[1]
         count = len(trace_calls)
         orch.release_driver_jit_caches(year=1962, boundary="after_year")
 
@@ -545,6 +552,8 @@ def test_native_year_start_scan_reuses_lowering_after_release_and_checks_live_in
         np.testing.assert_allclose(entries[0], np.arange(17522, 17525) + 318.57)
         assert cache[orch._paper_compiled_sechiba_scan][-1] is compiled
         assert len(trace_calls) == count
+        if retain_program:
+            assert loaded.startup_scan[1] is program
         with pytest.raises(SourceClockError, match="binding"):
             scan(state, weather, *scan_args)
         wrong_year = weather._replace(source_clock=weather.source_clock._replace(year=weather.source_clock.year - 1))
@@ -558,6 +567,8 @@ def test_native_year_start_scan_reuses_lowering_after_release_and_checks_live_in
         scan(live, weather, *scan_args)
         assert cache[orch._paper_compiled_sechiba_scan][-1] is not compiled
         assert len(trace_calls) > count
+        if retain_program:
+            assert loaded.startup_scan[1] is not program
 
 
 @pytest.mark.parametrize("fast", [False, True], ids=["ordinary-packet", "compact-fast"])

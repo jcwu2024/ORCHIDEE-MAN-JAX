@@ -261,6 +261,53 @@ def test_year_start_reuses_only_the_matching_explicit_kernel_after_cache_release
     assert retained[native][1] is third
 
 
+def test_loaded_startup_scan_yields_to_the_seven_day_program(monkeypatch):
+    from jax_orchidee import runtime
+
+    class Lowering:
+        def __init__(self):
+            self.loads = 0
+
+        def compile(self, *, compiler_options):
+            assert compiler_options == {}
+            self.loads += 1
+            return object()
+
+    block, scan, incompatible = Lowering(), Lowering(), Lowering()
+    cache = runtime.AnnualLoadedBlock(map_limit=65530)
+    base_maps = 700
+    monkeypatch.setattr(
+        runtime, "process_mapping_count", lambda: base_maps + (8000 if cache.startup_scan else 0)
+    )
+
+    cache.begin_year(1962)
+    assert cache.select_startup_scan(scan) is not None
+    assert cache.startup_scan is None
+    base_maps = 30700
+    cache.observe_startup()
+    base_maps = 18700
+    program = cache.select(block)
+
+    cache.begin_year(1963)
+    first = cache.select_startup_scan(scan)
+    assert cache.select_startup_scan(scan) is first and scan.loads == 2
+    assert cache.select_startup_scan(incompatible) is not first and incompatible.loads == 1
+    assert cache.select(block) is program
+
+    # The preview is safe only after the startup slot has been released.
+    base_maps = 25000
+    cache.begin_year(1964)
+    assert cache.startup_scan is None and cache.executable is program
+    replacement = cache.select_startup_scan(scan)
+    base_maps = 53000
+    cache.check_live_headroom()
+    assert cache.startup_scan is None and cache.executable is program
+    base_maps = 700
+    assert cache.select_startup_scan(scan) is not replacement
+    cache.clear("run_exit")
+    assert cache.startup_scan is cache.executable is None
+
+
 def test_archived_fortran_history_pft_slot_resolves_from_named_stable_layout():
     assert _paper_reference_pft_index("configs/orchidee_man_250919.yaml") == 13
 
