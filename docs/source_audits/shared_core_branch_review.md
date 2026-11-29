@@ -20,6 +20,8 @@
 
 主线运行支持提交 `54f6cca9ee34ccb59f7040e41b6e493a812714ad`。在单核 Linux CPU 双精度七日块运行中，显式开启 `ORCHJAX_RETAIN_LOADED_LATER_BLOCK=1` 并启用年度缓存清理后，兼容的暖年可共享一个已装入的程序。静态配置和输入布局用于选择程序，各年的状态、气象、CO₂ 和源时钟逐次传入。达到映射预算、正常结束或异常退出时释放持有的程序。日尺度 `f898282a` 与全球效率 `ffe77a00` 各有自己的后续日分块入口。将来在相应单点入口采用时，一起核对 `runtime.py`、`runners/multiyear.py`、`runners/run_identity.py`、`driver/orchestration.py` 以及两份运行器回归。多设备及训练的生命周期按各自调用者验证。[适用条件和分支依赖](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-acceptance/controller-acceptance.json)
 
+主线 `52e35a39098845a6e940644e821531dd8d3a78d7` 让同一选项在七日程序已获准保留后，额外保留一个年首 47 步扫描程序。沿用实际天气、源钟、静态参数和实参布局的校验。映射余量不足时，先释放首日扫描，再评估七日程序。将来移植到使用此单核入口的研究分支时，一起核对 `runtime.py` 的对象释放、`driver/orchestration.py` 的真实输入与检查异常，以及日历和论文验收回归。探索的两组配对均实证同一对象跨年复用，两个运行顺序的全年耗时差方向相反，进程系统耗时也有差异。[适用范围与生命周期复核](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/review/README.md) · [探索科学与性能实测](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/README.md)
+
 ## 年首余下 47 个半小时的 SECHIBA 扫描
 
 主线运行支持提交 `b5e9ccac508c88a38195b42419c9f07e13f49605`，承接 `6925e8f8` 的年度缓存及源时钟检查。日尺度 `f898282a` 和全球效率 `ffe77a00` 各有自己的 `_paper_compiled_sechiba_scan`。以后移植到使用同一单点 CPU 入口的研究线时，一起核对 `driver/orchestration.py`、`runtime.py` 和现有日历回归。年度缓存只持有编译中间表示。每次执行前先用当前绑定核验时钟，当前初态、气象、CO₂ 及格点实参均送进扫描，返回时恢复该年的绑定并传播冻融检查的错误。全球多设备、日尺度训练及可选潮汐或 WATCHOUT 路径按各自入口验证。[扫描依赖与适用范围](../../outputs/reviews/main-physics-20261129/explore1000-359-annual-reentry/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-annual-reentry-acceptance/controller-acceptance.json)
@@ -134,7 +136,7 @@
 
 ## 第八包接受的 C78 和 C79
 
-2026-11-30，主线 `7cfa5ededf004cfeecdc09bb41e46c083218c44b` 优化了 C78 在 `95916526` 引入的冻结水文查表。日尺度 `f898282a` 和全球效率 `ffe77a00` 将来采用这条路径时，先接入 C78 的矿质土和泥炭选择器，再同步四段实现和闭包常量的临界值测试。按各分支实际使用的精度、设备和批处理布局，核对相邻档位、入渗、土壤求解及含水量写回。若对含水量求导，还需核对梯度。已有完整续年计时覆盖 359 点 Windows 单核双精度。[源级依据和数值复核](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual/number-review/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual-acceptance/controller-acceptance.json)
+2026-11-30，主线 `7cfa5ededf004cfeecdc09bb41e46c083218c44b` 优化了 C78 在 `95916526` 引入的冻结水文查表。日尺度 `f898282a` 和全球效率 `ffe77a00` 将来采用这条路径时，先接入 C78 的矿质土和泥炭选择器，再同步四段实现和闭包常量的临界值测试。按各分支实际使用的精度、设备和批处理布局，核对相邻档位、入渗、土壤求解及含水量写回。若对含水量求导，还需核对梯度。359 点双精度的完整续年已在 Windows 与 Explore1000 单核实测。探索上两组计时均以九段较快，四段的原生分箱和矿质、泥炭写回均通过。[源级依据和数值复核](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual/number-review/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual-acceptance/controller-acceptance.json) · [探索节点配对](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/verified-first.json)
 
 2026-11-21，主控接受冻结土壤水力系数分箱和 STOMATE 泥炭湿度分箱两处修复，提交 `9591652668df1afb4955d7282a6091b96d844e4b`。累计 79 项修正或支持补齐，40 个生产提交。未来日尺度和全球效率分支按各自实际调用核对两个共享模块、两份 Phase08 原参考数据、普通及批量回归与 CI 配置。研究分支同步仍按用户决定留待集中办理。适用精度、源规则和代表案例见[来源登记](correction_origins.md)。
 
