@@ -1,5 +1,9 @@
 # 主线进度
 
+2026-11-30，**主线 `7cfa5ede` 将冻结土壤含水量查表从九段缩为四段。** 复查时 C78 为了使 JAX 在临界含水量处选中原 Fortran 的档位，逐段保存中间值。这次保留影响档位的乘积、含水量赋值和除法舍入，减少了循环内的数据传递。原矿质土、泥炭样本从选档到入渗、土壤求解和水分写回均通过。主控另用四组固定土壤参数，只改变临界点附近的冻结比例，单、双精度合计 1,944 次判断在九段和四段实现上均与逐步计算相同。[原式和边界反例](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual/number-review/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual-acceptance/controller-acceptance.json)
+
+Windows 单核的 359 点从同一份 1962 年末状态连续跑完 1963–1964。普通入口 1964 年完整耗时从 142.156 降至 141.211 秒。交换运行顺序并为两版同时采样时，从 142.917 降至 138.452 秒，其中 52 个七日块的同步执行合计省 3.94 秒。每次运行的八项论文年值及年度诊断过原门，每个年末的 369 个数组与已验本机档逐值相同。采样对照中每年 132,860 个日输出值也逐值相同。此项登记为 C78 的实现提速，累计仍为 5 站、10 个不同点年和 40 项通过的论文指标。[两组全年计时](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual/verified.json) · [分支移植记录](shared_core_branch_review.md#第八包接受的-c78-和-c79)
+
 2026-11-30，**359 点的两个版本都已取得编译程序后，全年 52 次七日调用及等待从 68.82 秒增至 89.42 秒，多用 20.61 秒。** 两个快照在同一逻辑核、同一份 1961 气象下分别推进各自的状态。Python 提交只多用 0.037 秒，调用返回后等待结果多用 20.57 秒。包住执行和最后同步的外层区间内，进程用户态 CPU 时间多用 20.16 秒。七个自然窗口交替、反序复测，单块配对中位差为 0.44–0.60 秒。此前独立测得的 24.21 秒差沿原记录保留。[原始数据与分段](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-runtime-gap/README.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-runtime-gap-acceptance/controller-acceptance.json)
 
 用 1963 年第 142–148 日同一份真实输入比较，保留原模型要求的冻土一致性检查，七日块比诊断性跳查多用 0.197 秒。两边各测六轮，403 个返回项及源钟相同。保留中止语义、改写比较式的版本在同窗反而慢 0.157 秒。余下差距目前只定位到已编译的过程执行，水文和数组搬移的贡献须用同输入分别检验。正式入口连续完成 1963 和 1964 两年，两年 8 项论文指标及含这些指标在内的 56 项年度数值比较均通过，每个年末 369 个数组与本机已验结果逐值相同。Windows 单核的第二年从上一次年末清理完成到本年同一时点为 151.11 秒。本轮交付测量证据，物理修正台账到 C108。[冻土对照与独立复核](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-runtime-gap/review/terminal-review.md) · [正式续年回执](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-runtime-gap/formal/ordinary.json)
@@ -28,7 +32,7 @@
 
 七月的 Windows CPU 记录中，预热后完整 365 日为 31.14 秒。7 份 50 年实跑的 336 个后续点年，引擎耗时中位数为 58.53 秒，原档缺单核绑定记录。另在探索同一型号、同一节点测试复查前的 10 月 10 日版 `7cae3e02`，1961 年引擎用时 661.02 秒，接续 1962 年时 LLVM 内存申请失败。十月版在该平台的完整热续年耗时仍未知。[七月原计时](../../outputs/performance/compiled_multiday_block_acceptance_20260719.json) · [十月原版对照](../../outputs/reviews/main-physics-20261128/explore1000-359-cross-year-cache/october-verified.json)
 
-下一步在同一段真实水热输入上量出 HYDROL 求解和状态数组读写的耗时，找出可避免的计算或复制。候选的收益以普通单核入口连续跑到下一年、同步全部科学输出及写出年末状态的实耗验收。八点和 669 点待单点性能核实后启动。[当前实测与热点范围](../../outputs/reviews/main-physics-20261129/explore1000-359-loaded-block-runtime-gap/verified.json)
+下一步在 Explore1000 上用正式单核入口，对照九段和四段实现在真实连续年份的档位、末态和端到端耗时。再按现场计时核查年首重复准备或装入的开销。八点和 669 点待单点性能核实后启动。[本机配对与测量范围](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual/README.md)
 
 2026-11-28，**多点验收工具已修复，代码提交为 `82736475`。** 当次运行异常、非零退出或没有产生新结果时，即使目录中有旧的通过记录，接受点数也为零。正式汇总现在逐个核对点号。请求 001 和 069，实收 001 和 319 时，两行数值可以各自过门，整批仍会报告缺 069、多 319。319 在 1961 年末中断后从第 17521 步续至 1962 年末第 35040 步，两年的年度输出和年末状态均与同输入连续运行一致。本次按验收工具的结果协议 2 登记。主线累计 108 项模型修正或支持补齐，涉及 60 个生产提交，其中 102 项有复查前证据。[主控验收](../../outputs/reviews/main-physics-20261128/integrated-acceptance-runner-acceptance/controller-acceptance.json) · [公开命令](../../README.md#validate-landpoints) · [两研究分支同步记录](shared_core_branch_review.md)
 

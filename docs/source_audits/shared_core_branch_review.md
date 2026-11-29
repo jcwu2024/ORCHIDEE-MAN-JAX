@@ -134,6 +134,8 @@
 
 ## 第八包接受的 C78 和 C79
 
+2026-11-30，主线 `7cfa5ededf004cfeecdc09bb41e46c083218c44b` 优化了 C78 在 `95916526` 引入的冻结水文查表。日尺度 `f898282a` 和全球效率 `ffe77a00` 将来采用这条路径时，先接入 C78 的矿质土和泥炭选择器，再同步四段实现和闭包常量的临界值测试。按各分支实际使用的精度、设备和批处理布局，核对相邻档位、入渗、土壤求解及含水量写回。若对含水量求导，还需核对梯度。已有完整续年计时覆盖 359 点 Windows 单核双精度。[源级依据和数值复核](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual/number-review/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/hydrol-cwrr-annual-acceptance/controller-acceptance.json)
+
 2026-11-21，主控接受冻结土壤水力系数分箱和 STOMATE 泥炭湿度分箱两处修复，提交 `9591652668df1afb4955d7282a6091b96d844e4b`。累计 79 项修正或支持补齐，40 个生产提交。未来日尺度和全球效率分支按各自实际调用核对两个共享模块、两份 Phase08 原参考数据、普通及批量回归与 CI 配置。研究分支同步仍按用户决定留待集中办理。适用精度、源规则和代表案例见[来源登记](correction_origins.md)。
 
 ## 第六包接受的 C73–C77
