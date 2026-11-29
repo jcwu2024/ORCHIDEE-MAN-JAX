@@ -133,6 +133,29 @@ def test_frozen_bins_match_source_at_boundaries_in_distinct_profiles(source_bins
             np.testing.assert_array_equal(np.asarray(value).ravel(), source_bins[f"cwrr/{field}"])
 
 
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+def test_frozen_bins_round_before_subtraction_with_closed_soil_constants(dtype):
+    residual, saturation, frozen = dtype(0.15), dtype(0.9), dtype(0.25)
+    # Approach each interior peat threshold from both representable neighbors.
+    center = (residual + (saturation - residual) * np.arange(1, 50) / 50 / (1 - frozen)).astype(dtype)
+    moisture = np.concatenate((np.nextafter(center, -np.inf), center, np.nextafter(center, np.inf)))
+    # Separate ufunc calls keep the Fortran assignment and INT expression
+    # rounded independently even when the soil parameters are constants.
+    liquid = (dtype(1) - frozen) * np.maximum(moisture - residual, dtype(0))
+    assigned = residual + liquid
+    numerator = dtype(50) * (assigned - residual)
+    coordinate = dtype(1) + numerator / (saturation - residual)
+    expected = np.clip(coordinate.astype(np.int32), 1, 50)
+
+    def select(mc):
+        return hydrol.select_mineral_cwrr_bin(mc, frozen, residual, saturation)
+
+    for compiled in (jax.jit(select), jax.jit(jax.vmap(select))):
+        selected = compiled(moisture)
+        np.testing.assert_array_equal(selected.mc_used, assigned)
+        np.testing.assert_array_equal(selected.bin_i, expected)
+
+
 def test_frozen_bin_broadcast_preserves_assigned_moisture():
     mc = jnp.array([0.37], dtype=jnp.float32)
     frozen = jnp.array([0.42], dtype=jnp.float32)

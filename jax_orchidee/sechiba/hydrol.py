@@ -6598,60 +6598,45 @@ def hydrol_runtime_static_tables_from_payload(
 
 def _frozen_cwrr_coordinates(mc, profil_froz, mcr, mcs, imin, imax):
     """Return assigned moisture and the real source coordinate before INT."""
-    # hydrol_soil_coef:8255-8280 assigns mc_used, then divides before INT.
-    # Carry each rounded operation between stages to block fusion across
-    # those boundaries. Each stage processes all points and layers together.
-    stages = (
-        ("unfrozen", lambda _: 1.0 - profil_froz),
-        ("excess", lambda _: jnp.maximum(mc - mcr, 0.0)),
-        ("liquid", lambda state: state["unfrozen"] * state["excess"]),
-        ("used", lambda state: mcr + state["liquid"]),
-        ("available", lambda state: state["used"] - mcr),
-        ("numerator", lambda state: (imax - imin) * state["available"]),
-        ("span", lambda _: mcs - mcr),
-        ("quotient", lambda state: state["numerator"] / state["span"]),
-        ("bin", lambda state: imin + state["quotient"]),
-    )
+    # hydrol_soil_coef:8255-8280 rounds the product, the assigned moisture
+    # and the quotient before the following operations. Keeping those values
+    # in distinct loop stages preserves the INT bin under compiler fusion.
+    def liquid_excess():
+        return (1.0 - profil_froz) * jnp.maximum(mc - mcr, 0.0)
 
-    def intermediates():
-        state = {}
-        for name, operation in stages:
-            state[name] = operation(state)
-        return state
+    def assigned_moisture(liquid):
+        return mcr + liquid
 
-    # Keep the native shape and dtype of each result. Pack the division
-    # operands together so vmap batches both when only moisture is mapped.
-    specs = jax.eval_shape(intermediates)
-    division_slots = ("numerator", "span")
-    quotient = specs["quotient"]
-    initial = {
-        name: jnp.full(spec.shape, spec.dtype.type(0).item(), dtype=None if spec.weak_type else spec.dtype)
-        for name, spec in specs.items()
-        if name not in division_slots
-    }
-    initial["division"] = jnp.full(
-        quotient.shape + (2,), quotient.dtype.type(0).item(), dtype=None if quotient.weak_type else quotient.dtype
-    )
+    def division_operands(used):
+        numerator = (imax - imin) * (used - mcr)
+        span = mcs - mcr
+        # Batch both operands when vmap is only mapping moisture.
+        return jnp.stack(jnp.broadcast_arrays(numerator, span), axis=-1)
 
-    def divide(state):
-        operands = state["division"]
+    def divide(operands):
         return operands[..., 0] / operands[..., 1]
 
-    def update_stage(name, operation):
-        if name in division_slots:
-            slot = division_slots.index(name)
-            return lambda state: {**state, "division": state["division"].at[..., slot].set(operation(state))}
-        if name == "quotient":
-            operation = divide
-        return lambda state: {**state, name: operation(state)}
+    def initial_value(operation, *args):
+        spec = jax.eval_shape(operation, *args)
+        return jnp.full(spec.shape, spec.dtype.type(0).item(), dtype=None if spec.weak_type else spec.dtype)
 
-    branches = tuple(update_stage(name, operation) for name, operation in stages)
+    liquid = initial_value(liquid_excess)
+    used = initial_value(assigned_moisture, liquid)
+    operands = initial_value(division_operands, used)
+    quotient = initial_value(divide, operands)
+
+    stages = (
+        lambda state: (liquid_excess(), state[1], state[2], state[3]),
+        lambda state: (state[0], assigned_moisture(state[0]), state[2], state[3]),
+        lambda state: (state[0], state[1], division_operands(state[1]), state[3]),
+        lambda state: (state[0], state[1], state[2], divide(state[2])),
+    )
 
     def step(index, state):
-        return jax.lax.switch(index, branches, state)
+        return jax.lax.switch(index, stages, state)
 
-    state = jax.lax.fori_loop(0, len(branches), step, initial, unroll=False)
-    return state["used"], state["bin"]
+    _, used, _, quotient = jax.lax.fori_loop(0, len(stages), step, (liquid, used, operands, quotient), unroll=False)
+    return used, imin + quotient
 
 
 def select_mineral_cwrr_bin(
