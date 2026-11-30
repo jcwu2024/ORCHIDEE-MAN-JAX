@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 水文编译求解跳过全组停解的土柱
+
+主线 `6a006d79` 在 `sechiba/hydrol.py` 的三对角求解入口检查 `resolv`。整组土柱都停解时，编译路径返回原液水及 JAX 原有的零中间数组。混合组继续逐列按掩码求解。七月基线已含全停时仍执行的逐层运算。同步到日尺度或全球效率分支时，一并核对各分支的土块与格点维度、原液水的承接、活动列的分母保护和梯度，并带上 Phase08 混合掩码回归。跨点向量化可能同时执行两个条件分支，具体收益取决于该设备上全组停解的频率。本轮计时覆盖 359 点 Windows CPU 双精度编译路径。[求解器实测及适用范围](../../outputs/reviews/main-physics-20261130/loaded-block-attribution/README.md) · [三种土柱掩码的独立解与梯度](../../outputs/reviews/main-physics-20261130/loaded-block-attribution-acceptance/mask-check.json)
+
 ## 冷启动与首次续年共用编译程序
 
 主线运行支持提交 `17dab9a1` 涉及 `driver/orchestration.py` 和 `runners/multiyear.py`。日尺度或全球效率分支若采用同一多年编译入口，移植时需同时核对冷启动 `veget_year` 的原整数表示、两种年首写入者的字段布局、来源注记往返、`tau_longterm` 与两项温度状态的精度，以及各自的年度缓存释放时机。普通单设备路径在编译时按名字排列字段，返回时恢复对外字段顺序和来源。混合精度输入由季节温度更新的数值回归覆盖。同步时连同两份既有日历和 WATCHOUT 回归核对各自的时钟、设备布局及冻土错误检查。本站证据为 CPU 双精度的三个连续年。[候选与混合精度复核](../../outputs/reviews/main-physics-20261130/explore1000-359-first-two-years/review/candidate.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-first-two-years-acceptance/controller-acceptance.json)
