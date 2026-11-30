@@ -30,6 +30,10 @@
 
 主线运行支持提交 `b5e9ccac508c88a38195b42419c9f07e13f49605`，承接 `6925e8f8` 的年度缓存及源时钟检查。日尺度 `f898282a` 和全球效率 `ffe77a00` 各有自己的 `_paper_compiled_sechiba_scan`。以后移植到使用同一单点 CPU 入口的研究线时，一起核对 `driver/orchestration.py`、`runtime.py` 和现有日历回归。年度缓存只持有编译中间表示。每次执行前先用当前绑定核验时钟，当前初态、气象、CO₂ 及格点实参均送进扫描，返回时恢复该年的绑定并传播冻融检查的错误。全球多设备、日尺度训练及可选潮汐或 WATCHOUT 路径按各自入口验证。[扫描依赖与适用范围](../../outputs/reviews/main-physics-20261129/explore1000-359-annual-reentry/method.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-annual-reentry-acceptance/controller-acceptance.json)
 
+## 年首土热状态恢复
+
+主线运行支持提交 `679469843cc3ce856e2e4f5b37f1e18cbb6069f0` 复用 `driver/restart_state.py` 的年首热恢复路径及 `runtime.py` 的年度编译缓存。适用调用者须按原年界恢复水热前态，动态传入当年初的水分、温度、积雪、PFT 和压力，保留冻结剖面不一致时的源错误。两条研究分支未来采用这条入口时，一起核对各自的 THERMOSOIL 初始化、小函数的静态开关与动态参数、`checkify` 异常传播、缓存释放及对应的回归。单设备 CPU 双精度年首已有 Linux 实测。[源级依赖](../../outputs/reviews/main-physics-20261130/explore1000-359-restart-thermal/review/source-boundary.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-restart-thermal-acceptance/controller-acceptance.json)
+
 ## 续年首日及七日块的编译准备
 
 主线运行支持提交 `6925e8f864e6169c032bbf054c0b20c2d6e0922d`。日尺度 `f898282a` 和全球效率 `ffe77a00` 各有自己的七日块与续年入口。使用主线单点 CPU 长程入口的研究线，同步时一并核对 `runtime.py`、`runners/multiyear.py`、`driver/orchestration.py` 和 `sechiba/hydrol.py` 及两份现有验收测试。主线调用在开启缓存释放、CPU 双精度且单设备时复用编译准备。七日块还检查上下文、输入布局、当年的源时钟及过程分派，并对潮汐、WATCHOUT 和训练投影沿用各自入口。主线测量覆盖 359 点连续四年。训练变换、GPU 及全球多点分块仍需在使用该逻辑的研究线上按各自入口实测。[代码与适用范围](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-throughput/v3/timing-scope.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-warm-year-throughput-acceptance/controller-acceptance.json)

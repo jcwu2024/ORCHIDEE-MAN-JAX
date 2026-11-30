@@ -74,7 +74,9 @@ Explore1000 的正式批量入口已用 1、2、4、8 核分别从冷启动跑�
 
 年首扫描在 `52e35a39` 中可随七日程序跨年保留。两组对照都从上一年自产状态续跑，逐日结果相同。候选先跑时暖年慢 21.44 秒，换序配对时快 8.05 秒。该包记录了两种顺序与缓存起点。[探索实测](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-cwrr-and-startup-acceptance/controller-acceptance.json)
 
-359 点在 Explore1000 的 1965–1967 年实证两份程序连续复用，轻记录的完整暖年约 100–102 秒，分项组约 126–129 秒。气象输入 `3583bdff` 将单点读者在有文件缓存时的直接用时降至约 0.10 秒。下一步查每个年首约 8.8 秒的土热状态恢复，测出真实计算与重复装入各占多少，并核对当前进程映射余量。暖年预算仍须结合部署环境、首年编译和其他点的实际运行更新。[稳态分项](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years/verified.json) · [最终版本验收](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years-acceptance/controller-acceptance.json)
+359 点在 Explore1000 的 1965–1967 年实证两份程序连续复用，轻记录的完整暖年约 100–102 秒，分项组约 126–129 秒。气象输入 `3583bdff` 将单点读者在有文件缓存时的直接用时降至约 0.10 秒。当时测得每个年首约 8.8 秒用于土热状态恢复。暖年预算仍须结合部署环境、首年编译和其他点的实际运行更新。[稳态分项](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years/verified.json) · [最终版本验收](../../outputs/reviews/main-physics-20261130/explore1000-359-steady-years-acceptance/controller-acceptance.json)
+
+主线 `67946984` 已在 359 点的两个暖年把土热恢复各缩短约 6 秒。进程首年多用 27.37 秒，四年合计多用 10.55 秒。下一步在同一站用普通年度入口从 1961 冷启动至 2010，实测不加计时探针时包含首次编译的总耗时、后续各年分布、累计收支及原年度门。按优化前 359 点估算，八点各 50 年需约 11.09–12.16 核时，按现行费率约 0.55–0.61 元，其他点和严格复跑另有运行成本。八点与 669 点的正式提交仍按各自批次办理。[资源假设与配对计时](../../outputs/reviews/main-physics-20261130/explore1000-359-restart-thermal/README.md) · [本轮验收](../../outputs/reviews/main-physics-20261130/explore1000-359-restart-thermal-acceptance/controller-acceptance.json)
 
 C106 已修复默认后续日的 OK_LEAK 调度。319 的同输入第二日已核对 48 次碳库存承接、日末 LPJ 和正式重启。下一包核对论文驱动从文件启动的**第一日**，沿实际调用确认初始库存、半小时更新次数和末步库存的日末接收。两天交界以现存第 17568 步文件为参照。具名同相位原生水热、年度碳通量及 669 点矩阵仍需各自的实测。[验收回执](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair-acceptance/controller-acceptance.json) · [后续日入口与历史证据](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair/impact/README.md)
 
