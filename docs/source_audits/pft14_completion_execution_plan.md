@@ -10,7 +10,9 @@ relevant.
 2. **首批八点进入前向数值验收。** 本批固定生产版本 `6a006d79` 和原八点名单。每点用原论文的校准参数、配置和对应年份的气象，从 1961 年冷启动，逐年承接自己的 JAX 状态直到 2010 年。参照使用赵哲留存的 33,450 份原 Fortran 年史，按相同点、年份和指标定义核对 AGB、BGB、GPP、NPP。先核八点的 1,600 个年度值，全部 669 点共 133,800 个年度值，另核每点 50 年序列及严格诊断。逐点确认名单、源步、年末状态和实际运行的版本。异常先查现有原档和诊断，缺少决定性中间量时才针对该点和时段补原生对照。确证修正后复验受影响结果。PFT14 可达分支和状态交接按原合同验收。[首批固定版本与提交参数](../../outputs/reviews/main-physics-20261201/hydrol-continuous-and-july-acceptance/controller-acceptance.json) · [669 点年史清点](../../outputs/reviews/main-physics-20261127/integrated-acceptance-readiness/README.md) · [前向等价交付合同](pft14_equivalence_delivery_contract.md)
 3. **验证研究要用的参数梯度。** 首批对象取论文的 `vcmax25`、`maint_resp_slope_c`、`alloc_min`、`residence_time`，目标是它们对 GPP、NPP、地上和地下生物量的影响。多点前向运行期间，可在已验代表点检查真实参数能否以可求导的数值进入生产计算。正式验收由有响应的过程和短窗扩到跨日、跨年及代表点年度目标。固定气象和物理初态的定义，对每个参数使用若干组正负扰动，检查同分支内稳定的有限差分与 JAX 导数的符号及量级，并在代表性窗口以原 Fortran 参数扰动作独立参照。慢参数选择确有响应的较长窗口。跨年比较应让两侧继承各自扰动后的前一年状态。记录参数单位、输出定义、误差判据、零响应与阈值切换，说明哪些区间有可验证的导数。[论文参数清单](../../manifests/landpoints_669.json) · [已有局部微分回归](../../tests/unit/test_ad_primitives.py)
 
-八点的 448 份站点文件已在本机核对，其中有 400 份原年史。Explore1000 的 `cnmix` 数组按每站 1 核、最多两站并行、每站最长 4 小时准备。核对现场源码、共享输入、容量和文件数配额后提交，以 Slurm 作业号和各分片回执登记执行。费用按既有探索单核实测估算为 0.67–0.71 元，首次分配最多 32 核时、1.60 元。其余 661 点依据首批通过情况、耗时和存储用量安排。[八点运行与恢复方法](../../outputs/reviews/main-physics-20261130/local-performance-closeout/eight/README.md) · [八点资源预算](../../outputs/reviews/main-physics-20261130/local-performance-closeout/eight/budget.json)
+八点的 448 份站点文件已在本机核对，其中有 400 份原年史。Explore1000 的 `cnmix` 数组按每站 1 核、最多两站并行、每站最长 4 小时准备。核对现场源码、共享输入、容量和文件数配额后提交，以 Slurm 作业号和各分片回执登记执行。费用按既有探索单核实测估算为 0.67–0.71 元，首次分配最多 32 核时、1.60 元。[八点运行与恢复方法](../../outputs/reviews/main-physics-20261130/local-performance-closeout/eight/README.md) · [八点资源预算](../../outputs/reviews/main-physics-20261130/local-performance-closeout/eight/budget.json)
+
+**首批八点结果取回、验收并汇报后，暂停扩批。** 用户先清理 Explore1000 服务器。等用户明确可以继续，再依据首批实测和清理后的可用空间安排其余 661 点。
 
 ## Earlier Controller Decision (2026-11-13)
 
