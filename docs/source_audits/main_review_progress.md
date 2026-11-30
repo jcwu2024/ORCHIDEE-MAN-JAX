@@ -1,6 +1,6 @@
 # 主线进度
 
-2026-11-30，**单核性能复查收尾，首批八点前向验收固定用 `17dab9a1`。** 同一台 Windows 机器、同一逻辑核，从相同的 359 点 1961 年输入各自预热后交换运行顺序。七月版两个完整热年用时 85.77、87.57 秒，当前版用时 116.34、110.45 秒，分别多 30.57、22.87 秒。独立分段测量中，两版取得已装入程序都少于 0.02 秒，52 个块实际推进并等到结果就绪共用 67.88、84.69 秒。现有计时能定位到这个区间，具体每项物理修正的耗时仍未知。两版均通过本站四项原 Fortran 年值，当前版本机重复运行的 10,950 个日输出叶和 369 个年末数组逐值相同。[性能原件及独审](../../outputs/reviews/main-physics-20261130/local-performance-closeout/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/local-performance-closeout-acceptance/controller-acceptance.json)
+2026-11-30，**359 点单核热跑差距已复现，当前继续查明已编译程序中增加的耗时。** 同一台 Windows 机器、同一逻辑核，从相同的 359 点 1961 年输入各自预热后交换运行顺序。七月版两个完整热年用时 85.77、87.57 秒，`17dab9a1` 用时 116.34、110.45 秒，分别多 30.57、22.87 秒。独立分段测量中，两版取得已装入程序都少于 0.02 秒，52 个块实际推进并等到结果就绪共用 67.88、84.69 秒。现有计时能定位到这个区间，具体每项物理修正的耗时仍未知。两版均通过本站四项原 Fortran 年值，当前版本机重复运行的 10,950 个日输出叶和 369 个年末数组逐值相同。[性能原件及独审](../../outputs/reviews/main-physics-20261130/local-performance-closeout/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/local-performance-closeout-acceptance/controller-acceptance.json)
 
 八点的 448 份站点文件、400 份原 Fortran 年史和 1,600 个年度参考值已就绪。八点仍待实际运行。每点由 JAX 从 1961 年冷启，承接自身状态跑到 2010 年，再与赵哲的原年史逐年核对。累计实际覆盖为 5 站、56 个不同点年、224/224 项论文年值。首批八点用探索单核、两站并行，按 359 点用时外推约 0.67–0.71 元，首次分配上限 1.60 元。物理修正台账到 C108。[八点运行方案](../../outputs/reviews/main-physics-20261130/local-performance-closeout/eight/README.md) · [前向及梯度安排](pft14_completion_execution_plan.md)
 
