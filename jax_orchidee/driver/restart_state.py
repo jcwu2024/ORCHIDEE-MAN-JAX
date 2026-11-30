@@ -6,7 +6,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
 
+import jax
 import numpy as np
+from jax.experimental import checkify
 from netCDF4 import Dataset
 
 from jax_orchidee.driver.domain import load_case_config
@@ -18,6 +20,7 @@ from jax_orchidee.parameters.pft_catalog import (
     load_pft_catalog,
     read_pft_layout_from_netcdf,
 )
+from jax_orchidee.runtime import call_year_start_kernel, current_year_start_lowerings
 from jax_orchidee.sechiba.diffuco import DiffucoFirstStepRestartState, read_diffuco_first_step_restart_state
 from jax_orchidee.sechiba.enerbil import (
     DriverAlbedoRestart,
@@ -28,7 +31,15 @@ from jax_orchidee.sechiba.enerbil import (
 from jax_orchidee.sechiba.hydrol_reference import HydrolRestartAnchors, read_hydrol_restart_anchors
 from jax_orchidee.sechiba.restart_io import SechibaRestartState, read_sechiba_init_restart_state
 from jax_orchidee.sechiba.slowproc import SlowprocRestartEntryState, read_slowproc_restart_entry_state
-from jax_orchidee.sechiba.thermosoil import ThermosoilRestartState, read_thermosoil_restart_state
+from jax_orchidee.sechiba.thermosoil import (
+    ThermosoilRestartState,
+    read_thermosoil_restart_state,
+    thermosoil_diaglev_from_ptn,
+    thermosoil_getdiff_explicit,
+    thermosoil_getdiff_thinsnow,
+    thermosoil_humlev,
+    thermosoil_soilc_tempdiff_fraction,
+)
 from jax_orchidee.stomate.reference import (
     DEFAULT_THAWED_HUMIDITY,
     StomateRestartEntryState,
@@ -151,6 +162,33 @@ def restart_thermosoil_initialization_supported(context: object) -> bool:
     )
 
 
+def _restart_thermal_properties(
+    *, moisture, ptn, njsc, veget_max, shum_ngrnd_permalong, refsoc, snowrho, snowtemp, snowdz, pb,
+    znt, zlt, dz5, dlt, ok_laidev, satsoil, freeze_thermix, brk_flag, nslm, nvm,
+):
+    """Rebuild the THERMOSOIL initialize 719–744 outputs consumed at restart."""
+    humlev = thermosoil_humlev(**moisture, znt=znt, zlt=zlt, dz5=dz5, satsoil=satsoil)
+    zx1, _ = thermosoil_soilc_tempdiff_fraction(refsoc=refsoc, nvm=nvm)
+    getdiff = thermosoil_getdiff_explicit(
+        ptn=ptn, njsc=njsc, veget_max=veget_max, shum_ngrnd_permalong=shum_ngrnd_permalong,
+        mc_layt=humlev.mc_layt, tmc_layt_pft=humlev.tmc_layt_pft,
+        snowrho=snowrho, snowtemp=snowtemp, pb=pb, dlt=dlt, zx1=zx1,
+        ok_laidev=ok_laidev, ok_freeze_thermix=freeze_thermix, brk_flag=brk_flag, nslm=nslm,
+    )
+    thin = thermosoil_getdiff_thinsnow(
+        ptn=ptn, shum_ngrnd_permalong=shum_ngrnd_permalong, snowdz=snowdz, pcapa=getdiff.pcapa,
+        pcapa_en=getdiff.pcapa_en, pkappa=getdiff.pkappa, profil_froz=getdiff.profil_froz,
+        veget_mask_2d=np.ones(np.shape(veget_max), dtype=bool), zlt=zlt,
+    )
+    return thin.pcapa_en, thermosoil_diaglev_from_ptn(ptn=ptn, veget_max=veget_max, nslm=nslm)
+
+
+_RESTART_THERMAL_STATIC = ("satsoil", "freeze_thermix", "brk_flag", "nslm", "nvm")
+_restart_thermal_properties_jit = jax.jit(
+    checkify.checkify(_restart_thermal_properties), static_argnames=_RESTART_THERMAL_STATIC,
+)
+
+
 def restart_thermosoil_initial_fields(
     source: Mapping[str, object], *, context: object, payload: object, altmax: object
 ) -> dict[str, object]:
@@ -162,19 +200,11 @@ def restart_thermosoil_initial_fields(
     thermosoil_var_init 1309-1320. The complete restart coefficient group is
     retained; pcapa_en/temp_sol_beg are not written at finalize 1122-1126.
     """
-    from jax_orchidee.driver.init import parse_run_def_bool
     from jax_orchidee.sechiba.hydrol import (
         hydrol_cold_start_thermosoil_moisture_inputs,
         hydrol_depth_parameters_from_run_def,
         hydrol_soil_parameters_from_run_def,
         hydrol_var_init,
-    )
-    from jax_orchidee.sechiba.thermosoil import (
-        thermosoil_diaglev_from_ptn,
-        thermosoil_getdiff_explicit,
-        thermosoil_getdiff_thinsnow,
-        thermosoil_humlev,
-        thermosoil_soilc_tempdiff_fraction,
     )
     values = context.run_def_values
     flag = lambda name, default: parse_run_def_bool(values.get(name, default))
@@ -220,41 +250,27 @@ def restart_thermosoil_initial_fields(
         soil_parameters=soil,
         peat_hydro=context.hydrol_soil_peat_hydro,
     )
-    humlev = thermosoil_humlev(
-        **{name: getattr(moisture, name) for name in (
+    thermal_inputs = dict(
+        moisture={name: getattr(moisture, name) for name in (
             "shumdiag_perma", "mc_layh", "mcl_layh", "tmc_layh",
             "mc_layh_pft", "mcl_layh_pft", "tmc_layh_pft",
         )},
-        znt=context.cwrr_grid.znt, zlt=context.cwrr_grid.zlt,
-        dz5=context.cwrr_grid.dz5, satsoil=context.thermosoil_satsoil,
-    )
-    zx1, _ = thermosoil_soilc_tempdiff_fraction(refsoc=source["refsoc"], nvm=context.nvm)
-    getdiff = thermosoil_getdiff_explicit(
         ptn=source["ptn"], njsc=source["njsc"], veget_max=source["veget_max"],
-        shum_ngrnd_permalong=source["shum_ngrnd_permalong"],
-        mc_layt=humlev.mc_layt, tmc_layt_pft=humlev.tmc_layt_pft,
-        snowrho=source["snowrho"], snowtemp=source["snowtemp"], pb=payload.pb,
-        dlt=context.cwrr_grid.dlt, zx1=zx1, ok_laidev=context.ok_laidev,
-        ok_freeze_thermix=freeze_thermix,
-        brk_flag=int(values.get("BEDROCK_FLAG", "0")),
-        nslm=len(context.cwrr_grid.znh),
+        shum_ngrnd_permalong=source["shum_ngrnd_permalong"], refsoc=source["refsoc"],
+        snowrho=source["snowrho"], snowtemp=source["snowtemp"], snowdz=source["snowdz"], pb=payload.pb,
+        znt=context.cwrr_grid.znt, zlt=context.cwrr_grid.zlt, dz5=context.cwrr_grid.dz5, dlt=context.cwrr_grid.dlt,
+        ok_laidev=context.ok_laidev, satsoil=context.thermosoil_satsoil, freeze_thermix=freeze_thermix,
+        brk_flag=int(values.get("BEDROCK_FLAG", "0")), nslm=len(context.cwrr_grid.znh), nvm=context.nvm,
     )
-    thin = thermosoil_getdiff_thinsnow(
-        ptn=source["ptn"], shum_ngrnd_permalong=source["shum_ngrnd_permalong"],
-        snowdz=source["snowdz"], pcapa=getdiff.pcapa,
-        pcapa_en=getdiff.pcapa_en, pkappa=getdiff.pkappa,
-        profil_froz=getdiff.profil_froz,
-        veget_mask_2d=np.ones_like(np.asarray(source["veget_max"]), dtype=bool),
-        zlt=context.cwrr_grid.zlt,
-    )
-    return {
-        "temp_sol_beg": source["temp_sol"],
-        "pcapa_en": thin.pcapa_en,
-        "stempdiag": thermosoil_diaglev_from_ptn(
-            ptn=source["ptn"], veget_max=source["veget_max"],
-            nslm=len(context.cwrr_grid.znh),
-        ),
-    }
+    if (current_year_start_lowerings() is not None and jax.default_backend() == "cpu"
+            and jax.device_count() == 1 and jax.config.jax_enable_x64 and not jax.config.jax_disable_jit):
+        error, (pcapa_en, stempdiag) = call_year_start_kernel(
+            _restart_thermal_properties_jit, _RESTART_THERMAL_STATIC, **thermal_inputs,
+        )
+        checkify.check_error(error)
+    else:
+        pcapa_en, stempdiag = _restart_thermal_properties(**thermal_inputs)
+    return {"temp_sol_beg": source["temp_sol"], "pcapa_en": pcapa_en, "stempdiag": stempdiag}
 
 
 @dataclass(frozen=True)
