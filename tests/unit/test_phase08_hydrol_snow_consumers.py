@@ -209,6 +209,39 @@ def test_smooth_control_derivatives_are_preserved(reference):
     np.testing.assert_allclose(vjp(jnp.ones_like(value))[0], expected, rtol=RTOL, atol=ATOL)
 
 
+def test_tridiagonal_all_dormant_and_mixed_tiles_preserve_values_and_gradients():
+    # The outer vmap exercises both a wholly masked call and one with an
+    # active column. The dormant columns have singular equations.
+    resolv = jnp.array([[False, False], [True, False]])
+    diagonal = jnp.where(resolv[..., None], jnp.array([2.0, 4.0, 8.0]), 0.0)
+    rhs = jnp.full_like(diagonal, 8.0)
+    initial = jnp.arange(12.0).reshape(2, 2, 3)
+
+    def solve(equation_rhs, f, mask, liquid):
+        zero = jnp.zeros_like(f)
+        return hydrol.hydrol_soil_tridiag_solve(
+            zero, f, zero, equation_rhs, resolv=mask, initial_mcl=liquid,
+        )
+
+    batched_solver = jax.jit(jax.vmap(solve))
+    result = batched_solver(rhs, diagonal, resolv, initial)
+    active = resolv[..., None]
+    jax_rhs_gradient = jax.jit(jax.grad(lambda value: jnp.sum(
+        batched_solver(value, diagonal, resolv, initial).mcl,
+    )))(rhs)
+    _, tangent = jax.jvp(
+        lambda value: batched_solver(value, diagonal, resolv, initial).mcl,
+        (rhs,), (jnp.ones_like(rhs),),
+    )
+
+    np.testing.assert_array_equal(result.mcl, jnp.where(active, jnp.array([4.0, 2.0, 1.0]), initial))
+    np.testing.assert_array_equal(result.bet, diagonal)
+    np.testing.assert_array_equal(result.gam, jnp.zeros_like(diagonal))
+    expected_derivative = jnp.where(active, jnp.array([0.5, 0.25, 0.125]), 0.0)
+    np.testing.assert_array_equal(jax_rhs_gradient, expected_derivative)
+    np.testing.assert_array_equal(tangent, expected_derivative)
+
+
 @jax.jit
 def snow_melt_chain(inputs):
     keys = ("precip_rain", "pgflux", "soilcap", "snowtemp", "snowdz", "snowrho", "snowliq", "snowmelt",

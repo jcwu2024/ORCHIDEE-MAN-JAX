@@ -7202,31 +7202,41 @@ def hydrol_soil_tridiag_solve(
         if initial_mcl.shape != rhs.shape:
             raise ValueError("initial_mcl must match rhs shape")
 
-    bet = jnp.zeros_like(rhs)
-    gam = jnp.zeros_like(rhs)
-    mcl = initial_mcl
+    def solve(_):
+        bet = jnp.zeros_like(rhs)
+        gam = jnp.zeros_like(rhs)
+        mcl = initial_mcl
 
-    bet0 = f[:, 0]
-    safe_bet0 = jnp.where(resolv, bet0, 1.0)
-    mcl0 = rhs[:, 0] / safe_bet0
-    bet = bet.at[:, 0].set(jnp.where(resolv, bet0, bet[:, 0]))
-    mcl = mcl.at[:, 0].set(jnp.where(resolv, mcl0, mcl[:, 0]))
+        bet0 = f[:, 0]
+        safe_bet0 = jnp.where(resolv, bet0, 1.0)
+        mcl0 = rhs[:, 0] / safe_bet0
+        bet = bet.at[:, 0].set(jnp.where(resolv, bet0, bet[:, 0]))
+        mcl = mcl.at[:, 0].set(jnp.where(resolv, mcl0, mcl[:, 0]))
 
-    for jsl in range(1, nslm):
-        safe_previous_bet = jnp.where(resolv, bet[:, jsl - 1], 1.0)
-        gam_j = g1[:, jsl - 1] / safe_previous_bet
-        bet_j = f[:, jsl] - e[:, jsl] * gam_j
-        safe_bet_j = jnp.where(resolv, bet_j, 1.0)
-        mcl_j = (rhs[:, jsl] - e[:, jsl] * mcl[:, jsl - 1]) / safe_bet_j
-        gam = gam.at[:, jsl].set(jnp.where(resolv, gam_j, gam[:, jsl]))
-        bet = bet.at[:, jsl].set(jnp.where(resolv, bet_j, bet[:, jsl]))
-        mcl = mcl.at[:, jsl].set(jnp.where(resolv, mcl_j, mcl[:, jsl]))
+        for jsl in range(1, nslm):
+            safe_previous_bet = jnp.where(resolv, bet[:, jsl - 1], 1.0)
+            gam_j = g1[:, jsl - 1] / safe_previous_bet
+            bet_j = f[:, jsl] - e[:, jsl] * gam_j
+            safe_bet_j = jnp.where(resolv, bet_j, 1.0)
+            mcl_j = (rhs[:, jsl] - e[:, jsl] * mcl[:, jsl - 1]) / safe_bet_j
+            gam = gam.at[:, jsl].set(jnp.where(resolv, gam_j, gam[:, jsl]))
+            bet = bet.at[:, jsl].set(jnp.where(resolv, bet_j, bet[:, jsl]))
+            mcl = mcl.at[:, jsl].set(jnp.where(resolv, mcl_j, mcl[:, jsl]))
 
-    for jsl in range(nslm - 2, -1, -1):
-        updated = mcl[:, jsl] - gam[:, jsl + 1] * mcl[:, jsl + 1]
-        mcl = mcl.at[:, jsl].set(jnp.where(resolv, updated, mcl[:, jsl]))
+        for jsl in range(nslm - 2, -1, -1):
+            updated = mcl[:, jsl] - gam[:, jsl + 1] * mcl[:, jsl + 1]
+            mcl = mcl.at[:, jsl].set(jnp.where(resolv, updated, mcl[:, jsl]))
 
-    return HydrolSoilTridiagResult(mcl=mcl, bet=bet, gam=gam)
+        return HydrolSoilTridiagResult(mcl=mcl, bet=bet, gam=gam)
+
+    def preserve(_):
+        zeros = jnp.zeros_like(rhs)
+        return HydrolSoilTridiagResult(mcl=initial_mcl, bet=zeros, gam=zeros)
+
+    # Both Fortran sweeps are guarded by resolv, including during the dummy solve.
+    if isinstance(resolv, jax.core.Tracer):
+        return jax.lax.cond(jnp.any(resolv), solve, preserve, None)
+    return solve(None)
 
 
 def bottom_drainage(
