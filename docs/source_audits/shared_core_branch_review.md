@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 冷启动与首次续年共用编译程序
+
+主线运行支持提交 `17dab9a1` 涉及 `driver/orchestration.py` 和 `runners/multiyear.py`。日尺度或全球效率分支若采用同一多年编译入口，移植时需同时核对冷启动 `veget_year` 的原整数表示、两种年首写入者的字段布局、来源注记往返、`tau_longterm` 与两项温度状态的精度，以及各自的年度缓存释放时机。普通单设备路径在编译时按名字排列字段，返回时恢复对外字段顺序和来源。混合精度输入由季节温度更新的数值回归覆盖。同步时连同两份既有日历和 WATCHOUT 回归核对各自的时钟、设备布局及冻土错误检查。本站证据为 CPU 双精度的三个连续年。[候选与混合精度复核](../../outputs/reviews/main-physics-20261130/explore1000-359-first-two-years/review/candidate.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-first-two-years-acceptance/controller-acceptance.json)
+
 ## 普通气象冷启动复用已准备的上下文
 
 主线运行支持提交 `f32703eb3b4d53568ede48c788ca86474c710d44`。主块缓存从 `8a772de6` 起用上下文对象区分不同有效参数。`aa14d042` 接入原模型用首个气象记录选取的拖曳模式和 WATCHOUT 首次主调用。普通 CRUNCEP 的有效选项相同且首步标记已就绪时，现在返回同一个对象。将来日尺度或全球效率分支采用该入口时，一起核对 `driver/orchestration.py` 的真实首输入、有效参数隔离、WATCHOUT 首次标记及其退休位置，并带上普通气象同年重入和显式拖曳覆盖的回归。此次计时覆盖本机单点 CPU 双精度的同年重算。[代码来源和测量范围](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap/README.md) · [主控验收](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap-acceptance/controller-acceptance.json)
