@@ -24,7 +24,6 @@ from jax_orchidee.driver import orchestration as o
 from jax_orchidee.driver import restart_state as rs
 from jax_orchidee.driver.source_clock import SourceClockRuntime, source_clock_from_inputs
 from jax_orchidee.sechiba import hydrol as h
-from jax_orchidee.sechiba import thermosoil
 from jax_orchidee.sechiba.restart_io import (
     DEFAULT_SECHIBA_RESTART_SCHEMA,
     SechibaRestartState,
@@ -236,15 +235,11 @@ def test_actual_restart_init_depth_refsoc_and_mineral_background_reach_real_loca
 
     def moisture(*args, **kwargs):
         observed["moisture_kwargs"] = kwargs
-        observed["moisture"] = original_moisture(*args, **kwargs)
-        return observed["moisture"]
-
-    def stop_before_thermal(**kwargs):
+        original_moisture(*args, **kwargs)
         raise _InitializationBoundaryReached
 
     monkeypatch.setattr(h, "hydrol_var_init", hydro)
     monkeypatch.setattr(h, "hydrol_cold_start_thermosoil_moisture_inputs", moisture)
-    monkeypatch.setattr(thermosoil, "thermosoil_humlev", stop_before_thermal)
     with pytest.raises(_InitializationBoundaryReached):
         rs.restart_thermosoil_initial_fields(source, context=context, payload=NS(), altmax=np.zeros((1, 2)))
     assert observed["hydro_kwargs"]["depth_parameters"].as_config_values() == expected_depth.as_config_values()

@@ -21,7 +21,7 @@ from netCDF4 import Dataset
 from jax_orchidee.driver import orchestration as o
 from jax_orchidee.driver import restart_state as driver_restart
 from jax_orchidee.sechiba import hydrol as h
-from jax_orchidee.sechiba import restart_io, thermosoil
+from jax_orchidee.sechiba import restart_io
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG_FIELDS = {
@@ -351,6 +351,16 @@ def _restart_initialization_case(*, with_refsoc):
 def test_actual_restart_initialization_retains_contract_and_separates_effective_thresholds(monkeypatch, points):
     context, source = _restart_initialization_case(with_refsoc=True)
     source = {name: np.repeat(value, points, axis=0) for name, value in source.items()}
+    context.nvm = source["veget_max"].shape[1]
+    context.ok_laidev = np.array([False, True])
+    context.cwrr_grid.dlt = context.cwrr_grid.dlh
+    layers = len(context.cwrr_grid.znt)
+    source.update(
+        ptn=np.full((points, layers, context.nvm), 280.),
+        shum_ngrnd_permalong=np.zeros((points, layers, context.nvm)),
+        refsoc=np.zeros((points, layers)), snowrho=np.full((points, 3), 50.),
+        snowtemp=np.full((points, 3), 273.15), snowdz=np.zeros((points, 3)),
+    )
     source["njsc"] = np.resize([2, 4, 7, 2, 12, 9], points)
     source["refSOC_1d"] = h.SOILC_MAX * np.linspace(.5, .8, points)
     source["resdist"][:] = [.25, .375, .375]
@@ -379,10 +389,10 @@ def test_actual_restart_initialization_retains_contract_and_separates_effective_
 
     monkeypatch.setattr(h, "hydrol_var_init", hydro)
     monkeypatch.setattr(h, "hydrol_cold_start_thermosoil_moisture_inputs", moisture)
-    monkeypatch.setattr(thermosoil, "thermosoil_humlev", stop_before_thermal)
+    monkeypatch.setattr(driver_restart, "thermosoil_humlev", stop_before_thermal)
     with pytest.raises(ReachedThermalBoundary):
         driver_restart.restart_thermosoil_initial_fields(
-            source, context=context, payload=NS(), altmax=np.zeros((points, 2)))
+            source, context=context, payload=NS(pb=np.full(points, 1013.)), altmax=np.zeros((points, 2)))
     assert observed["hydro_kwargs"]["soil_parameters"] is context.hydrol_soil_parameters
     assert observed["hydro_kwargs"]["refSOC_1d"] is source["refSOC_1d"]
     assert observed["hydro_kwargs"]["use_refSOC_hydrol"] is True

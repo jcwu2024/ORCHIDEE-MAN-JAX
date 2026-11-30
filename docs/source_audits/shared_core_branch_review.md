@@ -32,6 +32,8 @@
 
 ## 年首土热状态恢复
 
+同步自定义土壤参数的回归时，单点与 12 点用例均须向当前土热入口提供温度剖面、雪、压力及网格，并在该入口实际调用的湿度插值函数处验证参数。该项测试维护随 `67946984` 的导入位置变更。[失败复现与来源](../../outputs/reviews/main-physics-20261130/explore1000-359-fifty-year-pair/review/ci-46338462062.md)
+
 主线运行支持提交 `679469843cc3ce856e2e4f5b37f1e18cbb6069f0` 复用 `driver/restart_state.py` 的年首热恢复路径及 `runtime.py` 的年度编译缓存。适用调用者须按原年界恢复水热前态，动态传入当年初的水分、温度、积雪、PFT 和压力，保留冻结剖面不一致时的源错误。两条研究分支未来采用这条入口时，一起核对各自的 THERMOSOIL 初始化、小函数的静态开关与动态参数、`checkify` 异常传播、缓存释放及对应的回归。单设备 CPU 双精度年首已有 Linux 实测。[源级依赖](../../outputs/reviews/main-physics-20261130/explore1000-359-restart-thermal/review/source-boundary.md) · [主控验收](../../outputs/reviews/main-physics-20261130/explore1000-359-restart-thermal-acceptance/controller-acceptance.json)
 
 ## 续年首日及七日块的编译准备
