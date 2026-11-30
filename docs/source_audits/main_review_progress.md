@@ -1,8 +1,12 @@
 # 主线进度
 
+2026-12-01，**359 点连续跑四年时，水文优化在 1963 和 1964 年每年节省 44.05–49.22 秒，四组比较的中位数为 47.44 秒。** `17dab9a1` 和 `6a006d79` 在同一台 Windows 机器的同一逻辑核上各跑两次，交换运行顺序。每次从 1961 年冷启，用当次算出的状态逐年接续到 1964 年末。各年均通过原 Fortran 的四项论文指标，优化前后每年的 153,300 个日输出值和 369 个年末数组逐值相同。另用同核、同站、同年度的气象，分别预热后重算 1961 年。七月版 `7333b46c` 对优化版的两次耗时分别为 135.88→85.18 秒和 120.48→95.54 秒。七月版的直接比较限于这一点年的热重算。[连续年与七月对照](../../outputs/reviews/main-physics-20261201/hydrol-continuous-and-july/README.md) · [主控复核](../../outputs/reviews/main-physics-20261201/hydrol-continuous-and-july-acceptance/controller-acceptance.json)
+
+首批八点采用已验收的 `6a006d79` 和原名单。部署清单中的 115 个运行文件相对原准备版本仅改动 `jax_orchidee/sechiba/hydrol.py`。本次 359 对照复用已有覆盖年份，迄今累计实测 5 站、56 个不同点年，224 项论文年值通过。下一步是在 Explore1000 逐点连续运行 1961–2010 年，记录各站实际耗时，用赵哲留存的 400 份原 Fortran 年史核对 1,600 个论文年度值。[部署清单与提交参数](../../outputs/reviews/main-physics-20261201/hydrol-continuous-and-july-acceptance/controller-acceptance.json) · [前向与梯度验收计划](pft14_completion_execution_plan.md)
+
 2026-12-01，**359 点单核重算 1963 年，从 128.99 秒降至 78.39 秒，交换顺序后从 120.56 秒降至 73.10 秒。** 主线 `6a006d79` 在一组土柱全部停解时跳过水分方程的逐层递推。原 Fortran 在相同条件下保留土壤液水。359 点抽查的一个半小时内，18 次调用有 15 次整组停解。三个真实七日窗口的 30 组同输入配对全部提速。四次全年运行均从同一个真实的 1962 年末状态开始，153,300 个日输出值和 369 个年末数组逐值相同，四项原 Fortran 年值及 24 项诊断通过。主控另用独立矩阵解验证了全停、混合及全活动列的结果和导数。本次登记为运行优化，科学修正累计到 C108。[原掩码、计时和结果](../../outputs/reviews/main-physics-20261130/loaded-block-attribution/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/loaded-block-attribution-acceptance/controller-acceptance.json)
 
-空算在七月版已有。三个历史窗口的增量主要出现在十月复查前版本到 `17dab9a1` 之间。冻土含水量取档的受控对照能解释每块约 0.05–0.10 秒的耗时，直接合并运算会在 180 个原生用例中选错 2 档。其余增量仍待逐项归因。当前优先测量在同一进程逐年承接状态后能持续收回多少时间，并直接核对同年热跑相对七月版的水平。[取档反例](../../outputs/reviews/main-physics-20261130/loaded-block-attribution/rounding-negative.json) · [执行计划](pft14_completion_execution_plan.md)
+空算在七月版已有。三个历史窗口的增量主要出现在十月复查前版本到 `17dab9a1` 之间。冻土含水量取档的受控对照能解释每块约 0.05–0.10 秒的耗时，直接合并运算会在 180 个原生用例中选错 2 档。其余历史增量尚缺逐项计时。[取档反例](../../outputs/reviews/main-physics-20261130/loaded-block-attribution/rounding-negative.json)
 
 2026-11-30，**359 点单核热跑差距已复现。** 同一台 Windows 机器、同一逻辑核，从相同的 359 点 1961 年输入各自预热后交换运行顺序。七月版两个完整热年用时 85.77、87.57 秒，`17dab9a1` 用时 116.34、110.45 秒，分别多 30.57、22.87 秒。独立分段测量中，两版取得已装入程序都少于 0.02 秒，52 个块实际推进并等到结果就绪共用 67.88、84.69 秒。两版均通过本站四项原 Fortran 年值，当前版本机重复运行的 10,950 个日输出叶和 369 个年末数组逐值相同。[性能原件及独审](../../outputs/reviews/main-physics-20261130/local-performance-closeout/README.md) · [主控验收](../../outputs/reviews/main-physics-20261130/local-performance-closeout-acceptance/controller-acceptance.json)
 
