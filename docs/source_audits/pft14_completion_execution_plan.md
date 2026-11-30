@@ -6,11 +6,11 @@ relevant.
 
 ## 2026-11-30 主线单核性能、前向数值与梯度验收
 
-1. **先收尾单点单核性能。** 用 359 点的真实输入，将七月快照 `7333b46c` 和当前生产代码 `17dab9a1` 放在同一台机器、同一逻辑 CPU、同版双精度 JAX 下比较。各自预热，交换顺序，等日输出和年末状态都计算完再取时间。分别报告首次编译、热跑一年及已装入程序的实际步进。连续跨年效率另用真实前驱和已有 Explore1000 长跑记录衡量。只追在普通入口能反复量到、对实际年耗时有影响的主要开销。性能改动用同输入的科学输出及年末状态复验。得到可复现的差距、资源预算和剩余主要耗时后，即可冻结版本进入八点。八点批次会给出跨站的实际耗时。[同核早期对照](../../outputs/reviews/main-physics-20261129/explore1000-359-hot-year-version-gap/README.md) · [359 点实跑 50 年](../../outputs/reviews/main-physics-20261130/explore1000-359-fifty-year-pair/README.md) · [首两年编译复用](../../outputs/reviews/main-physics-20261130/explore1000-359-first-two-years/README.md)
-2. **在冻结版本上扩大前向数值验收。** 沿用预选八点，每点从 1961 年连续跑至 2010 年，逐年接自己的状态。用同一次运行记录速度，并按既定门限逐点逐年比较原 Fortran 的 AGB、BGB、GPP 和 NPP、各指标的时间序列及严格数值诊断。核对名单、输入、源步和年末状态后，再分批完成全部 669 点。差异追到能复现的原因，确证的模型修正要复验受影响的结果。PFT14 可达分支和状态交接的剩余证据继续按原合同核对。[八点名单](../../outputs/reviews/main-physics-20261128/explore1000-359-cpu-scaling/proposed-eight-site-selection.json) · [四指标参考与覆盖](../../outputs/reviews/main-physics-20261127/integrated-acceptance-readiness/README.md) · [前向等价交付合同](pft14_equivalence_delivery_contract.md)
+1. **单点单核性能复查已验收。** 已冻结 `17dab9a1` 用于八点实跑。359 点的同机换序对照中，当前版相对七月版每个完整热年多用 22.87–30.57 秒。独立分段数据将主要增量定位到已装入程序的实际推进及同步。探索的连续跨年用时以既有实跑作预算依据，后续用八点实测更新站间差异。[性能验收](../../outputs/reviews/main-physics-20261130/local-performance-closeout-acceptance/controller-acceptance.json) · [359 点实跑 50 年](../../outputs/reviews/main-physics-20261130/explore1000-359-fifty-year-pair/README.md)
+2. **下一步是八点前向实跑，随后分批验收 669 点。** 每点用原论文的校准参数、配置和对应年份的气象，从 1961 年冷启动，逐年承接自己的 JAX 状态直到 2010 年。参照使用赵哲留存的 33,450 份原 Fortran 年史，按相同点、年份和指标定义核对 AGB、BGB、GPP、NPP，共 133,800 个年度数值，另核每点 50 年序列及严格诊断。逐点确认名单、源步、年末状态和实际运行的版本。异常先查现有原档和诊断，缺少决定性中间量时才针对该点和时段补原生对照。确证修正后复验受影响结果。PFT14 可达分支和状态交接按原合同验收。[八点执行方案](../../outputs/reviews/main-physics-20261130/local-performance-closeout/eight/README.md) · [669 点年史清点](../../outputs/reviews/main-physics-20261127/integrated-acceptance-readiness/README.md) · [前向等价交付合同](pft14_equivalence_delivery_contract.md)
 3. **验证研究要用的参数梯度。** 首批对象取论文的 `vcmax25`、`maint_resp_slope_c`、`alloc_min`、`residence_time`，目标是它们对 GPP、NPP、地上和地下生物量的影响。多点前向运行期间，可在已验代表点检查真实参数能否以可求导的数值进入生产计算。正式验收由有响应的过程和短窗扩到跨日、跨年及代表点年度目标。固定气象和物理初态的定义，对每个参数使用若干组正负扰动，检查同分支内稳定的有限差分与 JAX 导数的符号及量级，并在代表性窗口以原 Fortran 参数扰动作独立参照。慢参数选择确有响应的较长窗口。跨年比较应让两侧继承各自扰动后的前一年状态。记录参数单位、输出定义、误差判据、零响应与阈值切换，说明哪些区间有可验证的导数。[论文参数清单](../../manifests/landpoints_669.json) · [已有局部微分回归](../../tests/unit/test_ad_primitives.py)
 
-本轮由原 Sol 对话承担本地性能对照与八点运行准备，主控验收交付。远端推送沿用用户的暂停安排。八点正式作业与后续 669 点分批的用量按各自实测及资源授权办理。
+截至本轮验收，八点的 400 份原年史及 1,600 个年度参照值已核对，八点正式积分待启动。首批拟每站一核、限两站并行、每站最长四小时。现场先核对部署版本、共享输入、磁盘容量及文件数配额。费用预计 0.67–0.71 元，首次分配上限 1.60 元。首批实绩将用于安排其余站点。远端推送沿用用户的暂停安排。[八点资源预算](../../outputs/reviews/main-physics-20261130/local-performance-closeout/eight/budget.json)
 
 ## Earlier Controller Decision (2026-11-13)
 
