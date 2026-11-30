@@ -1456,11 +1456,11 @@ def _previous_step_state_from_cold_start_payloads(payloads: dict[str, object], *
             clayfraction=slowproc_full.clayfraction,
             sandfraction=slowproc_full.sandfraction,
             height=slowproc_full.height,
-            # With IMPOSE_VEG=y, slowproc_init never defines veget_year and
-            # the same branch never reads it. Use a stable serialization-only
-            # sentinel; this field is outside the defined scientific contract.
+            # The imposed-vegetation paper path leaves veget_year undefined
+            # at initialization. Store its zero placeholder in the same
+            # INTEGER representation as restart restore.
             veget_year=np.zeros(
-                (np.asarray(slowproc_full.veget).shape[0],), dtype=np.int64
+                (np.asarray(slowproc_full.veget).shape[0],), dtype=np.int32
             ),
             peatPET_lastyear=peat.peatPET_lastyear,
             growth_day=peat.growth_day,
@@ -13120,6 +13120,27 @@ def _paper_run_compiled_later_day_blocks(
             nb_spread=context.forcing_nb_spread, run_def_values=context.run_def_values,
         ),
     )
+    entry_packet = None
+    if (
+        annual_lowerings is not None and jax.device_count() == 1
+        and not context.hydrol_tides and not getattr(first.forcing, "is_watchout", False)
+    ):
+        # Cold and restart day-one writers can assemble the same named fields
+        # in different orders. Trace annotations belong to the public packet.
+        entry_packet = previous_state
+        fields = {
+            component: dict(sorted(values.items()))
+            for component, values in sorted(previous_state.fields_by_component.items())
+        }
+        slowproc = fields.get("slowproc_stomate_previous_step_state", {})
+        tau = slowproc.get("tau_longterm")
+        temperature_memory = (slowproc.get("t2m_longterm"), slowproc.get("t2m_month"))
+        # Weak tau can affect the promotion of the mixed-precision season
+        # relaxation. The REAL8 numerator already determines that promotion.
+        if all(value is not None and jax.typeof(value).dtype == np.float64
+               for value in (tau, *temperature_memory)):
+            slowproc["tau_longterm"] = jnp.asarray(tau, dtype=np.float64)
+        previous_state = replace(previous_state, fields_by_component=fields, provenance_by_component={})
     executable = None
     runtime_spec = None
     while next_day_index + int(block_size) - 1 <= int(ndays):
@@ -13189,6 +13210,15 @@ def _paper_run_compiled_later_day_blocks(
             )
         previous_state = previous_packet_from_fast_state(final_values)
         next_day_index += int(block_size)
+    if entry_packet is not None:
+        previous_state = replace(
+            previous_state,
+            fields_by_component={
+                component: {name: previous_state.fields_by_component[component][name] for name in values}
+                for component, values in entry_packet.fields_by_component.items()
+            },
+            provenance_by_component=entry_packet.provenance_by_component,
+        )
     return previous_state, next_day_index
 
 
@@ -13584,6 +13614,7 @@ def paper_1961_driver_cold_start_multiday_modelout_lite_run(
     use_compiled_sechiba_day: bool = False,
     compiled_day_block_size: int = 0,
     release_jit_caches: bool = False,
+    year_start_lowerings: dict | None = None,
 ) -> DriverLiteMultiDayModeloutRun:
     """Run a compact no-restart paper-case chain through daily modelout.
 
@@ -13672,6 +13703,7 @@ def paper_1961_driver_cold_start_multiday_modelout_lite_run(
             block_size=int(compiled_day_block_size),
             daily_modelout=daily_modelout,
             release_jit_caches=release_jit_caches,
+            annual_lowerings=year_start_lowerings,
         )
 
     if stopped_day_index is None:

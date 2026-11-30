@@ -817,8 +817,6 @@ def _run_multiyear(argv, *, request, cleanup):
     ):
         retained_block = AnnualLoadedBlock.on_single_linux_cpu()
         if retained_block is not None:
-            year_start_lowerings[AnnualLoadedBlock] = retained_block
-
             def release_retained_at_exit():
                 if retained_block.executable is not None:
                     retained_block.clear("run_exit")
@@ -830,9 +828,12 @@ def _run_multiyear(argv, *, request, cleanup):
         year = int(args.start_year) + offset
         handoff_gap_count: int | None = None
         year_start = time.perf_counter()
-        if retained_block is not None:
-            retained_block.begin_year(year)
         if offset > 0 or previous_state is not None:
+            if retained_block is not None:
+                # Measure mapping growth from a restart day. Keep only
+                # the cold lowering through the first year boundary.
+                year_start_lowerings[AnnualLoadedBlock] = retained_block
+                retained_block.begin_year(year)
             gaps = driver_year_handoff_state_gaps(previous_state)
             handoff_gap_count = len(gaps)
             run = paper_1961_driver_restart_year_multiday_modelout_lite_run(
@@ -870,6 +871,7 @@ def _run_multiyear(argv, *, request, cleanup):
                     compiled_day_block_size=args.compiled_day_block_size,
                     release_jit_caches=release_jit_caches,
                     use_numpy_accumulator=args.numpy_accumulator == "on",
+                    year_start_lowerings=year_start_lowerings,
                 )
             else:
                 run = paper_1961_driver_multiday_modelout_lite_run(

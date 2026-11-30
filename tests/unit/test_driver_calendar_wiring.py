@@ -309,6 +309,10 @@ def test_actual_cold_payload_builder_distinguishes_initialization_from_active(mo
     _mirrors(inactive, [3., 8., 1.], [0., 0., 1.])
     _mirrors(active, [0., 0., 0.], [0., 0., 1.])
     assert len(active.fields_by_component[FINAL]) == 93
+    for packet in (inactive, active):
+        placeholder = packet.fields_by_component[FINAL]["veget_year"]
+        assert placeholder.dtype == np.int32
+        np.testing.assert_array_equal(placeholder, np.zeros(3, dtype=np.int32))
     assert int(inactive.source_clock_runtime.last_applied_istp) == 0
     assert int(active.source_clock_runtime.last_applied_istp) == 1
 
@@ -878,6 +882,73 @@ def test_actual_compiled_block_builder_rejects_source17_local0_rows_before_lower
             "synthetic.yml", context=context, initial_state=state, year=1961,
             block_forcing=block, block_day_numbers=day_numbers,
             prebound_hydrol_runtime_static_tables=tables, daily_carbon_dispatch={})
+
+
+@pytest.mark.parametrize("mixed_precision", (False, True))
+def test_annual_block_stages_one_layout_and_preserves_the_source_packet(monkeypatch, mixed_precision):
+    from jax_orchidee.stomate.season import _relax
+
+    if not jax.config.jax_enable_x64:
+        pytest.skip("the annual lowering scope uses CPU x64")
+    context = _context()
+    context.hydrol_tides = False
+    context.first_step_bundle = NS(domain=None, forcing=NS(is_watchout=False))
+    context.forcing_split, context.forcing_nb_spread = 12, 1
+    context.first_step_restart_state = NS(
+        stomate=None, stomate_readstart=NS(season_state=NS(_asdict=lambda: {})),
+    )
+    tau = jnp.asarray(2.013456789)
+    dtype = jnp.float32 if mixed_precision else jnp.float64
+    temperature = jnp.asarray([280.231], dtype=dtype)
+    daily = jnp.asarray([285.734], dtype=dtype)
+    dt = jnp.asarray(0.8, dtype=dtype)
+    fields = {
+        SLOW: {"tau_longterm": tau, "date": jnp.asarray(0.0),
+               "t2m_longterm": temperature, "t2m_month": temperature},
+        FINAL: {"veget_year": jnp.zeros(1, dtype=jnp.int32)},
+    }
+    provenance = {SLOW: ("cold initialization",), FINAL: ("SECHIBA restart owner",)}
+    previous = replace(_packet(context, tstep=47), fields_by_component=fields, provenance_by_component=provenance)
+    monkeypatch.setattr(orch, "_paper_1961_later_day_transition_inputs", lambda **kw: NS(
+        hydrol_runtime_static_tables=None, compiled_base_payload_template=None,
+    ))
+    for name in (
+        "_paper_daily_carbon_static_dispatch", "_compiled_stomate_parameter_values",
+        "_compiled_hydrol_table_arrays", "_compiled_landpoint_payload", "_compiled_diffuco_parameter_values",
+        "bind_forcing_model_step_reader",
+    ):
+        monkeypatch.setattr(orch, name, lambda *args, **kw: None)
+    monkeypatch.setattr(orch, "paper_forcing_read_kwargs", lambda *args, **kw: {})
+    monkeypatch.setattr(orch, "_paper_compiled_forcing_day", lambda *args, **kw: np.zeros(48))
+
+    def build(*args, initial_state, **kwargs):
+        assert initial_state.provenance_by_component == {}
+        assert tuple(initial_state.fields_by_component) == tuple(sorted(fields))
+        assert tuple(initial_state.fields_by_component[SLOW]) == tuple(sorted(fields[SLOW]))
+        staged_tau = initial_state.fields_by_component[SLOW]["tau_longterm"]
+        assert jax.typeof(staged_tau).weak_type == mixed_precision
+        assert staged_tau.dtype == tau.dtype and float(staged_tau) == float(tau)
+        relaxed = _relax(temperature, daily, staged_tau, dt)
+        assert relaxed.dtype == dtype
+        np.testing.assert_array_equal(relaxed, _relax(temperature, daily, tau, dt))
+
+        def execute(state, forcing, days, *others):
+            return replace(state, tstep=143), ({}, days)
+
+        return execute, None
+
+    monkeypatch.setattr(orch, "_paper_compiled_later_day_block_executable", build)
+    day_rows = []
+    end, next_day = orch._paper_run_compiled_later_day_blocks(
+        "synthetic.yml", context=context, previous_state=previous, year=1961, ndays=3,
+        steps_per_stomate=48, block_size=2, daily_modelout=day_rows, annual_lowerings={},
+    )
+    assert next_day == 4 and [row.day_index for row in day_rows] == [2, 3]
+    assert int(end.tstep) == 143 and end.source_clock_runtime == previous.source_clock_runtime
+    assert end.provenance_by_component == provenance
+    assert tuple(end.fields_by_component) == tuple(fields)
+    assert tuple(end.fields_by_component[SLOW]) == tuple(fields[SLOW])
+    np.testing.assert_array_equal(end.fields_by_component[SLOW]["tau_longterm"], tau)
 
 
 @pytest.mark.parametrize("mode,run_id,expected_cursor,keep_nroot", [

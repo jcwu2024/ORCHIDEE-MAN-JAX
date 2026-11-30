@@ -314,6 +314,7 @@ def test_cold_real_admission_result_reaches_outer_later_day(tmp_path, monkeypatc
     monkeypatch.setattr(o, "paper_1961_driver_cold_start_day_scaffold", delegated_cold)
     monkeypatch.setattr(o, "_driver_modelout_from_outputs", lambda *a, **kw: NS(day_index=1))
     observed = []
+    annual_lowerings = {}
 
     def daily(*args, **kwargs):
         observed.append(kwargs["prepared_context"])
@@ -321,6 +322,7 @@ def test_cold_real_admission_result_reaches_outer_later_day(tmp_path, monkeypatc
 
     def block(*args, **kwargs):
         observed.append(kwargs["context"])
+        assert kwargs["annual_lowerings"] is annual_lowerings
         kwargs["daily_modelout"].extend((NS(day_index=2), NS(day_index=3)))
         return _previous(143), 4
 
@@ -329,9 +331,10 @@ def test_cold_real_admission_result_reaches_outer_later_day(tmp_path, monkeypatc
     if outer == "runtime-day":
         o.paper_1961_driver_cold_start_runtime_day_result(context.config_path, day_index=2)
     else:
+        lowering_options = {"year_start_lowerings": annual_lowerings} if outer == "compiled-block" else {}
         o.paper_1961_driver_cold_start_multiday_modelout_lite_run(context.config_path,
             ndays=3 if outer == "compiled-block" else 2, use_compiled_sechiba_day=outer == "compiled-block",
-            compiled_day_block_size=2 if outer == "compiled-block" else 0)
+            compiled_day_block_size=2 if outer == "compiled-block" else 0, **lowering_options)
     data = {"outer": outer, "admitted_mode": o._paper_context_drag_mode(coverage_contexts[0]),
             "admitted_phase": coverage_contexts[0].watchout_initialize_main_tstep,
             "later_mode": o._paper_context_drag_mode(observed[0]),
