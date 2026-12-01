@@ -1,5 +1,7 @@
 # 主线进度
 
+2026-12-02，185 点 1968 年首日的曙光原生观测已获批并提交，作业号 `129741714`。目标是比较首日白天原 Fortran 和 JAX 实际收到的 23 组输入。主控与 Sol 持续接力处理 085、185、225、305 四站。查实实现错误的项修正并复验，查实浮点传播且两版逻辑一致的项登记原比较值与证据后以“无需改码”结案，仍有实质余差的项继续调查。[四站执行计划](pft14_completion_execution_plan.md) · [185 调度回执](../../outputs/reviews/main-physics-20261202/185-first-day-and-strict-followup/185-native/receipts/03-submit.stdout)
+
 截至 2026-12-02，**同一生产版 `6a006d79` 的前两批共 16 站，12 站通过 1961–2010 年正式数值验收。** 首批和第二批各 6/8。085.0-105.0、185.0-097.0、225.0-069.0 和 305.0-073.0 的连续编译轨迹均有论文年值超限。四站的严格运行在时限内共完成 21 个点年，84 项论文年值和 588 项年度诊断通过。两批沿用 C108，本轮只增加诊断证据。按用户决定暂缓余下 653 站，当前优先处理这四站。[第二批正式回执](../../outputs/reviews/main-physics-20261201/second-eight-forward-execution/aggregate.json) · [四站严格运行断点](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/strict-frontiers.json) · [扩批准备](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/rolling-batches/README.md)
 
 **185 点已核对 1968 年首日同一输入下的光合算式。** 曙光重建的 1961–1968 年轨迹有 32 项论文年值与原年史逐值相同。从同一组原生 1967 年末文件启动，JAX 首日 GPP 比原 Fortran 高 0.00466346 gC/m²，NPP 高 0.00438991。把 JAX 当天 23 个白天时步实际收到的输入交给原 Fortran C3 光合过程，115 个活动叶层的分支选择一致，逐步 GPP 绝差合计 1.35×10⁻¹⁴ gC/m²。固定各步前态只换重建短波，GPP 绝对变化合计为 1.30×10⁻¹⁰ gC/m²。原生自然运行在这 23 步实际收到的光照、水分和冠层状态仍待短窗取回。[C3 同输入对照](../../outputs/reviews/main-physics-20261201/third-wave-causal-replay/185-c3/README.md) · [原生日末数值](../../outputs/reviews/main-physics-20261201/third-wave-causal-replay/185-readback/legacy.json) · [曙光短窗方案](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/185-native-plan/README.md)
