@@ -4,7 +4,7 @@ Scope: ORCHIDEE-MAN JAX rebuild for the PFT14 mangrove target, with source-drive
 coverage beyond the active paper-case path only where the branch is PFT14
 relevant.
 
-## 2026-12-01 主线单核性能、前向数值与梯度验收
+## 2026-12-02 主线单核性能、前向数值与梯度验收
 
 1. **359 点的单核连续年性能已验收。** 主线 `6a006d79` 在整组土柱无需更新时跳过水文递推。优化前后均从 1961 年冷启，逐年承接自产状态到 1964 年。1963 和 1964 年在 Windows 同核的四组换序比较中每年节省 44.05–49.22 秒，每年 153,300 个日输出值和 369 个年末数组逐值一致。与七月版的两次 359/1961 热重算对照分别节省 50.70 和 24.94 秒。探索上的跨站耗时由首批八点测量。[连续年与七月对照](../../outputs/reviews/main-physics-20261201/hydrol-continuous-and-july/README.md)
 2. **按同一生产版本验收论文 669 点，前两批 16 站已有 12 站通过 50 年正式验收。** 每点用论文校准参数、配置和逐年气象，从 1961 年冷启动并承接本点 JAX 状态至 2010 年。按相同点、年份和定义，与赵哲留存的 33,450 份 Fortran 年史核对 AGB、BGB、GPP、NPP，共 133,800 个年度值。每个年度值的容差为 `1e-5 + 1e-3 × |参考值|`，每站每项指标的 50 年序列还须满足归一化偏差绝对值及归一化 RMSE 均不超过 `1e-3`。逐点核对名单、版本、源步和年末状态，并登记内部严格诊断。PFT14 可达分支和状态交接按原合同验收。[科学判据](paper_scientific_acceptance_policy.md) · [669 点年史清点](../../outputs/reviews/main-physics-20261127/integrated-acceptance-readiness/README.md) · [前向等价交付合同](pft14_equivalence_delivery_contract.md)
@@ -29,13 +29,15 @@ Explore1000 作业 `17089798` 的八点均已完成编译路线的 50 年。沿�
 
 **按跨站可复现的差异安排诊断。** 第二批 1,600 个编译论文年值中有 45 个超限，集中在 225.0-069.0 和 305.0-073.0，首个超限年分别为 1999、2000 年，两站当年都先看到 GPP 和 NPP 超差。225、305 的正式严格运行分别存至 k52560、k70080，在各自的首差年之前。两个原超限站的邻格各过 200/200 个论文年值。[逐站原值和严格复跑进度](../../outputs/reviews/main-physics-20261201/second-eight-forward-execution/review/results-and-resources.md)
 
-225 自产状态从同一 k665760 开始，k665762 的首个液水差为 1.80411×10⁻¹⁶ m³/m³，该日水分因子逐值相同。替换所测裸土蒸发量后该差保持，下一步优先对准实际土柱求解的输入和算式。第 260 日首个半小时只替换进入水文的真实含水剖面，11 个活动液水节点均逐值复现编译侧。三个较晚步已定位水分因子对 GPP 的作用，但第 9–259 日缺两路逐步配对。第 273 日 NPP 日差为 −0.59649 gC/m²，占两条 JAX 年均 NPP 有符号差约 26.96%。该日的零/正选臂按日 GPP 和源式推断，原生日内实参仍缺。[225 首个节点及晚期受体](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/225-upstream/README.md) · [第 273 日实际日值与推导边界](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/225-day273.json)
+**225 的下一项是对账 1999 年 NPP。** k665762 已定位到求解前的矩阵系数，原 Fortran 与 JAX 对六份实际矩阵分别逐位复现当步解。首个不同系数可用最后的乘减只舍入一次逐位复现，整图执行时的中间操作数与机器指令仍缺实测。第 260 日只换一次土柱入场水分，随后三日的六项 GPP、NPP 绝差各缩小至少 99.9842%，第 9–259 日的传播仍缺连续证据。第 273 日严格减编译的 NPP 差为 −0.59649 gC/m²，折合两条 JAX 路线有符号年均差的 26.96%。优先取该日实际光合、维持呼吸选臂及日末写回，再把各自对原年史的差额与相应论文门限对账。[系数舍入对照](../../outputs/reviews/main-physics-20261201/third-wave-causal-replay/225-solver/coefficient-replay.json) · [三日干预](../../outputs/reviews/main-physics-20261201/third-wave-causal-replay/225-target-day/README.md) · [第 273 日及年度分母](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/225-day273.json)
+
+**305 独立检查进入 2000 年时的状态。** 用同一自产 k683280 前驱，严格与编译的年均 GPP 只差约 2×10⁻¹² gC/m²/日，编译结果与原年史相差 0.02665217，论文门限为 0.00114574。优先用可核实的原生重启文件与同年年史检验前驱的影响，并注明该试验覆盖的年份。定位 2000 年首处自然差异仍需要相应的原生前态或同钟观测。[同前驱的逐项年值](../../outputs/reviews/main-physics-20261201/second-eight-forward-execution/first-failure-same-state/comparison-305.json)
 
 对于同状态、同参数和同一时刻的公式或分支错误，保留修前反例，修复后先复验该窗及一个独立对照，再以最终生产版验证自然接续的 50 年。浮点归因须在实际输入上重现具体运算的舍入差，追到它改变的输出或选臂，并给出能解释的差额与余量。年度超限仍按原判据登记。若两种解释都缺关键原值，直接登记能区分它们的最小观测，其他点并行验收。
 
 曙光 185 的首次作业因校验器误读 NetCDF 时间维长度，在完整的 k17520 停止。修复校验后，`129720593` 复用原有程序及这三件年末文件，到达 k140160 并完成取回。两次分配合计实用 3.2556 核时。[续采与核验](../../outputs/reviews/main-physics-20261201/first-eight-185-native-execution/v2-execution/README.md)
 
-185 白天 23 步的短波单项替换在固定各步前态条件下，GPP 变化绝对值合计 1.30×10⁻¹⁰ gC/m²。已有全年 B 的相邻冠层记录是 k122641 和 k122689。新观测拟从现存 A/1967 的 k122640 三文件运行 A/B 各 60 个半小时到 k122700，比较同钟气象、根区水分、叶层光合、日末 GPP/NPP 及次日实际读取。该方案单独使用一次 `kshcnormal` 分配，1 节点、1 进程、8 CPU、16 GiB、30 分钟，最多 4 核时。原来的 12 站通过记录继续按生产身份计入。[首日受控重放](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/185-local/solar-controlled.json) · [已预检命令](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/185-native-plan/submission-expansion.txt)
+185 的 23 个白天步已核到同输入 C3 算式。原组件和 JAX 在 115 个活动叶层选臂一致，GPP 绝差合计 1.35×10⁻¹⁴ gC/m²。固定各步前态只换重建短波，绝对变化合计 1.30×10⁻¹⁰ gC/m²。现有原生记录到首日日末 k122688 才能实测到 GPP 超差，原 Fortran 为 0.97901059，JAX 为 0.98367404 gC/m²/日。下一步取原自然白天 k122653–122675 的实参并对准最早分离的写者和读者。方案从现存 A/1967 的 k122640 三文件运行 A/B 各 60 个半小时，到 k122700，覆盖普通日末和 k122689 的实际接收。拟用一次曙光 `kshcnormal` 分配，1 节点、1 进程、8 CPU、16 GiB、实际限时 30 分钟，最多 4 核时。[原 C3 实测](../../outputs/reviews/main-physics-20261201/third-wave-causal-replay/185-c3/README.md) · [原生日末记录](../../outputs/reviews/main-physics-20261201/third-wave-causal-replay/185-readback/legacy.json) · [取回后逐步对照](../../outputs/reviews/main-physics-20261201/third-wave-causal-replay/185-readback/README.md) · [已预检命令](../../outputs/reviews/main-physics-20261201/second-wave-causal-checks/185-native-plan/submission-expansion.txt)
 
 ## Earlier Controller Decision (2026-11-13)
 
