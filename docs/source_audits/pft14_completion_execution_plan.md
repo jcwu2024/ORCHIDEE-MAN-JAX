@@ -27,6 +27,14 @@ Explore1000 `cnmix` 已接受数组作业 `17089798`，八个任务均已进入�
 
 曙光已接受 185.0-097.0 作业 `129683358`，`kshcnormal` 分区，1 节点、1 进程、8 CPU、16 GiB、90 分钟，上限 12 分配核时。Sol 同时用本地原件追查 085.0-105.0 的首差。[曙光提交回执](../../outputs/reviews/main-physics-20261201/first-eight-185-native-execution/receipts/submit.json)
 
+**按跨站可复现的差异安排诊断。** 第二批八条编译轨迹已到 2010 年末，1,600 个论文年值中有 45 个超限，集中在 225.0-069.0 和 305.0-073.0。两站首次越过论文门限的都是 GPP 和 NPP，分别在 1999、2000 年。两个原超限站的邻格各过 200/200 个论文年值。正式严格分流沿各站自己的冷启动轨迹判定。[逐站首差和原门限](../../outputs/reviews/main-physics-20261201/second-eight-forward-execution/review/compiled-findings.md)
+
+优先从 225 的同机、同气象和同一 1998 年末状态对照查起。两种调度产生四个日 GPP 零与微正翻转的日子，可解释这两条 JAX 轨迹约 51% 的年度 NPP 差。先在第 260–262 日核实第一处影响光合的具体时步，一次记录根层液水、光合门槛两侧的实参、实际 GPP 和日末碳扣减。在 305 或另一站用同一套比较检验哪些环节可复现。各站用赵哲的原年史筛出首差年，再用最近的可信断点缩到日和半小时。原 Fortran 逐步记录缺失且会改变判断时，集中补取该窗口所需的生产值与接收值。[225 同前驱对照和四日贡献](../../outputs/reviews/main-physics-20261201/second-eight-forward-execution/first-failure-same-state/README.md)
+
+对于同状态、同参数和同一时刻的公式或分支错误，保留修前反例，修复后先复验该窗及一个独立对照，再以最终生产版验证自然接续的 50 年。浮点归因须在实际输入上重现具体运算的舍入差，追到它改变的输出或选臂，并给出能解释的差额与余量。年度超限仍按原判据登记。若两种解释都缺关键原值，直接登记能区分它们的最小观测，其他点并行验收。
+
+曙光 185 的第一次分配完成了 1961 年，四项论文年值与原年史逐值相同。随后校验脚本把 NetCDF 中长度为 1 的时间维当作额外的时钟值，作业因此退出。已在原文件上修复校验。续采方案复用已编译程序和这组经核验的三文件，新增分配上限为 8 CPU、16 GiB、45 分钟（6 核时）。[续跑依据和命令](../../outputs/reviews/main-physics-20261201/first-eight-185-native-execution/resume-preflight/README.md)
+
 ## Earlier Controller Decision (2026-11-13)
 
 Current execution update (2026-11-18): parameter/state closeout is accepted at
