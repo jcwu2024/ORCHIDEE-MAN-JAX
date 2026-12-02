@@ -352,6 +352,7 @@ class RunRequest:
     clocks: list[dict]
     steps_per_day: int
     predecessor: dict | None
+    declared_restart: tuple[Path, ...] = ()
 
 
 def _declared_restart_paths(values: dict[str, str], config_path: Path, reference_run_dir: Path | None) -> tuple[Path, ...]:
@@ -515,6 +516,7 @@ def prepare_run(args: argparse.Namespace) -> RunRequest:
     }
     return RunRequest(
         args, day_counts, fields, reference_run_dir, histories, identity, clocks, steps_per_day, predecessor,
+        declared_restart=declared,
     )
 
 
@@ -843,6 +845,9 @@ def _run_multiyear(argv, *, request, cleanup):
                 ndays=ndays,
                 used_run_def_path=args.run_def,
                 reference_run_dir=reference_run_dir,
+                **({"_internal_memory_restart": True} if (
+                    args.initial_state == "restart-backed" and request.declared_restart and offset > 0
+                ) else {}),
                 module_jit=args.module_jit == "on",
                 diffuco_local_jit=args.diffuco_local_jit == "on",
                 single_pass_daily_fold=args.single_pass_daily_fold == "on",

@@ -13234,6 +13234,7 @@ def paper_1961_driver_restart_year_start_day_result(
     prepared_context: Paper1961PreparedDriverContext | None = None,
     run_mode: str = "new_native_run",
     run_id: str | None = None,
+    _internal_memory_restart: bool = False,
     module_jit: bool = True,
     diffuco_local_jit: bool = True,
     single_pass_daily_fold: bool = False,
@@ -13275,6 +13276,8 @@ def paper_1961_driver_restart_year_start_day_result(
     if current_year is None and setup.forcing is not None:
         current_year = setup.forcing.origin_ymds[0]
     previous_runtime = validate_source_clock_packet_cursor(previous_year_end_state)
+    if _internal_memory_restart and (run_mode != "new_native_run" or previous_runtime is None):
+        raise SourceClockError("internal annual handoff requires a versioned memory clock and new_native_run")
     control = setup.time_control
     # A matching forcing year is insufficient. An explicitly prepared DIM2
     # restart must carry the saved source step, not just TIME_SKIP.
@@ -13283,7 +13286,7 @@ def paper_1961_driver_restart_year_start_day_result(
         prepared_context is not None and current_year == year
         and control is not None and control.istp_old > 0
     )
-    if run_mode == "new_native_run" and (file_clock or prepared_clock):
+    if run_mode == "new_native_run" and (file_clock or prepared_clock) and not _internal_memory_restart:
         if file_clock:
             saved = setup.restart.driver
             saved_calendar, saved_origin, saved_step, saved_dt = saved.calendar, saved.date0, saved.itau, saved.dt
@@ -13452,6 +13455,7 @@ def paper_1961_driver_restart_year_multiday_modelout_lite_run(
     prepared_context: Paper1961PreparedDriverContext | None = None,
     run_mode: str = "new_native_run",
     run_id: str | None = None,
+    _internal_memory_restart: bool = False,
     year_start_lowerings: dict | None = None,
 ) -> DriverLiteMultiDayModeloutRun:
     """Run a forcing year and return the effective immutable run context.
@@ -13511,6 +13515,7 @@ def paper_1961_driver_restart_year_multiday_modelout_lite_run(
             prepared_context=prepared_context,
             run_mode=run_mode,
             run_id=run_id,
+            _internal_memory_restart=_internal_memory_restart,
             module_jit=module_jit,
             diffuco_local_jit=diffuco_local_jit,
             single_pass_daily_fold=single_pass_daily_fold,

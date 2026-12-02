@@ -1146,6 +1146,64 @@ def test_native_year_rejects_conflicting_file_and_memory_restart_times(monkeypat
         )
 
 
+@pytest.mark.parametrize("route", ("same-request", "resume", "none", "cold"))
+def test_multiyear_internal_memory_clock_only_after_declared_file_start(monkeypatch, tmp_path, route):
+    from contextlib import ExitStack
+
+    from jax_orchidee.runners import multiyear as runner
+
+    args = runner.parse_run_args(["--start-year", "1961", "--years", "3", "--days-per-year", "1",
+                                  "--initial-state", "cold-start" if route == "cold" else "restart-backed",
+                                  "--release-jit-caches", "off"])
+    clocks = [{"calendar": "noleap", "date0": 715765., "dt": 1800.,
+               "first_istp": i * 48 + 1, "last_istp": (i + 1) * 48} for i in range(3)]
+    declared = () if route in {"none", "cold"} else tuple(tmp_path / n for n in runner.START_FILES)
+    request = runner.RunRequest(args, [1] * 3, (), None, {y: None for y in range(1961, 1964)},
+                                {"runtime": {"disable_jit": False, "backend": "cpu", "x64": True}},
+                                clocks, 48, None, declared_restart=declared)
+    state = NS(fields_by_component={})
+
+    def row(offset):
+        return dict(
+            year=1961 + offset,
+            requested_days=1,
+            closed_modelout_days=1,
+            ready_for_requested_days=True,
+            source_clock=clocks[offset],
+            last_tstep=47,
+        )
+
+    result = NS(last_day_end_state=state, ready_for_requested_days=True)
+    monkeypatch.setattr(runner, "paper_modelout_csv_targets_by_year", lambda **kwargs: {})
+    monkeypatch.setattr(runner, "read_run_scalars", lambda *a, **k: NS(pft_layout=NS(metadata=lambda: {})))
+    monkeypatch.setattr(runner, "modelout_pft_selection", lambda *a: NS(pft_index=13, metadata=lambda: {}))
+    monkeypatch.setattr(runner, "_paper_reference_pft_index", lambda *a: 13)
+    monkeypatch.setattr(runner, "_block_until_ready", lambda *a: None)
+    monkeypatch.setattr(runner, "driver_year_handoff_state_gaps", lambda *a: ())
+    monkeypatch.setattr(runner, "_summarize_year", lambda *a, **k: row(0))
+    monkeypatch.setattr(runner, "paper_1961_driver_multiday_modelout_lite_run", lambda *a, **k: result)
+    monkeypatch.setattr(runner, "paper_1961_driver_cold_start_multiday_modelout_lite_run", lambda *a, **k: result)
+    if route == "resume":
+        args.resume_checkpoints = "on"
+        args.year_checkpoint_dir = tmp_path
+        monkeypatch.setattr(runner, "_resume_checkpoint", lambda *a: (2, state, [row(0), row(1)], tmp_path / "ck"))
+    else:
+        args.resume_checkpoints = "off"
+
+    class Reached(Exception):
+        pass
+
+    def next_year(*a, **kw):
+        assert kw.get("_internal_memory_restart", False) == (route in {"same-request", "resume"})
+        assert kw["year"] == (1963 if route == "resume" else 1962)
+        assert kw["previous_year_end_state"] is state
+        raise Reached
+
+    monkeypatch.setattr(runner, "paper_1961_driver_restart_year_multiday_modelout_lite_run", next_year)
+    with ExitStack() as cleanup, pytest.raises(Reached):
+        runner._run_multiyear(None, request=request, cleanup=cleanup)
+
+
 @pytest.mark.parametrize("route, multiday, first_istp, error", [
     ("legacy", False, None, "versioned source clock"),
     ("legacy", True, None, "versioned source clock"),
@@ -1165,6 +1223,12 @@ def test_native_year_rejects_conflicting_file_and_memory_restart_times(monkeypat
     ("conflicting-typed", False, None, "local tstep conflicts with source clock cursor"),
     ("continuous", True, 17521, None),
     ("legacy-continuous", True, None, "continuous year restart requires"),
+    ("internal-files", True, 17521, None),
+    ("internal-files-reset", False, 1, None),
+    ("internal-files-skip", False, 17569, None),
+    ("internal-files-tide", False, 17521, None),
+    ("internal-no-clock", False, None, "internal annual handoff requires"),
+    ("internal-continuous", False, None, "internal annual handoff requires"),
 ])
 def test_annual_entry_requires_authoritative_restart_chronology(
     monkeypatch, tmp_path, route, multiday, first_istp, error,
@@ -1183,7 +1247,8 @@ def test_annual_entry_requires_authoritative_restart_chronology(
         time[:] = (np.arange(16) + 1) * 21600.0
     previous = _packet(_context(date=(1961, 1, 1)), tstep=17519)
     cursor = replace(previous.source_clock_runtime, last_applied_istp=np.int64(17520))
-    clocked = route in {"typed", "continuous", "conflicting-typed"}
+    clocked = route in {"typed", "continuous", "conflicting-typed", "internal-files", "internal-files-reset",
+                        "internal-files-skip", "internal-files-tide", "internal-continuous"}
     if route == "conflicting-typed":
         cursor = replace(cursor, last_applied_istp=np.int64(0))
     previous = replace(previous, source_clock_runtime=cursor if clocked else None)
@@ -1191,19 +1256,21 @@ def test_annual_entry_requires_authoritative_restart_chronology(
     values = {"DT_SECHIBA": "1800"}
     for key, name in (("RESTART_FILEIN", "driver"), ("SECHIBA_restart_in", "sechiba"),
                       ("STOMATE_RESTART_FILEIN", "stomate")):
-        values[key] = str(_write_restart(tmp_path / f"{name}.nc", cursor)) if route in {
+        file_cursor = replace(cursor, last_applied_istp=np.int64(17472)) if route.startswith("internal-files") else cursor
+        values[key] = str(_write_restart(tmp_path / f"{name}.nc", file_cursor)) if route in {
             "files", "prepared-files", "reused-file-id", "spliced-file-context", "files-reset",
+            "internal-files", "internal-files-reset", "internal-files-skip", "internal-files-tide",
         } else "NONE"
-    if route == "skip":
+    if route in {"skip", "internal-files-skip"}:
         values["TIME_SKIP"] = "4"
-    if route in {"reset", "files-reset"}:
+    if route in {"reset", "files-reset", "internal-files-reset"}:
         values["DRIVER_reset_time"] = "TRUE"
     monkeypatch.setattr(domain, "load_case_config", lambda path: {})
     monkeypatch.setattr(domain, "forcing_file_for_year", lambda config, year: forcing)
     config_path = tmp_path / "case.yaml"
     fields = dict(config_path=config_path, run_def_path=tmp_path / "used_run.def", run_def_values=values,
                   first_step_bundle=NS(year=1962), reference_run_dir=None,
-                  hydrol_tides=False, hydrol_tide_run=None, watchout_initialize_main_tstep=None,
+                  hydrol_tides=route == "internal-files-tide", hydrol_tide_run=None, watchout_initialize_main_tstep=None,
                   run_scalars=NS(pref_soil_veg=np.asarray([1, 1])), diffuco_pft14_static_kwargs={},
                   runtime=NS(dt_stomate=86400.0, dt_sechiba=1800.0))
     setup = source_clock_setup_from_config(
@@ -1228,6 +1295,15 @@ def test_annual_entry_requires_authoritative_restart_chronology(
     context = make_dataclass("AnnualAdmissionFixture", [(key, object) for key in (*fields, "source_clock_setup")])(
         **fields, source_clock_setup=setup,
     )
+    tide_token = object()
+    if route == "internal-files-tide":
+        monkeypatch.setattr(orch, "prepare_tide_forcing", lambda *a, **k: tide_token)
+
+        def bind_tide(prepared, clock, *, previous):
+            assert prepared is tide_token and previous is None and clock.time_control.istp == 17521
+            return tide_token
+
+        monkeypatch.setattr(orch, "bind_tide_forcing_run", bind_tide)
     monkeypatch.setattr(orch, "prepare_paper_1961_driver_context", lambda *a, **k: context)
     monkeypatch.setattr(orch, "driver_year_handoff_state_gaps", lambda state: ())
     if error:
@@ -1242,8 +1318,10 @@ def test_annual_entry_requires_authoritative_restart_chronology(
     def first_step(context, *, year, tstep):
         actual = context.source_clock_setup
         assert actual.time_control.istp == first_istp
-        assert orch._paper_forcing_model_tstep(context, year=year, tstep=tstep) == 0
+        assert orch._paper_forcing_model_tstep(context, year=year, tstep=tstep) == (48 if route == "internal-files-skip" else 0)
         assert (actual.binding == cursor.binding) == (route == "continuous")
+        if route == "internal-files-tide":
+            assert context.hydrol_tide_run is tide_token
         if route == "prepared-run-id":
             assert actual.binding.run_id == "caller-chosen-id"
         raise ReachedStep
@@ -1254,6 +1332,10 @@ def test_annual_entry_requires_authoritative_restart_chronology(
                      "reset", "typed", "conflicting-typed"}:
         options["prepared_context"] = context
     if route in {"continuous", "legacy-continuous"}:
+        options["run_mode"] = "continuous"
+    if route in {"internal-files", "internal-files-reset", "internal-files-skip", "internal-files-tide", "internal-no-clock", "internal-continuous"}:
+        options["_internal_memory_restart"] = True
+    if route == "internal-continuous":
         options["run_mode"] = "continuous"
     if route == "prepared-run-id":
         options["run_id"] = "caller-chosen-id"
