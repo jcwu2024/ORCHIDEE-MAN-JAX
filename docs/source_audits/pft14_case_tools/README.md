@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 93 份 Python 源码、8 份 Fortran 源码、3 份 JSON 配置和 3 份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [107 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 96 份 Python 源码、8 份 Fortran 源码、3 份 JSON 配置和 3 份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [110 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -22,7 +22,7 @@
 $repo = (Resolve-Path .).Path
 $kit = Join-Path $repo 'docs/source_audits/pft14_case_tools'
 $zip = Join-Path $kit 'case-tools.zip'
-$expected = 'a4068f05b9969b670ffbfb3c658dbccea6ad40f8bb4b2b4da4e40c796ffdf042'
+$expected = 'c1e52fadc25ff99f5a50459659029efcc09d80be0962e582330ac09904126d95'
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw '工具包内容与记录不符' }
 $dest = Join-Path $repo ('outputs/kit-' + [guid]::NewGuid().ToString('N').Substring(0,8))
 Expand-Archive -LiteralPath $zip -DestinationPath $dest
@@ -47,4 +47,6 @@ conda run -n ORCJAX python -B "$index/index_first_exceedances.py" --repo-root $r
 
 同日追加 085 的两类年初状态对照、225 的第 330 日换水及后续碳收支，共 8 份 Python 源码和一份复验说明。核对全部 85 个成员与各自归档原件，使用快照中 085 的年度比较函数，在现有年表上重现 2004–2009 年的 24 个门限与判定。案例脚本的起始文件、真实运行环境和独立输出位置见随包的 `085-225-native-causal-windows/REPRODUCE.md`。[本轮快照及零积分复算](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-windows-acceptance/controller-acceptance.json)
 
-最新增补保留旧版 85 个成员的原始字节，并归档本轮 22 个文件，其中包括核对探索分片、实际断点及原始科学判定的读者。全部 107 件已复核，93 份 Python 成员通过语法解析。直接读取压缩包中的土柱右端分解函数，使用科学归档的同钟输入复算八个半小时，三条轨迹的全部分项与原表一致。单站脚本中的站点、实际步号和依赖数据由各自实跑目录提供。[复验步骤](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/REPRODUCE.md) · [工具包核验](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution-acceptance/case-tools-verification.json)
+原生补采后保留旧版 85 个成员的原始字节，并归档本轮 22 个文件，其中包括核对探索分片、实际断点及原始科学判定的读者。全部 107 件已复核，93 份 Python 成员通过语法解析。直接读取压缩包中的土柱右端分解函数，使用科学归档的同钟输入复算八个半小时，三条轨迹的全部分项与原表一致。单站脚本中的站点、实际步号和依赖数据由各自实跑目录提供。[复验步骤](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/REPRODUCE.md) · [工具包核验](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution-acceptance/case-tools-verification.json)
+
+上午复核追加 3 个只读脚本。`085/compare_2008.py` 配对年界状态和日差，`225/review_budget.py` 按日核 GPP、呼吸与 NPP 收支，`independent.py` 从已封存日表复算。旧 107 件字节均已校验，从新包直接运行独立读者的计算函数，重现两站完整独审表及 6 个输入散列。[逐站复验说明](../../../outputs/reviews/main-physics-20261203/085-225-morning-review/README.md) · [快照验收](../../../outputs/reviews/main-physics-20261203/085-225-morning-review-acceptance/controller-acceptance.json)

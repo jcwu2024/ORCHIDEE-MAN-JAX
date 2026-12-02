@@ -74,6 +74,9 @@ f6849066dce908ea315060b8b124144bbccbc47a1169645a55451072e3df9f69  outputs/review
 238ee26a8d90008c4a2fd3789029918080ed78875bb170d6d9af74c60a28e670  outputs/reviews/main-physics-20261202/four-site-resumed-305/after-native/run305_native.py
 37216ab27499629652b68aac5f38c8bd49b35d144079071bdd73bb60712e6a07  outputs/reviews/main-physics-20261202/three-site-root-independent/verify_085_initial_column.py
 65e1ca1a05c3305ddfebb5235257f6bc40e85f3ba4c5478bd70549532cf215b7  outputs/reviews/main-physics-20261202/three-site-root-independent/verify_305_continuation.py
+575986a1da4ffd339e4aeb9bebfcbcc746ad8fd4847c82c0907890d93246b33d  outputs/reviews/main-physics-20261203/085-225-morning-review/085/compare_2008.py
+2e1d4daaa6c05bd0bf0f2b0fdb6c8db0291f0a6575714981ce16b7db67148f78  outputs/reviews/main-physics-20261203/085-225-morning-review/225/review_budget.py
+94a2965c4381e9b5322e8b156d9c3c6b7c8a512eca14bb4e4b0e2566d9b90f92  outputs/reviews/main-physics-20261203/085-225-morning-review/independent.py
 c15864cfe597d74e5d4a56954606a07426bc24d5a2b7ac4812bd3b623c6e5c1b  outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/085-rhs-budget.py
 c54f07ac3b2065a906faa2a6487ec4be2deeaf35d016773ae426946e71d10405  outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/085/d86-control/annual_compare.py
 283bed75ae4ab46949dd49bb4cef5760137f3ed95d6d8f78caa6164886301d0a  outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/085/d86-control/compare.py
