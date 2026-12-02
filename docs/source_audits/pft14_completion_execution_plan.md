@@ -16,7 +16,7 @@ relevant.
 
 **首批的 185 和 085。** 两站分别从原 Fortran 2009 年末状态重算 2010 年，8 项论文指标及 56 项内部诊断全部通过。自然续跑的状态在 2010 年首步前已出现差异。[原生重启实测](../../outputs/reviews/main-physics-20261201/first-eight-diagnosis/2010-file-restart/README.md)
 
-- **185 占首批 174 个超论文门限年值中的 163 个。** 1968 年首日根层权重在微正和零间的分离，已解释首个超限年 1969 的 4 项论文超限。从该诊断前驱接续，1970–1991 年恢复了 85 个原超限值，1992–2001 年再恢复 38 个，共 127 个。最后 9 年的 36 个原超限值待复核。正式自然轨迹按其原始年表登记。[逐年原账](../../outputs/reviews/main-physics-20261201/first-eight-forward-execution/annual-comparison.csv) · [两年受控验证](../../outputs/reviews/main-physics-20261202/185-root-and-water-controls/README.md) · [截至 2001 年的逐年值](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/run/ck/multiyear_partial_through_2001.json)
+- **185 已完成首批 174 个超限年值中属于该站的全部 163 项归因。** 1968 年首日恢复一次原生根权重后，1969 年的 4 个原超限值、1970–1991 年的 85 个、1992–2010 年的 74 个均回到原门内。四项论文序列通过。原自然轨迹照实登记，185 按浮点阈值传播结案，生产修正数为零。[逐年原账](../../outputs/reviews/main-physics-20261201/first-eight-forward-execution/annual-comparison.csv) · [两年受控验证](../../outputs/reviews/main-physics-20261202/185-root-and-water-controls/README.md) · [50 年诊断对照](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/diagnostic-50-year-comparison.csv)
 - **085 优先区分土壤水分与光合前驱。** 2003 年已见 GPP 内部超限，2007 年 NPP 在严格模式差 0.00664994，论文门限为 0.00165076。按正确气象时钟重取 2003 年第 65 日后，48 步水分限制均与原组件吻合。其中两步的矿质土阈值与分层量共 204 个值逐值匹配。判断历史触发原因仍缺该点原 2002 年末（`k735840`）状态及 2003 年同相位记录。[085 根层与阈值实测](../../outputs/reviews/main-physics-20261201/first-eight-185-gpp/085-upstream/README.md) · [2007 年严格复算](../../outputs/reviews/main-physics-20261201/first-eight-diagnosis/085-first-science-2007/README.md)
 
 若站点出现同输入的源码反例，先用出错时步、原站及一个经过相关代码且已通过的站验证修复，再冻结统一的验收版本。已在最终生产版、相同输入与验收口径下通过的 50 年结果直接计入；仅有旧生产版回执的点需在最终版从 1961 年冷启并接续至 2010 年，仍与赵哲存档的原年史比较。若只改取证或结果统计工具，按受影响范围重新核读保存的原始输出。
@@ -37,9 +37,9 @@ Explore1000 作业 `17089798` 的八点均已完成编译路线的 50 年。沿�
 
 **四站持续接力。** 2026-12-02 用户要求主控与“用Sol执行主分支检查工作”持续接力，直到 085、185、225、305 四站的超差逐项完成修复复验或浮点归因。Sol 交付实际数值和可复核原件，主控验收并接派仍开放的事项。逐站保存同一生产版 1961–2010 年的原论文门限、年度及序列判定，以及每一项超差的原因和处理结果。同一站可同时有修复项和浮点项。余下 653 点继续暂缓。
 
-**四站并行复核。** 用户在 2026-12-02 上午恢复接力，指示 Sol 增派子智能体。185 的 1992–2010 年须按年连续推进。085、225、305 各自从首差年份查起，独立取证、逐站交验。Sol 统筹三站曙光取证和复核，主控按交付顺序验收。早晨 07:49 交付的 1991 年末检查点和 190 件原封存作为 185 续跑依据。[末段回执](../../outputs/reviews/main-physics-20261202/185-restored-continuation/run/receipt-through-1991.json) · [封存清单](../../outputs/reviews/main-physics-20261202/185-restored-continuation/SHA256SUMS)
+**085、225、305 并行复核。** 185 的年度论文超限已结案。Sol 统筹已有的三份曙光作业，各站分别从首差年的原生前驱与逐日碳量查起。目标年原件到达后即可独立分析、交验。[185 独立读回](../../outputs/reviews/main-physics-20261202/four-site-resumed-review/185-final-independent.md)
 
-若有同状态、同参数和同一时刻的源码或传递反例，保留修前证据，修后复验该窗及经过相关逻辑的独立对照，再办理最终版长轨验收。对浮点差，可利用原始观测或已核对输入和时钟的原 Fortran 重放，验证两版在同输入下遵循同一逻辑，并实测舍入差如何传播、如何改变相关输出或分支及其对超限的影响。能解释该项超限时，记录差额、证据和适用范围，以“浮点已归因、无需改码”结案。原数值回执按实际门限保留。对仍足以影响判定的未解释余差继续追查。当前四站均有未解项。225 的受控全年已证实敏感幅度，305 的三臂对照定位到 2010 年的年初状态组合，185 和 085 的同输入对照涵盖各自已查实的过程。
+若有同状态、同参数和同一时刻的源码或传递反例，保留修前证据，修后复验该窗及经过相关逻辑的独立对照，再办理最终版长轨验收。对浮点差，可利用原始观测或已核对输入和时钟的原 Fortran 重放，验证两版在同输入下遵循同一逻辑，并实测舍入差如何传播、如何改变相关输出或分支及其对超限的影响。能解释该项超限时，记录差额、证据和适用范围，以“浮点已归因、无需改码”结案。原数值回执按实际门限保留。对仍足以影响判定的未解释余差继续追查。085 已在查实的时步完成同输入水分与呼吸对照，225 的受控全年已证实阈值敏感性，305 的三臂对照已查明 2010 年对年初状态的依赖。这三站仍需解释各自自然轨迹的年度超限。
 
 曙光 185 的首次作业因校验器误读 NetCDF 时间维长度，在完整的 k17520 停止。修复校验后，`129720593` 复用原有程序及这三件年末文件，到达 k140160 并完成取回。两次分配合计实用 3.2556 核时。[续采与核验](../../outputs/reviews/main-physics-20261201/first-eight-185-native-execution/v2-execution/README.md)
 
@@ -47,7 +47,7 @@ Explore1000 作业 `17089798` 的八点均已完成编译路线的 50 年。沿�
 
 **185/1969 四项论文超限按根系浮点阈值传播结案。** 原 A/1967 启动的 JAX 在次年首日进入萎蔫阈值。一次受控实验在 k122659 把原 Fortran 实测的微正根权重恢复到第 3 层，第 6 层扣等量保持归一。1968 年日 GPP、NPP 与原 B 的最大绝差降到 2.39×10⁻⁹ 和 1.77×10⁻⁹ gC/m²/日，年末活动土块液水与原 A 的最大差降到 2.35×10⁻¹² m³/m³。经正式三文件进入 1969 年并自然算完，原先四项论文超限均回到原门内，20 项可比严格年度值也通过。1969 秋季的日量对照来自两条 JAX 路线，原历史年史提供全年参照。[实际改值和两年对照](../../outputs/reviews/main-physics-20261202/185-root-and-water-controls/root-verification.json) · [独立读回](../../outputs/reviews/main-physics-20261202/185-root-and-water-controls/independent-review.md)
 
-**恢复接力时从 1992 年第一步 k543121 开始。** 已验 1991 年末 k543120 检查点 SHA-256 为 `75e23f9061d8129bbf557e3b3b19b90cc849a400fd0dbf0dc6585099517bbef1`。使用同包 `continue.py` 和已核对的前缀接续，继续与赵哲的年度原值、原 C108 轨迹和相同门限逐年核对。若出现仍超论文门限或新增的指标，保留该年入场状态和日量，追查可改变年度结论的差异。截至 1991 年的 88 个论文值、616 项内部比较与四条区间序列均通过。旧 C108 自然轨迹在探索 Linux，诊断续跑在本机 Windows，均为 CPU x64。正式协议 2 仍按原自然 50 年分类。[接续脚本](../../outputs/reviews/main-physics-20261202/185-restored-continuation/continue.py) · [1991 年末状态](../../outputs/reviews/main-physics-20261202/185-restored-continuation/run/ck/paper_driver_1991_year_end_state.pkl) · [独立读回](../../outputs/reviews/main-physics-20261202/185-restored-continuation/independent-readback-through-1991.json)
+**185 的诊断续跑已到 2010 年末 k876000。** 以 1961–1968 年探索 Linux 原自然年表的 32 项、1969 年诊断后正式文件启动的 4 项和 1970–2010 年从该前驱接续的 164 项组成 50 年对照。四项指标合计 200/200 在原论文门内，原已通过的 37 项继续通过。末段 1992–2010 在 Windows 自 k543121 实跑 19 年，新增 76/76 个论文值过门。内部严格诊断通过 531/532，1994 年 AGB 的七个碳组分按原文件单精度舍入后逐值等于原档，按原聚合式精确复现原值，严格超限照录。正式协议 2 按无干预轨迹统计为 12/16。[逐年来源及判定](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/diagnostic-50-year-comparison.csv) · [1994 年 AGB 复算](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/1994-agb-diagnostic.json) · [末年回执](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/run/receipt-through-2010.json)
 
 185/1969 的曙光备选方案可补 365 日日碳及首日、第 44–46 日和第 253 日的 242 个半小时原生操作数，供需要判断具体自然选臂时使用。该单份作业上限 4 分配核时，现有年度归因已验收。探索正式严格作业 `17093395` 的 1969 自产轨迹仍按 0/4 项论文指标、3/28 项内部诊断登记。完整 50 年请求已读回九年断点 k157680，下一步 k157681。四站严格复跑共完成 23 个点年，余 177 个。本作业实耗 2,099 核秒，约 0.02915 元。[可选的原生观测](../../outputs/reviews/main-physics-20261202/four-site-1969-followup/185-native-plan/README.md) · [探索原严格断点](../../outputs/reviews/main-physics-20261202/four-site-1969-followup/explore-strict/verified-return.json)
 
@@ -55,7 +55,7 @@ Explore1000 作业 `17089798` 的八点均已完成编译路线的 50 年。沿�
 
 曙光首轮作业 085（129795842）、225（129796247）、305（129795838）均完成 1961 年。九份重启文件都在第 17520 步，三站的 12 个论文年值逐值吻合原年史。年末校验脚本把 NetCDF 的时间维长度 1 也读成了时间值，导致三个作业随后退出。修订后的脚本只读取数据段，已用三站原件及错误时间用例复核。首轮合计实用 11,528 核秒（3.2022 核时）。主控已在原批准额度内核定三站各自从 1961 年末续跑，复用各站的已编译程序，每站最多 8 CPU × 2 小时 50 分钟。合计最多再用 68 核时，两轮总上限约 71.2022 核时。[首年独立读回与记账](../../outputs/reviews/main-physics-20261202/four-site-resumed-review/native-1961-independent.md) · [时钟校验结果](../../outputs/reviews/main-physics-20261202/four-site-resumed-native-execution/recovery/clock-regression.json) · [恢复包及执行目录](../../outputs/reviews/main-physics-20261202/four-site-resumed-native-execution/recovery/recovery-identities.json)
 
-三份续跑均已受理。085 的作业号为 129800759，225 为 129800690，305 为 129800668。北京时间 12:24 的三份回执均为 `PENDING (Priority)`。启动后的首个核对点为各站读入第 17520 步的年末文件，并在第 17521 步使用 1962 年气象。[三站调度回执](../../outputs/reviews/main-physics-20261202/four-site-resumed-native-execution/recovery/_batch/receipts/watch-recovery-002.stdout)
+三站均已实读各自的 1961 年末 k17520 三文件，用 1962 年气象及 318.05 ppm CO₂ 从 k17521 运行到 k35040。北京时间 13:01 的调度回执显示，085（129800759）、225（129800690）、305（129800668）都在运行，已分别列出到 1991、1994、1996 年的 A 路年末记录。目标年按各站原年史与同期记录验收。[三站调度和年度记录](../../outputs/reviews/main-physics-20261202/four-site-resumed-native-execution/recovery/_batch/receipts/watch-recovery-033.stdout)
 
 225 预检中有一笔气象首记录摘自北纬 21°。原校准、年史与上传方案均使用东经 45°、南纬 21°，零基格点 (112,55)。对旧预检标注做纠错或删除后，三种模式共 41 份实际生成的配置均逐字节相同。取回读者已实测拒绝两路同时错格的原年史和三文件。085 的 2007 年均 NPP 正差为 +0.006650 gC/m²/日，其中 JAX 的维持呼吸少 0.005443 gC/m²/日。该年的逐日原因仍需对应的原始轨迹。[225 格点正反对照](../../outputs/reviews/main-physics-20261202/185-restart-lineage/225-grid/README.md) · [085 和 305 年史对账](../../outputs/reviews/main-physics-20261202/four-site-1969-followup/085-305/README.md)
 
