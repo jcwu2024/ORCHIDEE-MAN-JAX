@@ -1,6 +1,6 @@
 # 主线进度
 
-**2026-12-02，四站本轮复查已验收，主控和 Sol 按用户指示暂停，待用户恢复。** 冻结生产版 `6a006d79`（C108）的 50 年无干预正式验收为 12/16 站。185 的 163 个论文年度超限已按根系水分阈值的浮点效应结案。085 已核实 2007 年超限随年初状态而变，225 和 305 在同一组 Fortran 年初状态下仍出现年度 GPP 和 NPP 超限。三个开放站均已保存续查位置。[四站汇总及续查位置](../../outputs/reviews/main-physics-20261202/four-site-resumed-integration/README.md) · [执行计划](pft14_completion_execution_plan.md)
+**2026-12-02，主控与 Sol 已按用户指示恢复 085、225、305 三站的并行查因。** 冻结生产版 `6a006d79`（C108）的 50 年无干预正式验收为 12/16 站。185 的 163 个论文年度超限已按根系水分阈值的浮点效应结案。085 已核实 2007 年超限随年初状态而变，225 和 305 在同一组 Fortran 年初状态下仍出现年度 GPP 和 NPP 超限。[四站汇总及续查位置](../../outputs/reviews/main-physics-20261202/four-site-resumed-integration/README.md) · [执行计划](pft14_completion_execution_plan.md)
 
 185 的 50 年诊断表按年注明来源。1961–1968 取探索 Linux 原自然轨迹的 32 项，1969 取一次恢复根权重后经正式文件启动的 4 项，1970–2010 取本机 Windows 从该年末状态逐年接续的 164 项。四项指标共 200/200 通过原论文门限，其中原先超限的 163 项全部恢复，另 37 项继续通过。四条 50 年序列也通过。正式协议 2 按无干预的连续轨迹计数。[50 年诊断及序列](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/diagnostic-50-year-comparison.json) · [独立复核](../../outputs/reviews/main-physics-20261202/four-site-resumed-review/185-final-independent.md)
 
