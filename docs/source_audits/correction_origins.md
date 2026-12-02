@@ -1,6 +1,8 @@
-# C1–C108 修正与支持补齐来源登记（2026-11-27）
+# C1–C108 修正与支持补齐来源登记（2026-12-03）
 
 11 月 28 日的论文多点验收工具修复按结果协议 2 和提交 `82736475` 单独登记。复查前的 `7333b46c` 已存在失败后读取旧结果的路径。主线模型计数截至 C108。两条研究线将来同步验收入口、年度断点和汇总脚本时可按同一提交核对。[适用文件与分支版本](shared_core_branch_review.md) · [主控验收](../../outputs/reviews/main-physics-20261128/integrated-acceptance-runner-acceptance/controller-acceptance.json)
+
+12 月 3 日补齐 C105 的显式文件多年启动，累计 **108 项修正或支持补齐、61 个相关生产提交，102 项有复查前证据**。本次复现的误拒出现在复查期间加入文件时钟校验之后。[C105 来源记录](#c105-用请求年份的气象和保存的累计步号跨年)
 
 ## C108 半小时土壤碳过程读取配置中的泥炭分解参数
 
@@ -21,6 +23,8 @@
 319 点从同一份 1962 年第 17568 步状态继续一天，修后七项正式重启量原有的 106 个超差坐标归零。含两类凋落物和 DOC 的三个重启文件与同输入论文路径逐字节相同。详细载荷使用最终源码，简略载荷的实跑使用前一候选，两版差别在末步诊断的返回写法。最终源码的三个公开入口另有 11 项回归。本次对照覆盖第 17569–17616 步。[实测与独审](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair/review/README.md) · [正式重启](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-later-day-ok-leak-repair/restart/README.md)
 
 ## C105 用请求年份的气象和保存的累计步号跨年
+
+生产提交 `bf61fc08728267f8266c4ba339d7ff86170a6395`。085 的多年请求用 2007 年末三文件启动 2008，完成首年后，旧入口把最初文件的累计步 823440 又与新年末的 840960 比较，导致 2009 年物理首步前退出。`7333b46c` 已在多年循环中传入固定的运行配置和参考目录。`85b439d1` 为首次外部文件与内存并用接入了时钟一致性校验。后续年只有在同一请求已成功消费具名三文件、持有自产的有效年末状态时，才按该状态的时钟和新年气象继续。恢复同一请求时沿用已核对身份和时钟的年度断点。[修前回执及历史](../../outputs/reviews/main-physics-20261202/085-225-source-and-runner/runner/README.md) · [修后两年实跑及独立恢复](../../outputs/reviews/main-physics-20261202/085-225-source-and-runner/independent-runner-review.md)
 
 生产提交 `85b439d1aba4eb2000c262881a459dff12cfb3b7` 补齐 C105 的逐年启动和连续运行入口。319 的 1961 年末状态保存在累计步 17520。使用可核实的内存时钟或配对的三个文件，1962 年的第一笔实读均在累计步 17521、当年气象索引 0。旧内存同时缺时钟和文件时，初版会从第 1 步读取，修订后在读气象前报告缺项。显式时钟重置与真正冷启动保留 DIM2 的起步规则。累计 **105 项修正或支持补齐、57 个生产提交，99 项有复查前证据**。[主控修前复现](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-year-boundary-and-069-step3-acceptance/controller-legacy-clock-check.json) · [同一输入修后复测](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-year-boundary-and-069-step3-acceptance/controller-legacy-clock-check-after.json) · [时钟来源和入口](../../outputs/reviews/main-physics-20261124/physics-branch-closeout/phase18-year-boundary-and-069-step3-legacy-clock-repair/README.md)
 

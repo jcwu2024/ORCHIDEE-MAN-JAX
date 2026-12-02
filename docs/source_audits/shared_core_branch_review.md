@@ -1,5 +1,9 @@
 # 共享物理核心与研究分支核查
 
+## 显式三文件启动的多年续跑
+
+主线 `bf61fc08` 补齐 C105 在 `runners/multiyear.py` 和 `driver/orchestration.py` 的交接。日尺度 `f898282a` 和全球效率 `ffe77a00` 均有旧年度入口。后续同步采用同一入口的调用者时，先核对 C105 的源时钟、年末状态，以及 `82736475` 的请求身份和年度断点。一起移植显式三文件的识别、后续年使用自产时钟的条件和日历回归。核对首次外部文件与内存不同时钟时的拒绝、同一进程的第二年、从同一请求的断点恢复、新年气象和潮位重绑。已在主线用 085 的同一请求实测两年，16 份正式点位回执均从 1961 年冷启动。[独审与分支适用范围](../../outputs/reviews/main-physics-20261202/085-225-source-and-runner/independent-runner-review.md) · [主控验收](../../outputs/reviews/main-physics-20261202/085-225-source-and-runner-acceptance/controller-acceptance.json)
+
 ## 水文编译求解跳过全组停解的土柱
 
 主线 `6a006d79` 在 `sechiba/hydrol.py` 的三对角求解入口检查 `resolv`。整组土柱都停解时，编译路径返回原液水及 JAX 原有的零中间数组。混合组继续逐列按掩码求解。七月基线已含全停时仍执行的逐层运算。同步到日尺度或全球效率分支时，一并核对各分支的土块与格点维度、原液水的承接、活动列的分母保护和梯度，并带上 Phase08 混合掩码回归。跨点向量化可能同时执行两个条件分支，具体收益取决于该设备上全组停解的频率。本轮计时覆盖 359 点 Windows CPU 双精度编译路径。[求解器实测及适用范围](../../outputs/reviews/main-physics-20261130/loaded-block-attribution/README.md) · [三种土柱掩码的独立解与梯度](../../outputs/reviews/main-physics-20261130/loaded-block-attribution-acceptance/mask-check.json)
