@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 75 份 Python 源码、5 份 Fortran 源码、3 份 JSON 配置和两份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [85 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 93 份 Python 源码、8 份 Fortran 源码、3 份 JSON 配置和 3 份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [107 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -12,6 +12,7 @@
 | 核对写入处替换、晚季冠层与水分反馈 | 225 的 `225-1999-residual-v2-science/compare_native.py`、`replay_root_writer.py` 与 `085-225-native-followup/225-gpp-by-water-factor.py` | 用具名作业、原始归档与同钟半小时记录对照实际供水。分别计算当天复现程度及随后自由续跑的年度余差。运行命令随包保存于 `085-225-native-followup/REPRODUCE.md`。 |
 | 复原半小时光合，追溯土柱供水和冠层层数 | `085-225-source-and-runner/` 下的 `085-native-assimilation/read_native.py`、`085/paired_2003.py`、`085/closure.py`、`225/replay_c3.py`、`225/trace_lai.py` 和 `225-annual-budget.py` | 085 的解析器按原日志的 PFT 顺序逐半小时重建，并核对直接记录和日总量。225 先按实读供水分组，再单换叶面积，核对前日叶碳和年度有符号余差。 |
 | 验证一次水分差异在年内或跨年的影响 | `085-225-native-causal-windows/` 下的 `085-initial-water-continuation/`、`085-continuation-control/`、`225-d330-continuation/` 与 `REPRODUCE.md` | 固定起步状态、源步、编译模式和原门，核对水文实读后逐年接续，分别记录恢复项、仍超限项及年均差超过门限的量。 |
+| 原生土柱、日末碳与联合换值 | `085-225-native-causal-v2-execution/` 中的 `085-rhs-budget.py`、`085/d86-control/`、`225/attribute.py`、`225/replay_c3.py`、`225-d321-control/` | 将实际水量右端项分到相应节点，核对下一步光合和根抽水。回读日末分配、叶碳与次日叶面积。对照两个单次干预及其联合干预，每年复核原门。 |
 
 ## 从 Git 中的快照恢复
 
@@ -21,7 +22,7 @@
 $repo = (Resolve-Path .).Path
 $kit = Join-Path $repo 'docs/source_audits/pft14_case_tools'
 $zip = Join-Path $kit 'case-tools.zip'
-$expected = 'f1bf1e568fdec776436c751c75f74fb660788994eee6fb3228afc7467fcebbb0'
+$expected = 'a4068f05b9969b670ffbfb3c658dbccea6ad40f8bb4b2b4da4e40c796ffdf042'
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw '工具包内容与记录不符' }
 $dest = Join-Path $repo ('outputs/kit-' + [guid]::NewGuid().ToString('N').Substring(0,8))
 Expand-Archive -LiteralPath $zip -DestinationPath $dest
@@ -45,3 +46,5 @@ conda run -n ORCJAX python -B "$index/index_first_exceedances.py" --repo-root $r
 12 月 3 日补入 13 个源文件，逐件核对全部 76 个成员与各自实跑代码，并解析全部 67 份 Python 源码。直接执行归档中的 `225-annual-budget.py`，用原数据向独立目录写出第 336–340 日贡献和全年余差，所得 JSON 与原实测报告逐字节相同。[本次快照及复算校验](../../../outputs/reviews/main-physics-20261202/085-225-source-and-runner-acceptance/case-kit-check.json)
 
 同日追加 085 的两类年初状态对照、225 的第 330 日换水及后续碳收支，共 8 份 Python 源码和一份复验说明。核对全部 85 个成员与各自归档原件，使用快照中 085 的年度比较函数，在现有年表上重现 2004–2009 年的 24 个门限与判定。案例脚本的起始文件、真实运行环境和独立输出位置见随包的 `085-225-native-causal-windows/REPRODUCE.md`。[本轮快照及零积分复算](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-windows-acceptance/controller-acceptance.json)
+
+最新增补保留旧版 85 个成员的原始字节，并归档本轮 22 个文件，其中包括核对探索分片、实际断点及原始科学判定的读者。全部 107 件已复核，93 份 Python 成员通过语法解析。直接读取压缩包中的土柱右端分解函数，使用科学归档的同钟输入复算八个半小时，三条轨迹的全部分项与原表一致。单站脚本中的站点、实际步号和依赖数据由各自实跑目录提供。[复验步骤](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/REPRODUCE.md) · [工具包核验](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution-acceptance/case-tools-verification.json)
