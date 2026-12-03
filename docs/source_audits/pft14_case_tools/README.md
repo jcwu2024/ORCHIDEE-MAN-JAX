@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 96 份 Python 源码、8 份 Fortran 源码、3 份 JSON 配置和 3 份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [110 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 114 份 Python 源码、9 份 Fortran 源码、3 份 JSON 配置和 6 份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [132 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -13,6 +13,7 @@
 | 复原半小时光合，追溯土柱供水和冠层层数 | `085-225-source-and-runner/` 下的 `085-native-assimilation/read_native.py`、`085/paired_2003.py`、`085/closure.py`、`225/replay_c3.py`、`225/trace_lai.py` 和 `225-annual-budget.py` | 085 的解析器按原日志的 PFT 顺序逐半小时重建，并核对直接记录和日总量。225 先按实读供水分组，再单换叶面积，核对前日叶碳和年度有符号余差。 |
 | 验证一次水分差异在年内或跨年的影响 | `085-225-native-causal-windows/` 下的 `085-initial-water-continuation/`、`085-continuation-control/`、`225-d330-continuation/` 与 `REPRODUCE.md` | 固定起步状态、源步、编译模式和原门，核对水文实读后逐年接续，分别记录恢复项、仍超限项及年均差超过门限的量。 |
 | 原生土柱、日末碳与联合换值 | `085-225-native-causal-v2-execution/` 中的 `085-rhs-budget.py`、`085/d86-control/`、`225/attribute.py`、`225/replay_c3.py`、`225-d321-control/` | 将实际水量右端项分到相应节点，核对下一步光合和根抽水。回读日末分配、叶碳与次日叶面积。对照两个单次干预及其联合干预，每年复核原门。 |
+| 检查关键日变化能否解释后续年份 | `085/root_control.py`、`085/continue_2009.py`、`225/replay_day336.py`、`225/continue_225.py`、`225/scan_2001.py` | 在同一入口区分 JAX 对照供体与原生实测供体。逐项列出恢复、持续、新增超限，保留最终检查点及下一年的实际读口。 |
 
 ## 从 Git 中的快照恢复
 
@@ -50,3 +51,5 @@ conda run -n ORCJAX python -B "$index/index_first_exceedances.py" --repo-root $r
 原生补采后保留旧版 85 个成员的原始字节，并归档本轮 22 个文件，其中包括核对探索分片、实际断点及原始科学判定的读者。全部 107 件已复核，93 份 Python 成员通过语法解析。直接读取压缩包中的土柱右端分解函数，使用科学归档的同钟输入复算八个半小时，三条轨迹的全部分项与原表一致。单站脚本中的站点、实际步号和依赖数据由各自实跑目录提供。[复验步骤](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/REPRODUCE.md) · [工具包核验](../../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution-acceptance/case-tools-verification.json)
 
 上午复核追加 3 个只读脚本。`085/compare_2008.py` 配对年界状态和日差，`225/review_budget.py` 按日核 GPP、呼吸与 NPP 收支，`independent.py` 从已封存日表复算。旧 107 件字节均已校验，从新包直接运行独立读者的计算函数，重现两站完整独审表及 6 个输入散列。[逐站复验说明](../../../outputs/reviews/main-physics-20261203/085-225-morning-review/README.md) · [快照验收](../../../outputs/reviews/main-physics-20261203/085-225-morning-review-acceptance/controller-acceptance.json)
+
+本次新增 22 件复验工具及说明。085 的根权替换和次年承接、225 的冠层叶面积替换和至 2010 年的逐项比较均可按原时钟复查。主控从新快照直接读取 225 的年度复算函数，重现独立记录中的完整年度响应，原 110 个成员的字节均经散列复核。[实跑与复算命令](../../../outputs/reviews/main-physics-20261203/085-225-frontiers-and-roll001-resume/README.md) · [快照验收](../../../outputs/reviews/main-physics-20261203/085-225-frontiers-and-roll001-resume-acceptance/controller-acceptance.json)
