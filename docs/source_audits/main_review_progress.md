@@ -8,7 +8,7 @@
 
 **新增八站只做前向验收。** 探索数组 `17123271` 的 `007.0-077.0`、`009.0-075.0` 各完成 1961–2010 年，200/200 项论文年值及四条序列各自通过。其余六站因四小时作业时限停止，两个断点到 1979 年、三个到 1965 年、一个到 1966 年，合计还差 241 点年。本批已写 159/400 点年，论文年值 636/636，严格诊断 4,449/4,452。三项 AGB 严格超限已登记。作业请求关闭超限后的自动严格复跑，共用 31.055833 分配核时，按费率约 1.55 元。可从相同请求身份下的六个断点续算，另一次六片各四小时的分配上限为 1.20 元。[名单、逐站断点和提交命令](../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/explore-001/README.md) · [年度逐项](../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/explore-001/annual-comparisons.csv)
 
-上午本地复核已验收，Sol 接力按约暂停，六站断点和两站下一次取证位置已保留。上午复核仅使用现存记录，新增积分及远端分配均为零。[本轮复核回执](../../outputs/reviews/main-physics-20261203/085-225-morning-review-acceptance/controller-acceptance.json)
+12 月 3 日上午复核已验收，复核使用现存记录，新增积分及远端分配均为零。北京时间八点前收尾的安排仅适用于 12 月 2 日当轮。主控已纠正暂停记录，Sol 已恢复执行，085、225 并行查因，并已接到探索六站从原断点续跑的任务。新站超差只登记，等待后续集中复核。[上午复核回执](../../outputs/reviews/main-physics-20261203/085-225-morning-review-acceptance/controller-acceptance.json)
 
 此前曙光作业 `129875064`、`129875081` 均正常完成。085 与 225 各自的有无观测两路在三份终点重启中的 21,581 个数值及掩码逐值相同。新增 7,760 分配核秒，三站累计 27.422222 核时。[作业原件及账务](../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/cancon/README.md) · [复验入口](../../outputs/reviews/main-physics-20261203/085-225-native-causal-v2-execution/REPRODUCE.md)
 
