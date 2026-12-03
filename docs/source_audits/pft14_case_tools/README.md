@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 114 份 Python 源码、9 份 Fortran 源码、3 份 JSON 配置和 6 份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [132 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 134 份 Python 源码、10 份 Fortran 源码、3 份 JSON 配置和 12 份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [159 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -14,6 +14,7 @@
 | 验证一次水分差异在年内或跨年的影响 | `085-225-native-causal-windows/` 下的 `085-initial-water-continuation/`、`085-continuation-control/`、`225-d330-continuation/` 与 `REPRODUCE.md` | 固定起步状态、源步、编译模式和原门，核对水文实读后逐年接续，分别记录恢复项、仍超限项及年均差超过门限的量。 |
 | 原生土柱、日末碳与联合换值 | `085-225-native-causal-v2-execution/` 中的 `085-rhs-budget.py`、`085/d86-control/`、`225/attribute.py`、`225/replay_c3.py`、`225-d321-control/` | 将实际水量右端项分到相应节点，核对下一步光合和根抽水。回读日末分配、叶碳与次日叶面积。对照两个单次干预及其联合干预，每年复核原门。 |
 | 检查关键日变化能否解释后续年份 | `085/root_control.py`、`085/continue_2009.py`、`225/replay_day336.py`、`225/continue_225.py`、`225/scan_2001.py` | 在同一入口区分 JAX 对照供体与原生实测供体。逐项列出恢复、持续、新增超限，保留最终检查点及下一年的实际读口。 |
+| 比较实际根权与同输入重放、追单步供水至后九年 | `audit_085_root_precision.py`、`085-late-phase/compare_late.py`、`225/exchange_2001.py`、`225/score_continuation.py` | 在各自保存的年初状态起跑。记录实测双方和重放各自的精度、供体来源、实际读口、年末状态及下一年的原始门限。 |
 
 ## 从 Git 中的快照恢复
 
@@ -23,8 +24,10 @@
 $repo = (Resolve-Path .).Path
 $kit = Join-Path $repo 'docs/source_audits/pft14_case_tools'
 $zip = Join-Path $kit 'case-tools.zip'
-$expected = 'c1e52fadc25ff99f5a50459659029efcc09d80be0962e582330ac09904126d95'
-if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) { throw '工具包内容与记录不符' }
+$expected = git rev-parse 'HEAD:docs/source_audits/pft14_case_tools/case-tools.zip'
+if ($LASTEXITCODE -ne 0) { throw '无法读取当前提交的工具包标识' }
+$actual = git hash-object --no-filters -- "$zip"
+if ($LASTEXITCODE -ne 0 -or $actual -ne $expected) { throw '工具包与当前 Git 提交不符' }
 $dest = Join-Path $repo ('outputs/kit-' + [guid]::NewGuid().ToString('N').Substring(0,8))
 Expand-Archive -LiteralPath $zip -DestinationPath $dest
 foreach ($row in (Get-Content -LiteralPath (Join-Path $kit 'members.sha256'))) {
@@ -53,3 +56,5 @@ conda run -n ORCJAX python -B "$index/index_first_exceedances.py" --repo-root $r
 上午复核追加 3 个只读脚本。`085/compare_2008.py` 配对年界状态和日差，`225/review_budget.py` 按日核 GPP、呼吸与 NPP 收支，`independent.py` 从已封存日表复算。旧 107 件字节均已校验，从新包直接运行独立读者的计算函数，重现两站完整独审表及 6 个输入散列。[逐站复验说明](../../../outputs/reviews/main-physics-20261203/085-225-morning-review/README.md) · [快照验收](../../../outputs/reviews/main-physics-20261203/085-225-morning-review-acceptance/controller-acceptance.json)
 
 本次新增 22 件复验工具及说明。085 的根权替换和次年承接、225 的冠层叶面积替换和至 2010 年的逐项比较均可按原时钟复查。主控从新快照直接读取 225 的年度复算函数，重现独立记录中的完整年度响应，原 110 个成员的字节均经散列复核。[实跑与复算命令](../../../outputs/reviews/main-physics-20261203/085-225-frontiers-and-roll001-resume/README.md) · [快照验收](../../../outputs/reviews/main-physics-20261203/085-225-frontiers-and-roll001-resume-acceptance/controller-acceptance.json)
+
+滚动 001 完成后新增 27 件，覆盖 085 的实测根权与同输入重放、冠层选层，以及 225 的日末叶碳和一次供水干预至 2010 年的自由续跑。实际解包核对全部 159 件及 134 份 Python 源码的语法，再用解出的 085 脚本读取原始三份记录，逐字节重建第 827309 步的根权报告。恢复命令按当前 Git 提交取得工具包标识。 [本轮工具与复验](../../../outputs/reviews/main-physics-20261203/085-225-native-frontiers-and-roll001-a03-acceptance/case-tools-verification.json) · [原始输入与命令](../../../outputs/reviews/main-physics-20261203/085-225-native-frontiers-and-roll001-a03/README.md)
