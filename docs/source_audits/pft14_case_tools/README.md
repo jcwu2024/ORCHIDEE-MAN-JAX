@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 164 份 Python 源码、11 份 Fortran 源码、3 份 JSON 配置和 19 份复验说明。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [197 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 177 份 Python 源码、11 份 Fortran 源码、3 份 JSON 配置、22 份复验说明和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [214 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -17,6 +17,7 @@
 | 比较实际根权与同输入重放、追单步供水至后九年 | `audit_085_root_precision.py`、`085-late-phase/compare_late.py`、`225/exchange_2001.py`、`225/score_continuation.py` | 在各自保存的年初状态起跑。记录实测双方和重放各自的精度、供体来源、实际读口、年末状态及下一年的原始门限。 |
 | 核对叶面积跨层与跨年水碳前史 | `085-canopy/replay_canopy.py`、`propagate_canopy.py`、`085-history/audit_history.py`、`225/compare_native_2001.py`、`score_annual_225.py`、`score_file_lineage_2004_2010.py` | 用原生日表和实参检验四日光合，再核年末和次年。对多年续跑用年度原始判据逐项查出恢复和持续超限的年份，保留原日输出的存储精度。 |
 | 比较同一前驱的土柱水、验证求解系数的舍入 | `085/continue_2008.py`、`085/early-writers/compare.py`、`225/initial_water.py`、`225-coefficients/setup_replay.f90`、`independent/audit_225.py` | 用保存的操作数位型比较每一步构带，再用同前驱的年度对照量出对 GPP、NPP 的实际影响。 |
+| 从一个半小时的状态置换跟到后续年，并核对累计站数 | `225/replay_d261.py`、`225/continue_d261.py`、`225/verify_d261_continuation.py`、`explore-004/verify-ledger.py` | 同前驱对照要读回年末和下年实际入口，累计表按真实协议回执去重。使用本轮续跑读者时先应用随包的单位修订。 |
 
 ## 从 Git 中的快照恢复
 
@@ -64,3 +65,5 @@ conda run -n ORCJAX python -B "$index/index_first_exceedances.py" --repo-root $r
 滚动 002 完成后追加两站的 19 份 Python 脚本及三个复验说明。181 件全部解包，与成员散列及原档逐件相符。直接调用解出的 225 日史读者，读回曙光作业 129968173 两路各 365 日的四项日碳，1,460 对值逐值相等。用同包函数对照原生日末记录，四项年内最大差、累计差和 NPP 差最大的 12 日与已封存结果一致。 [解包复验](../../../outputs/reviews/main-physics-20261203/085-canopy-225-native-roll002-acceptance/case-tools-verification.json) · [085 冠层原件及命令](../../../outputs/reviews/main-physics-20261203/085-canopy-225-native-roll002/085-canopy/README.md) · [225 日史和正式年末文件](../../../outputs/reviews/main-physics-20261203/085-canopy-225-native-roll002/225/README.md)
 
 滚动 003 追加 16 件实跑源码和说明。全部 197 件已解出并核对原件散列，164 份 Python 源码通过语法解析。用解出的 `independent/audit_225.py` 读取原始系数位型和两条年度运行回执，调用 `coefficient_audit()`、`annual_audit()`，两份结果逐字段复现独审。复用时将模块的 `COEFF` 指向原包 `225-coefficients/verified.json`，`RUN` 指向原包 `225/`。 [原取证数据及运行说明](../../../outputs/reviews/main-physics-20261203/085-225-first-divergence-roll003/README.md) · [解包复验](../../../outputs/reviews/main-physics-20261203/085-225-first-divergence-roll003-acceptance/case-tools-verification.json)
+
+滚动 004 追加 17 件。214 件全部解包并比对散列，177 份 Python 源码通过语法解析。用解出的 `explore-004/verify-ledger.py` 读取八个已封存的来源文件，重建的 48 站台账与原件逐字节一致。对解出的 `225/verify_d261_continuation.py` 应用随包 `225-continuation-modelout-units.patch` 后，用其单位表达式重建两臂两年的 16 行论文指标记录。八处生物量单位更正，其余所有字段逐值相同。 [工具复验](../../../outputs/reviews/main-physics-20261204/085-225-native-early-roll004-acceptance/case-tools-verification.json) · [单位补丁](../../../outputs/reviews/main-physics-20261204/085-225-native-early-roll004-acceptance/225-continuation-modelout-units.patch) · [样例年表](../../../outputs/reviews/main-physics-20261204/085-225-native-early-roll004-acceptance/225-continuation-with-correct-paper-units.json)
