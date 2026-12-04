@@ -35,6 +35,8 @@ conda run -n ORCJAX python -B scripts/dev/triage_pft14_annual.py --policy "$batc
 
 已有同钟的土柱和根权记录时，可使用 `water-audit/audit_water.py`。它从本站原年史复算每项论文门限，读回已存的局部分支、同输入试验和受控续跑，分别列出恢复、仍超限和新增超限的年值。185、305 的归档可重现已结案结果，225 的 1999–2001 年示例同时保留 1999 年 GPP 和 2001 年 NPP 的余差。新站只有年史时仍先用本页的年度筛查。 [配置和运行命令](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006/water-audit/README.md) · [版本化快照及恢复](pft14_case_tools/README.md)
 
+遇到查表系数差，可以先用同一实际含水量、上下界和土层参数重放各自的浮点位模式，再查差异能持续多久。225 在首步只换三个系数，到第一天末全状态已合流。全年持续用重建表项才改变 1999 年的 GPP 判定，次年改回常规表又出现 NPP 超限。085 的自然轨迹和年初换水轨迹在同一晚季窗口的累计 NPP 差分别为 −68.21 和 +0.00829 gC/m²。选取关键日期时应按本条轨迹计算年度贡献，并核对从实测写出到下步读取的时钟。 [可复算的水力表输入与公式](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006/225-followup/single-pulse.md) · [085 的轨迹与窗口](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006/085-followup/README.md) · [五个受控点年的原门余差](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006-acceptance/controlled-annual-readback.json)
+
 | 站点 | 最省力的切入点 | 已验证的范围 |
 | --- | --- | --- |
 | 185.0-097.0 | 1968 年第 1 天，上一半小时原生第 3 层根权为约 `4.13e-16`，JAX 为零。同输入根系和水分算法吻合。 | 只恢复一次根权并保持权重归一，1969 年四项恢复。自产状态接续到 2010 年，原 163 个超限年值全部回到门内。[同输入与单步恢复](../../outputs/reviews/main-physics-20261202/185-root-and-water-controls/README.md) |

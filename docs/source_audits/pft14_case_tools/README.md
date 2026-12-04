@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 196 份 Python 源码、11 份 Fortran 源码、11 份 JSON 配置及核对结果、29 份复验说明和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [248 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 211 份 Python 源码、12 份 Fortran 源码、13 份 JSON 配置及核对结果、36 份复验说明和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [273 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -19,6 +19,8 @@
 | 比较同一前驱的土柱水、验证求解系数的舍入 | `085/continue_2008.py`、`085/early-writers/compare.py`、`225/initial_water.py`、`225-coefficients/setup_replay.f90`、`independent/audit_225.py` | 用保存的操作数位型比较每一步构带，再用同前驱的年度对照量出对 GPP、NPP 的实际影响。 |
 | 从一个半小时的状态置换跟到后续年，并核对累计站数 | `225/replay_d261.py`、`225/continue_d261.py`、`225/verify_d261_continuation.py`、`explore-004/verify-ledger.py` | 同前驱对照要读回年末和下年实际入口，累计表按真实协议回执去重。使用本轮续跑读者时先应用随包的单位修订。 |
 | 从上一步水量写出追到根区实读并核跨年前态 | `085/trace_writer.py`、`225/predecessors.py`、`units/verify_units_only.py`、`explore-005/verify-ledger.py` | 对照必须绑定本站本臂的前驱和源步。单位读者检查两臂两年的 16 项指标，累计台账按正式回执重建。 |
+| 复算湿量网格舍入与年度响应 | `225-followup/check_water_grid_rounding.py`、`table_native.f90`、`persistent_table.py` 和 `225-table-inheritance/score.py` | 先按实际上下界重算两侧的三个系数，再对照单步换值、全年用表和次年恢复常规表三种轨迹。包内附第 9 节点第 12 档的实测输入及预期结果。 |
+| 按同一前驱追溯供水和次年 NPP | `085-followup/budget.py`、`d77-local/restore_reader.py`、`d77-local/score_restore.py` 和 `2009/continue_2009.py` | 每条前驱独立核对日收支及真实读口。选窗使用该轨迹的 GPP、维持与生长呼吸有符号差。 |
 
 ## 用同一命令复算不同站点
 
@@ -31,6 +33,17 @@ conda run -n ORCJAX python -B "$reader/audit_water.py" --config "$reader/305.jso
 ```
 
 从下节的快照恢复后，可令 `$reader` 指向 `$dest` 下的同一子目录，工作目录仍取仓库根。 [从快照实际复算](../../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006-acceptance/case-tools-verification.json)
+
+另有一个只需快照内文件的 225 舍入示例。按下节解包后运行下列命令，脚本会用实际两端导水率、层深和含水量重算第 12 档的三个系数。生成的 JSON 应与包内原件具有相同的 SHA-256。该例核对的是同一格表值的舍入，年度效应见三年对照。 [解包实测及散列](../../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006-acceptance/annual-case-tools-verification.json) · [年度复算](../../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006-acceptance/controlled-annual-readback.json)
+
+```powershell
+$coeff = Join-Path $dest 'outputs/reviews/main-physics-20261204/085-225-native-return-roll006/225-followup'
+$expectedGrid = (Get-FileHash -LiteralPath "$coeff/water-grid-rounding.json").Hash
+conda run -n ORCJAX python -B "$coeff/check_water_grid_rounding.py"
+if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath "$coeff/water-grid-rounding.json").Hash -ne $expectedGrid) {
+    throw '水力表重放结果与封存值不符'
+}
+```
 
 ## 从 Git 中的快照恢复
 
