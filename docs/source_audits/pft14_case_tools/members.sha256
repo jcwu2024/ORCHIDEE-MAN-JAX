@@ -212,3 +212,11 @@ cd8489431a52e0c8d88d2db36504931f438561cd1793af6ccb2ade815098daf5  outputs/review
 077e1d3c9c21fcb0d43987ae435be04874473132bbc7a5b3728abe92a7c8c9c6  outputs/reviews/main-physics-20261204/085-225-native-early-roll004/explore-004/verify-ledger.py
 4fec827aa1124de89b6355108477af6fc910c03abf4e26ba81c6cbdae5486475  outputs/reviews/main-physics-20261204/085-225-native-early-roll004/explore-004/verify-results.py
 7cba598e8ded622c1bf0191b7da807d0b9263c6c1652ba0978d84e12980d58c3  outputs/reviews/main-physics-20261204/085-225-native-early-roll004-acceptance/225-continuation-modelout-units.patch
+8253593afec38e23c50e67659c889be03a79756cf35aeaa061515d29e7a3b258  outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/085/README.md
+eb7f356380be7119d9287023eb0ac8ea3e996a9484d1ec477cd0829f275f46ad  outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/085/trace_writer.py
+36505628320b95b3df041c881add96c0dadbd20ac97ccb889c7d4ad3a2f2055c  outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/225/README.md
+894527e9cc903b41d35e881f7e2c0457e08b36c5022812fe238e7ed21ae3f92e  outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/225/predecessors.py
+df3854b3e7c4609db263956a0dbfefabef16013eb25342d9e16fab9192a98518  outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/explore-005/verify-ledger.py
+58e94f2e53e522f06ab2c64ea9a1baede53a2333c172a3b445ca9b9ba91f572f  outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/units/README.md
+53ccd047f6a0b7434c6face683a9989f297d252e740710e201860d04d6f8c757  outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/units/verify_d261_continuation.py
+5bb11e87121ead26a74005403acedd3fb0da5480f5ab8dd32d737e489fa221a2  outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/units/verify_units_only.py
