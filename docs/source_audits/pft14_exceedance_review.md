@@ -24,12 +24,16 @@ conda run -n ORCJAX python -B scripts/dev/triage_pft14_annual.py --policy "$batc
 
 滚动 005 的八站全部完成了 50 年。081.0-113.0 和 083.0-105.0 的首次论文超限都在 1975 年，分别涉及 GPP/NPP 和 BGB/GPP/NPP。各保留了 1974、1975、2010 年末断点，新增两站先登记。 [逐项复算及六份断点散列](../../outputs/reviews/main-physics-20261204/085-225-predecessors-roll005-acceptance/roll005-recalculation.json)
 
+滚动 006 的 083.0-117.0 在 2008 年首次同时出现 GPP、NPP 论文超限，七项年值及三个检查点均已登记。 [数值与时钟](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006/explore-006/scientific-exceedances.json)
+
 1. **先读已有年度结果。** 在同一生产版、站点、参考年史和执行模式下，分别找出第一个内部诊断超限年、第一个论文指标超限年、最大差和受影响的后续年份。四项指标全部逐年过门时仍要看各自的 50 年归一化偏差和均方根误差。缺年、停机、错站或时钟错配先处理运行回执。只有严格诊断超限时保留记录，可先用原年史的存储精度和聚合顺序核对。[正式验收程序](../../scripts/dev/run_paper_landpoint_acceptance.py) · [185/1994 生物量单精度复算](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/1994-agb-diagnostic.json)
 2. **用现存前驱确定从哪一年查。** 取首差年以前最近的可核实断点，检查文件内的实际源步、站点、气象时轴及 CO₂。若有同钟原三件，通过同一个 JAX 文件入口分别续接自产和原生状态。两条路线均超限时可集中看该年内，两者给出不同判定时优先查年初状态及其来源。年史通常每年只有一个样本，逐日贡献需要逐日记录。先用日 GPP 和两类呼吸的**有符号差**找贡献最大的窗口，同时检查相消。[同前驱的 305/2000](../../outputs/reviews/main-physics-20261202/four-site-resumed-305/after-native/README.md) · [085/2007 两种前驱](../../outputs/reviews/main-physics-20261202/four-site-resumed-review/085-self-file-2007-independent.md)
 3. **按假设选最短有判别力的窗口。** 若疑似根层供水，核对活动土块、实际根层的液水与萎蔫阈值、根权写回及下一半小时光合过程实读的水分因子。若分歧先出现在日末碳收支，直接检查汇日 GPP、两项呼吸及实际扣库分支。先用已有两侧的同相位实参重放相应 Fortran 和 JAX 组件。缺关键原生写入或读取时，再补该年、该窗口。已验证的组件、观察字段和解析器都可复用。[全年首差索引与气象核对](../../outputs/reviews/main-physics-20261201/cross-site-first-divergence/README.md) · [原工具快照与恢复方法](pft14_case_tools/README.md)
 4. **按误差是否改变后续状态选择复验。** 输出舍入能从原档组分直接复算时，用该记录解释相应指标。若分支改变了状态，先验带观测且不换值的对照能复现正常结果，再只在实际读口恢复有原生证据的分支输入。从现有断点自由续跑，比较原先超限的指标、受影响的后续年份和序列，并检查有无新超限。只对已解释的指标和年份结案，剩余差异从首个有意义的窗口继续。同输入仍出现可复现的源逻辑或状态传递错误，按原过程修复并在受影响的正常入口复验。正式协议回执始终指向无干预运行。[原版与受控的 185 逐年对照](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/diagnostic-50-year-comparison.csv) · [305 十年接续及完整序列](../../outputs/reviews/main-physics-20261202/three-site-root-independent/305-continuation-independent.md)
 
 ## 四站中可直接借用的证据
+
+已有同钟的土柱和根权记录时，可使用 `water-audit/audit_water.py`。它从本站原年史复算每项论文门限，读回已存的局部分支、同输入试验和受控续跑，分别列出恢复、仍超限和新增超限的年值。185、305 的归档可重现已结案结果，225 的 1999–2001 年示例同时保留 1999 年 GPP 和 2001 年 NPP 的余差。新站只有年史时仍先用本页的年度筛查。 [配置和运行命令](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006/water-audit/README.md) · [版本化快照及恢复](pft14_case_tools/README.md)
 
 | 站点 | 最省力的切入点 | 已验证的范围 |
 | --- | --- | --- |

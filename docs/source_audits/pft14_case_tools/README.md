@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 182 份 Python 源码、11 份 Fortran 源码、3 份 JSON 配置、25 份复验说明和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [222 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 196 份 Python 源码、11 份 Fortran 源码、11 份 JSON 配置及核对结果、29 份复验说明和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [248 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -19,6 +19,18 @@
 | 比较同一前驱的土柱水、验证求解系数的舍入 | `085/continue_2008.py`、`085/early-writers/compare.py`、`225/initial_water.py`、`225-coefficients/setup_replay.f90`、`independent/audit_225.py` | 用保存的操作数位型比较每一步构带，再用同前驱的年度对照量出对 GPP、NPP 的实际影响。 |
 | 从一个半小时的状态置换跟到后续年，并核对累计站数 | `225/replay_d261.py`、`225/continue_d261.py`、`225/verify_d261_continuation.py`、`explore-004/verify-ledger.py` | 同前驱对照要读回年末和下年实际入口，累计表按真实协议回执去重。使用本轮续跑读者时先应用随包的单位修订。 |
 | 从上一步水量写出追到根区实读并核跨年前态 | `085/trace_writer.py`、`225/predecessors.py`、`units/verify_units_only.py`、`explore-005/verify-ledger.py` | 对照必须绑定本站本臂的前驱和源步。单位读者检查两臂两年的 16 项指标，累计台账按正式回执重建。 |
+
+## 用同一命令复算不同站点
+
+在仓库根目录使用下列命令，`--output` 指向新文件。将 `305.json` 换成 `185.json` 或 `225.json` 可复算另一个案例。站点配置使用冻结模型、参考年史和同一时钟的实测资料，按各自的原始路径读取。 [配置字段、原值与限制](../../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006/water-audit/README.md)
+
+```powershell
+$reader = "outputs/reviews/main-physics-20261204/085-225-native-return-roll006/water-audit"
+$out = "outputs/reviews/water-audit-305-" + [guid]::NewGuid().ToString("N") + ".json"
+conda run -n ORCJAX python -B "$reader/audit_water.py" --config "$reader/305.json" --output $out
+```
+
+从下节的快照恢复后，可令 `$reader` 指向 `$dest` 下的同一子目录，工作目录仍取仓库根。 [从快照实际复算](../../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006-acceptance/case-tools-verification.json)
 
 ## 从 Git 中的快照恢复
 
@@ -70,3 +82,5 @@ conda run -n ORCJAX python -B "$index/index_first_exceedances.py" --repo-root $r
 滚动 004 追加 17 件。214 件全部解包并比对散列，177 份 Python 源码通过语法解析。用解出的 `explore-004/verify-ledger.py` 读取八个已封存的来源文件，重建的 48 站台账与原件逐字节一致。对解出的 `225/verify_d261_continuation.py` 应用随包 `225-continuation-modelout-units.patch` 后，用其单位表达式重建两臂两年的 16 行论文指标记录。八处生物量单位更正，其余所有字段逐值相同。 [工具复验](../../../outputs/reviews/main-physics-20261204/085-225-native-early-roll004-acceptance/case-tools-verification.json) · [单位补丁](../../../outputs/reviews/main-physics-20261204/085-225-native-early-roll004-acceptance/225-continuation-modelout-units.patch) · [样例年表](../../../outputs/reviews/main-physics-20261204/085-225-native-early-roll004-acceptance/225-continuation-with-correct-paper-units.json)
 
 滚动 005 收入 5 份脚本和 3 份说明。222 件均从压缩包解出并核对实跑原件。从包中运行 `explore-005/verify-ledger.py`，读取九个来源，重建的 56 站台账与原档逐字节一致。解出的 `units/verify_units_only.py` 核对 16 个论文行，只有八处生物量单位标签改变。 [工具复验](../../../outputs/reviews/main-physics-20261204/085-225-predecessors-roll005-acceptance/case-tools-verification.json) · [再生成的年表与差异](../../../outputs/reviews/main-physics-20261204/085-225-predecessors-roll005/units/README.md)
+
+滚动 006 追加 26 件，包括换站读者、三个站点配置、可对照的结果，以及两站的同输入观测脚本。248 个成员均已解出并核对原件。直接从新快照复算 185 的 200 项年值，输出与原记录逐字节相同。305 和 225 从独立输出目录复算也逐字节一致。三站共 412 对年度值，错站、错钟和原件散列不符的三个用例均如期拒绝。 [快照及三例复验](../../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006-acceptance/case-tools-verification.json)
