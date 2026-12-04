@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 211 份 Python 源码、12 份 Fortran 源码、13 份 JSON 配置及核对结果、36 份复验说明和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [273 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 240 份 Python 源码、14 份 Fortran 源码、15 份 JSON 配置及核对结果、44 份复验说明、10 份原封存清单和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [324 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -21,6 +21,8 @@
 | 从上一步水量写出追到根区实读并核跨年前态 | `085/trace_writer.py`、`225/predecessors.py`、`units/verify_units_only.py`、`explore-005/verify-ledger.py` | 对照必须绑定本站本臂的前驱和源步。单位读者检查两臂两年的 16 项指标，累计台账按正式回执重建。 |
 | 复算湿量网格舍入与年度响应 | `225-followup/check_water_grid_rounding.py`、`table_native.f90`、`persistent_table.py` 和 `225-table-inheritance/score.py` | 先按实际上下界重算两侧的三个系数，再对照单步换值、全年用表和次年恢复常规表三种轨迹。包内附第 9 节点第 12 档的实测输入及预期结果。 |
 | 按同一前驱追溯供水和次年 NPP | `085-followup/budget.py`、`d77-local/restore_reader.py`、`d77-local/score_restore.py` 和 `2009/continue_2009.py` | 每条前驱独立核对日收支及真实读口。选窗使用该轨迹的 GPP、维持与生长呼吸有符号差。 |
+| 复算 225 主求解 RHS，追踪日末碳和续年结果 | `085-225-annual-roll007/` 内的 `225-rhs-years/match_rhs.py`、`225-rhs-followup/rhs_replay.py`、`225-rhs-d317/observe.py`、`225-rhs-d317/score.py` 和 `225-rhs-years/score_years.py` | RHS 同输入复算按本站、土块、源步和五个求解相位确认实参。第 317–319 日的 LPJ 固定输入替换是离线复算，年度响应取自同图控制和随后自由续跑的实测年表。 |
+| 核对 085 的根层湿量、实际根权写读与续年 | `085-225-root-rhs-roll008/085-water-origin/water_origin.py`、`integrate_layers.f90` 和 `085-225-annual-roll007/085-root-origin/` | 矿质土分层积分使用 GNU Fortran 和冻结 JAX 的相同节点液水。旧原生 `ROOT_STEP` 只提供分层实测值。宽观察用于查水量，年度效果使用逐值复现的窄控制。 |
 
 ## 用同一命令复算不同站点
 
@@ -44,6 +46,17 @@ if ($LASTEXITCODE -ne 0 -or (Get-FileHash -LiteralPath "$coeff/water-grid-roundi
     throw '水力表重放结果与封存值不符'
 }
 ```
+
+225 的主求解 RHS 可以从独立解包目录零积分复算。下列命令使用仓库中的原生五相位 JSON，原输入 SHA-256 为 `8cf3faaa9b2fbab536784efe486b05909ce1079039fa347ca47c6f714cc95ec2`。执行后 11 个坐标应全部逐值相同，偏差为零。换站时应提供该站实测 JSON 和对应的站点、源步、土块、节点数及步长。已实测以原 225 JSON 指定 085 会退出 2，不生成结果。[原输入结构与续年命令](../../../outputs/reviews/main-physics-20261204/085-225-annual-roll007/225-rhs-years/README.md) · [独立解包复验](../../../outputs/reviews/main-physics-20261204/085-225-root-rhs-roll008-acceptance/case-tools-verification.json)
+
+```powershell
+$base = 'outputs/reviews/main-physics-20261204'
+$rhs = Join-Path $dest "$base/085-225-annual-roll007/225-rhs-years"
+$native = Join-Path $repo "$base/085-225-native-return-roll006/225/early-boundaries.json"
+conda run -n ORCJAX python -B "$rhs/match_rhs.py" $native "$dest/rhs-225.json" --site '225.0-069.0' --step 665761 --tile 4 --nodes 11 --dt 1800
+```
+
+重放 085 分层积分、225 冠层及日末碳，或延续任一受控年份时，按各脚本的相对路径挂接冻结 checkout、原生日志、参考年史和同臂检查点。085 分层积分还需要 GNU Fortran，`water_origin.py` 使用原机器的编译器路径，并在脚本目录写出可执行文件和结果。把依赖复制或链接到独立的复验树，以便保全原档。原封存清单保留其完整范围，未随工具包复制的原件由各清单定位并校验。[085 分层积分和原件覆盖](../../../outputs/reviews/main-physics-20261204/085-225-root-rhs-roll008/085-water-origin/README.md) · [225 日末对照](../../../outputs/reviews/main-physics-20261204/085-225-annual-roll007/225-rhs-d317/README.md)
 
 ## 从 Git 中的快照恢复
 

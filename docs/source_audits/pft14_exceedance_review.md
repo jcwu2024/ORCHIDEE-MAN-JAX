@@ -28,6 +28,8 @@ conda run -n ORCJAX python -B scripts/dev/triage_pft14_annual.py --policy "$batc
 
 滚动 007 的 089.0-111.0 在 1969 年首次出现 NPP 论文超限。已保存其 140 项超限原值、原限和三个同钟断点，供后续按同一流程复查。 [首差年与断点](../../outputs/reviews/main-physics-20261204/085-225-annual-roll007/explore-007/scientific-exceedances.json)
 
+滚动 008 有两个新站首次超出论文 NPP 门限，093.0-101.0 在 1987 年，095.0-099.0 在 1997 年。各站首差年前后及 2010 年末的状态散列已与回传归档核对。 [两站年值与断点](../../outputs/reviews/main-physics-20261204/085-225-root-rhs-roll008/explore-008/scientific-exceedances.json)
+
 1. **先读已有年度结果。** 在同一生产版、站点、参考年史和执行模式下，分别找出第一个内部诊断超限年、第一个论文指标超限年、最大差和受影响的后续年份。四项指标全部逐年过门时仍要看各自的 50 年归一化偏差和均方根误差。缺年、停机、错站或时钟错配先处理运行回执。只有严格诊断超限时保留记录，可先用原年史的存储精度和聚合顺序核对。[正式验收程序](../../scripts/dev/run_paper_landpoint_acceptance.py) · [185/1994 生物量单精度复算](../../outputs/reviews/main-physics-20261202/185-restored-1992-2010/1994-agb-diagnostic.json)
 2. **用现存前驱确定从哪一年查。** 取首差年以前最近的可核实断点，检查文件内的实际源步、站点、气象时轴及 CO₂。若有同钟原三件，通过同一个 JAX 文件入口分别续接自产和原生状态。两条路线均超限时可集中看该年内，两者给出不同判定时优先查年初状态及其来源。年史通常每年只有一个样本，逐日贡献需要逐日记录。先用日 GPP 和两类呼吸的**有符号差**找贡献最大的窗口，同时检查相消。[同前驱的 305/2000](../../outputs/reviews/main-physics-20261202/four-site-resumed-305/after-native/README.md) · [085/2007 两种前驱](../../outputs/reviews/main-physics-20261202/four-site-resumed-review/085-self-file-2007-independent.md)
 3. **按假设选最短有判别力的窗口。** 若疑似根层供水，核对活动土块、实际根层的液水与萎蔫阈值、根权写回及下一半小时光合过程实读的水分因子。若分歧先出现在日末碳收支，直接检查汇日 GPP、两项呼吸及实际扣库分支。先用已有两侧的同相位实参重放相应 Fortran 和 JAX 组件。缺关键原生写入或读取时，再补该年、该窗口。已验证的组件、观察字段和解析器都可复用。[全年首差索引与气象核对](../../outputs/reviews/main-physics-20261201/cross-site-first-divergence/README.md) · [原工具快照与恢复方法](pft14_case_tools/README.md)
@@ -40,6 +42,8 @@ conda run -n ORCJAX python -B scripts/dev/triage_pft14_annual.py --policy "$batc
 遇到查表系数差，先用实际含水量、上下界和土层参数重放两侧的双精度位模式。225 的三种对照分别只在首步换三个系数、全年换三个表项、连续三年按同一舍入规则重建整张表。第一种在首日日末已合流，第二种使 1999 年 GPP 达标，第三种使全部表项匹配 GNU Fortran，1999 年 GPP、NPP 仍超限。保存每个对照实际改动的表项、持续时间和后续使用的前态，才能判断特定舍入差影响了哪些年值。 [单步复算](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006/225-followup/single-pulse.md) · [三个表项的年度结果](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006-acceptance/controlled-annual-readback.json) · [整张表的三年结果](../../outputs/reviews/main-physics-20261204/085-225-annual-roll007-acceptance/225-full-table-readback.json)
 
 查根层选择时，先在同一前态上比较干预前、干预后的逐日有符号碳差，再核对四项全年指标。085 的自然轨迹和年初换水轨迹在第 315–336 日的累计 NPP 差分别为 −68.21 和 +0.00829 gC/m²。在自然轨迹第 318 日只换一次原生根权，全年累计 NPP 缺口缩小 92.4%，另外两项生物量却新超限。原生写入、下一步读取和年末四项都可从同一份回执复核。 [两种前态的日账](../../outputs/reviews/main-physics-20261204/085-225-native-return-roll006/085-followup/README.md) · [单次恢复根权的复算脚本](../../outputs/reviews/main-physics-20261204/085-225-annual-roll007-acceptance/verify_085_root_2008.py) · [逐日与年度结果](../../outputs/reviews/main-physics-20261204/085-225-annual-roll007-acceptance/085-root-2008-readback.json)
+
+若根层在两侧落到萎蔫线两边，先把**节点液水到分层水量**这一段单独复算。用同一组节点输入检验分层公式的误差量级，再对照前一步的整柱和各层余水，可以判断下一次取证该记录哪些水通量、求解和写回。若日 NPP 差集中于少数几天，保持当天日末碳库与呼吸实参，只换原生实测日 GPP，可量出上游光合对当天扣库的影响。自由续年的实际通过项和新增超限项另从真实年末断点计数。 [085 分层积分](../../outputs/reviews/main-physics-20261204/085-225-root-rhs-roll008/085-water-origin/README.md) · [225 三日日末对照](../../outputs/reviews/main-physics-20261204/085-225-annual-roll007/225-rhs-d317/README.md) · [换站工具和数据要求](pft14_case_tools/README.md)
 
 | 站点 | 最省力的切入点 | 已验证的范围 |
 | --- | --- | --- |
