@@ -1,6 +1,6 @@
 # 四站数值复查工具快照
 
-本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 240 份 Python 源码、14 份 Fortran 源码、15 份 JSON 配置及核对结果、44 份复验说明、10 份原封存清单和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [324 项成员散列](members.sha256)
+本快照保存了 085、185、225、305 在生产版 `6a006d79`（C108）上使用的 252 份 Python 源码、14 份 Fortran 源码、18 份 JSON 配置及核对结果、46 份复验说明、12 份原封存清单和 1 份单位修订补丁。各成员保留原仓库相对路径和字节。处理新批次时先用通用年度筛查入口，再按现象选用下列工具。[多点超限复查](../pft14_exceedance_review.md) · [工具包](case-tools.zip) · [343 项成员散列](members.sha256)
 
 | 目的 | 包内可查的工具 | 使用条件 |
 | --- | --- | --- |
@@ -23,6 +23,7 @@
 | 按同一前驱追溯供水和次年 NPP | `085-followup/budget.py`、`d77-local/restore_reader.py`、`d77-local/score_restore.py` 和 `2009/continue_2009.py` | 每条前驱独立核对日收支及真实读口。选窗使用该轨迹的 GPP、维持与生长呼吸有符号差。 |
 | 复算 225 主求解 RHS，追踪日末碳和续年结果 | `085-225-annual-roll007/` 内的 `225-rhs-years/match_rhs.py`、`225-rhs-followup/rhs_replay.py`、`225-rhs-d317/observe.py`、`225-rhs-d317/score.py` 和 `225-rhs-years/score_years.py` | RHS 同输入复算按本站、土块、源步和五个求解相位确认实参。第 317–319 日的 LPJ 固定输入替换是离线复算，年度响应取自同图控制和随后自由续跑的实测年表。 |
 | 核对 085 的根层湿量、实际根权写读与续年 | `085-225-root-rhs-roll008/085-water-origin/water_origin.py`、`integrate_layers.f90` 和 `085-225-annual-roll007/085-root-origin/` | 矿质土分层积分使用 GNU Fortran 和冻结 JAX 的相同节点液水。旧原生 `ROOT_STEP` 只提供分层实测值。宽观察用于查水量，年度效果使用逐值复现的窄控制。 |
+| 回读原生主解、根水和日末碳 | `085-225-native-writer-windows/085/verify_native.py`、`replay_d81.py` 及 `085-225-native-writer-windows/225/verify_return.py`、`recovered_anchor.py` | 085 从实采液水重建 RHS，经原主解与平滑复算，液水节点为 m³/m³，根层湿量为 mm。225 用具名操作数对齐根系写出和下一步冠层读入，半小时 GPP 为 gC/m²，日通量为 gC/m²/日。 |
 
 ## 用同一命令复算不同站点
 
@@ -57,6 +58,8 @@ conda run -n ORCJAX python -B "$rhs/match_rhs.py" $native "$dest/rhs-225.json" -
 ```
 
 重放 085 分层积分、225 冠层及日末碳，或延续任一受控年份时，按各脚本的相对路径挂接冻结 checkout、原生日志、参考年史和同臂检查点。085 分层积分还需要 GNU Fortran，`water_origin.py` 使用原机器的编译器路径，并在脚本目录写出可执行文件和结果。把依赖复制或链接到独立的复验树，以便保全原档。原封存清单保留其完整范围，未随工具包复制的原件由各清单定位并校验。[085 分层积分和原件覆盖](../../../outputs/reviews/main-physics-20261204/085-225-root-rhs-roll008/085-water-origin/README.md) · [225 日末对照](../../../outputs/reviews/main-physics-20261204/085-225-annual-roll007/225-rhs-d317/README.md)
+
+原生写读的两条复验入口已在独立解包目录读取真实 gzip。085 的 `sanitized_records()` 按实际提交的 schema 复现五个半小时的各相位和 81 条日值，原样核对受 `CHECK_CWRR2` 控制的五个未定义槽。225 的 `checked_archive()` 核对 40 项原生归档、365 条原生日碳及旧 B 的具名根系、冠层与 LPJ 锚。解包时保留目录结构，将 `LOCAL_NATIVE` 指向原 B 目录，原始 gzip 和参考日表沿各案例说明读取。085 的 RHS 单换和平滑数值复跑另需保存的两套 JAX 捕获、冻结 checkout 及 GNU 求解和平滑可执行文件。[085 原件与复验命令](../../../outputs/reviews/main-physics-20261204/085-225-native-writer-windows/085/README.md) · [225 原件与复验命令](../../../outputs/reviews/main-physics-20261204/085-225-native-writer-windows/225/README.md) · [解包核验](../../../outputs/reviews/main-physics-20261204/085-225-native-writer-windows-acceptance/case-tools-verification.json)
 
 ## 从 Git 中的快照恢复
 
