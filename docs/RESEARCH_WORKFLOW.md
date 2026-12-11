@@ -28,6 +28,16 @@
 `docs/CODE_MAP.md`、`docs/current-status.md`、`docs/DOCUMENT_STATUS.md`。
 该分支的 `docs/RESEARCH_WORKFLOW.md` 汇集上述入口。按当前问题查阅对应的历史报告。
 
+2026-09-26 的日尺度交接约定是原地更新这五份入口。先读前三份确定任务与代码范围，
+用 `current-status.md` 核详细状态，按 `NEXT_STEPS.md` 操作。重启实验或重新讨论已接受
+的架构前，核 `DOCUMENT_STATUS.md` 和具名合同。历史 `HANDOFF.md` 用于追溯具名实验或决定。
+过时实验可连同专用脚本、配置和测试按既有授权成组退役。旧代码之间的相互导入不足以保留
+整个系列，提取仍复用的实现，保留共享行为、已序列化数据准备类的名称与模块路径，以及
+现行科学决定和证据。
+
+制定或复验日尺度神经训练方法时，按当前具名合同使用历史训练决定与运行检查。
+[日尺度神经训练规则](DAILY_NEURAL_TRAINING.md)
+
 全球研究从其 `docs/research/global_throughput/README.md` 读取当前工作单，
 按需要阅读 `EXECUTION_AUDIT.md`、`SERVER_BENCHMARK.md`、
 `PRECISION_BOUNDARY.md`、`FROZEN_ARGUMENTS_ADMISSION.md`；

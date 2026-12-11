@@ -116,9 +116,23 @@ inputs and linked worktrees. Count file entries as well as bytes. Keep
 unmatched files and the archived originals available while deciding ownership.
 Local `AGENTS.md` and `AGENTS_CN.md` are paired workstation instructions.
 This versioned guide carries the shared storage conventions to other checkouts.
-The E-drive inventory of 2026-12-11 includes per-directory counts, named
-cleanup candidates and the paths checked against the N-drive backup.
-[Local inventory and restore evidence](../outputs/maintenance/20261211-local-workspace/README.md)
+Keep the existing top-level paths for model code, tests, scripts, inputs,
+reference data and run evidence. Commands, tests and restored worktrees
+read these paths. Group new runs for the same investigation inside a named
+campaign under `outputs/reviews/` or `outputs/diagnostics/`. Put throwaway
+test exports in the task's temporary directory. A completed campaign can
+move to the backup drive once its readers and recovery have been checked.
+
+On this workstation the backup catalog is
+`N:/jcwu/ORCHIDEE-MAN-JAX/README.md`. It links the research archives, the
+573-site forward-run archive, the shelved worktrees and the 2026-12-11
+local cleanup package. The latter preserves four historical CI exports, old
+Python bytecode without a corresponding local source file, and both versions
+of the project instructions. The daily worktree recovery index points to the
+active E-drive `outputs/diagnostics/` directory. Check this shared dependency
+before retiring an experiment from it.
+[Workstation backup catalog](/N:/jcwu/ORCHIDEE-MAN-JAX/README.md) ·
+[Directory inventory, cleanup and recovery receipts](../outputs/maintenance/20261211-local-workspace/README.md)
 
 ## Shared assets and execution paths
 
