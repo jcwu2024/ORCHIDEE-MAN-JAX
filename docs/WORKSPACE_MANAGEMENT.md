@@ -1,15 +1,23 @@
 # Fixed workspaces and versioned research
 
-Updated: 2026-10-11. This policy manages code and handoff; it grants no scientific
-experiment, training, paid allocation, or automatic research merge.
+Local layout reviewed on 2026-12-11. This guide covers code, scientific assets
+and handoff. Experiment and compute scope follow the applicable task.
 
 ## Local entry points
 
-| Purpose | Windows working directory | Branch |
+| Purpose | Windows working directory | Branch and checkout state |
 | --- | --- | --- |
-| Accepted Teacher / shared project maintenance | `E:/ORCHIDEE-MAN-JAX` | `main` |
-| Daily neural operator research | `E:/ORCHIDEE-MAN-JAX/runtime/worktrees/daily-coarse-graining` | `research/daily-coarse-graining` |
-| Global physical-model throughput research | `E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput` | `research/global-throughput` |
+| Physical Teacher and project maintenance | `E:/ORCHIDEE-MAN-JAX` | `main`, active |
+| Daily neural operator research | `E:/ORCHIDEE-MAN-JAX/runtime/worktrees/daily-coarse-graining` | `research/daily-coarse-graining`, restore on demand |
+| Global physical-model throughput research | `E:/ORCHIDEE-MAN-JAX/runtime/worktrees/global-throughput` | `research/global-throughput`, restore on demand |
+
+The two named research checkouts were put away on 2026-12-10. The branches
+and their recovery assets are retained. For either older chat, restore its
+checkout and asset links at the original path using the recovery guide at
+`N:/jcwu/ORCHIDEE-MAN-JAX/worktree-layout-20261210/README.md`.
+It records the commits, branch bundle, `restore_assets.py` and verification
+commands. To inspect a tracked historical file without restoring a working
+tree, use `git show <branch>:<path>`.
 
 Assign each Codex chat and terminal one fixed working directory. Confirm it
 with `git rev-parse --show-toplevel` and `git branch --show-current` before edits.
@@ -17,7 +25,7 @@ Opening a file in another workspace does not change a chat's working directory.
 Do not switch branches in another chat's checkout. Parallel tasks sharing a
 branch need explicit file ownership; use a separate worktree for a separate line.
 
-Daily onboarding is `docs/START_HERE.md`, `docs/NEXT_STEPS.md`, `docs/CODE_MAP.md`
+After restoration, daily onboarding is `docs/START_HERE.md`, `docs/NEXT_STEPS.md`, `docs/CODE_MAP.md`
 in the daily checkout, followed by `DOCUMENT_STATUS.md` and the named contract.
 Global onboarding is `docs/research/global_throughput/README.md` in the global
 checkout. Their scientific status and closed grants remain independent.
@@ -84,11 +92,39 @@ The inventory performs no fetch, push, branch switch, cleanup or submission.
 Its ahead/behind counts use locally known refs; verify remote heads separately
 with `git ls-remote --heads origin` when synchronization matters.
 
-## Assets and execution paths
+## Where files belong
+
+| Material | Location and retention |
+| --- | --- |
+| Model, CLI, tested tools and portable configuration | Track `jax_orchidee/`, `scripts/`, `tests/`, `configs/` and `manifests/` in Git. Keep reusable methods and compact conclusions in `docs/`. [Project manifest](../PROJECT_MANIFEST.md) |
+| Source and numerical reference | Keep original Fortran in `fortran_source/ORCHIDEE/`, paper run scripts in `fortran_run_scripts/paper_250919/`, forcing and static inputs in `data/`, and original history, restarts and calibration in `reference/OUT/` and `reference/script/`. `traces/` holds named process observations. These inputs have consumers outside Git. [Reference layout](../reference/README.md) |
+| Validation results | Write new audit evidence under `outputs/reviews/<campaign>/` and storage receipts under `outputs/maintenance/<task>/`. Record the producing commit, configuration, inputs, run or comparison command and result location. Keep the frozen forward baseline, compared values, provenance and restart state needed to reproduce findings, including open differences. [Main review](source_audits/main_physics_review.md) |
+| Teacher, gradient and historical research materials | Keep uniquely sourced results, prepared inputs, gradient comparisons and the reader/code version together in the index. Identify each dataset or experiment by its archived members and checksums. An old date or a directory named `diagnostics` is insufficient evidence of a redundant copy. |
+| Temporary and compiled files | Use a task-specific directory under system `TEMP` or the root ignored `tmp/` for disposable files. Keep JAX/XLA caches separate from scientific output. Idle unreferenced caches can be rebuilt, with a compilation cost on next use. Preserve caches pinned as evidence for a published measurement. |
+
+For physical process changes, record the Fortran subroutine and line span or
+the audited trace, check the affected public entry point and compare the same
+inputs at the same source clock under the original thresholds. Include a
+zero-change control when instrumentation or an intervention could change a
+trajectory. [PFT14 validation contract](source_audits/pft14_equivalence_delivery_contract.md)
+
+For a completed batch, retain a compact index with the path, producing version,
+archive, checksum and a restore example. Before retiring loose files, match
+their identities to the archive, restore a representative required result
+(for restart data, the state and its journal) and check active callers, shared
+inputs and linked worktrees. Count file entries as well as bytes. Keep
+unmatched files and the archived originals available while deciding ownership.
+Local `AGENTS.md` and `AGENTS_CN.md` are paired workstation instructions.
+This versioned guide carries the shared storage conventions to other checkouts.
+The E-drive inventory of 2026-12-11 includes per-directory counts, named
+cleanup candidates and the paths checked against the N-drive backup.
+[Local inventory and restore evidence](../outputs/maintenance/20261211-local-workspace/README.md)
+
+## Shared assets and execution paths
 
 Large local assets stay at their existing paths under the root workspace:
 `data`, `reference`, `traces`, `fortran_source`, `outputs` and `runtime`.
-Daily worktree asset junctions reuse existing ignored child directories without
+The daily worktree's recovery layout uses junctions to existing ignored child directories without
 copying data; where checkout-owned tracked directories already exist, missing
 ignored files use hardlinks and missing child directories use junctions.
 Existing tracked files are not replaced. Preserve these historical shared files;
@@ -104,8 +140,12 @@ checkout, rather than trusting an old editable environment install.
 Do not remove a junction or an asset target as ordinary Git housekeeping.
 Git worktrees share the main repository's `.git` objects: never delete the root
 repository, its worktree registration, or a server Git store while dependants
-remain. The old `main-teacher-sync` directory is retained as a detached historical
-snapshot, including its ignored local assets/environment.
+remain. The three detached historical checkouts registered under
+`runtime/worktrees/` on 2026-12-11 were `main-teacher-sync`,
+`global-throughput-cpu48-b64-v3-local-verification` and
+`global-throughput-cpu48-independent-20261016`. Use `git worktree list` for
+the current registrations and inspect extra directories separately. A detached
+checkout can hold ignored assets and an environment of its own.
 
 ## Explore1000 deployment
 

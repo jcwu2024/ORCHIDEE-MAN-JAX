@@ -1,14 +1,13 @@
 # Runtime 与共享资产
 
-根 `runtime/` 保存本地传输资产和两个固定研究工作树；它不是可随意清空的缓存。
-`worktrees/daily-coarse-graining` / `worktrees/global-throughput` 使用各自研究分支；
-`worktrees/main-teacher-sync` 是保留的 detached 历史快照。它们共享根 `.git` 对象。
-根 main 不承担这两个研究线程的科学编辑。
+根 `runtime/` 保存本地传输资产和历史检出。日尺度和全球吞吐这两个具名工作树已于
+2026-12-10 收起，分支和恢复资料仍在。旧聊天需要编辑时按原路径恢复对应工作树。
+2026-12-11 的 `git worktree list` 还列有 `main-teacher-sync` 和两份 CPU48 历史检出，
+它们共享主仓库的 Git 对象。
 
-大型 data、reference、Fortran、Teacher 和历史输出保持原位置。daily 的部分 ignored
-目录为 junction，部分文件为 hardlink；经链接操作影响同一资产，不能当独立副本删除
-或改写。缓存不共享，也没有把根 runtime 链接进其后代工作树的循环。
-具体路径和恢复见[工作目录管理](../docs/WORKSPACE_MANAGEMENT.md)。
+大型 data、reference、Fortran、Teacher 和历史输出有各自的来源。日尺度工作树的恢复清单
+会重建指向共享资产的目录联接和文件硬链接。通过这些路径改写文件会影响其他使用者。
+具体路径、恢复入口及保留原则见[工作目录管理](../docs/WORKSPACE_MANAGEMENT.md)。
 
 服务器 runtime 独立位于 `/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime`，
 统一入口为其 `deployment/README.md` / `registry.json` / `repository.git`。

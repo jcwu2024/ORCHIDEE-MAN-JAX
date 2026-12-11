@@ -2,13 +2,11 @@
 
 English | [简体中文](README.zh-CN.md)
 
-The root checkout uses `main`. Daily neural research and global physical-model
-throughput research have separate fixed worktrees; see
-[workspace management](docs/WORKSPACE_MANAGEMENT.md) for paths, entry documents,
-commit/push, deployment and recovery rules.
+The root checkout uses `main`. The daily neural and global throughput branches
+each have a fixed checkout path for use when restored. File placement, shared
+assets and recovery are documented in [workspace management](docs/WORKSPACE_MANAGEMENT.md).
 
-本目录固定为 `main`；日尺度神经研究和全球运行效率研究使用各自独立工作树。
-中文路径表和操作入口见[工作目录管理规范](docs/WORKSPACE_MANAGEMENT.md)。
+本目录固定为 `main`。两个研究分支按需恢复到各自工作树。[研究工作流](docs/RESEARCH_WORKFLOW.md)
 
 Source-backed JAX implementation of the ORCHIDEE-MAN paper-era model for the
 PFT14 mangrove configuration. Scientific process logic is ported from the
@@ -24,7 +22,9 @@ Fortran source and carries file, procedure, and line-span provenance.
   reuse gates pass on the current production path.
 - Seven previously unused landpoints have completed 1961-2010 validation;
   their largest 2010 AGB/BGB/GPP/NPP relative error is `8.5e-5`.
-- The full 669-landpoint acceptance run has not yet been completed.
+- The frozen `6a006d79` forward run covered all 669 sites over 50 years. Under
+  the original criteria, 598 sites passed directly, two more have an accepted
+  floating-point attribution, and 69 remain open. [Local delivery review](outputs/reviews/main-physics-20261211/main-model-delivery-check/README.md)
 
 This scope statement is deliberately narrower than claiming equivalence for
 other PFTs or unsupported ORCHIDEE configurations.

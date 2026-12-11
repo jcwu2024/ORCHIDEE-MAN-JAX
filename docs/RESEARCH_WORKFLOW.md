@@ -16,7 +16,9 @@
 主分支物理过程的既有验证、待查事项和当前检查结论见
 [主分支物理过程检查](source_audits/main_physics_review.md)。
 
-| 用途 | 本机 cwd | 分支 |
+两个研究工作树已于 2026-12-10 收起。需要恢复某条线的旧聊天时，根据工作目录管理规范重建下表对应目录。主树保持可用。
+
+| 用途 | 工作时的本机 cwd | 分支 |
 | --- | --- | --- |
 | Teacher / 管理 | `E:/ORCHIDEE-MAN-JAX` | `main` |
 | 日尺度神经研究 | `E:/ORCHIDEE-MAN-JAX/runtime/worktrees/daily-coarse-graining` | `research/daily-coarse-graining` |
@@ -24,15 +26,13 @@
 
 日尺度从其五个当前入口读取：`docs/START_HERE.md`、`docs/NEXT_STEPS.md`、
 `docs/CODE_MAP.md`、`docs/current-status.md`、`docs/DOCUMENT_STATUS.md`。
-详见其[研究工作流](../runtime/worktrees/daily-coarse-graining/docs/RESEARCH_WORKFLOW.md)；
-只按具体问题读取命名历史报告，不把 chronology 当作当前运行授权。
+该分支的 `docs/RESEARCH_WORKFLOW.md` 汇集上述入口。按当前问题查阅对应的历史报告。
 
 全球研究从其 `docs/research/global_throughput/README.md` 读取当前工作单，
 按需要阅读 `EXECUTION_AUDIT.md`、`SERVER_BENCHMARK.md`、
 `PRECISION_BOUNDARY.md`、`FROZEN_ARGUMENTS_ADMISSION.md`；
 这些文件的责任与日尺度五入口不同，科学状态由该分支自己维护。
-其[实际入口](../runtime/worktrees/global-throughput/docs/research/global_throughput/README.md)
-和命名合同给出证据、范围及授权边界。
+分支入口和相应合同给出证据、范围及授权边界。
 
 每个聊天固定 cwd，编辑前核对 Git top-level、branch 和 Python import 路径。
 已有聊天的 cwd 未被本轮维护修改；不要在根目录继续写研究分支的代码。

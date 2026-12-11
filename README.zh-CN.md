@@ -4,6 +4,7 @@
 
 这是面向 PFT14 红树林配置、以源码为依据的 ORCHIDEE-MAN 论文版本 JAX
 实现。所有科学过程逻辑均从 Fortran 源码移植，并记录对应文件、过程和行号范围。
+主目录使用 `main`，两个研究分支按需恢复到各自工作树。文件存放、共享资产和恢复入口见[工作目录管理规范](docs/WORKSPACE_MANAGEMENT.md)。
 
 ## 当前范围
 
@@ -16,7 +17,7 @@
   跨 landpoint 复用同一编译 executable 的语义门禁。
 - 7 个此前未用于定向修复的 landpoint 已完成 1961-2010 年验证；其 2010 年
   AGB/BGB/GPP/NPP 的最大相对误差为 `8.5e-5`。
-- 669 个 landpoint 的完整验收尚未完成。
+- 冻结版 `6a006d79` 已跑完 669 站各 50 年。按原门限，598 站直接通过，另有 2 站经复核归因于浮点差异，69 站仍待复核。[本机交付复核](outputs/reviews/main-physics-20261211/main-model-delivery-check/README.md)
 
 这里的范围声明刻意不扩展到其他 PFT 或当前不支持的 ORCHIDEE 配置。
 

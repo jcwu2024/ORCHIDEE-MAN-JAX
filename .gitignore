@@ -22,7 +22,9 @@ xla_cache/
 .vscode/
 /.agents/
 /AGENTS.md
+/AGENTS_CN.md
 /SERVER_ACCESS.md
+/tmp/
 
 # Build and packaging
 build/
