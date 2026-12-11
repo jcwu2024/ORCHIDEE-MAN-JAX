@@ -12302,7 +12302,12 @@ def _paper_1961_later_day_half_hour_transition(
                 )
             }
             if materialize_compiled_entries:
-                stacked_entries = jax.tree_util.tree_map(np.asarray, stacked_entries)
+                # Keep the scan outputs in the active JAX trace until the
+                # daily STOMATE consumers have used them.
+                stacked_entries = jax.tree_util.tree_map(
+                    lambda value: value if isinstance(value, jax.core.Tracer) else np.asarray(value),
+                    stacked_entries,
+                )
             completed_payloads = [first_step.entry_payload]
             for offset in range(day_inputs.steps_per_stomate - 1):
                 values = tuple(value[offset] for value in stacked_entries)

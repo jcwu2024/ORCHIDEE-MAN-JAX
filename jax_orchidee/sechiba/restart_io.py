@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping
 
+import jax
 import numpy as np
 from netCDF4 import Dataset
 
@@ -136,7 +137,7 @@ class SechibaRestartState:
 
 def restore_sechiba_integer_source_fields(
     source: Mapping[str, object], *, njsc_class_count: int = 12,
-) -> dict[str, np.ndarray]:
+) -> dict[str, object]:
     """Restore INTEGER owners from the real-valued restart representation.
 
     Fortran slowproc.f90:122,210,1232,1251-1254,1655-1664 declares
@@ -147,11 +148,17 @@ def restore_sechiba_integer_source_fields(
     slowproc_init:1603-1644 leaves it undefined when IMPOSE_VEG is active.
     Both public source owners use a signed 32-bit integer representation.
     """
-    restored = {name: np.asarray(value) for name, value in source.items()}
+    integer_names = ("njsc", "veget_year")
+    # The physical fields can be carried by a differentiated in-memory
+    # restart. Only the INTEGER owners must be concrete for validation.
+    restored = {
+        name: value if name not in integer_names and isinstance(value, jax.core.Tracer) else np.asarray(value)
+        for name, value in source.items()
+    }
     limits = np.iinfo(np.int32)
     if njsc_class_count not in (3, 12):
         raise ValueError("njsc_class_count must be the supported active FAO3 or USDA12 count")
-    for name in ("njsc", "veget_year"):
+    for name in integer_names:
         if name not in restored:
             continue
         value = restored[name]

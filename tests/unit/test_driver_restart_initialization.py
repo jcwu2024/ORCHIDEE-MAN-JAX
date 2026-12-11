@@ -87,9 +87,12 @@ def test_first_restart_boundary_uses_the_restored_state_in_a_mixed_directory(cal
     assert consumer.call_args.kwargs["state"].carb_mass_total == 37.25
 
 
-def test_year_entry_initializes_from_saved_surface_without_mutating_old_year(monkeypatch, tmp_path):
+@pytest.mark.parametrize("use_jvp", [False, True], ids=["forward", "jvp"])
+def test_year_entry_initializes_from_saved_surface_without_mutating_old_year(monkeypatch, tmp_path, use_jvp):
     from dataclasses import replace
 
+    import jax
+    import jax.numpy as jnp
     from netCDF4 import Dataset
 
     from jax_orchidee.driver.source_clock import source_clock_from_inputs
@@ -112,6 +115,8 @@ def test_year_entry_initializes_from_saved_surface_without_mutating_old_year(mon
         "temp_sol": surface,
         "us": np.zeros((1, 1, 1, 1)),
         "vegstress": np.zeros((1, 1)),
+        "njsc": np.asarray([1.0]),
+        "veget_year": np.asarray([-1.0]),
     }
     state = orch.DriverPreviousStepStatePacket(
         tstep=17519,
@@ -146,7 +151,11 @@ def test_year_entry_initializes_from_saved_surface_without_mutating_old_year(mon
     monkeypatch.setattr(orch, "resolve_hydrol_initialization_refsoc_1d", lambda *args, **kwargs: None)
     monkeypatch.setattr(orch, "build_intersurf_first_step_payload", lambda step, **kw: SimpleNamespace(year=step.year, kjpindex=1))
     def initialize(restored, **kwargs):
-        assert restored["temp_sol"] is surface
+        if not use_jvp:
+            assert restored["temp_sol"] is surface
+        for name in ("njsc", "veget_year"):
+            np.testing.assert_array_equal(restored[name], source[name])
+            assert restored[name].dtype == np.int32
         assert kwargs["payload"].year == 1962
         return {"temp_sol_beg": restored["temp_sol"], "pcapa_en": initial_pcapa, "stempdiag": np.asarray([[273.0, 274.0]])}
     monkeypatch.setattr(orch, "restart_thermosoil_initial_fields", initialize)
@@ -165,13 +174,28 @@ def test_year_entry_initializes_from_saved_surface_without_mutating_old_year(mon
         return expected_day
     monkeypatch.setattr(orch, "paper_1961_driver_later_day_runtime_result", next_day)
 
-    result = orch.paper_1961_driver_restart_year_start_day_result("config.yaml", previous_year_end_state=state, year=1962, prepared_context=context)
+    def restored_surface(temp_sol):
+        packet = replace(state, fields_by_component={
+            **state.fields_by_component,
+            "sechiba_finalize_state": {**source, "temp_sol": temp_sol},
+        })
+        result = orch.paper_1961_driver_restart_year_start_day_result(
+            "config.yaml", previous_year_end_state=packet, year=1962, prepared_context=context,
+        )
+        assert result == expected_day
+        return observed["previous_state"].fields_by_component["thermosoil_previous_step_state"]["temp_sol_beg"]
 
-    assert result == expected_day
+    if use_jvp:
+        value = jnp.asarray(surface)
+        primal, tangent = jax.jvp(restored_surface, (value,), (jnp.ones_like(value),))
+        np.testing.assert_array_equal(primal, surface)
+        np.testing.assert_array_equal(tangent, np.ones_like(surface))
+    else:
+        np.testing.assert_array_equal(restored_surface(surface), surface)
+
     rebased = observed["previous_state"]
     assert rebased.tstep == -1 and observed["start_tstep"] == 0
     thermal = rebased.fields_by_component["thermosoil_previous_step_state"]
-    np.testing.assert_array_equal(thermal["temp_sol_beg"], surface)
     np.testing.assert_array_equal(thermal["pcapa_en"], initial_pcapa)
     assert thermal["cgrnd"] is state.fields_by_component["thermosoil_previous_step_state"]["cgrnd"]
     assert "nroot" not in rebased.fields_by_component["hydrol_previous_step_state"]

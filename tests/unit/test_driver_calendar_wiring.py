@@ -604,6 +604,52 @@ def test_actual_later_halfhour_adapter_transports_nontrivial_source_offset(monke
     _mirrors(result.current_state, [3., 8., 1.], [0., 0., 1.])
 
 
+def test_compiled_day_materializes_concrete_entries_and_preserves_tangents(monkeypatch):
+    context, scalars, tables, _, _ = _compiled_fixture(monkeypatch, source_start=17, date=(2001, 1, 1))
+    initial = _packet(context)
+    first_state = _apply(context, initial, 0)
+    first_fast = fast_state_from_previous_packet(first_state)
+    end_clock = replace(first_fast.source_clock_runtime, last_applied_istp=np.int64(64))
+    end_state = replace(first_fast, tstep=47, source_clock_runtime=end_clock)
+    fields = orch._COMPILED_STOMATE_ENTRY_FIELDS
+    first_payload = {name: np.zeros(3) for name in fields}
+    first = NS(ok=True, next_state=first_state, metadata=NS(), entry_payload=first_payload)
+    monkeypatch.setattr(orch, "_paper_1961_next_step_runtime_result_compact", lambda *a, **k: first)
+    monkeypatch.setattr(orch, "_compiled_landpoint_payload", lambda payload: {})
+    monkeypatch.setattr(orch, "_compiled_diffuco_day_inputs", lambda cache: None)
+    day = orch.DriverRuntimeDayTransitionInputs(
+        year=2001, start=0, steps_per_stomate=48, run_def_path=context.run_def_path,
+        day_start_bundle=NS(run_scalars=scalars), hydrol_static_template={},
+        hydrol_runtime_static_tables=tables, diffuco_day_static_cache=NS(), half_hour_inputs=(),
+        compiled_forcing_series=_forcing_series(context, initial, 48),
+        compiled_base_payload_template=_payload_template(),
+    )
+
+    def transition(temperature):
+        def scan(*args):
+            entries = tuple(jnp.full((47, 3), temperature if name == "t2m" else 0.) for name in fields)
+            return end_state, entries, None
+
+        monkeypatch.setattr(orch, "_paper_compiled_sechiba_scan", lambda **kwargs: scan)
+        return orch._paper_1961_later_day_half_hour_transition(
+            context.config_path, context=context, initial_state=initial, day_inputs=day,
+            fixed_format_trace_dir=None, static_trace_fields=None, module_jit=True,
+            diffuco_local_jit=True, use_compiled_sechiba_day=True,
+        )
+
+    ordinary = transition(jnp.asarray(280.))
+    assert len(ordinary.completed_entry_payloads) == 48
+    assert int(ordinary.current_state.source_clock_runtime.last_applied_istp) == 64
+    assert isinstance(ordinary.completed_entry_payloads[-1]["t2m"], np.ndarray)
+
+    def consumed(temperature):
+        return transition(temperature).completed_entry_payloads[-1]["t2m"]
+
+    primal, tangent = jax.jvp(consumed, (jnp.asarray(280.),), (jnp.asarray(1.),))
+    np.testing.assert_array_equal(primal, [280., 280., 280.])
+    np.testing.assert_array_equal(tangent, [1., 1., 1.])
+
+
 def _compact_physics_spies(monkeypatch, context, state):
     """Replace every physical producer while retaining the full compact caller."""
     _replace_extraction_delegates(monkeypatch)
