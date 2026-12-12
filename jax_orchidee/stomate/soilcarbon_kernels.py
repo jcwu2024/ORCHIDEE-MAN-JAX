@@ -2745,7 +2745,13 @@ def soilcarbon_perma_peat_redistribute(
     for layer in range(ndeep - 1):
         over = active & (deepc_peat[:, layer, :] > frac1 * cmax[layer])
         excess = deepc_peat[:, layer, :] * frac2
-        max_vsreal = jnp.where(deepc_peat[:, layer, :] != 0.0, (deepc_peat[:, layer, :] - excess) / deepc_peat[:, layer, :], 1.0)
+        redistributes = over & (deepc_peat[:, layer, :] != 0.0)
+        max_vsreal_denom = jnp.where(redistributes, deepc_peat[:, layer, :], 1.0)
+        max_vsreal = jnp.where(
+            redistributes,
+            (deepc_peat[:, layer, :] - excess) / max_vsreal_denom,
+            1.0,
+        )
         carbon = carbon.at[:, IACTIVE, :, layer].set(jnp.where(over, carbon[:, IACTIVE, :, layer] * max_vsreal, carbon[:, IACTIVE, :, layer]))
         carbon = carbon.at[:, ISLOW, :, layer].set(jnp.where(over, carbon[:, ISLOW, :, layer] * max_vsreal, carbon[:, ISLOW, :, layer]))
         carbon = carbon.at[:, IPASSIVE, :, layer].set(
@@ -3389,18 +3395,21 @@ def soilcarbon_leak_water_transport(
     layer_thick = zf_soil_b[1 : ndeep + 1] - zf_soil_b[:ndeep]
 
     doc_conc = doc
-    first_denom = zf_soil_b[1] * soil_pref[:, :, 0]
+    wet_surface = soil_pref[:, :, 0, None, None] > 0.0
+    first_denom = zf_soil_b[1] * soil_pref[:, :, 0, None, None]
     first_free = doc_conc[:, :, 0, IFREE, :, :]
     first_free = jnp.where(
-        soil_pref[:, :, 0, None, None] > 0.0,
-        first_free / first_denom[:, :, None, None],
+        wet_surface,
+        first_free / jnp.where(wet_surface, first_denom, 1.0),
         first_free,
     )
     doc_conc = doc_conc.at[:, :, 0, IFREE, :, :].set(first_free)
     if ndeep > 1:
-        denom = layer_thick[1:][None, None, :, None, None] * soil32_pref[:, :, 1:, None, None]
+        deep_moisture = soil32_pref[:, :, 1:, None, None]
+        wet_deep = deep_moisture > 0.0
+        denom = layer_thick[1:][None, None, :, None, None] * deep_moisture
         deeper_free = doc_conc[:, :, 1:, IFREE, :, :]
-        deeper_free = jnp.where(soil32_pref[:, :, 1:, None, None] > 0.0, deeper_free / denom, deeper_free)
+        deeper_free = jnp.where(wet_deep, deeper_free / jnp.where(wet_deep, denom, 1.0), deeper_free)
         doc_conc = doc_conc.at[:, :, 1:, IFREE, :, :].set(deeper_free)
 
     doc_flux = jnp.zeros((npts, nvm, ndeep, NPOOL, nelements), dtype=doc.dtype)
@@ -3738,9 +3747,11 @@ def soilcarbon_leak_doc_export(
         soilwater = soilwater_31mm[:, tile]
         soil_doc_31mm = jnp.sum(doc_work[:, pft, :sro_bottom, IFREE, :, :], axis=(1, 2, 3))
         concentration = soil_doc_31mm * flux_red * fastr_corr / jnp.where(soilwater > min_stomate, soilwater, 1.0)
+        capped = (soilwater > min_stomate) & (concentration > docexp_max)
+        cap_denom = jnp.where(capped, concentration, 1.0)
         soil_doc_corr = jnp.where(
-            (soilwater > min_stomate) & (concentration > docexp_max),
-            docexp_max / concentration,
+            capped,
+            docexp_max / cap_denom,
             1.0,
         )
         soil_doc_corr = soil_doc_corr * flux_red * fastr_corr

@@ -303,6 +303,7 @@ from jax_orchidee.stomate.integration import (
     ExplicitDailyCarbonPrescribeConstraintsAllocKillGapTurnoverResult,
     ExplicitOkLeakFromPostNppResult,
     ExplicitStomateLpjOutputsResult,
+    _daily_carbon_active_pft_mask,
     stomate_ok_leak_explicit,
     stomate_ok_leak_from_post_npp_explicit,
     stomate_daily_prescribe_constraints_alloc_kill_gap_turnover_explicit,
@@ -8845,10 +8846,7 @@ def _paper_daily_carbon_static_dispatch(
 
     parameters = context.stomate_static.parameters
     slowproc = state.fields_by_component["slowproc_stomate_previous_step_state"]
-    active_pft_mask = tuple(
-        bool(value)
-        for value in np.any(np.asarray(slowproc["veget_max"]) > 0.0, axis=0)
-    )
+    active_pft_mask = _daily_carbon_active_pft_mask(slowproc["veget_max"])
     bool_tuple = lambda values: tuple(bool(value) for value in np.asarray(values))
     float_tuple = lambda values: tuple(float(value) for value in np.asarray(values))
     return {
@@ -13248,6 +13246,7 @@ def paper_1961_driver_restart_year_start_day_result(
     retain_stomate_step_results: bool = False,
     prebuild_day_payloads: bool = True,
     use_compiled_sechiba_day: bool = False,
+    compiled_stomate_parameter_values: DriverCompiledStomateParameterValues | None = None,
 ) -> DriverRuntimeDayResult:
     """Advance day 1 of a new forcing year from a previous year-end state.
 
@@ -13255,6 +13254,8 @@ def paper_1961_driver_restart_year_start_day_result(
     315-322 rolls restart files from the completed year into the next yearly
     executable run. The Python day loop starts at local zero. DIM2 starts
     from the saved cumulative clock and selects the requested forcing file.
+    The optional compiled parameter values reach the first day's STOMATE
+    through the same numerical path as on subsequent days.
     """
 
     _require_paper_continuous_context(prepared_context, run_mode=run_mode)
@@ -13428,6 +13429,7 @@ def paper_1961_driver_restart_year_start_day_result(
         retain_stomate_step_results=retain_stomate_step_results,
         prebuild_day_payloads=prebuild_day_payloads,
         use_compiled_sechiba_day=use_compiled_sechiba_day,
+        compiled_stomate_parameter_values=compiled_stomate_parameter_values,
     )
     return replace(
         day,

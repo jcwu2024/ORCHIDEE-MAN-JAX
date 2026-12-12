@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Mapping, NamedTuple
 
-from jax import config, jit
+from jax import config, core, jit, lax
 
 config.update("jax_enable_x64", True)
 
@@ -3404,6 +3404,19 @@ def _float_tuple(values) -> tuple[float, ...]:
     return tuple(float(value) for value in np.asarray(values, dtype=float))
 
 
+def _daily_carbon_active_pft_mask(veget_max) -> tuple[bool, ...]:
+    """Choose the phenology specialization from concrete cover values."""
+
+    # Eager AD has a concrete primal. Only branch selection uses that value
+    # as a constant. The caller still passes the original cover to the model.
+    if isinstance(veget_max, core.Tracer):
+        veget_max = lax.stop_gradient(veget_max)
+    veget_max = np.asarray(veget_max)
+    if veget_max.ndim != 2:
+        raise ValueError("prescribe_inputs['veget_max'] must have shape (npts, nvm)")
+    return tuple(bool(value) for value in np.any(veget_max > 0.0, axis=0))
+
+
 def _daily_carbon_without_boundary_trace(result):
     boundary = result.post_npp.daily_carbon.boundary._replace(requires_trace=())
     daily_carbon = result.post_npp.daily_carbon._replace(boundary=boundary)
@@ -3598,17 +3611,18 @@ def stomate_daily_prescribe_constraints_alloc_kill_gap_turnover_static_jit(
     post_npp_inputs,
     allocation_kwargs=None,
 ) -> ExplicitDailyCarbonPrescribeConstraintsAllocKillGapTurnoverResult:
-    """Compiled paper-case daily-carbon adapter with static PFT dispatch."""
+    """Compile the paper-case daily chain using the concrete cover's PFT mask.
+
+    An already compiled transition supplies its static controls through
+    ``stomate_daily_prescribe_constraints_alloc_kill_gap_turnover_outer_compiled``.
+    """
 
     prescribe = dict(prescribe_inputs)
     constraints = dict(constraints_inputs)
     phenology = {} if phenology_inputs is None else dict(phenology_inputs)
     post_npp = dict(post_npp_inputs)
     allocation_kwargs = {} if allocation_kwargs is None else dict(allocation_kwargs)
-    veget_max = np.asarray(prescribe["veget_max"])
-    if veget_max.ndim != 2:
-        raise ValueError("prescribe_inputs['veget_max'] must have shape (npts, nvm)")
-    active_pft_mask = tuple(bool(value) for value in np.any(veget_max > 0.0, axis=0))
+    active_pft_mask = _daily_carbon_active_pft_mask(prescribe["veget_max"])
     pres_ok_dgvm = bool(prescribe.pop("ok_dgvm"))
     pres_lpj_gap_const_mort = bool(prescribe.pop("lpj_gap_const_mort"))
     pres_natural = _bool_tuple(prescribe.pop("natural"))

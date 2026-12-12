@@ -4800,17 +4800,42 @@ def hydrol_init_us_state(*, us, run_def_values: Mapping[str, object] | None = No
     ``run_def_values`` is the actual parsed parameter channel. Its scalar
     literal adapter is intentionally narrower than the full IOIPSL grammar.
     This host initialization transition must not run during continuation.
+    First-order AD requires a concrete primal at this host boundary; an outer
+    abstract ``jit`` or nested AD through this transition is not supported.
     """
     from jax_orchidee.sechiba.io_contracts import ScalarRealRunDefReader, r30setvar_p
 
-    restored = np.asarray(_as_4d("us", us))
+    restored = _as_4d("us", us)
     if any(size < 1 for size in restored.shape):
         raise ValueError("US initialization requires positive land/PFT/soil/layer dimensions")
     reader = ScalarRealRunDefReader({} if run_def_values is None else run_def_values)
-    layers = [r30setvar_p(restored[:, :, :, layer], HYDROL_INIT_RESTART_EXPVAL,
-                         "US_INIT", 0.0, config=reader)
-              for layer in range(restored.shape[3])]
-    initialized = jnp.asarray(np.stack(layers, axis=3))
+
+    def materialize(value):
+        host = np.asarray(value)
+        layers = [r30setvar_p(host[:, :, :, layer], HYDROL_INIT_RESTART_EXPVAL,
+                             "US_INIT", 0.0, config=reader)
+                  for layer in range(host.shape[3])]
+        return jnp.asarray(np.stack(layers, axis=3))
+
+    if isinstance(restored, jax.core.Tracer):
+        # Keep the prescribed host reader and differentiate the active
+        # initialization branch at a concrete primal. A replaced whole
+        # layer is constant, and every other layer is carried unchanged.
+        @jax.custom_jvp
+        def materialize_with_ad(value):
+            return materialize(value)
+
+        @materialize_with_ad.defjvp
+        def materialize_jvp(primals, tangents):
+            (value,), (direction,) = primals, tangents
+            initialized = materialize(value)
+            replaced = np.all(np.asarray(value) == HYDROL_INIT_RESTART_EXPVAL,
+                              axis=(0, 1, 2), keepdims=True)
+            return initialized, jnp.where(replaced, 0.0, direction)
+
+        initialized = materialize_with_ad(restored)
+    else:
+        initialized = materialize(restored)
     return HydrolInitUSState(initialized, jnp.sum(initialized, axis=3))
 
 

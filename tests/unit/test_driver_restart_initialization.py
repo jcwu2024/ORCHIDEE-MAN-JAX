@@ -179,10 +179,22 @@ def test_year_entry_initializes_from_saved_surface_without_mutating_old_year(mon
             **state.fields_by_component,
             "sechiba_finalize_state": {**source, "temp_sol": temp_sol},
         })
+        compiled_values = None
+        call_kwargs = {}
+        if use_jvp:
+            compiled_values = orch.DriverCompiledStomateParameterValues(
+                vcmax25=temp_sol,
+                maint_resp_slope=np.zeros((1, 1)),
+                alloc_min=np.zeros(1),
+                residence_time=np.ones(1),
+            )
+            call_kwargs["compiled_stomate_parameter_values"] = compiled_values
         result = orch.paper_1961_driver_restart_year_start_day_result(
             "config.yaml", previous_year_end_state=packet, year=1962, prepared_context=context,
+            **call_kwargs,
         )
         assert result == expected_day
+        assert observed.get("compiled_stomate_parameter_values") is compiled_values
         return observed["previous_state"].fields_by_component["thermosoil_previous_step_state"]["temp_sol_beg"]
 
     if use_jvp:

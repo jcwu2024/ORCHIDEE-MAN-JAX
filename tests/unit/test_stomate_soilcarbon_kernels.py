@@ -2018,6 +2018,177 @@ def test_soilcarbon_leak_water_transport_matches_water_flux_branches():
     assert np.allclose(updated[:, 0, :, IFREE, IACT, ICARBON], 0.0)
 
 
+def test_soilcarbon_leak_water_transport_inactive_divisors_have_finite_ad():
+    """Dry DOC-concentration branches keep finite AD without changing values."""
+
+    npts, nvm, ndeep, nstm = 3, 14, 2, 4
+    doc = np.zeros((npts, nvm, ndeep, 2, NPOOL, 1), dtype=np.float64)
+    doc[:, PFT14, :, IFREE, IACT, ICARBON] = [[2.0, 3.0], [4.0, 5.0], [6.0, 7.0]]
+    soil_mc = np.ones((npts, ndeep, nstm), dtype=np.float64)
+    soil_mc_32l = np.ones_like(soil_mc)
+    soil_mc[0, :, 3] = [0.0, 0.0]
+    soil_mc_32l[0, :, 3] = [0.0, 0.0]
+    soil_mc[1, :, 3] = [1.0e-30, 0.0]
+    soil_mc_32l[1, :, 3] = [1.0e-30, 0.0]
+    wat_flux = np.zeros((npts, ndeep, nstm), dtype=np.float64)
+    wat_flux[:, :, 3] = [[0.0, 0.0], [1.0e-20, 0.0], [-1.0, 1.0]]
+    pref = np.zeros(nvm, dtype=np.int32)
+    pref[PFT14] = 3
+    zf_soil_b = jnp.asarray([0.0, 0.1, 0.4], dtype=jnp.float64)
+    flux_red = jnp.ones((npts,), dtype=jnp.float64)
+
+    def output(doc_arg, soil_arg, soil32_arg):
+        result = soilcarbon_leak_water_transport(
+            doc_arg,
+            soil_arg,
+            soil32_arg,
+            wat_flux,
+            pref,
+            zf_soil_b,
+            flux_red,
+            nslm=2,
+        )
+        return result.doc, result.doc_flux
+
+    primals = tuple(map(jnp.asarray, (doc, soil_mc, soil_mc_32l)))
+    tangents = tuple(jnp.ones_like(x) * 0.01 for x in primals)
+    primal, tangent = jax.jvp(output, primals, tangents)
+    assert all(np.isfinite(np.asarray(x)).all() for x in (*primal, *tangent))
+    np.testing.assert_array_equal(np.asarray(primal[0])[0], doc[0])
+
+    _, pullback = jax.vjp(output, *primals)
+    zero_cotangents = tuple(jnp.zeros_like(x) for x in primal)
+    zero_grads = pullback(zero_cotangents)
+    assert all(np.isfinite(np.asarray(x)).all() for x in zero_grads)
+    assert all(np.count_nonzero(np.asarray(x)) == 0 for x in zero_grads)
+    nonzero_grads = pullback(tuple(jnp.ones_like(x) for x in primal))
+    assert all(np.isfinite(np.asarray(x)).all() for x in nonzero_grads)
+
+    nested_jit = jax.jit(jax.jit(output))
+    compiled = nested_jit(*primals)
+    for expected, actual in zip(primal, compiled):
+        np.testing.assert_array_equal(np.asarray(expected), np.asarray(actual))
+
+
+def test_soilcarbon_leak_doc_export_inactive_cap_divisor_has_finite_ad():
+    """Fortran's strict cap predicate leaves inactive reciprocals unevaluated."""
+
+    npts, nvm, ndeep, nstm = 5, 14, 2, 4
+    doc = np.zeros((npts, nvm, ndeep, 2, NPOOL, 1), dtype=np.float64)
+    # Below cap, exactly at cap, above cap, dry, and positive-but-tiny water.
+    doc[:, PFT14, 0, IFREE, IACT, ICARBON] = [10.0, 20.0, 40.0, 10.0, 10.0]
+    soilwater = np.ones((npts, nstm), dtype=np.float64)
+    soilwater[:, 3] = [1.0, 1.0, 1.0, 0.0, 1.0e-30]
+    pref = np.zeros(nvm, dtype=np.int32)
+    pref[PFT14] = 3
+    veget_max = np.zeros((npts, nvm), dtype=np.float64)
+    veget_max[:, PFT14] = 1.0
+    wet_dep_flood = np.zeros((npts, nvm, 1), dtype=np.float64)
+    floodcarbon_input = np.zeros((npts, nvm, NPOOL, 1), dtype=np.float64)
+    fluxtot_flood = np.zeros((npts, NCARB, 1, nvm, ndeep), dtype=np.float64)
+    lignin_above = np.zeros((npts, nvm), dtype=np.float64)
+    lignin_below = np.zeros((npts, nvm, ndeep), dtype=np.float64)
+    soil_mc = np.ones((npts, ndeep, nstm), dtype=np.float64)
+    soil_mc_32l = np.ones_like(soil_mc)
+    runoff2peat = np.zeros((npts, nstm), dtype=np.float64)
+    runoff = np.zeros_like(runoff2peat)
+    drainage = np.zeros_like(runoff2peat)
+    fastr = np.full((npts,), 25.0, dtype=np.float64)
+    flux_red = np.ones((npts,), dtype=np.float64)
+    zf_soil_b = jnp.asarray([0.0, 0.1, 0.4], dtype=jnp.float64)
+    z_soil = jnp.asarray([0.0, 0.1, 0.4], dtype=jnp.float64)
+    is_peat = np.zeros(nvm, dtype=bool)
+
+    def output(doc_arg, water_arg):
+        result = soilcarbon_leak_doc_export(
+            doc_arg,
+            water_arg,
+            runoff,
+            drainage,
+            runoff2peat,
+            fastr,
+            flux_red,
+            pref,
+            veget_max,
+            wet_dep_flood,
+            floodcarbon_input,
+            fluxtot_flood,
+            lignin_above,
+            lignin_below,
+            soil_mc,
+            soil_mc_32l,
+            zf_soil_b,
+            z_soil,
+            is_peat,
+            dt_days=0.5,
+            nslm=2,
+            sro_bottom=1,
+        )
+        return result.doc, result.soil_doc_corr
+
+    primals = (jnp.asarray(doc), jnp.asarray(soilwater))
+    tangents = tuple(jnp.ones_like(x) * 0.01 for x in primals)
+    primal, tangent = jax.jvp(output, primals, tangents)
+    assert all(np.isfinite(np.asarray(x)).all() for x in (*primal, *tangent))
+    np.testing.assert_array_equal(np.asarray(primal[0]), doc)
+    np.testing.assert_allclose(np.asarray(primal[1])[:, PFT14], [1.0, 1.0, 0.5, 1.0, 1.0])
+
+    _, pullback = jax.vjp(output, *primals)
+    zero_grads = pullback(tuple(jnp.zeros_like(x) for x in primal))
+    assert all(np.isfinite(np.asarray(x)).all() for x in zero_grads)
+    assert all(np.count_nonzero(np.asarray(x)) == 0 for x in zero_grads)
+    nonzero_grads = pullback(tuple(jnp.ones_like(x) for x in primal))
+    assert all(np.isfinite(np.asarray(x)).all() for x in nonzero_grads)
+
+    compiled = jax.jit(jax.jit(output))(*primals)
+    for expected, actual in zip(primal, compiled):
+        np.testing.assert_array_equal(np.asarray(expected), np.asarray(actual))
+
+
+def test_soilcarbon_perma_peat_inactive_ratio_divisor_has_finite_ad():
+    """The peat excess ratio is evaluated only for the source's over-cap branch."""
+
+    npts, nvm, ndeep = 1, 14, 3
+    carbon = np.zeros((npts, NCARB, nvm, ndeep), dtype=np.float64)
+    carbon[0, IACTIVE, PFT14, 0] = 12.0
+    carbon[0, ISLOW, PFT14, 0] = 8.0
+    cmax = jnp.full((ndeep,), 10.0, dtype=jnp.float64)
+    zf_soil_b = jnp.asarray([0.0, 1.0, 2.0, 3.0], dtype=jnp.float64)
+    is_peat = np.zeros((nvm,), dtype=bool)
+    is_peat[PFT14] = True
+    veget_mask = jnp.ones((npts, nvm), dtype=bool)
+
+    def output(value):
+        result = soilcarbon_perma_peat_redistribute(
+            value,
+            cmax,
+            zf_soil_b,
+            is_peat,
+            veget_mask,
+            frac1=0.95,
+            frac2=0.05,
+        )
+        return result.carbon_32l, result.peat_olt
+
+    primals = (jnp.asarray(carbon),)
+    tangents = (jnp.ones_like(primals[0]) * 0.01,)
+    primal, tangent = jax.jvp(output, primals, tangents)
+    assert all(np.isfinite(np.asarray(x)).all() for x in (*primal, *tangent))
+    np.testing.assert_allclose(np.asarray(primal[0])[0, :, PFT14, 0], [11.4, 7.6, 0.0])
+    np.testing.assert_allclose(np.sum(np.asarray(primal[0])[0, :, PFT14, 1]), 1.0)
+
+    _, pullback = jax.vjp(output, *primals)
+    zero_grads = pullback(tuple(jnp.zeros_like(x) for x in primal))
+    assert all(np.isfinite(np.asarray(x)).all() for x in zero_grads)
+    assert all(np.count_nonzero(np.asarray(x)) == 0 for x in zero_grads)
+    nonzero_grads = pullback(tuple(jnp.ones_like(x) for x in primal))
+    assert all(np.isfinite(np.asarray(x)).all() for x in nonzero_grads)
+
+    compiled = jax.jit(jax.jit(output))(*primals)
+    for expected, actual in zip(primal, compiled):
+        np.testing.assert_array_equal(np.asarray(expected), np.asarray(actual))
+
+
 def test_soilcarbon_leak_doc_diffusion_matches_peak_limit_and_temperature_gate():
     """Fortran: stomate_soilcarbon.f90 soilcarbon_leak lines 1970-2050."""
 
