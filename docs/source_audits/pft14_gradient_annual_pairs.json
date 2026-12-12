@@ -1,0 +1,310 @@
+{
+  "site": "359.0-071.0",
+  "year": 1963,
+  "pft": 14,
+  "days": 365,
+  "first_source_step": 35041,
+  "last_source_step": 52560,
+  "model_commit": "6cd1b09f3e33e35f8cb188d897b1815f4a8df3a7",
+  "annual_receipts_root": "outputs/reviews/main-physics-20261211/pft14-parameter-gradients/annual",
+  "jvp_receipt": "outputs/reviews/main-physics-20261211/pft14-gradient-continuation/annual-ad/verified-annual.json",
+  "jvp_receipt_sha256": "20e1b6abd9ffa132a1a5092f89a8ed3c147b43224b0fff790e6d95819a4fa969",
+  "output_units": {
+    "GPP": "g C m-2 PFT area d-1",
+    "NPP": "g C m-2 PFT area d-1",
+    "AGB": "Mg dry matter ha-1",
+    "BGB": "Mg dry matter ha-1"
+  },
+  "input_sha256": {
+    "outputs/reviews/main-physics-20261211/vcmax25-gradients/capture-02/used_run.def": "bb3315bffc8308e7aaf44cf94f354589990a2901a67abb8e8d532e2b2805c254",
+    "outputs/hy12/b2/natural/r/359.0-071.0/compiled_checkpoints/paper_driver_1962_year_end_state.pkl": "286c3d40f2a22ed4f061331748fcc05be9e7afaf78d3512f8b531848cd3ac3f1",
+    "configs/orchidee_man_250919.yaml": "3e3ec5c4518ebf4d470c60eda3e9bd6ddfd22e5c6dee473694f2409f17e619af",
+    "data/forcing/cruncep_twodeg_1963.nc": "9b4a223a2c821791c5ba30730ff6ba05ea6cc2372cf3888557ab7b21bbff69d2",
+    "reference/OUT/orc_calibrate_250919_sen/arg2_1.0/359.0-071.0/I11/S26_63.292_0.0296_0.2323_12.673/stomate_history_1963.nc": "1bb7a5a314f52d900f323d1ceaf3e2bc7ad4a1c3bd1eac41a8f6e5d61942e9f5"
+  },
+  "baseline": {
+    "receipt": "runs/base/annual.json",
+    "sha256": "3c3b63a616697a8356392c020eb73db5c55f3e161fd2e8283b87ea23fa4902e9",
+    "outputs": {
+      "GPP": 2.6121911558117663,
+      "NPP": 1.176557754416593,
+      "AGB": 10.458899150656844,
+      "BGB": 11.946838556417152
+    }
+  },
+  "parameters": {
+    "vcmax25": {
+      "unit": "umol CO2 m-2 leaf area s-1",
+      "baseline": 63.292943,
+      "jvp": {
+        "GPP": 0.030959819088080848,
+        "NPP": 0.020897401815832512,
+        "AGB": 0.034706972897480995,
+        "BGB": 0.03605983298140549
+      },
+      "pairs": [
+        {
+          "relative_half_step": 0.001,
+          "minus": {
+            "parameter": 63.229650057,
+            "receipt": "runs/v-1/annual.json",
+            "sha256": "28b5791f8fba1e61212521a15b3ca2288d480e8aa9d3b6b425c3db8a5c6ff87e",
+            "outputs": {
+              "GPP": 2.6102374534210866,
+              "NPP": 1.175239459032974,
+              "AGB": 10.456710228254854,
+              "BGB": 11.944561264527787
+            }
+          },
+          "plus": {
+            "parameter": 63.356235942999994,
+            "receipt": "runs/v+1/annual.json",
+            "sha256": "49740b3568423a6ef740cd10b2477e0a704b53ad826ad87a1b96189e287ef03e",
+            "outputs": {
+              "GPP": 2.6141456427187695,
+              "NPP": 1.1778767746087224,
+              "AGB": 10.461091466772473,
+              "BGB": 11.94911747870916
+            }
+          }
+        },
+        {
+          "relative_half_step": 0.0005,
+          "minus": {
+            "parameter": 63.261296528500004,
+            "receipt": "runs/v-2/annual.json",
+            "sha256": "c2c698a356e1dad4bc604713594a7bdbeec97b5b12678824ec4f8f0b4ddd5311",
+            "outputs": {
+              "GPP": 2.6112150856811183,
+              "NPP": 1.1758990896626405,
+              "AGB": 10.457805705916646,
+              "BGB": 11.945701256520815
+            }
+          },
+          "plus": {
+            "parameter": 63.3245894715,
+            "receipt": "runs/v+2/annual.json",
+            "sha256": "49f4b849449e6c93060440b35c4f0dd010a3aec2b18677eed5b2d6b18eb28276",
+            "outputs": {
+              "GPP": 2.6131678720531917,
+              "NPP": 1.177216865767773,
+              "AGB": 10.459994839309,
+              "BGB": 11.947977773150079
+            }
+          }
+        },
+        {
+          "relative_half_step": 0.0001,
+          "minus": {
+            "parameter": 63.2866137057,
+            "receipt": "vcmax-fine/runs/v-3/annual.json",
+            "sha256": "18d07aa9b43345c78814d67e66f9085cd189d8ec6ee978b52598adb5c7587fff",
+            "outputs": {
+              "GPP": 2.611996447634683,
+              "NPP": 1.1764263989054693,
+              "AGB": 10.458680335899274,
+              "BGB": 11.946610887617139
+            }
+          },
+          "plus": {
+            "parameter": 63.2992722943,
+            "receipt": "vcmax-fine/runs/v+3/annual.json",
+            "sha256": "701f5a62b9275ab1870d48159e0df951ee9184bc6a06cfec319b9a83a86c72c5",
+            "outputs": {
+              "GPP": 2.6123864627910782,
+              "NPP": 1.1766895615926791,
+              "AGB": 10.459118041040542,
+              "BGB": 11.947066135178842
+            }
+          }
+        }
+      ]
+    },
+    "maint_resp_slope_c": {
+      "unit": "K-1",
+      "baseline": 0.0296371,
+      "jvp": {
+        "GPP": -1.5456393535788882,
+        "NPP": -10.338487527590786,
+        "AGB": -17.628031217769465,
+        "BGB": -18.20640069726943
+      },
+      "pairs": [
+        {
+          "relative_half_step": 0.001,
+          "minus": {
+            "parameter": 0.0296074629,
+            "receipt": "runs/m-1/annual.json",
+            "sha256": "b741915f855eba73f7d790226dab5a8f8f77456a5cb6f6a5c62828f43ea9540b",
+            "outputs": {
+              "GPP": 2.6122369617046415,
+              "NPP": 1.1768641654896221,
+              "AGB": 10.459421607827306,
+              "BGB": 11.94737814892593
+            }
+          },
+          "plus": {
+            "parameter": 0.029666737099999996,
+            "receipt": "runs/m+1/annual.json",
+            "sha256": "49e45bc51bbb7688061afc8e4717ef8d00b86e37658502c61b47f63c143bc8ae",
+            "outputs": {
+              "GPP": 2.6121453737658293,
+              "NPP": 1.1762513815242441,
+              "AGB": 10.45837675934101,
+              "BGB": 11.946298996522888
+            }
+          }
+        },
+        {
+          "relative_half_step": 0.0005,
+          "minus": {
+            "parameter": 0.029622281450000003,
+            "receipt": "runs/m-2/annual.json",
+            "sha256": "071068b7170fc40bd13394395ff6dff2e7fd7e85f5c34061d1add41c50aa8901",
+            "outputs": {
+              "GPP": 2.612214059599002,
+              "NPP": 1.1767109584595683,
+              "AGB": 10.45916037586479,
+              "BGB": 11.947108351981688
+            }
+          },
+          "plus": {
+            "parameter": 0.029651918549999996,
+            "receipt": "runs/m+2/annual.json",
+            "sha256": "912e0e05576e88ed386df8f2f1f986a983302ae4cc7f59cf027fe56f0636bdb6",
+            "outputs": {
+              "GPP": 2.61216828027189,
+              "NPP": 1.176404577689658,
+              "AGB": 10.458637971382462,
+              "BGB": 11.94656878494081
+            }
+          }
+        }
+      ]
+    },
+    "alloc_min": {
+      "unit": "1",
+      "baseline": 0.2323072,
+      "jvp": {
+        "GPP": 6.198010009686135e-06,
+        "NPP": 2.661347196416571e-05,
+        "AGB": 2.3233182742615655,
+        "BGB": -2.323211083203063
+      },
+      "pairs": [
+        {
+          "relative_half_step": 0.001,
+          "minus": {
+            "parameter": 0.2320748928,
+            "receipt": "runs/a-1/annual.json",
+            "sha256": "bf800e803bdf6c527c2c35c00bcf669ffa81563cc3c39a1e1b1ad5591b00f18d",
+            "outputs": {
+              "GPP": 2.61219115437193,
+              "NPP": 1.176557748234094,
+              "AGB": 10.458359427096921,
+              "BGB": 11.947378255075824
+            }
+          },
+          "plus": {
+            "parameter": 0.23253950719999997,
+            "receipt": "runs/a+1/annual.json",
+            "sha256": "fcf1fd434b46a5f70aed8b8965622ea7ba3615bee1f2a2e992e423c3fa879719",
+            "outputs": {
+              "GPP": 2.6121911572516137,
+              "NPP": 1.176557760599096,
+              "AGB": 10.459438874222924,
+              "BGB": 11.946298857752332
+            }
+          }
+        },
+        {
+          "relative_half_step": 0.0005,
+          "minus": {
+            "parameter": 0.23219104640000002,
+            "receipt": "runs/a-2/annual.json",
+            "sha256": "e864baaf73fad1a9c8a6c7c435d2aef4236040febb9d10e16a2346a07da27a8b",
+            "outputs": {
+              "GPP": 2.612191155091846,
+              "NPP": 1.1765577513253433,
+              "AGB": 10.458629288876105,
+              "BGB": 11.947108405747251
+            }
+          },
+          "plus": {
+            "parameter": 0.23242335359999997,
+            "receipt": "runs/a+2/annual.json",
+            "sha256": "f8caffbf65fb1c4da51f269407011497c108f7ae202e5b422490b30c3d39779b",
+            "outputs": {
+              "GPP": 2.612191156531698,
+              "NPP": 1.1765577575078496,
+              "AGB": 10.459169012439123,
+              "BGB": 11.946568707085516
+            }
+          }
+        }
+      ]
+    },
+    "residence_time": {
+      "unit": "yr",
+      "baseline": 12.6732218,
+      "jvp": {
+        "GPP": -0.0005623294481446385,
+        "NPP": -0.0016619384857513712,
+        "AGB": 0.028982977580755923,
+        "BGB": 0.03162787753871092
+      },
+      "pairs": [
+        {
+          "relative_half_step": 0.001,
+          "minus": {
+            "parameter": 12.6605485782,
+            "receipt": "runs/r-1/annual.json",
+            "sha256": "c9ec6abf00bcaddfa7e280b8060aa8e6f5414e55ec733e6e7f9321e0341457ab",
+            "outputs": {
+              "GPP": 2.612198323286646,
+              "NPP": 1.1765788627917522,
+              "AGB": 10.458531542988695,
+              "BGB": 11.946437350616513
+            }
+          },
+          "plus": {
+            "parameter": 12.685895021799999,
+            "receipt": "runs/r+1/annual.json",
+            "sha256": "dd5283c175bc7f0f6c09f6b7b656e9e2feaf8a20e9b93a547978eb2100bca74d",
+            "outputs": {
+              "GPP": 2.612184176450027,
+              "NPP": 1.1765368130935583,
+              "AGB": 10.459266134785315,
+              "BGB": 11.94723902762978
+            }
+          }
+        },
+        {
+          "relative_half_step": 0.0005,
+          "minus": {
+            "parameter": 12.6668851891,
+            "receipt": "runs/r-2/annual.json",
+            "sha256": "7c060c5d188a89f07f316047ab889beaa07c90ecfdb8435300511f0ffad2cc8c",
+            "outputs": {
+              "GPP": 2.612194748040065,
+              "NPP": 1.176568311430922,
+              "AGB": 10.458715443777745,
+              "BGB": 11.946638065406653
+            }
+          },
+          "plus": {
+            "parameter": 12.6795584109,
+            "receipt": "runs/r+2/annual.json",
+            "sha256": "bc247a5f57496b86a7bf2bcdbcc96cab259cc2ef199e169c31d9e050ff6a2562",
+            "outputs": {
+              "GPP": 2.612187594356552,
+              "NPP": 1.176547229005303,
+              "AGB": 10.459082716705577,
+              "BGB": 11.947038870837009
+            }
+          }
+        }
+      ]
+    }
+  }
+}
