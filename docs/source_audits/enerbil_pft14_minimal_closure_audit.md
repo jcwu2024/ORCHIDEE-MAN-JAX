@@ -223,7 +223,7 @@ output boundary for the first active PFT14 row:
 - Local package:
   `outputs/server_1961_enerbil_active_trace_20260625_0054`.
 - Server work root:
-  `/public/share/qhcess/qhcess2/User/jcwu/orchidee_man_jax_enerbil_trace_20260624_2355`.
+  `orchidee_man_jax_enerbil_trace_20260624_2355`.
 - Trace file:
   `orchjax_sechiba_bridge_enerbil_active_trace.txt`.
 - Tags:

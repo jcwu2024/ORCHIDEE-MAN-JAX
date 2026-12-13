@@ -5,10 +5,10 @@ be described as equivalent to the Fortran PFT14 model. It supersedes any
 earlier use of `verified` that meant only that a source citation or JAX test
 existed.
 
-The current implementation and maintainability policy is recorded in the
-[completion execution plan](pft14_completion_execution_plan.md), updated by the
-controller on 2026-11-13. It reuses accepted evidence and prioritizes outstanding
-source/state coverage; it does not replace or waive the release gates below.
+The [original validation sequence](pft14_completion_execution_plan.md)
+explains how single-site tests, process checks and multi-year comparisons
+fit together. The [measured results](../validation.md) describe the scope
+of each experiment against these criteria.
 
 ## Target
 

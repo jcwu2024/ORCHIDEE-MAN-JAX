@@ -21,13 +21,13 @@ Local manifest:
 - `outputs/server_1961_trace_full_20260623/MANIFEST.txt`
 - Created UTC: `2026-06-23T14:55:24Z`
 - Source root:
-  `/public/share/qhcess/qhcess2/User/jcwu/orchidee_man_jax_trace_clean_20260619_012142`
+  `orchidee_man_jax_trace_clean_20260619_012142`
 - Run output:
-  `/public/share/qhcess/qhcess2/User/jcwu/orchidee_man_jax_trace_clean_20260619_012142/outputs/run_1961_trace_full`
+  `orchidee_man_jax_trace_clean_20260619_012142/outputs/run_1961_trace_full`
 - Run script:
-  `/public/share/qhcess/qhcess2/User/jcwu/orchidee_man_jax_trace_clean_20260619_012142/scripts/run_trace_full_1961.ksh`
+  `orchidee_man_jax_trace_clean_20260619_012142/scripts/run_trace_full_1961.ksh`
 - Patched Fortran build tree used by the run script:
-  `/public/share/qhcess/qhcess2/User/jcwu/orchidee_man_jax_trace_clean_20260619_012142/modipsl_250919_dev`
+  `orchidee_man_jax_trace_clean_20260619_012142/modipsl_250919_dev`
 
 Local run evidence included in the package:
 

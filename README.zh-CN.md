@@ -1,140 +1,51 @@
-# ORCHIDEE-MAN JAX
+# ORCHIDEE-MAN-JAX
 
-[English](README.md) | 简体中文
+[English](README.md) · [安装](docs/installation.md) · [输入数据](docs/data-layout.md) · [运行指南](docs/running.md) · [验证方法](docs/validation.md)
 
-这是面向 PFT14 红树林配置、以源码为依据的 ORCHIDEE-MAN 论文版本 JAX
-实现。所有科学过程逻辑均从 Fortran 源码移植，并记录对应文件、过程和行号范围。
-主目录使用 `main`，两个研究分支按需恢复到各自工作树。文件存放、共享资产和恢复入口见[工作目录管理规范](docs/WORKSPACE_MANAGEMENT.md)。
+ORCHIDEE-MAN-JAX 是 [ORCHIDEE-MAN 红树林模型](https://doi.org/10.1029/2025MS005185) 的 JAX 可微实现。
+它模拟水分、盐度和潮汐如何影响红树林的光合作用、呼吸和生物量。研究者可以将模拟结果与 Fortran 原模型对照，也可以计算碳通量和碳储量对模型参数的敏感度。
 
-**CPU 研究基准 · 2026-12-13**　[新对话从这里开始](docs/RESEARCH_WORKFLOW.md) · [梯度验证方法](docs/source_audits/pft14_gradient_validation.md) · [实验依据和复算步骤](docs/source_audits/pft14_gradient_validation_evidence.md)
+当前支持红树林植物功能型（PFT14）。各格点独立运行，模型每半小时计算水分与能量交换，每天更新植被碳库，并将年末状态传入下一年。
 
-## 当前范围
+## 无需外部数据即可复算的示例
 
-- 已实现 PFT14 单 landpoint 的 Driver、SECHIBA、HYDROL、DIFFUCO、
-  ENERBIL、THERMOSOIL、CONDVEG、STOMATE、restart 年际交接和年度
-  modelout。
-- 完整的后续日状态转移以编译后的 7 日块运行，同时保持 Fortran 半小时过程和
-  日过程的状态更新顺序。
-- 当前正式运行路径已经通过 cold-start 14 日、restart 14 日、365 日，以及
-  跨 landpoint 复用同一编译 executable 的语义门禁。
-- `6a006d79` 已跑完 669 站的 1961–2010 年前向模拟。按原门限，598 站直接通过。71 个超限站中，2 站已确认浮点差异经分支阈值放大，69 站待复核。
-- `29a2b316` 是后续研发的 CPU 双精度基准。四参数验证覆盖 359 站全年正向求导、短窗反向求导和三站合成目标的一次共享更新。669 站前向结果来自此前版本。
-
-在仓库根目录用 Python 3.10 或以上版本运行
-`python -B docs/source_audits/pft14_gradient_cpu_readback.py`，
-即可从两份随仓库保存的 JSON 数表复算导数和损失。完整模拟需另备下列外部数据。
-
-这里的范围声明刻意不扩展到其他 PFT 或当前不支持的 ORCHIDEE 配置。
-
-## 仓库结构
-
-| 路径 | 用途 |
-| --- | --- |
-| `jax_orchidee/` | 正式 JAX 模型、Driver、过程模块和 CLI 运行器 |
-| `configs/` | 可移植的 PFT14 论文案例配置 |
-| `manifests/` | 外置数据契约和 669 个 landpoint 的元数据 |
-| `scripts/hpc/` | 每个 landpoint 独立运行的通用调度器模板 |
-| `scripts/dev/` | Oracle、审计、诊断和性能工具；不是正式运行依赖 |
-| `tests/` | 单元、数值等价、Oracle 证据和集成测试 |
-| `docs/` | 用户文档和由源码驱动的等价性证据 |
-| `fortran_run_scripts/` | 不可变的论文历史运行协议溯源 |
-| `fortran_source/` | 有许可的 Fortran 源码本地挂载点；源码树不进入 Git |
-| `data/`、`reference/` | 本地或外置科学输入及 Fortran 真值；内容不进入 Git |
-| `outputs/`、`traces/` | 生成结果、缓存和原始诊断；内容不进入 Git |
-
-根目录中的 `AGENTS.md`、`SERVER_ACCESS.md`、`.agents/`、`.venv/` 和工具
-缓存属于本地工作区控制文件，不在公开 Git 候选中。
-
-## 安装
-
-推荐使用 Python 3.11 和 [uv](https://docs.astral.sh/uv/)。
+使用 Python 3.10 或更高版本的标准库，即可从仓库中的两份 JSON 文件复算梯度表和合成试验的损失。
 
 ```bash
-git clone <repository-url> orchidee-man-jax
-cd orchidee-man-jax
+git clone https://github.com/jcwu2024/ORCHIDEE-MAN-JAX.git
+cd ORCHIDEE-MAN-JAX
+python -B docs/source_audits/pft14_gradient_cpu_readback.py
+```
+
+输出中的 `shared.total` 给出三个站点共享参数更新前后的总损失。更新一次后，损失从 **13.3155 降至 5.5171**。这一步使用已保存的模型输出。重新运行模型需要下列外部输入。
+
+## 运行一个站点
+
+建议使用 Python 3.11 或 3.12 和 [uv](https://docs.astral.sh/uv/)。请按[数据目录说明](docs/data-layout.md)设置输入、参考和输出路径，并按[数据清单](manifests/paper_pft14_data.yaml)准备气象驱动、静态场及站点配置。
+
+```bash
 uv sync --frozen
-uv run orchidee-jax --help
+uv run --frozen orchidee-jax inventory --config configs/orchidee_man_250919.yaml
+uv run --frozen orchidee-jax run --landpoint-id 001.0-071.0 \
+  --start-year 1961 --years 1 --initial-state cold-start \
+  --output "$ORCHIDEE_OUTPUT_ROOT/001.0-071.0-1961.json"
 ```
 
-安装开发工具：
+[运行指南](docs/running.md)介绍了如何保存断点、连续模拟多年，以及如何对照论文的 [669 个站点](manifests/landpoints_669.json)。
 
-```bash
-uv sync --frozen --extra dev
-```
+## 验证范围
 
-CUDA 是可选项，并且必须与服务器驱动版本匹配：
+| 试验 | 结果与适用范围 |
+| --- | --- |
+| 1961–2010 年前向模拟 | 669 站中有 598 站的总初级生产力（GPP）、净初级生产力（NPP）、地上和地下生物量均通过年度及时间序列判据。71 个超差站中，2 站已追溯到浮点微差触发的分支变化，另 69 站尚未完成归因。 |
+| CPU 梯度验证 | 在一个站点验证了四个参数对四项年度输出的导数，在短时间窗检验了反向求导，并在三个站点的两日合成试验中更新了一次共享参数。 |
 
-```bash
-uv sync --frozen --extra cuda12
-```
+669 站前向对照早于梯度验证。各试验的代码版本、单位与容差见[验证说明](docs/validation.md)，梯度计算及对照方法见[中文方法文档](docs/source_audits/pft14_gradient_validation.md)。结论仅覆盖已测试的 PFT14 配置和时段。
 
-## 外置数据
+## 原模型文献
 
-大型 forcing、静态输入、restart 和参考文件不存储在 Git 中。运行前设置：
+Zhao, Z., et al. (2025). *ORCHIDEE-MAN: Incorporating Mangrove Processes in the
+Global Vegetation Model of ORCHIDEE.* Journal of Advances in Modeling Earth
+Systems, 17, e2025MS005185. [doi:10.1029/2025MS005185](https://doi.org/10.1029/2025MS005185)
 
-```bash
-export ORCHIDEE_DATA_ROOT=/shared/orchidee-data
-export ORCHIDEE_REFERENCE_ROOT=/shared/orchidee-reference
-export ORCHIDEE_OUTPUT_ROOT=/scratch/$USER/orchidee-jax
-```
-
-所需目录结构记录在 `manifests/paper_pft14_data.yaml` 中。使用以下命令检查：
-
-```bash
-uv run orchidee-jax inventory --config configs/orchidee_man_250919.yaml
-```
-
-如果没有设置这些环境变量，开发工作区会回退到仓库根目录下的 `data/`、
-`reference/` 和 `outputs/`。
-
-## 运行一个 Landpoint
-
-```bash
-uv run orchidee-jax run \
-  --landpoint-id 001.0-071.0 \
-  --start-year 1961 \
-  --years 50 \
-  --initial-state cold-start \
-  --year-checkpoint-dir "$ORCHIDEE_OUTPUT_ROOT/checkpoints/001.0-071.0" \
-  --resume-checkpoints on \
-  --output "$ORCHIDEE_OUTPUT_ROOT/001.0-071.0.json"
-```
-
-面向用户的运行器默认启用已经验收的 7 日完整日块。正式运行器位于
-`jax_orchidee/runners`；开发使用的 strict/A-B 诊断保留在 `scripts/dev`。
-
-## 验收 Landpoint
-
-示例仅运行编译模式。若需对未达标站点追加严格模式复跑，可设置 `--strict-on-failure on`。
-
-```bash
-uv run orchidee-jax validate-landpoints \
-  --selection manifests/landpoints_669.json \
-  --start-year 1961 \
-  --years 50 \
-  --initial-state cold-start \
-  --strict-on-failure off \
-  --output-dir "$ORCHIDEE_OUTPUT_ROOT/acceptance"
-```
-
-在生产集群上，应让每个进程或调度器 array task 只运行一个 landpoint。这样可以
-隔离 JAX/XLA 内存、让 restart checkpoint 相互独立，并避开 Windows 上单进程连续
-编译多个 landpoint 时曾出现的原生崩溃。
-
-## 科学原则
-
-- Fortran 源码是过程 truth。
-- 运行时 reference 用于验证数值和状态行为，但不能替代由源码驱动的分支覆盖。
-- 不使用近似过程或参数校准掩盖缺失过程。
-- 离散状态必须精确相等；浮点验收使用记录在 `docs/source_audits` 中、按字段明确
-  定义的容差。
-
-## 源码与许可
-
-公开发布前，项目所有者仍需选择 JAX 仓库许可证并补充引用信息。当前工作区中的
-Fortran 源码树没有经过确认的顶层再分发许可证；除非确认拥有再分发权限，否则
-公开发布时必须继续排除该源码树。
-
-部署细节参见 `docs/installation.md`、`docs/data-layout.md` 和
-`docs/running.md`。`docs/release-checklist.md` 记录了剩余的许可证、引用、集群审查
-和 669 点验收门禁。
+原 Fortran 源码树和科学数据需另行获取。本仓库目前尚未指定软件许可证。

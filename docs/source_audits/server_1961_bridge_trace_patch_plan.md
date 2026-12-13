@@ -1,9 +1,7 @@
 # Server 1961 Bridge Trace Patch Plan
 
-Scope: one-shot supplemental server trace plan for the paper-case 1961 run. This
-is a local planning/schema document only. Do not patch the local Fortran source
-truth under `fortran_source/ORCHIDEE`, do not log in to the server for this
-task, do not submit jobs, and never write under the server `zzhao` area.
+The supplemental trace schema targets the 1961 paper case. Instrumentation
+applies to an isolated copy of the corresponding Fortran source.
 
 Source truth:
 
@@ -582,7 +580,7 @@ Before anyone goes to the server, confirm:
 5. Whether modelout before/after records are necessary, or NetCDF output plus
    process boundaries are sufficient.
 6. The server patch will be applied only to a private copy under
-   `/public/share/qhcess/qhcess2/User/jcwu/...`, never to `zzhao`.
+   an isolated experiment directory.
 
 ## Expected Run Outputs
 

@@ -25,6 +25,7 @@ xla_cache/
 /AGENTS_CN.md
 /SERVER_ACCESS.md
 /tmp/
+/docs/local/
 
 # Build and packaging
 build/

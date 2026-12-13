@@ -8,7 +8,7 @@ pre-call values.
 
 ## Current component evidence (2026-11-17; accepted in the declared domain)
 
-The [thermal/snow/coupling batch](../../outputs/reviews/main-physics-20261116/thermal-snow-coupling-batch/README.md)
+The thermal/snow/coupling batch (`outputs/reviews/main-physics-20261116/thermal-snow-coupling-batch/README.md`)
 adds eight original-source full-component references on main
 `82d622722feea3cfe5034d8b15f98cda78e04872`. Actual production owners select
 the complete explicit or no-explicit eager/JIT delegate. A second bare-ground
@@ -19,7 +19,7 @@ references after repair passes 552 fields / 112332 scalars; the 52 original
 failed coefficient fields remain saved. This is accepted correction C51,
 distinct from C50's energy consumer. Code/test commit:
 `9a856c6cf859437d2436f4f3748d4c9e770838a1`; see the
-[controller acceptance](../../outputs/reviews/main-physics-20261116/thermal-snow-coupling-batch/controller-acceptance.json).
+controller acceptance (`outputs/reviews/main-physics-20261116/thermal-snow-coupling-batch/controller-acceptance.json`).
 
 The same commit accepts C52 at the separate driver boundary: the actual
 ENERBIL payload carries its executed timestep, and the shared driver writer
@@ -43,7 +43,7 @@ initialization evidence below retains its original identity and scope.
 
 ## Accepted initialization and first-consumer evidence (2026-11-16)
 
-The [local source-extracted oracle](../../outputs/reviews/main-physics-20261116/thermal-initialization-oracle/README.md)
+The local source-extracted oracle (`outputs/reviews/main-physics-20261116/thermal-initialization-oracle/README.md`)
 uses main `551cc8cdbc4f16fa37ed2c89f260c36b57c596a8` and supplied-array
 restart seams. It compiles original THERMOSOIL procedures and initialization
 statements, plus HYDROL moisture/temperature statements; it does not compile
@@ -57,7 +57,7 @@ The unconditional final `var_init` at 719-723 reconstructs `pcapa`,
 For a complete restored group its thin-snow overlay remains. For a missing
 group the following `coef` calls `getdiff` again, overwriting the transient
 thin-snow material overlay; its thin-snow call at 1499-1504 is commented out.
-The [phase contract](../../outputs/reviews/main-physics-20261116/thermal-initialization-oracle/phase-contract.md)
+The phase contract (`outputs/reviews/main-physics-20261116/thermal-initialization-oracle/phase-contract.md`)
 records the separate cold, restored, missing-group, and continued phases.
 
 `pcapa`, `pcapa_en`, and `pkappa` are material fields used inside THERMOSOIL;
@@ -74,7 +74,7 @@ comparisons. An additional sparse-vegetation original Fortran case exposed
 two JAX energy callers passing raw `veget_max`; source `thermosoil_main:913`
 passes `veget_max_bg`. Accepted correction C50 changes those two operands only,
 in code commit `6a5d4a7f2092f32ef9de064e61ee3224c5b48b01`.
-The [verification](../../outputs/reviews/main-physics-20261116/thermal-initialization-oracle/verification-results.json)
+The verification (`outputs/reviews/main-physics-20261116/thermal-initialization-oracle/verification-results.json`)
 passes 288 energy/begin-memory field comparisons over 18 saved cases,
 both actual caller expressions, eager and narrow energy JIT. One real
 isolated explicit thermal owner and carry writer also passed profile,
@@ -89,7 +89,7 @@ timestep, or historical producer identity. The legacy initializer result
 does not expose all three material arrays; production cold closure and C34
 restart helper are verified separately. Formal correction/production-commit
 counts are 50/29; 93/126/181 remain unchanged and `numerical_acceptance=false`.
-The [controller acceptance](../../outputs/reviews/main-physics-20261116/thermal-initialization-oracle/controller-acceptance.json)
+The controller acceptance (`outputs/reviews/main-physics-20261116/thermal-initialization-oracle/controller-acceptance.json`)
 reuses the owner's numerical checks and records a separate CLI-only guard
 against overwriting existing evidence. Neither the reader nor the complete
 compiled thermal component acquired new numerical certification.

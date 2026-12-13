@@ -12,8 +12,8 @@ static binding and three dynamic cursor/anchor leaves. Actual scan and block
 builders carry the complete fast state; calendar identity partitions compiled
 cache entries, while changing numeric dates reuses the same binding.
 
-The [bounded invocation matrix](../../outputs/reviews/main-physics-20261114/calendar-driver-wiring/integration-evidence.json)
-and [120-check verification index](../../outputs/reviews/main-physics-20261114/calendar-driver-wiring/verification-results.json)
+The bounded invocation matrix (`outputs/reviews/main-physics-20261114/calendar-driver-wiring/integration-evidence.json`)
+and 120-check verification index (`outputs/reviews/main-physics-20261114/calendar-driver-wiring/verification-results.json`)
 record real calendar-only JIT/scan/lower/executable checks with physical
 delegates replaced. Their 216 live XLA completion log events include eager
 primitives and imports; they do not count physical kernels. No real compiled
@@ -35,10 +35,8 @@ carbon:
 - `stomate_daily_process_fold_single_pass_from_entries`
 - `run_hydrol_first_step_module_from_precall`
 
-Small wrapper and payload experiments were reverted in
-`docs/source_audits/current_performance_notes.md`; the next meaningful
-boundary is a coarser compiled transition with static configuration separated
-from dynamic arrays.
+The proposed compiled transition separates static configuration from dynamic
+arrays. Earlier wrapper and payload experiments were reverted.
 
 ## Candidate 1: Half-Hour SECHIBA Runtime Step
 
@@ -233,5 +231,5 @@ Every retained performance change must provide:
 - short semantic parity (`tests/parity/test_driver_1961_orchestration.py -k
   "later_day or day2 or runtime"`);
 - one process-trace check at day60 or later;
-- an update to `docs/source_audits/current_performance_notes.md`;
+- a record of paired timings and configuration,
 - no silent fallback for unsupported Fortran branches.
