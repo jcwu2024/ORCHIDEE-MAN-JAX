@@ -30,19 +30,17 @@
 
 **跨年。** 将 `vcmax25` 在 1963 全年实际产生的年末状态导数随原状态传入 1964，按 319.17 ppm CO₂ 和当年气象走完前两日。只继承上年状态变化、只改变当年参数、两者同时发生，对两日累计 GPP 的 JVP 分别为 0.05528669、0.03469423、0.08998092。前两项之和复现第三项。让正负参数在两年持续生效且各自重跑，得到同一输出的割线斜率 0.08990597。状态导数随内存计算传递，文件重启另核了前向实值。`c18bf138` 修复了年初重启读口和首日 47 步扫描输出将被跟踪的数值转成 NumPy 的问题，172 项相邻回归通过。[三个方向及源钟](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/year-boundary/run-candidate/jvp.json) · [两年正负扰动](../../outputs/reviews/main-physics-20261211/pft14-parameter-gradients/year-boundary/annual-history-v2/result.json) · [修复及复验](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/README.md)
 
-**导数边界。** 次年首日第 4 土块第 7 节点液水的正侧斜率接近 JVP，负侧出现约 7.31×10⁻⁶ 的近固定状态偏移，中心差分随步长减小而偏离。触发这一行为的水文条件仍待观测。对两日叶碳、根碳平均值已从历史输出读口反传，并与真实两日状态的前向导数做内积核对。该反向核对覆盖输出读口，完整物理轨迹的反向梯度待验。[单边水量实值](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/year-boundary/mc-screen/mc.json) · [碳库读口的转置核对](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/stock-adjoint/verified.json)
+**导数边界。** 次年首日第 4 土块第 7 节点液水的正侧斜率接近 JVP，负侧出现约 7.31×10⁻⁶ 的近固定状态偏移，中心差分随步长减小而偏离。触发这一行为的水文条件仍待观测。历史输出试验从两日叶碳、根碳平均值的读取处反传，并与真实两日状态的前向导数做内积核对。[单边水量实值](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/year-boundary/mc-screen/mc.json) · [碳库读口的转置核对](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/stock-adjoint/verified.json)
 
 **参数找回。** 用同模型、无噪声合成 GPP，在 359 站封存真值 `vcmax25=63.292943`。固定 1963-12-30 末态，每个候选参数重算 12 月 31 日，用自产状态进入 1964。用 1 月 1–2 日拟合，1 月 3–4 日留出。目标为拟合日 GPP 残差均方的一半，采用带阻尼的单参数 Gauss–Newton，参数界 `[35, 90]`，初始步长系数 0.9，拟合 RMSE 停止值为 2×10⁻⁶ g C m⁻² d⁻¹。初值 54 与 72 分别经 6 次、5 次更新达到 63.29292886 与 63.29299046。普通前向独立评分的留出 RMSE 分别从 0.332518 降到 4.82×10⁻⁷、从 0.282991 降到 1.62×10⁻⁶。109 站的一次独立更新使第 2 日 GPP 绝差下降 87.56%。这些试验检验了短窗、固定前史的单参数估计，真实观测的误差和季节外预测需另行评估。[预设方案](../../outputs/reviews/main-physics-20261212/pft14-vcmax25-twin/design.json) · [实际迭代](../../outputs/reviews/main-physics-20261212/pft14-vcmax25-twin/iterations.json) · [留出评分](../../outputs/reviews/main-physics-20261212/pft14-vcmax25-twin/scores/scores.json) · [109 独立核对](../../outputs/reviews/main-physics-20261212/pft14-vcmax25-twin/109/independent-scalar-check.json)
 
-## 后续验证及收尾条件
+## CPU 反向梯度验收与交接范围
 
 交付计划以 CPU x64、PFT14 和上述四个参数为范围。359 站用 1963 年 12 月 31 日至 1964 年 1 月 2 日的真实前态、气象和时钟推进三日，以后两日的合成 GPP、NPP 为拟合目标。普通模型、独立前向导数及分日反传使用同一组目标和参数尺度。[试验设计及原判据](../../outputs/reviews/main-physics-20261212/pft14-reverse-loss/design.json)
 
-1. **第一轮已验收正式入口的跨年通量梯度。** 本地生产提交 `29a2b316` 在 359 站复现了三个普通日末各 369 个状态字段及日 GPP、NPP。用相同的 135 个后继状态权重反传，DOC 及泥炭计算修复后，1 月 1 日入场梯度的非有限坐标从 328 个降到 0 个。光合、呼吸和两者的混合方向均过预设判据，反向导数对独立前向导数的最大绝差为 3.89×10⁻¹⁶，对普通模型最细档中心差分为 2.09×10⁻⁸。沿负梯度更新一步，普通模型重跑的合成损失从 0.085498 降到 0.067205。109 站的次日反传与前一天羧化能力写入复核在最后一项泥炭保护加入前完成。两站的实际窗口、编译设置和可复算命令均已归档。[359 站结果与独审](../../outputs/reviews/main-physics-20261212/pft14-reverse-production/independent-review/final-receipts.md) · [109 站对照](../../outputs/reviews/main-physics-20261212/pft14-reverse-production/109/independent-comparison.json)
-2. **第二轮拟验证生物量损失对分配、周转参数的梯度。** 为支持生物量曲线同化，从 359 已有全年轨迹选取分配和周转均有可分辨响应的窗口，分别核对 AGB、BGB 的响应，避免地上和地下的反向变化在总量中抵消。运行前锁定起始状态、窗口、合成目标、单位、参数扰动和误差判据。从普通生产入口推进物理状态，将生物量损失反传到 `alloc_min`、`residence_time`，与独立前向导数、多步长参数扰动核对，并用普通模型重算一次更新。短窗内慢过程的信号若低于数值分辨率，沿同一轨迹选取有信号的季节或年度窗口。[已有四参数全年响应及扰动](pft14_gradient_annual_pairs.json)
-3. **主控在同一提交上完成交接。** 核对受修复影响的前向与梯度回归，为接手者保留固定 Git SHA、普通运行及求导命令、输入和重启来源、结果表与适用范围。平滑窗口的导数须在预定判据内一致，参数更新由普通模型独立评分。遇到阈值时列出正负单侧响应和实际分支。若在可分辨的平滑窗口内出现梯度错号或非有限值，或修复改变了正常前向结果，针对具体用例修复并复验。年度 `vcmax25` 的最细档差分仍有 0.27%–0.52% 的相对差，如其影响拟用损失或更新方向，已有第 296–298 日的具名复验窗口。[年度差分逐日贡献](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/vcmax-residual/daily-budget.json)
-
-第二轮的跨条件抽查可复用 185 站已定位的根区水量越过萎蔫线、随后出现微正光合的短窗。用已保存的前态检查稳定分支上的梯度，并在扰动跨越开关时报告两侧实际响应。359 站负责完整验算，109 站提供独立短窗，185 作为水分胁迫的候选样例。
+1. **第一轮在正式入口验证跨年通量梯度。** 本地生产提交 `29a2b316` 在 359 站复现了三个普通日末各 369 个状态字段及日 GPP、NPP。用相同的 135 个后继状态权重反传，DOC 及泥炭计算修复后，1 月 1 日入场梯度的非有限坐标从 328 个降到 0 个。光合、呼吸和两者的混合方向均过预设判据，反向导数对独立前向导数的最大绝差为 3.89×10⁻¹⁶，对普通模型最细档中心差分为 2.09×10⁻⁸。沿负梯度更新一步，普通模型重跑的合成损失从 0.085498 降到 0.067205。[359 站结果与独审](../../outputs/reviews/main-physics-20261212/pft14-reverse-production/independent-review/final-receipts.md)
+2. **第二轮在同一生产源码上验证两日生物量损失。** 359 从真实 `k35040` 固定前态推进到 `k35136`。对 AGB、BGB 的均值及各自合成损失，分别核 `alloc_min`、`residence_time` 和混合方向。分日反传包含首日写出的 15 个有非零切向的状态叶。12 项 VJP/JVP 最大绝差为 4.44×10⁻¹⁶，36 项普通模型中心差分通过预设判据。一次更新使合成联合损失从 0.47402046 降至 0.16632079。109 的第二日 GPP 损失反传和首日羧化写入在最终源码上复验通过。185 的稳定湿侧 JVP、VJP 与中心差分一致，干侧为零，跨光合开关存在实测跳变。[第二轮结果、独审与复验命令](../../outputs/reviews/main-physics-20261213/pft14-biomass-reverse/README.md)
+3. **四参数在已验窗口内可交接。** 跨年反传覆盖光合和呼吸参数，分配和驻留时间的反传覆盖固定窗前历史的两日生物量。全年敏感度由已封存的 JVP 和普通模型差分提供。年度 `vcmax25` 的最细档差分仍有 0.27%–0.52% 的相对差，具名复验窗口为第 296–298 日。更长反向轨迹、跨阈值或现场观测损失各用实际条件核验。[四参数全年配对](pft14_gradient_annual_pairs.json) · [年度差分逐日贡献](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/vcmax-residual/daily-budget.json)
 
 若开展全球参数同化，可从已有前向结果按水分胁迫、生产力和生物量选少量代表站。在同一批站、同一组观测掩码和权重下，沿预先选定的参数方向，比较自动微分给出的总损失斜率与普通模型正负扰动的中心差分。每个方向、每档步长只需两次该批站的前向计算。保留分组损失贡献，检查区域间的抵消。若参数按区域或站点分别估计，加入只扰动其中一组的方向。出现超出预设判据的差异时，优先扩查对应环境和过程。真实观测的空间泛化另用未参与拟合的站点评估。
 
@@ -59,6 +57,7 @@ US-Skr 单站试点用于评价梯度在真实观测上的校准效果。授权�
 | [全年 JVP 与跨年](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/README.md) | [sha256-manifest.txt](../../outputs/reviews/main-physics-20261211/pft14-gradient-continuation/sha256-manifest.txt) | `d759510e7029f6a5ec2a9ef6ad3b9e3a09d7b808a5e1d4ea12778ae9decd82bc` |
 | [合成观测参数找回](../../outputs/reviews/main-physics-20261212/pft14-vcmax25-twin/README.md) | [manifest.sha256](../../outputs/reviews/main-physics-20261212/pft14-vcmax25-twin/manifest.sha256) | `08a44f48ba311552a93cbe617e979c1cb75ea1ce9b2833a20150de9817c94f71` |
 | [跨年生产入口分日反传](../../outputs/reviews/main-physics-20261212/pft14-reverse-production/README.md) | [manifest.sha256](../../outputs/reviews/main-physics-20261212/pft14-reverse-production/manifest.sha256) | `10124e2d4540708e6242058db8a815c3dd81afc1cb69c94fad52f3ad42e50a69` |
+| [两日生物量损失分日反传及跨站复验](../../outputs/reviews/main-physics-20261213/pft14-biomass-reverse/README.md) | [manifest.sha256](../../outputs/reviews/main-physics-20261213/pft14-biomass-reverse/manifest.sha256) | `cda666a1cee46164ffde69683182ceddf10b09fb32cfef0ad31a9dac1c09092e` |
 
 例如，在 PowerShell 从已存样本重算第一组白天、夜间斜率，可把结果写入项目临时目录。
 
