@@ -1,5 +1,9 @@
 # PFT14 Completion Execution Plan
 
+> Historical plan. For the completed 669-site forward run and the subsequent
+> CPU gradient checks, see the [research handoff](../RESEARCH_WORKFLOW.md).
+> The batch counts and proposed actions below refer to their original dates.
+
 Scope: ORCHIDEE-MAN JAX rebuild for the PFT14 mangrove target, with source-driven
 coverage beyond the active paper-case path only where the branch is PFT14
 relevant.

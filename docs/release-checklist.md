@@ -1,5 +1,8 @@
 # Release Checklist
 
+The [CPU research handoff](RESEARCH_WORKFLOW.md) records the internal
+validation scope. The public release still needs the checks below.
+
 ## Required Before the First Public Release
 
 - Select and add the JAX repository license.
@@ -9,9 +12,12 @@
 - Run `uv sync --frozen --extra dev` from a clean source checkout.
 - Run the release CI suite and `orchidee-jax inventory` against the external
   data package.
-- Review cluster-specific Slurm account, partition, wall time, memory, and
-  scratch paths before the 669-landpoint submission.
-- Complete and archive the 669-landpoint acceptance summary.
+- Review the cluster-specific Slurm account, partition, wall time, memory,
+  and scratch paths before a new submission.
+- Reconcile the release candidate with the archived `6a006d79` forward
+  results for all 669 sites. Report the 598 direct passes, two attributed
+  exceedances, and 69 open cases separately. Identify the revision tested
+  for any subsequent reruns.
 
 ## Repository Boundary
 

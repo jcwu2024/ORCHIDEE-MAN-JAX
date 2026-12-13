@@ -1,5 +1,15 @@
 # 主线进度
 
+## 2026-12-13 CPU 研究基准
+
+`6a006d79` 已完成 669 站共 33,450 个点年。598 站直接达标，71 站至少一项超限。
+185、305 站已确认浮点差异经分支阈值放大，另外 69 站保留原结果待查。
+[本机前向复核](../../outputs/reviews/main-physics-20261211/main-model-delivery-check/README.md) · [超限站分布与名单](../../outputs/reviews/main-physics-20261207/exceedance-distribution/README.md)
+
+后续 `29a2b316` 已完成限定范围的 CPU 梯度验证。[新对话交接](../RESEARCH_WORKFLOW.md) · [方法与适用范围](pft14_gradient_validation.md)
+
+## 历史进度快照 · 滚动 010 及此前
+
 **截至滚动 010，669 站中有 96 站完成了 1961–2010 年。79 站无干预直接达标，计入已查明浮点分支影响的 185、305 两站，科学复核通过 81/96。** 原论文门限下曾超限的 17 站中，085、225 本轮裁定为未决，另 13 站已登记年值和断点。以上各批均使用冻结生产版 `6a006d79`（C108）。按用户安排，010 收档后暂停滚动验收，011 等用户明确恢复。 [96 站逐站台账](../../outputs/reviews/main-physics-20261204/explore-roll010/cumulative-ledger.json) · [185 的五十年归因](../../outputs/reviews/main-physics-20261202/four-site-resumed-review/185-final-independent.md) · [305 的五十年归因](../../outputs/reviews/main-physics-20261202/three-site-root-independent/305-continuation-independent.md)
 
 滚动 010 的八站全部直接达标，1,600 个论文年值和 32 条长期序列均通过原门限。11,200 项内部诊断中有 62 项超过较严限值。400 个年末断点已随原档取回。作业 `17167083` 实用 52,312 分配核秒，按费率估算约 0.73 元。12 月 5 日 03:37 收档时，探索共享账户的文件条目为 9,586,824 项，距一千万软配额还余 413,176 项，存储配额还余约 193.6 GiB。 [八站正式汇总](../../outputs/reviews/main-physics-20261204/explore-roll010/aggregate.json) · [独立复算](../../outputs/reviews/main-physics-20261204/explore-roll010-independent/verified.json) · [收档配额](../../outputs/reviews/main-physics-20261204/explore-roll010/receipts/final-storage.txt)

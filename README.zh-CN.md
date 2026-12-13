@@ -6,6 +6,8 @@
 实现。所有科学过程逻辑均从 Fortran 源码移植，并记录对应文件、过程和行号范围。
 主目录使用 `main`，两个研究分支按需恢复到各自工作树。文件存放、共享资产和恢复入口见[工作目录管理规范](docs/WORKSPACE_MANAGEMENT.md)。
 
+**CPU 研究基准 · 2026-12-13**　[新对话从这里开始](docs/RESEARCH_WORKFLOW.md) · [梯度验证方法](docs/source_audits/pft14_gradient_validation.md) · [实验依据和复算步骤](docs/source_audits/pft14_gradient_validation_evidence.md)
+
 ## 当前范围
 
 - 已实现 PFT14 单 landpoint 的 Driver、SECHIBA、HYDROL、DIFFUCO、
@@ -15,9 +17,12 @@
   日过程的状态更新顺序。
 - 当前正式运行路径已经通过 cold-start 14 日、restart 14 日、365 日，以及
   跨 landpoint 复用同一编译 executable 的语义门禁。
-- 7 个此前未用于定向修复的 landpoint 已完成 1961-2010 年验证；其 2010 年
-  AGB/BGB/GPP/NPP 的最大相对误差为 `8.5e-5`。
-- 冻结版 `6a006d79` 已跑完 669 站各 50 年。按原门限，598 站直接通过，另有 2 站经复核归因于浮点差异，69 站仍待复核。[本机交付复核](outputs/reviews/main-physics-20261211/main-model-delivery-check/README.md)
+- `6a006d79` 已跑完 669 站的 1961–2010 年前向模拟。按原门限，598 站直接通过。71 个超限站中，2 站已确认浮点差异经分支阈值放大，69 站待复核。
+- `29a2b316` 是后续研发的 CPU 双精度基准。四参数验证覆盖 359 站全年正向求导、短窗反向求导和三站合成目标的一次共享更新。669 站前向结果来自此前版本。
+
+在仓库根目录用 Python 3.10 或以上版本运行
+`python -B docs/source_audits/pft14_gradient_cpu_readback.py`，
+即可从两份随仓库保存的 JSON 数表复算导数和损失。完整模拟需另备下列外部数据。
 
 这里的范围声明刻意不扩展到其他 PFT 或当前不支持的 ORCHIDEE 配置。
 
@@ -99,6 +104,8 @@ uv run orchidee-jax run \
 `jax_orchidee/runners`；开发使用的 strict/A-B 诊断保留在 `scripts/dev`。
 
 ## 验收 Landpoint
+
+示例仅运行编译模式。若需对未达标站点追加严格模式复跑，可设置 `--strict-on-failure on`。
 
 ```bash
 uv run orchidee-jax validate-landpoints \

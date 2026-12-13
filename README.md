@@ -6,7 +6,9 @@ The root checkout uses `main`. The daily neural and global throughput branches
 each have a fixed checkout path for use when restored. File placement, shared
 assets and recovery are documented in [workspace management](docs/WORKSPACE_MANAGEMENT.md).
 
-本目录固定为 `main`。两个研究分支按需恢复到各自工作树。[研究工作流](docs/RESEARCH_WORKFLOW.md)
+**CPU research baseline · 2026-12-13** — [Start here / 新对话交接](docs/RESEARCH_WORKFLOW.md)
+· [Gradient methods](docs/source_audits/pft14_gradient_validation.md)
+· [Evidence and reproduction](docs/source_audits/pft14_gradient_validation_evidence.md)
 
 Source-backed JAX implementation of the ORCHIDEE-MAN paper-era model for the
 PFT14 mangrove configuration. Scientific process logic is ported from the
@@ -20,11 +22,17 @@ Fortran source and carries file, procedure, and line-span provenance.
   preserving the Fortran half-hour and daily state order.
 - Cold-start 14-day, restart 14-day, 365-day, and cross-landpoint executable
   reuse gates pass on the current production path.
-- Seven previously unused landpoints have completed 1961-2010 validation;
-  their largest 2010 AGB/BGB/GPP/NPP relative error is `8.5e-5`.
-- The frozen `6a006d79` forward run covered all 669 sites over 50 years. Under
-  the original criteria, 598 sites passed directly, two more have an accepted
-  floating-point attribution, and 69 remain open. [Local delivery review](outputs/reviews/main-physics-20261211/main-model-delivery-check/README.md)
+- The `6a006d79` forward run covered all 669 sites for 1961–2010. Under the
+  original criteria, 598 sites passed directly. Of the 71 exceedances, two
+  were traced to floating-point differences at branch thresholds and 69 remain open.
+- The `29a2b316` CPU x64 baseline adds gradient checks for four parameters.
+  Evidence covers a full year of forward derivatives at site 359, short reverse
+  windows, and one shared update against synthetic targets at three sites.
+  The 669-site run predates these changes.
+
+To recompute the derivative and loss tables from the two tracked JSON files,
+run `python -B docs/source_audits/pft14_gradient_cpu_readback.py` with Python
+3.10 or later. Full simulations require the external data listed below.
 
 This scope statement is deliberately narrower than claiming equivalence for
 other PFTs or unsupported ORCHIDEE configurations.
@@ -112,13 +120,16 @@ strict/A-B diagnostics remain available in `scripts/dev`.
 
 ## Validate Landpoints
 
+This example records compiled results. Set `--strict-on-failure on` to request
+an additional strict run for sites that fail the scientific criteria.
+
 ```bash
 uv run orchidee-jax validate-landpoints \
   --selection manifests/landpoints_669.json \
   --start-year 1961 \
   --years 50 \
   --initial-state cold-start \
-  --strict-on-failure on \
+  --strict-on-failure off \
   --output-dir "$ORCHIDEE_OUTPUT_ROOT/acceptance"
 ```
 
