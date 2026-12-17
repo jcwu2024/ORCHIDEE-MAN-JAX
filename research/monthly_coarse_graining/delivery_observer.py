@@ -4,8 +4,9 @@ from contextlib import contextmanager
 
 
 class Observer:
-    def __init__(self):
+    def __init__(self, *, exchange=False):
         self.rows = {}
+        self.exchange = exchange
 
     def record(self, step, values):
         import numpy as np
@@ -64,6 +65,29 @@ class Observer:
                 liquid=hyd.module.soil.mcl[0, :, 3],
                 uptake=diag.us[0, 13, 3],
             )
+            if self.exchange:
+                energy = kw["enerbil_local"].step
+                canopy = hyd.module.canop
+                boundary = kw["diffuco_local"].result.boundary
+                values.update(
+                    bare=scalar(energy.evapveg_grid.vevapnu),
+                    wet=energy.evapveg_pft.vevapwet[0, 13],
+                    ground=canopy.precisol[0, 13],
+                    intercepted=canopy.precip2canopy[0, 13],
+                    store=canopy.qsintveg[0, 13],
+                    capacity=data["qsintmax"][0, 13],
+                    store_in=data["qsintveg"][0, 13],
+                    resistance=data["rstruct"][0, 13],
+                    limit=scalar(data["evap_bare_lim"]),
+                    limit_out=scalar(diag.evap_bare_lim),
+                    drag=scalar(boundary.drag.q_cdrag),
+                    rho=scalar(data["rau"]),
+                    wspeed=scalar(entry["wspeed"]),
+                    potential=scalar(energy.flux.evapot),
+                    qsat_new=scalar(energy.surftemp.qsol_sat_new),
+                    end_q=scalar(energy.flux.qsurf),
+                    surface_temp=scalar(entry["temp_sol"]),
+                )
             jax.debug.callback(self.record, kw["tstep"], values, ordered=True)
             return entry
 

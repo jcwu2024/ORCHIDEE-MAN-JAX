@@ -31,7 +31,7 @@ def support(mc, last, dz, under):
     return Soil(mc, roots, us), growth
 
 
-def column(dz_mm, zz_mm):
+def column(dz_mm, zz_mm, *, with_tile=False):
     """Build site-constant tables once. Only the unfrozen, unponded single active tile."""
     dz, zz = jnp.asarray(dz_mm), jnp.asarray(zz_mm)
     verify(dz.shape == zz.shape == (11,) and np.isclose(np.sum(dz_mm), 2000), "soil grid")
@@ -91,6 +91,8 @@ def column(dz_mm, zz_mm):
         )
         a = result.solve
         after, growth = support(a.mc_final[0], roots, dz, a.under_mcr.is_under_mcr[0])
+        if with_tile:
+            return after, growth, result, root_k, tables
         return after, growth, a.dr_ns_final[0], a.ru_ns_final[0]
 
     return evolve
@@ -105,7 +107,7 @@ class Start(NamedTuple):
     humidity: object
 
 
-def photo(template, env, h, lai, vc, climate, q):
+def photo(template, env, h, lai, vc, climate, q, *, exchange=None):
     """Reuse the unmodified C3 kernel for both carbon and canopy conductance."""
     from jax_orchidee.sechiba.diffuco import diffuco_trans_co2_c3_pft_explicit
 
@@ -134,8 +136,12 @@ def photo(template, env, h, lai, vc, climate, q):
         q_cdrag=0.0,
         q_cdrag_pft=0.0,
     )
+    if exchange is not None:
+        values.update(exchange)
     inputs = dict(data, arjv=arjv, **{k: jnp.atleast_1d(v) for k, v in values.items()})
     result = diffuco_trans_co2_c3_pft_explicit(**inputs, lai_light=light).output
+    if exchange is not None:
+        return result.gpp[0, 0] / area, result.vbeta3[0, 0], result.rstruct[0, 0]
     return result.gpp[0, 0] / area, result.gstot_m_per_s[0, 0]
 
 

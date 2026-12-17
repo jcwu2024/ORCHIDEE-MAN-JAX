@@ -173,7 +173,7 @@ def run(args):
 
     from .delivery_observer import Observer
 
-    observer = Observer() if args.observe else None
+    observer = Observer(exchange=args.exchange) if args.observe or args.exchange else None
     with observer.installed() if observer else nullcontext():
         integrate(args, observer, start, proc)
 
@@ -267,4 +267,5 @@ if __name__ == "__main__":
     parser.add_argument("--scales", type=int, nargs="+", choices=[100, 110, 90], default=[100])
     parser.add_argument("--cpu", type=int, default=2)
     parser.add_argument("--observe", action="store_true")
+    parser.add_argument("--exchange", action="store_true", help="also record canopy and soil water fluxes")
     run(parser.parse_args())
