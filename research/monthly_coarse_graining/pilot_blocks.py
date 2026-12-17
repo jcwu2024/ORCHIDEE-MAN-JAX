@@ -3,14 +3,14 @@
 import jax
 import jax.numpy as jnp
 
-from .carbon_pilot import simulate
+from .carbon_pilot import day, simulate
 
 
 def terminal_loss(metrics):
     return 0.5 * jnp.sum((metrics[-1, :2] / 10.0) ** 2)
 
 
-def blocked(initial, params, months, size):
+def blocked(initial, params, months, size, *, daily_step=day):
     """Compile once per shape. Recompute local trajectories in reverse order.
 
     The terminal loss acts only in the last block. Every preceding block
@@ -22,11 +22,14 @@ def blocked(initial, params, months, size):
     if not 0 < size <= count or count % size:
         raise ValueError("block size must divide duration")
 
+    def trajectory(s, p, x):
+        return simulate(s, p, x, daily_step=daily_step)
+
     def objective(s, p, x, seed, last):
-        states, outputs = simulate(s, p, x)
+        states, outputs = trajectory(s, p, x)
         return jnp.vdot(seed, states[-1]) + last * terminal_loss(outputs)
 
-    forward = jax.vmap(simulate) if batched else simulate
+    forward = jax.vmap(trajectory) if batched else trajectory
     backward = jax.grad(objective, argnums=(0, 1, 2))
     if batched:
         backward = jax.vmap(backward, in_axes=(0, 0, 0, 0, None))
