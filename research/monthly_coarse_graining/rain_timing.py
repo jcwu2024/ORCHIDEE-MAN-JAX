@@ -59,7 +59,11 @@ def allocate(weights, mass):
 
 
 def scenarios(rain, entry, mean):
-    """The first C3 step uses the initial water. The final hydrology update is outside the C3 day."""
+    """Synthetic timing only. The slow daily vegstress proxy and humrel endpoints differ.
+
+    Treat the given mean as if it averaged hydrology writes for this diagnostic.
+    Never interpret it as a measurement of mean C3 supply. See ROOT_TRANSFER.md.
+    """
     import numpy as np
 
     mass = 48 * mean - entry[1:]

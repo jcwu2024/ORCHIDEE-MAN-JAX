@@ -93,8 +93,9 @@ def water_cases(entry, mean, edges):
 def phase_cases(entry, mean, light):
     """Same two endpoints and histogram, opposite timing. Diagnostic only.
 
-    Daily target averages 48 post-hydrology steps. DIFFUCO uses the previous
-    step, so hold the first input fixed and permute the other 47 inputs.
+    The slow daily target averages vegstress, not the humrel that DIFFUCO
+    reads. Treat it as a proxy budget only. Fix the first input and permute
+    the other 47 inputs. See ROOT_TRANSFER.md for native same-clock evidence.
     """
     import numpy as np
 
@@ -110,8 +111,8 @@ def phase_cases(entry, mean, light):
     return dict(dim_first=allocate(rank), bright_first=allocate(46 - rank))
 
 
-def archived_year(root, archive, index, year):
-    from .audit_v6 import MANIFEST, SITES, digest, extract, forcing_check, read_year, require
+def archive_manifest(root, archive):
+    from .audit_v6 import MANIFEST, digest, require
 
     raw = (root / "runtime/outputs/training/pft14-daily-teacher-v6/dataset_manifest.json").read_bytes()
     require(
@@ -119,10 +120,24 @@ def archived_year(root, archive, index, year):
         and json.loads((archive / "teacher-storage.json").read_bytes())["dataset_manifest_sha256"] == MANIFEST,
         "v6 identity",
     )
-    m = json.loads(raw)
-    c = m["markov_contract"]
+    return json.loads(raw)
+
+
+def archived_year(root, archive, index, year):
+    from .audit_v6 import SITES
+
+    m = archive_manifest(root, archive)
     site = SITES[index]
     (row,) = [r for r in m["shards"] if r["landpoint_id"] == site and r["year"] == year]
+    return archived_point(root, archive, m, row)
+
+
+def archived_point(root, archive, m, row):
+    from .audit_v6 import extract, forcing_check, read_year, require
+
+    c = m["markov_contract"]
+    site, year = row["landpoint_id"], row["year"]
+    require(row["spatial_split"] == row["temporal_split"] == "train", "training partition")
     with closing(
         sqlite3.connect((archive / "points" / (site + ".sqlite")).as_uri() + "?mode=ro&immutable=1", uri=True)
     ) as db:
@@ -175,12 +190,14 @@ def from_archive(root, loaded, frames, *, verify=False, include_phase=True):
     arjv = float(deck["ARJV__00014"])
     vc25 = float(deck["VCMAX25__00014"])
     np.testing.assert_array_equal(d["veget_max"], 1.0)
-    require((state(SLOW + ".veget") > 0).all(), "vegetation gate")
+    cover = state(SLOW + ".veget")[:-1]
+    require((cover >= 0).all(), "vegetation gate")
     lon, lat = [field("landpoint_static", k) for k in ("lon", "lat")]
     q = state(DIFF + ".qsurf")
     growth = state(SLOW + ".t2m_month")
     t0 = perf_counter()
     env, air = weather(z["forcing_native"], lon, lat, q[0], growth[0])
+    env["veget"] = cover[:, None]
     weather_s = perf_counter() - t0
     if verify:
         from jax_orchidee.driver.domain import _paper_model_step_swdown_from_solarang
@@ -206,6 +223,8 @@ def from_archive(root, loaded, frames, *, verify=False, include_phase=True):
     for key in ("control_inudate", "control_salinity"):
         env[key] = d[key][1:, None]
     water = state(DIFF + ".humrel")
+    # Historical column names. "daily" and "monthly" use slow-process
+    # vegstress, whereas "start" and "linear" use DIFFUCO humrel endpoints.
     variants = water_cases(water, d["humrel_daily"], EDGES)
     if include_phase:
         variants.update(phase_cases(water, d["humrel_daily"], env["swdown"]))
