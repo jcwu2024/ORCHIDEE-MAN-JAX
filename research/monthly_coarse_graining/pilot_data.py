@@ -31,11 +31,11 @@ class Window(NamedTuple):
     def inputs(self, count):
         require(0 < count <= len(self.lengths), "months")
         lengths = self.lengths[:count]
-        padded = np.zeros((count, 31, 15))
+        padded = np.zeros((count, 31, self.forcing.shape[1] + 1))
         mask = np.arange(31) < lengths[:, None]
-        padded[mask, :14] = self.forcing[: lengths.sum()]
-        padded[~mask, :14] = self.forcing[0]  # finite inactive branch also under vmap
-        padded[:, :, 14] = mask
+        padded[mask, :-1] = self.forcing[: lengths.sum()]
+        padded[~mask, :-1] = self.forcing[0]  # finite inactive branch also under vmap
+        padded[:, :, -1] = mask
         return self.states[0], self.params, padded
 
 
@@ -70,7 +70,7 @@ def parameters(ref):
     return np.array([float(deck[k + "__00014"]) for k in ("ALLOC_MIN", "RESIDENCE_TIME")])
 
 
-def load_window(root, archive, name):
+def load_window(root, archive, name, *, extra_fields=None):
     raw = (root / "runtime/outputs/training/pft14-daily-teacher-v6/dataset_manifest.json").read_bytes()
     require(
         digest(raw) == MANIFEST
@@ -134,6 +134,8 @@ def load_window(root, archive, name):
                     bgb=d["BGB"][1:],
                 )
             )
+            if extra_fields is not None:
+                refs[-1].update(extra_fields(z, contract, d))
     reference = {k: np.concatenate([r[k] for r in refs])[EDGES[month - 1] :] for k in refs[0]}
     lengths = np.tile(np.diff(EDGES), end - start + 1)[month - 1 :]
     return Window(np.concatenate(states), params, np.concatenate(inputs), reference, lengths, sources)

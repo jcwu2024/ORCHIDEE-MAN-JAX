@@ -115,7 +115,7 @@ def biomass(state):
     return 0.02 * jnp.stack((state[jnp.array([0, 1, 3, 8, 10, 9, 11])].sum(), state[jnp.array([2, 4, 5])].sum()))
 
 
-def simulate(initial, params, months, *, remat=False):
+def simulate(initial, params, months, *, remat=False, daily_step=day):
     """One continuous scan. Each padded month has 31 slots with a validity flag.
 
     Return month-end states, mean daily AGB and BGB, and integrated NPP,
@@ -124,7 +124,7 @@ def simulate(initial, params, months, *, remat=False):
 
     def step(state, row):
         def active(s):
-            after, budget = day(s, row[:-1], params)
+            after, budget = daily_step(s, row[:-1], params)
             flux = jnp.stack(
                 (
                     budget.npp,
