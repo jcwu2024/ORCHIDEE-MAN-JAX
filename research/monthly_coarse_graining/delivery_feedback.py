@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .delivery_capture import DAYS, sha, verify
 from .paired_cost import pin
+from .rain_timing import only_second
 from .water_frames import group_mean
 
 
@@ -178,7 +179,7 @@ def run(args):
                 unperturbed = preds
             info["max_frame_gap"] = gap
             meta.append(info)
-            shallow = (f["roots"][:, :, 1] == 1) & ((f["roots"] > 0).sum(-1) == 1)
+            shallow = only_second(f["roots"])
             lit = f["swdown"] > 0
             for i in range(len(lit)):
                 records.append(

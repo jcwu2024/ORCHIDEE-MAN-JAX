@@ -59,8 +59,9 @@ def extra_fields(z, contract, d):
     )
 
 
-def load_pair(root, archive, name):
-    ref = resolve_paper_landpoint_reference(root, WINDOWS[name][0])
+def load_pair(root, archive, name, *, window=None):
+    window = WINDOWS[name] if window is None else window
+    ref = resolve_paper_landpoint_reference(root, window[0])
     deck = {
         k.strip(): v.strip()
         for x in ref.used_run_def.read_text().splitlines()
@@ -79,7 +80,7 @@ def load_pair(root, archive, name):
         require(float(deck[k]) == v, k)
     slope = float(deck["MAINT_RESP_SLOPE_C__00014"])
     vcmax25 = float(deck["VCMAX25__00014"])
-    fixed = load_window(root, archive, name, extra_fields=extra_fields)
+    fixed = load_window(root, archive, name, extra_fields=extra_fields, window=window)
     r = fixed.reference
     x = np.column_stack((fixed.forcing[:, 0], r["air"], r["root"], fixed.forcing[:, -1]))
     require(np.isfinite(x).all() and (1 + slope * x[:, 1:3] > 0).all(), "daily rate cutoff")

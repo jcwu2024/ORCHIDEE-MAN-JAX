@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .delivery_capture import prepare, read_inputs, row_for, sha, transition, verify
 from .paired_cost import pin
+from .rain_timing import only_second
 
 
 def run(args):
@@ -82,7 +83,7 @@ def run(args):
                     march=march,
                     vc25=value,
                     vc_next=float(slow["assim_param"][0, 13, 0]),
-                    shallow=int(root[1] == 1 and (root > 0).sum() == 1),
+                    shallow=int(only_second(root)),
                     **item,
                 )
                 records.append(row)

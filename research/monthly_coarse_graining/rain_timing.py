@@ -11,6 +11,14 @@ from .paired_cost import pin
 from .water_interface import archived_year, expanded, from_archive, photo, score
 
 
+def only_second(roots):
+    """A single positive weight may round to one ULP below unity."""
+    import numpy as np
+
+    active = np.asarray(roots) > 0
+    return active[..., 1] & (active.sum(axis=-1) == 1)
+
+
 def rain_slots(rain, spread):
     """readdim2.f90:1646–1651. Rain rates in kg/m²/s, output in mm per half-hour."""
     import numpy as np
@@ -156,7 +164,7 @@ def run(args):
         info.update(depth_mm=depth, timing_s=perf_counter() - t0)
         sources.append(info)
         counts = (roots > 0).sum(1)
-        single = (roots[:, 1] == 1.0) & (counts == 1)
+        single = only_second(roots)
         # Pre-specified diagnostic for the other training years. Do not use
         # day-end roots or a rebased year-start placeholder to trigger it.
         shallow_start = np.r_[False, single[:-1]]

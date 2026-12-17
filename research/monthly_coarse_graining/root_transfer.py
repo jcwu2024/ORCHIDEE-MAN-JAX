@@ -9,7 +9,7 @@ from time import perf_counter
 
 from .canopy_cost import capture, prepare
 from .paired_cost import pin
-from .rain_timing import inspect_archive, scenarios
+from .rain_timing import inspect_archive, only_second, scenarios
 from .water_interface import archive_manifest, archived_point, expanded, from_archive, photo
 
 
@@ -35,8 +35,7 @@ def monthly_cases(entry, roots, mean, rain, edges):
     paths = scenarios(rain, entry, np.where(bad, 0.5, mean))
     for a in paths.values():
         a[bad] = mean[bad, None]
-    count = (roots > 0).sum(1)
-    daily = np.r_[False, ((count == 1) & (roots[:, 1] == 1))[:-1]]
+    daily = np.r_[False, only_second(roots)[:-1]]
     monthly = np.repeat(daily[edges[:-1]], np.diff(edges))
     return paths, daily, monthly, bad
 
@@ -84,7 +83,7 @@ def point(loaded, args, frames, template, calc):
             site=info["site"],
             year=info["year"],
             month=month,
-            year_shallow=int(roots[-1, 1] == 1.0 and (roots[-1] > 0).sum() == 1),
+            year_shallow=int(only_second(roots[-1])),
             shallow=int(months[lo]),
             shallow_days=int(days[i].sum()),
             invalid=int(bad[i].sum()),

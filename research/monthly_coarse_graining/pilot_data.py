@@ -70,7 +70,7 @@ def parameters(ref):
     return np.array([float(deck[k + "__00014"]) for k in ("ALLOC_MIN", "RESIDENCE_TIME")])
 
 
-def load_window(root, archive, name, *, extra_fields=None):
+def load_window(root, archive, name, *, extra_fields=None, window=None):
     raw = (root / "runtime/outputs/training/pft14-daily-teacher-v6/dataset_manifest.json").read_bytes()
     require(
         digest(raw) == MANIFEST
@@ -80,7 +80,7 @@ def load_window(root, archive, name, *, extra_fields=None):
     manifest = json.loads(raw)
     contract = manifest["markov_contract"]
     require(manifest["teacher_git_head"] == V6 and contract["active_pft_indices"] == [0, 13], "v6 contract")
-    site, start, end, month = WINDOWS[name]
+    site, start, end, month = WINDOWS[name] if window is None else window
     ref = resolve_paper_landpoint_reference(root, site)
     require(ref.layout == "raw_server_copy", "layout")
     params = parameters(ref)
