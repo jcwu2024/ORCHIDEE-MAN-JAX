@@ -110,12 +110,8 @@ def phase_cases(entry, mean, light):
     return dict(dim_first=allocate(rank), bright_first=allocate(46 - rank))
 
 
-def read(root, archive, index, year, frames, *, verify=False):
-    import numpy as np
-
-    from jax_orchidee.driver.reference_layout import resolve_paper_landpoint_reference
-
-    from .audit_v6 import DIFF, EDGES, MANIFEST, SITES, SLOW, digest, extract, forcing_check, read_year, require
+def archived_year(root, archive, index, year):
+    from .audit_v6 import MANIFEST, SITES, digest, extract, forcing_check, read_year, require
 
     raw = (root / "runtime/outputs/training/pft14-daily-teacher-v6/dataset_manifest.json").read_bytes()
     require(
@@ -136,6 +132,23 @@ def read(root, archive, index, year, frames, *, verify=False):
     require(
         c["native_forcing"]["fields"][:3] == ["Tair", "PSurf", "Qair"] and c["native_forcing"]["split"] == 12, "weather"
     )
+
+    return site, row, c, z, d
+
+
+def read(root, archive, index, year, frames, *, verify=False):
+    return from_archive(root, archived_year(root, archive, index, year), frames, verify=verify)
+
+
+def from_archive(root, loaded, frames, *, verify=False, include_phase=True):
+    import numpy as np
+
+    from jax_orchidee.driver.reference_layout import resolve_paper_landpoint_reference
+
+    from .audit_v6 import DIFF, EDGES, SITES, SLOW, digest, require
+
+    site, row, c, z, d = loaded
+    year = row["year"]
 
     def field(group, key):
         is_state = group == "state_trajectory"
@@ -194,13 +207,14 @@ def read(root, archive, index, year, frames, *, verify=False):
         env[key] = d[key][1:, None]
     water = state(DIFF + ".humrel")
     variants = water_cases(water, d["humrel_daily"], EDGES)
-    variants.update(phase_cases(water, d["humrel_daily"], env["swdown"]))
+    if include_phase:
+        variants.update(phase_cases(water, d["humrel_daily"], env["swdown"]))
     checks = dict(
         qsurf_end=float(abs(q[1:] - air[:, -1]).max()),
         growth=float(abs(env["temp_growth"][:, 0] - state(SLOW + ".temp_growth")[:-1]).max()),
     )
     require(checks["growth"] < 1e-9, "growth temperature")
-    if index == 2 and year == 1963:
+    if site == SITES[2] and year == 1963:
         for k, a in {**env, "humrel": variants["daily"]}.items():
             ref = np.array([r["c3_inputs"][k] for r in frames]).reshape(48)
             checks[k] = float(abs(a[1] - ref).max())
