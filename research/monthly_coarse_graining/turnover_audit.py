@@ -52,7 +52,8 @@ def root_rule(light, resource):
     return 1 - leaf - sap
 
 
-def check_root(z, contract, d, inv):
+def root_limits(z, contract, d):
+    """Light at day entry and resource limit from the updated daily memories."""
     (level,) = [x for x in contract["static_conditions"]["landpoint_static_leaves"] if x["name"] == "diaglev"]
     depth = z["landpoint_static"][level["start"] : level["stop"]]
     weights = -np.diff(np.exp(-np.r_[0, depth] / 0.2)) / (1 - np.exp(-depth[-1] / 0.2))
@@ -61,9 +62,18 @@ def check_root(z, contract, d, inv):
     proxy = np.clip(np.clip(wet, 0.5, 1.0) * np.clip(2 ** ((temp - 273.15 - 25) / 10), 0.1, 1.0), 0.1, 1.0)
     resource = np.minimum(np.clip(d["moiavail_week"][1:], 0.1, 1.0), proxy)
     light = np.maximum(0.1, np.exp(-0.5 * d["lai"][:-1]))
+    return light, resource
+
+
+def root_flow(light, resource, available):
     fraction = root_rule(light, resource)
+    return available * 0.975 * fraction * np.where(fraction > 0, 0.72, 1.0)
+
+
+def check_root(z, contract, d, inv):
+    light, resource = root_limits(z, contract, d)
     available = d["GPP"] - inv["raw"] + inv["draw"].sum(1)
-    predicted = available * 0.975 * fraction * np.where(fraction > 0, 0.72, 1.0)
+    predicted = root_flow(light, resource, available)
     error = maxabs(predicted - inv["alloc"][:, 5])
     require(error < 1e-10, "fine root allocation")
     expected = (available > 0) & (resource > 6.4 * light)
