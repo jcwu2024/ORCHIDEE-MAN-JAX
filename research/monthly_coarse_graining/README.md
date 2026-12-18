@@ -2,7 +2,7 @@
 
 2026-12-18 更新 · 研究分支 `research/efficient-differentiable-hybrid` · 红树林 PFT14 · CPU 优先
 
-**进度**　按[四阶段工作计划](WORK_PLAN.md)，目前优先考察[逐日递推、网络一次解码日内水热过程](DAILY_DECODING.md)。日初读自己的状态和有序气象，日内保留耗水对后续供水与光合的影响，日末用原碳循环更新植被。已完成[原模型过程梳理](PROCESS_MAP.md)、[架构比较](ARCHITECTURE.md)、[供水与日碳对照](INTERFACE_EVIDENCE.md)及日内反馈诊断。正式网络尚未实现和训练。
+**进度**　已完成[每日计算图与物理分工](DAILY_INTERFACE.md)、[变量清单](DAILY_FIELDS.csv)及[已有资料与补采需求](DECODE_DATA.md)。首轮建议每天一次解码候选水流，按实际耗水更新分层水量，保留原 C3、地表能量、土壤热和逐日碳。热替代另作同预算对照。下一部分比较网络结构，正式训练前讨论设计。尚无训练完成的混合模型。
 
 分支原名为 `research/monthly-coarse-graining`。保留已有工作树目录、Python 包 `research.monthly_coarse_graining` 和 `outputs/research/monthly_coarse_graining/` 下的历史结果以便复算。该输出目录的旧 WORK_PLAN.md 及下列早期报告记录当时的假设。当前研究安排以本页和本目录的工作计划为准。
 
@@ -30,7 +30,9 @@
 
 ## 现有证据及用途
 
-**关键试验**见[月内响应与跨年梯度对照](DESIGN_EVIDENCE.md)。两项均为设计前的诊断，未更新模型权重。该文第三节列举的按月方案保留作历史候选。
+**本阶段实验**　[日内供水](DAILY_DECODING.md) · [水流与梯度重放](FLUX_REPLAY.md) · [原冠层与气孔开销](RETAINED_COST.md) · [土壤热条件计时](THERMAL_COST.md)。结合[过程图](PROCESS_MAP.md)、[架构比较](ARCHITECTURE.md)和[工作计划](WORK_PLAN.md)阅读。
+
+**早期试验**见[月内响应与跨年梯度对照](DESIGN_EVIDENCE.md)。两项均为设计前的诊断，未更新模型权重。该文第三节列举的按月方案保留作历史候选。
 
 1. [计算成本](COST_AND_CANOPY.md)、[碳核](CARBON_PILOT.md)、[呼吸与光合](FEEDBACK.md)支持保留日碳过程。核对过的物理路径限于特定 PFT14 配置。
 2. [水分反馈](DELIVERY_FEEDBACK.md)、[状态交换](MEMORY.md)、[根层阈值](THRESHOLD.md)记录了跨月水分记忆、真零光合、离散响应与长期误差的风险。站点开发案例不能充当独立盲测。
