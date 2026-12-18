@@ -2,7 +2,7 @@
 
 2026-12-18 更新 · 研究分支 `research/efficient-differentiable-hybrid` · 红树林 PFT14 · CPU 优先
 
-**进度**　[第一阶段的原模型结构图与变量清单](PROCESS_MAP.md)已完成，范围是已核查的 PFT14 路径。下一步按[四阶段工作计划](WORK_PLAN.md)比较架构，先讨论物理与网络如何分工。正式网络、时间步长和训练方案尚未选定。
+**进度**　按[四阶段工作计划](WORK_PLAN.md)，已完成[原模型结构图与变量清单](PROCESS_MAP.md)、[第二阶段架构比较与推荐方案](ARCHITECTURE.md)和[供水、日碳与 CPU 成本试验](INTERFACE_EVIDENCE.md)。现在讨论首版分工。建议保留原 C3、根系规则和日碳核，依次测试替代土壤热求解与层间水流计算。这个建议仍待讨论，正式模型尚未实现和训练。
 
 分支原名为 `research/monthly-coarse-graining`。保留已有工作树目录、Python 包 `research.monthly_coarse_graining` 和 `outputs/research/monthly_coarse_graining/` 下的历史结果以便复算。该输出目录的旧 WORK_PLAN.md 及下列早期报告记录当时的假设。当前研究安排以本页和本目录的工作计划为准。
 
