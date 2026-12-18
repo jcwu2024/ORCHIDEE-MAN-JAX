@@ -2,11 +2,13 @@
 
 [每日解码](DAILY_DECODING.md) · [过程原图](PROCESS_MAP.md) · [耗水与交换](CAUSAL_WATER.md) · [地表交换](EXCHANGE.md)
 
+下文记录接口设计。现已完成[13 项条件重放与扰动](STAGE_REPLAY.md)，在两站给定交换边界的 108 天上验证了分阶段结算。网络预测及完整耦合仍待检验。
+
 ## 范围与状态
 
-首轮限于已核对的暖区 PFT14，单活跃矿质土块（面积为 1，USDA 2，11 节点、2 m），局部泥炭水文关闭，无冻结、积水再入渗、强制水位、灌溉或潮水灌入，自由排水系数为 1。保留盐潮对光合的控制。运行时核查有效开关及通量，不能由 YAML 中的 `PEAT_HYDRO` 等字样确定分支。依据 [CAUSAL_WATER.md](CAUSAL_WATER.md)、[RAIN_TIMING.md](RAIN_TIMING.md) 及 `causal_water.column/support`。其他土质、土块和水文分支需分别验证。
+首轮限于已核对的暖区 PFT14，单活跃矿质土块（面积为 1，USDA 2，11 节点、2 m），局部泥炭水文关闭，冻结开关开启但实际冰量为零，无积水再入渗、强制水位、灌溉或潮水灌入，自由排水系数为 1。保留盐潮对光合的控制。运行时核查有效开关及通量，不能由 YAML 中的 `PEAT_HYDRO` 等字样确定分支。依据 [CAUSAL_WATER.md](CAUSAL_WATER.md)、[RAIN_TIMING.md](RAIN_TIMING.md) 及 `causal_water.column/support`。其他土质、土块和水文分支需分别验证。
 
-日初读取 `mc[11]`（m³/m³，液态 `mcl=mc`）、`nroot[11]`、`us[11]`、`qsintveg`、`water2infilt`（mm）、`evap_bare_lim`（无量纲）、交换与热状态、原时钟气象、植被和有效参数。保留日内有序 scan。`dz` 为相邻节点距（mm），取 `dz₁=dz₁₂=0`，有效节点厚度 `hᵢ=(dzᵢ+dzᵢ₊₁)/2`。记 `Sᵢ=hᵢ mcᵢ`，`Σh=2000 mm`。`ΣSᵢ` 对应原土柱积分。原水分诊断的分层量却是 `smᵢ=[dzᵢ(3mcᵢ+mcᵢ₋₁)+dzᵢ₊₁(3mcᵢ+mcᵢ₊₁)]/8`，端点省略越界项。必须用这一邻点积分算根权、土壤湿度和枯落物湿度，不能直接用 `Sᵢ` 代替 `smᵢ`。
+日初读取 `mc[11]`（m³/m³，液态 `mcl=mc`）、`nroot[11]`、`us[11]`、`qsintveg`、`water2infilt`（mm）、`evap_bare_lim`（无量纲）、交换与热状态、原时钟气象、植被和有效参数。保留日内有序 scan。`dz` 为相邻节点距（mm），取 `dz₁=dz₁₂=0`，有效节点厚度 `hᵢ=(dzᵢ+dzᵢ₊₁)/2`。记 `Sᵢ=hᵢ mcᵢ`，标称深度为 2 m，按原网格 `dnh` 计算的 `Σh=2000.000000922 mm`。`ΣSᵢ` 对应原土柱积分。原水分诊断的分层量却是 `smᵢ=[dzᵢ(3mcᵢ+mcᵢ₋₁)+dzᵢ₊₁(3mcᵢ+mcᵢ₊₁)]/8`，端点省略越界项。必须用这一邻点积分算根权、土壤湿度和枯落物湿度，不能直接用 `Sᵢ` 代替 `smᵢ`。
 
 ## 首选解码头与半小时结算
 
