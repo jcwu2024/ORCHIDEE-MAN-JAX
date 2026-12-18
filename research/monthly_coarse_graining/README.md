@@ -2,7 +2,7 @@
 
 2026-12-18 更新 · 研究分支 `research/efficient-differentiable-hybrid` · 红树林 PFT14 · CPU 优先
 
-**进度**　已完成[每日计算图与物理分工](DAILY_INTERFACE.md)、[变量清单](DAILY_FIELDS.csv)及[已有资料与补采需求](DECODE_DATA.md)。首轮建议每天一次解码候选水流，按实际耗水更新分层水量，保留原 C3、地表能量、土壤热和逐日碳。热替代另作同预算对照。[网络设计讨论稿](NETWORK_DESIGN.md)已形成。建议比较可复用的气象编码与状态联合编码，日内按真实含水率和取水量修正候选水流。已做[单核计时](NETWORK_COST.md)、[原式水流响应试验](FEEDBACK_LINEAR.md)并提出[训练方案](TRAINING_DESIGN.md)。正式训练和整机加速仍待验证。
+**进度**　已完成[每日计算图与物理分工](DAILY_INTERFACE.md)、[变量清单](DAILY_FIELDS.csv)及[已有资料与补采需求](DECODE_DATA.md)。首轮建议每天一次解码候选水流，按实际耗水更新分层水量，保留原 C3、地表能量、土壤热和逐日碳。热替代另作同预算对照。[网络设计讨论稿](NETWORK_DESIGN.md)已形成。将一次解码和逐步反馈列入首轮配对，另验精简输出。见[接入水量结算的计时](FEEDBACK_COST.md)。已做[单核计时](NETWORK_COST.md)、[原式水流响应试验](FEEDBACK_LINEAR.md)并提出[训练方案](TRAINING_DESIGN.md)。正式训练和整机加速仍待验证。
 
 分支原名为 `research/monthly-coarse-graining`。保留已有工作树目录、Python 包 `research.monthly_coarse_graining` 和 `outputs/research/monthly_coarse_graining/` 下的历史结果以便复算。该输出目录的旧 WORK_PLAN.md 及下列早期报告记录当时的假设。当前研究安排以本页和本目录的工作计划为准。
 
