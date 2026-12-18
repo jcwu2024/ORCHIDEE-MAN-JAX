@@ -44,19 +44,27 @@ def load(path):
 
 def model(initial, base, drivers, scale):
     """Anchored canopy response. Daily carbon is never reset at a month or year boundary."""
+    import jax.numpy as jnp
+
+    def flux(lai, vc, x):
+        g0, air, root, resource, lai0, eff0 = x
+        area = jnp.expm1(-0.5 * lai) / jnp.expm1(-0.5 * lai0)
+        return g0 * area * (vc / (eff0 * base[3])) ** 0.649, air, root, resource
+
+    return carbon_scan(initial, base * scale, drivers, flux)
+
+
+def carbon_scan(initial, p, drivers, flux):
+    """Share the original stock, ageing, respiration and aggregation path across GPP models."""
     import jax
     import jax.numpy as jnp
 
     from .carbon_pilot import biomass
     from .feedback import canopy, feedback_day
 
-    p = base * scale
-
     def step(s, x):
-        g0, air, root, resource, lai0, eff0 = x
         lai, vc = canopy(s, p[3])
-        area = jnp.expm1(-0.5 * lai) / jnp.expm1(-0.5 * lai0)
-        gpp = g0 * area * (vc / (eff0 * base[3])) ** 0.649
+        gpp, air, root, resource = flux(lai, vc, x)
         nxt, b = feedback_day(s, jnp.array([gpp, air, root, resource]), p[:3])
         dead, turn = b.dead.sum(), b.turnover.sum()
         err = nxt[:12].sum() - s[:12].sum() - b.npp + dead + turn
@@ -72,11 +80,11 @@ def model(initial, base, drivers, scale):
         values = jnp.column_stack((sums[:, :2] / jnp.array(DAYS)[:, None], sums[:, 2:6], v[edges, :2], sums[:, 6:]))
         return end, (values, jnp.max(jnp.abs(v[:, 9])), end)
 
-    _, (monthly, err, ends) = jax.lax.scan(year, initial, drivers.reshape(-1, 365, 6))
+    _, (monthly, err, ends) = jax.lax.scan(year, initial, drivers.reshape(-1, 365, drivers.shape[-1]))
     return monthly.reshape(-1, len(FIELDS)), err, ends
 
 
-def kernels():
+def kernels(simulator=model):
     import jax
     import jax.numpy as jnp
     import numpy as np
@@ -85,7 +93,7 @@ def kernels():
     @jax.jit
     def one(initial, base, rows, scale, tan):
         def f(q):
-            y, e, end = model(initial + q @ tan, base, rows, scale + q)
+            y, e, end = simulator(initial + q @ tan, base, rows, scale + q)
             return (y, end[0]), (y, e[0], end[0])
 
         return jax.jacfwd(f, has_aux=True)(jnp.zeros(4))
@@ -93,14 +101,14 @@ def kernels():
     def diff(initial, base, drivers, scale):
         tan = np.zeros((4, 21))
         out = []
-        for rows in drivers.reshape(-1, 365, 6):
+        for rows in drivers.reshape(-1, 365, drivers.shape[-1]):
             (jac, dend), (y, e, initial) = one(initial, base, rows, scale, tan)
             tan = np.asarray(dend).T
             out.append((np.asarray(jac), np.asarray(y), float(e), np.asarray(initial)))
         j, y, e, a = zip(*out, strict=True)
         return np.concatenate(j), (np.concatenate(y), np.array(e), np.stack(a))
 
-    return jax.jit(model), diff
+    return jax.jit(simulator), diff
 
 
 def observations(path, meta):
