@@ -240,20 +240,62 @@ def run(args):
     verify(jax.default_backend() == "cpu" and jax.config.x64_enabled, "CPU x64")
     meta, *inputs = load(args.baseline)
     forward, diff = kernels()
-    if args.observations:
+    if args.one_step:
+        from .fast_linear import cost, step
+
+        verify(
+            args.observations and args.prior is not None and args.loss == "linear",
+            "one step needs data, a prior and linear loss",
+        )
+        obs = observations(args.observations, meta)
+        select, target, sigma = obs
+        zero = np.ones(4)
+        jac, unperturbed = diff(*inputs, zero)
+        baseline = check(unperturbed)
+        scale = step(inputs[1], jac, baseline, obs, args.fit, args.radius, args.prior)
+        values = tuple(map(np.asarray, forward(*inputs, scale)))
+        initial_cost = cost(baseline, obs, zero, args.prior)
+        proposed_cost = cost(check(values), obs, scale, args.prior)
+        accepted = proposed_cost <= initial_cost
+        if not accepted:
+            values, scale = unperturbed, zero
+        idx = [PARAMS.index(k) for k in args.fit]
+        data_j = select(jac)[:, idx] / sigma[:, None]
+        high = np.full(4, 1.0 + args.radius)
+        high[0] = min(high[0], 1.0 / inputs[1][0])
+        limits = np.where(np.isclose(scale, high), 1, np.where(np.isclose(scale, 1.0 - args.radius), -1, 0))
+        report = dict(
+            method="one_step",
+            success=True,
+            active=args.fit,
+            accepted=accepted,
+            fit_calls=1,
+            loss=args.loss,
+            start_chi2=initial_cost,
+            proposed_cost=proposed_cost,
+            final_chi2=float(np.sum(((select(values[0]) - target) / sigma) ** 2)),
+            objective=min(proposed_cost, initial_cost) / 2,
+            rank=int(np.linalg.matrix_rank(data_j)),
+            singular_values=np.linalg.svd(data_j, compute_uv=False).tolist(),
+            boundary=limits[idx].tolist(),
+            obs_sha256=sha(args.observations.read_bytes()),
+            step_source=sha(Path(__file__).with_name("fast_linear.py").read_bytes()),
+        )
+    elif args.observations:
         obs = observations(args.observations, meta)
         scale, report = solve(diff, inputs, obs, args.fit, args.radius, args.prior, args.max_steps, args.loss)
         report["obs_sha256"] = sha(args.observations.read_bytes())
     else:
         scale = np.ones(4)
         report = {}
-    values = tuple(map(np.asarray, forward(*inputs, scale)))
+    if not args.one_step:
+        values = tuple(map(np.asarray, forward(*inputs, scale)))
     y = check(values)
     args.output.mkdir(parents=True, exist_ok=False)
     export(args.output, meta["start"], y)
     if args.observations:
         select, target, sigma = obs
-        before = select(check(tuple(map(np.asarray, forward(*inputs, np.ones(4))))))
+        before = select(baseline if args.one_step else check(tuple(map(np.asarray, forward(*inputs, np.ones(4))))))
         after = select(y)
         with (args.output / "residuals.csv").open("x", encoding="utf8", newline="") as stream:
             writer = csv.writer(stream)
@@ -294,6 +336,9 @@ if __name__ == "__main__":
     cli.add_argument("--fit", nargs="+", choices=PARAMS, default=list(PARAMS))
     cli.add_argument("--radius", type=float, default=0.1)
     cli.add_argument("--prior", type=float)
+    cli.add_argument(
+        "--one-step", action="store_true", help="one bounded linear update with a nonlinear acceptance check"
+    )
     cli.add_argument("--max-steps", type=int, default=25)
     cli.add_argument("--loss", choices=["linear", "cauchy"], default="linear")
     run(cli.parse_args())
