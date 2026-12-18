@@ -2,7 +2,7 @@
 
 2026-12-18 更新 · 研究分支 `research/efficient-differentiable-hybrid` · 红树林 PFT14 · CPU 优先
 
-**进度**　[13 项水文接口和扰动试验](STAGE_REPLAY.md)已完成。两站共 108 天的原模型水流能接回可微水量结算。一个干旱事件中，最上层水流只偏一天就能改变后续取水层。下一步让全天直接解码和半小时小网络反馈在同一接口上比较。原 C3、地表能量、土壤热和逐日碳继续保留。当前结果只适用于给定交换边界的诊断，尚无独立模型、训练精度或整机加速结论。
+**进度**　已完成[两站水文解码器训练和物理对照](DECODER_TRIALS.md)。全天一次和半小时反馈均已用实际天气训练。直接预测 13 项在旱期仍会持久选错取水层。保留原土柱主求解、网络只给入渗率及蒸发能力时，两站供水开关和取水层均可恢复。当前由外部给定地表交换，下一步接回裸土蒸发和能量，检验误差是否重新传到光合。独立模型和完整同化速度尚待验证。见[接口核验](STAGE_REPLAY.md)与[试验清单](DECODER_EVIDENCE.json)。
 
 [每日计算图](DAILY_INTERFACE.md) · [变量表](DAILY_FIELDS.csv) · [记录清查](DECODE_DATA.md) · [网络设计](NETWORK_DESIGN.md) · [网络单核计时](NETWORK_COST.md) · [反馈成本](FEEDBACK_COST.md) · [原式水流响应](FEEDBACK_LINEAR.md) · [训练方案](TRAINING_DESIGN.md)
 
