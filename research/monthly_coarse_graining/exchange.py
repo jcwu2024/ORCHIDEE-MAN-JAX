@@ -181,9 +181,17 @@ def fit_energy(env, f, end):
     )
 
 
-def advance_month(step, template, dz, w):
+def advance_month(step, template, dz, w, *, trace=False, heat_balance=False):
+    """Optional diagnostic tail records fluxes and nodes, without changing the default API.
+
+    Trace-only inputs following the original 14 columns are ground, bare,
+    transpiration, then three binary override bits in the same order.
+    """
     from .carbon_pilot import biomass
     from .feedback import canopy, feedback_day
+
+    if heat_balance:
+        from .threshold_energy import exchange_speed, update_temperature
 
     def advance(state, par, gas, coeff, weather, length, flags):
         def day(state, met):
@@ -194,19 +202,29 @@ def advance_month(step, template, dz, w):
                 soil, air, prev = carry
                 env = item[:9]
                 t, pb, q, _, qs, wind, rain, _, _ = env
-                actual_speed, actual_prev, actual_v, actual_sat, actual_limit = item[9:]
+                actual_speed, actual_prev, actual_v, actual_sat, actual_limit = item[9:14]
                 speed = jnp.where(flags[0] > 0, actual_speed, wind)
                 env = env.at[5].set(speed)
-                prev = jnp.where(flags[1] > 0, actual_prev, prev)
                 rho = 100 * pb / (287.05 * t)
-                v = jnp.clip(drag_design(env, prev) @ coeff[0], 0.0001, 0.1)
+                if heat_balance:
+                    # For the heat balance the third state is temperature (K).
+                    ts = prev
+                    prev = en.qsat_moisture_qsatcalc(jnp.atleast_1d(ts), jnp.atleast_1d(pb))[0]
+                    v = exchange_speed(env, ts, air.q, coeff[0])
+                else:
+                    prev = jnp.where(flags[1] > 0, actual_prev, prev)
+                    v = jnp.clip(drag_design(env, prev) @ coeff[0], 0.0001, 0.1)
                 v = jnp.where(flags[2] > 0, actual_v, v)
                 air = air._replace(limit=jnp.where(flags[4] > 0, actual_limit, air.limit))
                 h = soil.us.sum()
                 gpp, tr, wet, bare, r, capacity = fractions(template, env, h, lai, s.vc, gas, air, v / speed, rho, prev)
                 beta = tr + wet + bare
-                sat = qs + jnp.clip(heat_design(env, v, beta, prev) @ coeff[1], -1.0, 2.0) / 100.0
-                sat = jnp.where(flags[3] > 0, actual_sat, sat)
+                if heat_balance:
+                    memory, sat = update_temperature(env, ts, prev, rho * v, beta, coeff[1])
+                else:
+                    sat = qs + jnp.clip(heat_design(env, v, beta, prev) @ coeff[1], -1.0, 2.0) / 100.0
+                    sat = jnp.where(flags[3] > 0, actual_sat, sat)
+                    memory = sat
                 demand = 1800 * rho * v * (sat - q)
                 evap = wet * demand
                 intercepted = (1 - jnp.exp(-lai)) * 0.7 * rain
@@ -214,6 +232,13 @@ def advance_month(step, template, dz, w):
                 store, ground = interception(air.store, capacity, lai, rain, evap)
                 transp = jnp.where(h > 1e-8, tr * demand, 0.0)
                 net = ground - bare * demand
+                if trace:
+                    forced_ground, forced_bare, forced_tr = jnp.where(
+                        item[17:20] > 0, item[14:17], jnp.array([ground, bare * demand, transp])
+                    )
+                    external = forced_ground - forced_bare - net
+                    net = forced_ground - forced_bare
+                    transp = jnp.where(h > 1e-8, forced_tr, 0.0)
                 after, stress, tile, k, tab = step(soil, net, transp)
                 a = tile.solve
                 potential = jnp.maximum(0.0, demand)
@@ -231,9 +256,12 @@ def advance_month(step, template, dz, w):
                     + a.ru_ns_final[0]
                 )
                 new = Air(store, r, limit, jnp.maximum(q, beta * sat))
-                return (after, new, sat), jnp.array(
-                    [gpp, transp, ground, bare * demand, evap, stress, err, store, v, sat]
-                )
+                if trace:
+                    err -= external
+                row = jnp.array([gpp, transp, ground, bare * demand, evap, stress, err, store, v, sat])
+                if trace:
+                    row = jnp.concatenate((row, after.mc, after.roots, after.us, jnp.array([net])))
+                return (after, new, memory), row
 
             (soil, air, prev), f = jax.lax.scan(half, (s.soil, air, prev), met)
             temp = met[:, 0].mean() - 273.15
@@ -254,11 +282,14 @@ def advance_month(step, template, dz, w):
                     soil.roots,
                 )
             )
+            if trace:
+                out = jnp.concatenate((out, f.ravel()))
             return (new, air, prev), out
 
         def padded(s, item):
             met, active = item
-            return jax.lax.cond(active, lambda x: day(x, met), lambda x: (x, jnp.zeros(23)), s)
+            width = 23 + 48 * 44 if trace else 23
+            return jax.lax.cond(active, lambda x: day(x, met), lambda x: (x, jnp.zeros(width)), s)
 
         return jax.lax.scan(padded, state, (weather, jnp.arange(31) < length))
 

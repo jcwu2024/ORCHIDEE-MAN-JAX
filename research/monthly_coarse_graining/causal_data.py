@@ -53,6 +53,11 @@ def prepare_year(args, index, year):
 def packet(args, pct, day):
     meta = json.loads((args.inputs / "run.json").read_bytes())
     fields = load_packet(args, meta, pct, day).fields_by_component
+    return start_from_fields(fields)
+
+
+def start_from_fields(fields):
+    """Project a checked full restart onto the active PFT14 column."""
     h, b = fields[H], fields[SLOW]
     mc = np.asarray(h["mc"])[0, :, 3]
     np.testing.assert_allclose(mc, h["mcl"][0, :, 3], rtol=0, atol=1e-15)
