@@ -16,13 +16,20 @@ def plan(folder, arm, *, first_seed=False):
     verify(info["fit_days"] == [84, 7] and info["block_days"] == 7, "training days")
     verify(info["daily"] == 400 and info["updates"] == 360 and info["budget_cpu_s"] == 12, "fixed schedule")
     rows = []
-    for name, digest, seed, stage, _ in checkpoints(folder, info):
-        if stage != "final" or (first_seed and seed != 17):
+    selected = dict(info, seeds=[17]) if first_seed else info
+    for name, digest, seed, stage, _ in checkpoints(folder, selected):
+        if stage != "final":
             continue
         path = (folder / (name + ".npz")).resolve(strict=True)
         verify(sha(path.read_bytes()) == digest, name)
         rows.append(dict(name=name, seed=seed, weights=str(path), weights_sha=digest))
     verify(len(rows) == (3 if first_seed else 9), "missing final checkpoint")
+    if first_seed:
+        # The other two seeds can still be running. Archive the exact fit
+        # receipt used here, then match these digests to the finished fit.
+        return dict(
+            fit_snapshot_sha256=sha(data), fit_snapshot=data.decode("utf8"), fit=str(folder.resolve()), trials=rows
+        )
     return dict(fit_sha256=sha(data), fit=str(folder.resolve()), trials=rows)
 
 

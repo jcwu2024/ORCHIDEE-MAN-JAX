@@ -43,6 +43,14 @@ def test_plan_records_all_final_weights_in_fixed_order_and_checks_digest(tmp_pat
     full = plan(tmp_path, "direct")
     assert [q["name"] for q in full["trials"]] == [f"direct_{s}_{g}" for s in info["seeds"] for g in "ABC"]
     assert plan(tmp_path, "direct", first_seed=True)["trials"] == full["trials"][:3]
+    raw = (tmp_path / "run.json").read_bytes()
+    unfinished = dict(info)
+    unfinished["trials"] = {k: t for k, t in info["trials"].items() if t["seed"] == 17}
+    (tmp_path / "run.json").write_text(json.dumps(unfinished), encoding="utf8")
+    partial = plan(tmp_path, "direct", first_seed=True)
+    assert sha(partial["fit_snapshot"].encode()) == partial["fit_snapshot_sha256"]
+    assert partial["trials"] == full["trials"][:3]
+    (tmp_path / "run.json").write_bytes(raw)
     with pytest.raises(ValueError, match="architecture"):
         plan(tmp_path, "feedback")
     path.write_bytes(b"changed")
