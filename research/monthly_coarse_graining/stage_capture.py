@@ -222,11 +222,14 @@ def run(args):
 
     import jax_orchidee
 
+    full_year = getattr(args, "full_year", False)
+    verify(not full_year or args.site == "109", "only 109 has the archived full-year controls")
     state, receipt, deck, rows, previous, provenance = inputs(args.root, args.site, ident)
     dest = args.output
     dest.mkdir(exist_ok=False, parents=True)
     cfg, ctx, checks = prepare(args.root, dest, receipt, deck, 1.0)
-    end = 101 if args.site == "109" else 7
+    end = 365 if full_year else (101 if args.site == "109" else 7)
+    verify(len(rows) >= end, "incomplete control ledger")
     report = dict(
         command=sys.argv,
         runtime=ident,
@@ -306,4 +309,5 @@ if __name__ == "__main__":
     parser.add_argument("--site", choices=("109", "359"), required=True)
     parser.add_argument("--cpu", type=int, default=4)
     parser.add_argument("--thermal", action="store_true")
+    parser.add_argument("--full-year", action="store_true", help="All 365 verified days at site 109")
     run(parser.parse_args())
