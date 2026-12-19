@@ -96,7 +96,7 @@ def run(args):
         scores={},
         failures={},
     )
-    forward = jax.jit(rollout)
+    forward = jax.jit(lambda *args: rollout(*args, paper_ledger=True))
     for folder in args.fits:
         raw = (folder / "run.json").read_bytes()
         info = json.loads(raw)

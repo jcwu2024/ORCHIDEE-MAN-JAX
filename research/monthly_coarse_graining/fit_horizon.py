@@ -112,7 +112,6 @@ def run(args):
     start = perf_counter()
     proc = pin(args.cpu)
     import jax
-    import numpy as np
 
     from .decoder_learning import load_site
     from .horizon_audit import at_start, functions
@@ -145,7 +144,7 @@ def run(args):
         trials={},
     )
     write(out / "run.json", report)
-    initial_opt = make_update(0.002)
+    initial_opt = make_update(0.002, paper_ledger=True)
     opt, update = optimizer(args.rate, remat=args.remat)
     checks = functions()
     for j, seed in enumerate(args.seeds):
@@ -159,7 +158,7 @@ def run(args):
         base["audit"] = audit
         write(out / "run.json", report)
         print("start checks", audit["cosines"], {s: audit[s]["best_gap"] for s in "ABC"}, flush=True)
-        verify(all(np.isfinite(audit[s]["best_gap"]) for s in "ABC"), "non-finite derivative test")
+        verify(all(audit[s]["best_gap"] < 1e-3 for s in "ABC"), "inspect starting derivative and physical switches")
         for group in base["order"]:
             name = key + "_" + group
             trial = fit(args, p0, norm, dz, blocks.samples, connections(blocks, group), opt, update, name)

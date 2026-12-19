@@ -27,6 +27,7 @@ def record(n, seed):
     mask[0, 0, 0] = True
     target = Truth(np.full(mask.shape, 0.004), mask, np.full((*days, 11), 0.21), 0.7 * x, 0.1 * x, x, x)
     f = dict(inlet_mc=np.full((*days, 11), 0.22), sink=np.zeros((*days, 11)), dz=np.broadcast_to(dz, (*days, 11)))
+    f.update(ok_freeze_cwrr=np.ones(days, bool), frozen=np.zeros((*days, 11)))
     return Sample(dawn, inputs, target), f
 
 
@@ -44,6 +45,9 @@ def test_split_precedes_normalization_and_no_site_crossing():
         prepare(records, lengths=(4, 2), span=3)
     with pytest.raises(ValueError, match="group"):
         connections(a[-1], "D")
+    records[0][1]["ok_freeze_cwrr"][0, 0] = False
+    with pytest.raises(ValueError, match="OK_FREEZE"):
+        prepare(records, lengths=(4, 2), span=2)
 
 
 def test_gradient_boundaries_and_matched_loss():
@@ -63,7 +67,7 @@ def test_gradient_boundaries_and_matched_loss():
 
         jax.tree.map(close, checked, ((c, tc), gc))
         # Independent comparison with the original vmap short-window loss, including rare masks.
-        ref, _ = jax.jit(loss)(p, norm, dz, sample)
+        ref, _ = jax.jit(loss, static_argnames="paper_ledger")(p, norm, dz, sample, paper_ledger=True)
         close(a, ref)
         jax.tree.map(np.testing.assert_array_equal, (b, tb), (c, tc))
         jax.tree.map(np.testing.assert_array_equal, ta.starts, sample.dawn)

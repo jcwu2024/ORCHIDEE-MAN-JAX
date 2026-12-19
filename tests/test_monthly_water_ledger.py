@@ -150,3 +150,43 @@ def test_jit_and_jvp_conservation():
     assert dbeta == 0.0
     grad = jax.grad(lambda proposal: solve(proposal)[1])(base)
     np.testing.assert_allclose(grad[-1], 0.4, atol=1e-12)
+
+
+def test_pressure_at_residual_is_exact_and_conservative():
+    from research.monthly_coarse_graining.water_ledger import _exact_floor
+
+    dz = grid()
+    r = hy.USDA_MCR[1]
+    one = jnp.ones(1)
+    # Strong deficits cause cancellation if the corrected value is formed as x + (r - x).
+    mc = jnp.array([-0.09537, -0.0203109, -0.13, 0.02, 0.032, *([0.24] * 6)])
+    profiles = jnp.stack([mc, jnp.full_like(mc, r - 0.001), mc.at[-1].set(-0.01)])
+    patched, under = jax.jit(jax.vmap(_exact_floor, in_axes=(0, None)))(profiles, dz)
+    source = hy.hydrol_soil_smooth_under_mcr(
+        mc=profiles,
+        mcr=one * r,
+        dz_mm=dz,
+        zmaxh_m=2.0,
+        mask_soiltile=jnp.ones(3),
+        soil_tile_index=4,
+    )
+    np.testing.assert_array_equal(under, source.is_under_mcr)
+    np.testing.assert_allclose(patched, source.mc, rtol=0.0, atol=2e-15)
+    np.testing.assert_array_equal(patched[0, :5], jnp.full(5, r))
+    assert not under[0] and under[1]
+    np.testing.assert_allclose((patched - profiles) @ weights(dz), 0.0, atol=1e-12)
+
+
+def test_saturation_follows_configured_freeze_switch_even_without_ice():
+    dz = grid()
+    soil = entry(hy.USDA_MCS[1] - 0.001, dz)
+    proposal = candidate(interfaces=jnp.r_[-0.1, jnp.zeros(9)])
+
+    def run(flag):
+        return settle(dz, soil, 0.0, 0.0, proposal, 0.2, 0.4, exact_floor=True, ok_freeze_cwrr=flag)
+
+    source, legacy = run(True), run(False)
+    np.testing.assert_array_equal(source.soil.mc, legacy.soil.mc)
+    assert source.runoff == pytest.approx(legacy.drain) and source.runoff > 0
+    assert source.drain == legacy.runoff == 0.0
+    assert abs(source.balance) < 1e-11

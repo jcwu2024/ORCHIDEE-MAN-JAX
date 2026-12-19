@@ -44,6 +44,8 @@ def prepare(records, lengths=(84, 7), span=7):
     dz = records[0][1]["dz"][0, 0]
     for record in records:
         np.testing.assert_array_equal(record[1]["dz"][0, 0], dz)
+        if not np.all(record[1]["ok_freeze_cwrr"]) or np.any(record[1]["frozen"]):
+            raise ValueError("requires OK_FREEZE_CWRR with ice-free soil")
     train = join([s for s, _ in subsets])
     starts = np.arange(0, sum(lengths), span)
     samples = windows(train, starts, span)
@@ -89,7 +91,7 @@ def objective(p, norm, dz, samples, links, *, remat=False):
         block, reset, cut = row
         start = jax.tree.map(lambda a, b: jnp.where(reset, a, b), block.dawn, state)
         start = jax.tree.map(lambda x: jnp.where(cut, jax.lax.stop_gradient(x), x), start)
-        end, (q, out) = rollout(p, norm.network, dz, start, block.days)
+        end, (q, out) = rollout(p, norm.network, dz, start, block.days, paper_ledger=True)
         contributions = terms(norm, counts, n, block.target, q, out)
         trace = Trace(start, end, contributions, jnp.max(abs(out.balance)), (~out.feasible).sum())
         return end, trace

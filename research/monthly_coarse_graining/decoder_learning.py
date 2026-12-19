@@ -136,9 +136,9 @@ def start_table(lengths, length):
     return np.concatenate(tables)
 
 
-def loss(p, norm, dz, sample):
+def loss(p, norm, dz, sample, *, paper_ledger=False):
     """Means by valid channel, then equal group weights. Never differentiate the binary switches."""
-    q, out = batch(p, norm.network, dz, sample.dawn, sample.days)
+    q, out = batch(p, norm.network, dz, sample.dawn, sample.days, paper_ledger=paper_ledger)
     t = sample.target
     diff = jnp.where(t.mask, q - t.proposal, 0.0)
     err = optax.huber_loss(diff / norm.network.channels)

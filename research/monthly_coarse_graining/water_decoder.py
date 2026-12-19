@@ -95,7 +95,7 @@ def adjust(p, norm, soil, net, demand, potential, y, context):
     return y + jnp.tanh(context + norm.local(x) @ p["local"]) @ p["read"]
 
 
-def day_step(p, norm, dz, dawn, day, code):
+def day_step(p, norm, dz, dawn, day, code, *, paper_ledger=False):
     """One day. The planned rows cannot inspect future weather or exchanges."""
     y, context = plan(p, norm, dawn, code)
 
@@ -103,23 +103,38 @@ def day_step(p, norm, dz, dawn, day, code):
         raw, ctx, net, demand, potential, bare, area = row
         raw = adjust(p, norm, soil, net, demand, potential, raw, ctx)
         q = physical(raw, norm.channels)
-        out = settle(dz, soil, net, demand, q, potential, bare, area)
+        out = settle(
+            dz,
+            soil,
+            net,
+            demand,
+            q,
+            potential,
+            bare,
+            area,
+            exact_floor=paper_ledger,
+            ok_freeze_cwrr=paper_ledger,
+        )
         return out.soil, (q, out)
 
     final, (proposal, out) = jax.lax.scan(step, dawn.soil, (y, context, *day[1:]))
     return Dawn(final, out.limit[-1]), (proposal, out)
 
 
-def rollout(p, norm, dz, initial, days):
+def rollout(p, norm, dz, initial, days, *, paper_ledger=False):
     """Forward trajectory [days,48,...] with one initial state. No resets or gradient stops."""
     code = weather_code(p, norm, days.weather)
 
     def advance(state, row):
-        return day_step(p, norm, dz, state, *row)
+        return day_step(p, norm, dz, state, *row, paper_ledger=paper_ledger)
 
     return jax.lax.scan(advance, initial, (days, code))
 
 
-def batch(p, norm, dz, initial, days):
+def batch(p, norm, dz, initial, days, *, paper_ledger=False):
     """Independent windows [batch,days,48,...] with intact recurrent gradients."""
-    return jax.vmap(rollout, in_axes=(None, None, None, 0, 0))(p, norm, dz, initial, days)[1]
+
+    def window(dawn, inputs):
+        return rollout(p, norm, dz, dawn, inputs, paper_ledger=paper_ledger)
+
+    return jax.vmap(window)(initial, days)[1]

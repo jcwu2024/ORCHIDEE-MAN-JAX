@@ -121,7 +121,41 @@ def _bare_limit(mc, dz, b, evapot, frac_bare, vegtot, under, *, do_rsoil):
     return result.evap_bare_lim[0]
 
 
-def settle(dz, soil, net, demand, proposal, evapot, frac_bare, vegtot=1.0, *, do_rsoil=False):
+def _exact_floor(mc, dz):
+    """Mineral tile, 2 m. hydrol_soil_smooth_under_mcr, hydrol.f90:7663–7746.
+
+    Compute x + max(r-x,0) as max(x,r) at each donor transfer. This leaves
+    algebra, routing, the strict low-water threshold and final redistribution
+    intact, but a corrected node lands exactly on r even after cancellation.
+    """
+    values = list(mc)
+    r = jnp.asarray(hy.USDA_MCR[1], dtype=mc.dtype)
+    spans = dz + jnp.concatenate([dz[1:], jnp.zeros_like(dz[:1])])
+    for direction, indices in ((1, range(10)), (-1, range(10, 0, -1))):
+        for i in indices:
+            k = i + direction
+            deficit = jnp.maximum(r - values[i], 0.0)
+            values[i] = jnp.maximum(values[i], r)
+            values[k] = values[k] - deficit * (spans[i] / spans[k])
+    remaining = jnp.maximum(r - values[0], 0.0)
+    values[0] = jnp.maximum(values[0], r)
+    return jnp.stack(values) - remaining * dz[1] / 4000.0, remaining > 1.0e-8
+
+
+def settle(
+    dz,
+    soil,
+    net,
+    demand,
+    proposal,
+    evapot,
+    frac_bare,
+    vegtot=1.0,
+    *,
+    do_rsoil=False,
+    exact_floor=False,
+    ok_freeze_cwrr=False,
+):
     """Settle one candidate on its actual entry state, with original diagnostics.
 
     Net supply is P + W - E, demand is actual tile transpiration, and the
@@ -143,7 +177,8 @@ def settle(dz, soil, net, demand, proposal, evapot, frac_bare, vegtot=1.0, *, do
 
     one = jnp.ones(1, dtype=raw.dtype)
     # Original post-solve sequence, hydrol.f90 6076-6114, 7663-7746,
-    # 7976-8008. At this boundary all over-saturation correction is drainage.
+    # 7976-8008. The routing switch is the configured OK_FREEZE_CWRR,
+    # independent of the actual ice fraction. Earlier probes used False.
     routed = hy.hydrol_route_over_mcs2(
         mc=raw[None],
         mcs=one * hy.USDA_MCS[1],
@@ -151,19 +186,22 @@ def settle(dz, soil, net, demand, proposal, evapot, frac_bare, vegtot=1.0, *, do
         ru_ns=runoff[None],
         dr_ns=drain_used[None],
         free_drain_coef=one,
-        ok_freeze_cwrr=False,
+        ok_freeze_cwrr=ok_freeze_cwrr,
     )
     outflow = hy.hydrol_correct_negative_runoff(routed.ru_ns, routed.dr_ns)
-    corrected = hy.hydrol_soil_smooth_under_mcr(
-        mc=routed.mc,
-        mcr=one * hy.USDA_MCR[1],
-        dz_mm=dz,
-        zmaxh_m=2.0,
-        mask_soiltile=one,
-        soil_tile_index=4,
-    )
-    under = corrected.is_under_mcr[0]
-    new, growth = support(corrected.mc[0], soil.roots, dz, under)
+    if exact_floor:
+        mc, under = _exact_floor(routed.mc[0], dz)
+    else:
+        corrected = hy.hydrol_soil_smooth_under_mcr(
+            mc=routed.mc,
+            mcr=one * hy.USDA_MCR[1],
+            dz_mm=dz,
+            zmaxh_m=2.0,
+            mask_soiltile=one,
+            soil_tile_index=4,
+        )
+        mc, under = corrected.mc[0], corrected.is_under_mcr[0]
+    new, growth = support(mc, soil.roots, dz, under)
     limit = _bare_limit(new.mc, dz, b, evapot, frac_bare, vegtot, under, do_rsoil=do_rsoil)
     runoff, drain_final = outflow.ru_ns[0], outflow.dr_ns[0]
     balance = jnp.dot(w, new.mc - soil.mc) - net + sink.sum() + runoff + drain_final

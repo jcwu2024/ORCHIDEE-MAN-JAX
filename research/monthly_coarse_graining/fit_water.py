@@ -76,7 +76,7 @@ def restore(path, digest, seed, feedback, example):
         return jax.tree.unflatten(tree, [raw[f"arr_{i}"] for i in range(tree.num_leaves)])
 
 
-def make_update(rate):
+def make_update(rate, *, paper_ledger=False):
     import jax
     import jax.numpy as jnp
     import optax
@@ -87,7 +87,9 @@ def make_update(rate):
 
     @jax.jit
     def update(p, state, norm, dz, sample):
-        (objective, checks), grad = jax.value_and_grad(loss, has_aux=True)(p, norm, dz, sample)
+        (objective, checks), grad = jax.value_and_grad(loss, has_aux=True)(
+            p, norm, dz, sample, paper_ledger=paper_ledger
+        )
         steps, state = opt.update(grad, state, p)
         result = optax.apply_updates(p, steps)
         stats = jnp.concatenate((jnp.stack((objective, optax.global_norm(grad))), checks))
