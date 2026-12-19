@@ -158,7 +158,7 @@ conda run --no-capture-output -n ORCJAX python -m research.monthly_coarse_graini
 |---|---:|---:|---:|---:|---|
 | 021.0-111.0 | 2190 | 72.09 | 77.10 | 3226.95 | `d86ea72468c515683f8ee1536357590d1858ffb0b912497eacf18c8b5b7514ec` |
 | 189.0-093.0 | 2190 | 71.41 | 78.21 | 3226.32 | `ebccc32d797316de3986b0001d3f8b5ffde33c53e0704f39c0611af16053599a` |
-| 083.0-113.0 | 2190 | 66.63 | 69.05 | 3225.13 | `b78c2f643ff6cf7ffab8f243dffeb0a747afca90c401ad2ade65e6ef43b2a` |
+| 083.0-113.0 | 2190 | 66.63 | 69.05 | 3225.13 | `b78c2f643ff6cf7ffab8f243dffeb0a747afca90c401ad2ade65e6ea6ef43b2a` |
 
 停止后独立重建 `panel/receipts/inventory.json`，`complete=false`，
 三份站点终态 receipts、case.json、初始 NPZ、气象元数据、原气象 NPZ 与

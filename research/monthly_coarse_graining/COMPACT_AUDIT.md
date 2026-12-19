@@ -179,13 +179,40 @@ conda run --no-capture-output -n ORCJAX python -m research.monthly_coarse_graini
   --days 394 --output "$c/audit/109-learned-394d-verified" --cpu 18 --verify-forcing-files
 ```
 
-For a full 9-year 109 control comparison, append
-`"$r/B28-109-control-Y4_9"` to the ordered roots and change the requested
-days to 3,285. For a full 48-year 359 control comparison, append
-`"$r/B28-359-control-Y4_48"` and request 17,520 days. Both require completed
-receipts for the entire requested prefix. Original DIM2 rehashing can be
-omitted when relying on the two archived SHA receipts; the report records
-whether the optional rehash was performed.
+### Longer control comparisons at the 2026-12-19 pause
+
+Both controls passed all ten daily fields, the zero-GPP classification,
+closure checks, restart continuity and rehashing the original DIM2 files.
+These comparisons apply to baseline physical trajectories. They do not
+test inferred parameters or the network.
+
+| Audit folder | Calendar | Days | Max absolute GPP gap | Largest gap across ten fields | Zero GPP days in each |
+|---|---|---:|---:|---:|---:|
+| `109-control-9y-verified` | 2002–2010 | 3,285 | 1.413e-10 | 1.413e-10 GPP | 226 |
+| `359-control-20y-verified` | 1963–1982 | 7,300 | 5.937e-12 | 2.274e-11 live biomass | 0 |
+
+For these audits append `"$r/B28-109-control-Y4_9"` or
+`"$r/B28-359-control-Y4_48"` to the respective three-year roots above,
+use the day counts in the table and choose a fresh output folder.
+The native 359 run stopped at the last sealed annual restart in 1982.
+The 1983 directory contains only a deck and supplies no observations.
+The 48-year compact physical and neural runs are complete. Direct
+comparison to the native driver covers only the first 20 years at 359.
+
+If a further native comparison is requested, retain the existing roots.
+Use the [run environment](COMPACT_RUN.md) and a new output directory:
+
+```powershell
+$years = @(1..28 | ForEach-Object { 365 })
+conda run -n ORCJAX python -B -m "$m.hybrid_run" --root $root --cache $cache --cpu 8 `
+  --bundle "$r/bundles/359-control" --resume "$r/B28-359-control-Y4_48/1982" `
+  --days @years --block 28 --output "$r/B28-359-control-Y21_48"
+```
+
+Only after 28 more annual receipts exist can the fourth root be
+appended to the three already audited for 359 and 17,520 days requested.
+Original DIM2 rehashing can be omitted when relying on the two archived
+SHA receipts. The report records whether the optional rehash was performed.
 
 The command exits with status 0 when all numeric and zero-branch checks
 pass, 1 for numeric/zero-branch disagreement (with a completed comparison

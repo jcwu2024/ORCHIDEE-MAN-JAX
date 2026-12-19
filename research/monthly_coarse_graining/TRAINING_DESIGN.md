@@ -1,5 +1,7 @@
 # 每日解码混合模型的训练与验证草案
 
+**2026-12-19 暂停说明**　以下是早期 13 项水流网络的对照设计。后续已有[全年条件训练成本](ANNUAL_HORIZON.md)、[原反馈网络三年全耦合训练](COMPACT_FIT.md)，以及[每日水热边界模型的独立推演与联合训练](DAILY_MODEL.md)。当前汇报使用最后一项的三年联合权重，结果见[跨站检验](DAILY_CHALLENGE.md)和[四参数反演](DAILY_INVERSE.md)。下列分组不能直接解释不同架构、损失和训练长度之间的差异。多站训练暂未开始。[工作计划](WORK_PLAN.md)记录了本次暂停范围。
+
 [每日接口](DAILY_INTERFACE.md) · [水流重放](FLUX_REPLAY.md) · [数据清查](DECODE_DATA.md) · [工作计划](WORK_PLAN.md) · [设计证据](DESIGN_EVIDENCE.md)
 
 ## 目标与边界
