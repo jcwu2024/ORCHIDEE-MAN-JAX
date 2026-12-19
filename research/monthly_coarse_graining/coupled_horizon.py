@@ -362,6 +362,11 @@ def trajectory(args, state, receipt, provenance, cfg, ctx, checks, proc, identit
             row = row_for(d, result, state)
             verify(row["clock"] == receipt["initial_clock"] + 48 * d, "source clock")
             frame = observer.finish(d, row["clock"], row)
+            # The 109 threshold archive also records the end-of-day active
+            # root set. Compare the entire row, including this extra field.
+            if args.site == "109":
+                support = frame["roots"][-1] > 0
+                row["mask"] = int(support @ (2 ** np.arange(11)))
             frames.append(frame)
             rows.append(row)
             print(json.dumps(row, allow_nan=False), file=log, flush=True)
