@@ -1,13 +1,14 @@
 import jax
 import jax.numpy as jnp
 import numpy as np
-from test_monthly_compact_exchange import sample
+import test_monthly_compact_exchange as exchange_cases
 
 from research.monthly_coarse_graining.compact_exchange import ExchangeInputs
 from research.monthly_coarse_graining.compact_exchange import exchange as original
 from research.monthly_coarse_graining.compact_safe_c3 import exchange
 
-pytest_plugins = ("test_monthly_compact_exchange",)
+sample = exchange_cases.sample
+template = exchange_cases.template
 
 
 def numeric(result):
