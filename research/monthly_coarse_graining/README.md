@@ -6,6 +6,8 @@
 
 [运行示例与命令](INDEPENDENT_GUIDE.md) · [数值包和求导验证](INDEPENDENT_RESULTS.md) · [第二轮独立确认](CONFIRM_RESULTS.md) · [48 年预报](FORWARD_RESULTS.md) · [可选物理复核](TRANSFER_CHECK_RESULTS.md) · [CPU 费用](CPU_ACCOUNT.md) · [工作计划](WORK_PLAN.md)
 
+第一版于提交 `0194ab23` 完成阶段交接。[阶段成果与独立运行边界](V1_MILESTONE.md) · [第二版先导设计](V2_PILOT.md)
+
 ## 模型每天做什么
 
 1. 从一次数值初态和物理参数开始，读取按原时钟准备的六小时气象与 CO₂。日内仍使用对应半小时时刻，网络每天更新一次记忆并解码水热条件。固定权重下，外部气象的编码可以跨多次参数试探复用。
