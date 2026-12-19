@@ -210,6 +210,13 @@ Peak three-year JVP process working set was 1603 MiB. The two paired samples,
 all annual metrics and directions, and exact input receipts are preserved
 in `fast/jvp-1095/run.json`. Validation paused after this complete node.
 
+For byte-level reproduction of this three-year comparison, the executed
+`compact_fast_compare.py` is in commit `2ebfacb4` with SHA-256
+`6c060e3e84041722b60b33bb8263e5f9af6ee9a34e4dbd1d09d0182e19ab40d7`.
+Subsequent Ruff formatting of the comparison script and its test left
+both Python syntax trees unchanged. No physical solver was reformatted
+in that change. Use the per-run source receipts for earlier comparisons.
+
 ## Remaining validation
 
 The half-hour source gate audit and checked scalar reverse-mode consistency

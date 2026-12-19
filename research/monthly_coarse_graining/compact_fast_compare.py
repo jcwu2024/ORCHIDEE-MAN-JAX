@@ -32,9 +32,17 @@ def record_runtime(proc):
     from . import compact_package as package
 
     folder = Path(__file__).resolve().parent
-    source = {k: sha(folder / (k + ".py")) for k in package.SOURCES + (
-        "compact_run", "compact_fast", "compact_fast_compare", "compact_heat_scan", "compact_water_scan",
-    )}
+    source = {
+        k: sha(folder / (k + ".py"))
+        for k in package.SOURCES
+        + (
+            "compact_run",
+            "compact_fast",
+            "compact_fast_compare",
+            "compact_heat_scan",
+            "compact_water_scan",
+        )
+    }
     return dict(
         command=sys.argv,
         python=sys.executable,
@@ -45,10 +53,18 @@ def record_runtime(proc):
         numpy=np.__version__,
         x64=jax.config.x64_enabled,
         affinity=proc.cpu_affinity(),
-        environment={k: os.getenv(k) for k in (
-            "JAX_ENABLE_X64", "JAX_PLATFORMS", "XLA_FLAGS", "PJRT_NPROC",
-            "OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS",
-        )},
+        environment={
+            k: os.getenv(k)
+            for k in (
+                "JAX_ENABLE_X64",
+                "JAX_PLATFORMS",
+                "XLA_FLAGS",
+                "PJRT_NPROC",
+                "OMP_NUM_THREADS",
+                "OPENBLAS_NUM_THREADS",
+                "MKL_NUM_THREADS",
+            )
+        },
         source=source,
     )
 
@@ -79,10 +95,17 @@ def load_case(base, code, nday, current_source):
     final = package.read_npz(frozen / "final.npz", receipt["final"]) if nday == receipt["days"] else None
     segment = interval(days, int(initial.clock), 0, nday)
     np.testing.assert_array_equal(daily["clock"], segment.end_clock)
-    meta = dict(origin=origin, frozen=dict(
-        manifest=sha(frozen / "run.json"), daily=receipt["daily"], final=receipt["final"],
-        days=receipt["days"], source=receipt["source"],
-    ), years=[y["year"] for y in met["years"]][: (nday + 364) // 365])
+    meta = dict(
+        origin=origin,
+        frozen=dict(
+            manifest=sha(frozen / "run.json"),
+            daily=receipt["daily"],
+            final=receipt["final"],
+            days=receipt["days"],
+            source=receipt["source"],
+        ),
+        years=[y["year"] for y in met["years"]][: (nday + 364) // 365],
+    )
     return jax.device_put((site, initial, params, segment)), meta, daily, final
 
 
@@ -185,11 +208,18 @@ def annual_carbon(source, candidate, years):
     ref, got = source["obs"], candidate["obs"]
     results = []
     for i, year in enumerate(years):
-        a, b = (v[i * 365: (i + 1) * 365] for v in (ref, got))
+        a, b = (v[i * 365 : (i + 1) * 365] for v in (ref, got))
         x, y = (z.sum(0) for z in (a, b))
         x[2:4], y[2:4] = a[-1, 2:4], b[-1, 2:4]
-        results.append(dict(year=year, reference=x.tolist(), candidate=y.tolist(), delta=(y - x).tolist(),
-                            daily_max_abs=np.abs(b - a).max(0).tolist()))
+        results.append(
+            dict(
+                year=year,
+                reference=x.tolist(),
+                candidate=y.tolist(),
+                delta=(y - x).tolist(),
+                daily_max_abs=np.abs(b - a).max(0).tolist(),
+            )
+        )
     return results
 
 
@@ -303,9 +333,13 @@ def half_hour_audit(args, info, proc):
             jax.clear_caches()
             gc.collect()
             now, final = fields(daily), fields(dict(column=state))
-            current = dict(checkify=error, build=compiled, timing=timing,
-                           frozen_daily=comparison(frozen_daily, now, np.asarray(daily.clock)),
-                           frozen_final=comparison(frozen_final, final) if frozen_final is not None else None)
+            current = dict(
+                checkify=error,
+                build=compiled,
+                timing=timing,
+                frozen_daily=comparison(frozen_daily, now, np.asarray(daily.clock)),
+                frozen_final=comparison(frozen_final, final) if frozen_final is not None else None,
+            )
             if mode == "control":
                 control = flags
             else:
@@ -346,9 +380,13 @@ def build(fn, args):
     t, cpu = perf_counter(), process_time()
     executable = jax.jit(checkify.checkify(fn)).lower(*args).compile()
     memory = executable.memory_analysis()
-    info = dict(wall_s=perf_counter() - t, cpu_s=process_time() - cpu,
-                temp_bytes=memory.temp_size_in_bytes, argument_bytes=memory.argument_size_in_bytes,
-                output_bytes=memory.output_size_in_bytes)
+    info = dict(
+        wall_s=perf_counter() - t,
+        cpu_s=process_time() - cpu,
+        temp_bytes=memory.temp_size_in_bytes,
+        argument_bytes=memory.argument_size_in_bytes,
+        output_bytes=memory.output_size_in_bytes,
+    )
     jax.clear_caches()
     gc.collect()
     return executable, info
@@ -361,8 +399,11 @@ def signature(args):
 
 
 def samples_summary(samples):
-    return dict(samples=samples, median_wall_s=statistics.median(x["wall_s"] for x in samples),
-                median_cpu_s=statistics.median(x["cpu_s"] for x in samples))
+    return dict(
+        samples=samples,
+        median_wall_s=statistics.median(x["wall_s"] for x in samples),
+        median_cpu_s=statistics.median(x["cpu_s"] for x in samples),
+    )
 
 
 def forward(args, info, proc):
@@ -408,12 +449,20 @@ def forward(args, info, proc):
             now, final = fields(daily), fields(dict(column=state))
             d = comparison(frozen_daily, now, np.asarray(daily.clock))
             f = comparison(frozen_final, final) if frozen_final is not None else None
-            raw = dict(checkify=error, warm=warm, **samples_summary(timings[mode]),
-                       daily_frozen=d, final_frozen=f, annual_carbon=annual_carbon(frozen_daily, now, origin["years"]))
+            raw = dict(
+                checkify=error,
+                warm=warm,
+                **samples_summary(timings[mode]),
+                daily_frozen=d,
+                final_frozen=f,
+                annual_carbon=annual_carbon(frozen_daily, now, origin["years"]),
+            )
             if "control" in outcomes:
                 c_state, c_daily = outcomes["control"][1]
-                raw.update(daily_live=comparison(fields(c_daily), now, np.asarray(daily.clock)),
-                           final_live=comparison(fields(dict(column=c_state)), final))
+                raw.update(
+                    daily_live=comparison(fields(c_daily), now, np.asarray(daily.clock)),
+                    final_live=comparison(fields(dict(column=c_state)), final),
+                )
             if error is None:
                 try:
                     raw["audit"] = audit(now, jax.device_get(data[1]), state, 0, origin["years"][0])
@@ -421,8 +470,10 @@ def forward(args, info, proc):
                     raw["audit_error"] = str(exc)
                 dest = args.output / code / mode
                 dest.mkdir(exist_ok=False, parents=True)
-                raw.update(daily_sha=package.save_npz(dest / "daily.npz", now),
-                           final_sha=package.save_npz(dest / "final.npz", final))
+                raw.update(
+                    daily_sha=package.save_npz(dest / "daily.npz", now),
+                    final_sha=package.save_npz(dest / "final.npz", final),
+                )
             result["modes"][mode] = raw
             print("comparison", code, mode, "first abs", d["first_absolute"], "gate", d["first_gate"], flush=True)
         sites[code] = result
@@ -447,6 +498,7 @@ def derivative(mode, kind):
     run = integrator(mode)
 
     if kind == "reverse":
+
         def target(q, *values):
             return projection(run, q, *values, remat=True)
 
@@ -501,8 +553,12 @@ def gradient(args, info, proc):
         result = dict(case=origin, days=len(data[-1].end_clock), builds=builds, modes={})
         for mode, (error, ((loss, annual), tangent), warm) in outcomes.items():
             d = fields(dict(loss=loss, annual=annual, tangent=tuple_dict(tangent)))
-            mode_info = dict(checkify=error, warm=warm, **samples_summary(timings[mode]),
-                             values={name: a.tolist() for name, a in d.items()})
+            mode_info = dict(
+                checkify=error,
+                warm=warm,
+                **samples_summary(timings[mode]),
+                values={name: a.tolist() for name, a in d.items()},
+            )
             if "control" in outcomes:
                 (c_loss, c_annual), c_tangent = outcomes["control"][1]
                 ref = fields(dict(loss=c_loss, annual=c_annual, tangent=tuple_dict(c_tangent)))
@@ -512,8 +568,11 @@ def gradient(args, info, proc):
                 if previous["case"] != origin or previous["days"] != len(data[-1].end_clock):
                     raise ValueError("JVP record case or interval differs")
                 baseline = previous["modes"][mode]["values"]
-                ref = {"gradient": np.asarray(baseline["tangent.scalar"]), "loss": np.asarray(baseline["loss"]),
-                       "annual": np.asarray(baseline["annual"])}
+                ref = {
+                    "gradient": np.asarray(baseline["tangent.scalar"]),
+                    "loss": np.asarray(baseline["loss"]),
+                    "annual": np.asarray(baseline["annual"]),
+                }
                 now = {"gradient": np.asarray(tangent), "loss": np.asarray(loss), "annual": np.asarray(annual)}
                 mode_info["jvp_reverse"] = comparison(ref, now)
                 mode_info["jvp_reverse"]["projection_gradient_pass"] = bool(
@@ -532,6 +591,7 @@ def tuple_dict(tangent):
 
 def write(path, data):
     """Results are written only under the newly created experiment directory."""
+
     def finite(x):
         if isinstance(x, dict):
             return {k: finite(v) for k, v in x.items()}

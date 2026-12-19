@@ -17,8 +17,14 @@ def test_live_water_boundary_parity():
     roots = jnp.repeat(jnp.asarray([0.0] + [0.1] * 10)[None], 3, axis=0)
     state = compact_water.WaterState(Soil(mc, roots, roots), jnp.zeros(3), jnp.full(3, 0.3), jnp.full(3, 0.02))
     flux = compact_water.WaterExchange(
-        jnp.asarray([0.0, 0.05, 1.0]), jnp.zeros(3), jnp.full(3, 0.02), jnp.full(3, 0.01),
-        jnp.full(3, 0.1), jnp.full(3, 0.2), jnp.full(3, 0.75), jnp.full(3, 2.0),
+        jnp.asarray([0.0, 0.05, 1.0]),
+        jnp.zeros(3),
+        jnp.full(3, 0.02),
+        jnp.full(3, 0.01),
+        jnp.full(3, 0.1),
+        jnp.full(3, 0.2),
+        jnp.full(3, 0.75),
+        jnp.full(3, 2.0),
     )
     reference = jax.jit(jax.vmap(compact_water.step, in_axes=(None, 0, 0)))(config, state, flux)
     actual = jax.jit(jax.vmap(compact_fast._water_step, in_axes=(None, 0, 0)))(config, state, flux)
