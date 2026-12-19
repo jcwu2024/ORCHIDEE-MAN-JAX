@@ -51,6 +51,18 @@ def test_signed_fold_and_zero_daily_gpp_source_branch():
     assert not bool(invalid.valid)
 
 
+def test_source_root_normalization_roundoff_does_not_change_supplied_stress():
+    s, f, p, grid = sample()
+    peak = np.nextafter(1., 2.)
+    wet = f._replace(vegstress=jnp.full(48, peak))
+    _, diag = carbon_step(s, wet, p, grid)
+    assert bool(diag.valid)
+    assert float(diag.growth_water) == float(fold(wet, p[1], grid.root_weights)[2])
+    for wrong in (1. + 1.e-12, -1.e-16):
+        _, outside = carbon_step(s, f._replace(vegstress=jnp.full(48, wrong)), p, grid)
+        assert not bool(outside.valid)
+
+
 def test_maintenance_cutoff_folds_actual_half_hours():
     s, f, p, grid = sample()
     cold = f._replace(air=f.air.at[0].set(220.), stempdiag=f.stempdiag.at[0].set(210.))

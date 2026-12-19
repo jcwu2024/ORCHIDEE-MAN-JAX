@@ -295,7 +295,15 @@ def step(config, state, exchange, proposal=None):
 
     soil, humrel, growth, aggregate, shum = moisture_diagnostics(config, mc, state.soil.roots, under)
     litter, wilt, residual, field = _litter(config, mc)
-    limit = _bare_limit(tmc, dummy, bottom, exchange.potential, frac_bare, litter, wilt, residual, under)
+    # The decoder ledger already evaluated the native beta diagnostic.
+    # A second top-layer reduction in a different order can change the
+    # strict litter > residual test by one ulp even when nodes 1–5 are
+    # all exactly MCR (109, source step 718415). Never alter the threshold.
+    limit = (
+        _bare_limit(tmc, dummy, bottom, exchange.potential, frac_bare, litter, wilt, residual, under)
+        if proposal is None
+        else out.limit
+    )
     wet_litter = jnp.clip((litter - wilt) / (field - wilt), 0.0, 1.0)
     transpiration = sink.sum()
     balance = jnp.dot(weights(config.dz), mc - state.soil.mc) - net + transpiration + runoff + drain

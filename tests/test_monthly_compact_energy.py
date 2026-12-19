@@ -130,6 +130,26 @@ def test_differentiable_temperature_and_humidity_response():
     assert np.isfinite(outputs).all() and np.isfinite(tangents).all()
 
 
+def test_dry_night_uses_input_humidity_and_has_finite_adjoint():
+    i = sample()._replace(
+        swnet=0.0, vbeta=0.0, vbeta_pft=0.0, vbeta2=0.0, vbeta3=0.0, vbeta3pot=0.0, vbeta4=0.0, vbeta4_pft=0.0
+    )
+    r = jax.jit(step)(i)
+    np.testing.assert_array_equal(r.qair, i.qair)
+    np.testing.assert_allclose(r.temp_sol, native(i, 14).surftemp.temp_sol_new[0], rtol=1e-14)
+    assert float(r.vevapp) == 0.0
+
+    def objective(q):
+        a = step(q)
+        return a.temp_sol + a.qsurf + a.evapot_penm + a.bare + a.transpir
+
+    g = jax.jit(jax.grad(objective))(i)
+    assert np.isfinite(g).all()
+    vector = jax.tree.map(jnp.ones_like, i)
+    _, dot = jax.jvp(objective, (i,), (vector,))
+    np.testing.assert_allclose(sum(g), dot, rtol=1.0e-11, atol=1.0e-11)
+
+
 def test_jitted_step_matches_eager():
     inputs = sample()
     compiled = jax.jit(step)(inputs)

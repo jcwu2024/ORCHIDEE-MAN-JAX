@@ -179,6 +179,68 @@ def compare_boundary(fields):
     )
 
 
+def _warm_step(**a):
+    """Follow ENERBIL 480–551 with a branch-safe humidity readout.
+
+    enerbil.f90, enerbil_surftemp 1225–1240, evaluates the ratio only for
+    nonzero exchange. A select *after* division leaves a 0/0 derivative
+    in reverse mode on dry nights. Use the same EPSILON test before dividing.
+    """
+
+    def take(names):
+        return {k: a[k] for k in names.split()}
+
+    b = en.enerbil_begin_local_diagnostics(**take("temp_sol temp_sol_pft lwdown swnet pb emis ok_laidev"))
+    s = en.enerbil_surftemp_explicit_solve(
+        **{
+            k: getattr(b, k)
+            for k in "psold psold_pft qsol_sat qsol_sat_pft pdqsold pdqsold_pft netrad netrad_pft".split()
+        },
+        **take(
+            "emis epot_air petAcoef petBcoef qair peqAcoef peqBcoef soilflx soilflx_pft rau u v q_cdrag "
+            "q_cdrag_pft vbeta vbeta_pft valpha vbeta1 vbeta5 soilcap soilcap_pft veget_max ok_laidev dt_sechiba"
+        ),
+    )
+    fevap = s.lareva + s.larsub
+    unchanged = jnp.abs(fevap) < jnp.finfo(fevap.dtype).eps
+    speed = en._wind_speed(a["u"], a["v"], min_wind=0.1)
+    zikq = 1.0 / (a["rau"] * speed * a["q_cdrag"])
+    b1, b5 = a["vbeta1"], a["vbeta5"]
+    evap = (1.0 - b1) * (1.0 - b5) * a["vbeta"]
+    denom = en.CHALSU0 * (b1 * (1.0 - b5)) + en.CHALEV0 * (evap * a["valpha"] + b5)
+    formula = zikq / jnp.where(unchanged, 1.0, denom) * fevap + s.qsol_sat_new
+    qair = jnp.where(unchanged, a["qair"], formula)
+    s = s._replace(qair_new=qair)
+    air = dict(qair=qair, qsol_sat_new=s.qsol_sat_new)
+    common = take("rau u v q_cdrag")
+    vapor = take("vbeta1 vbeta5 dt_sechiba")
+    flux = en.enerbil_flux_local_diagnostics(
+        **common,
+        **air,
+        **vapor,
+        **take("emis temp_sol vbeta valpha lwdown swnet"),
+        epot_air=s.epot_air_new,
+        psnew=s.psnew,
+        temp_sol_new=s.temp_sol_new,
+    )
+    corr = en.enerbil_flux_evapot_corr(
+        flux=flux,
+        **common,
+        **take("emis pb"),
+        epot_air=s.epot_air_new,
+        psnew=s.psnew,
+    )
+    grid = en.enerbil_evapveg_grid_fluxes(**common, **air, **vapor, **take("vbeta2 vbeta3 vbeta4"))
+    pft = en.enerbil_evapveg_pft_fluxes(
+        **common,
+        **air,
+        **vapor,
+        **take("vbeta2 vbeta3 vbeta3pot vbeta4_pft veget_max q_cdrag_pft ok_laidev"),
+        qsol_sat_new_pft=s.qsol_sat_new_pft,
+    )
+    return s, flux, grid, pft, corr
+
+
 def step(i: EnergyInputs) -> EnergyResult:
     """Execute original local kernels with scalar grid and active-PFT inputs.
 
@@ -198,7 +260,7 @@ def step(i: EnergyInputs) -> EnergyResult:
     def duplicated(x):
         return jnp.broadcast_to(jnp.asarray(x), (1, 2))
 
-    result = en.enerbil_explicit_local_step(
+    s, flux, ground, veg, corr = _warm_step(
         temp_sol=grid(i.temp_sol),
         temp_sol_pft=duplicated(i.temp_sol),
         lwdown=grid(i.lwdown),
@@ -233,9 +295,7 @@ def step(i: EnergyInputs) -> EnergyResult:
         soilcap_pft=duplicated(i.soilcap),
         veget_max=pft(i.veget_max),
         dt_sechiba=1800.0,
-        ok_explicitsnow=False,
     )
-    s, flux, ground, veg = result.surftemp, result.flux, result.evapveg_grid, result.evapveg_pft
     temp = s.temp_sol_new[0]
     energy = flux.netrad[0] - flux.fluxsens[0] - flux.fluxlat[0] + i.soilflx - i.soilcap * (temp - i.temp_sol) / 1800.0
     total = ground.vevapsno[0] + ground.vevapnu[0] + ground.vevapflo[0] + veg.vevapwet[0, 1] + veg.transpir[0, 1]
@@ -246,7 +306,7 @@ def step(i: EnergyInputs) -> EnergyResult:
         epot_air=s.epot_air_new[0],
         qsol_sat_new=s.qsol_sat_new[0],
         evapot=flux.evapot[0],
-        evapot_penm=result.evapot_corr.evapot_corr[0],
+        evapot_penm=corr.evapot_corr[0],
         bare=ground.vevapnu[0],
         bare_pft=veg.vevapnu_pft[0, 1],
         wet=veg.vevapwet[0, 1],

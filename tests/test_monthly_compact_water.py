@@ -45,6 +45,38 @@ def test_compact_live_water_carries_and_balances():
     assert np.all(np.isfinite(final.soil.us))
 
 
+def test_decoder_preserves_closed_evaporation_gate_at_residual_floor():
+    # 109, step 718415. The first four layer integrals touch nodes 1–5.
+    zz = jnp.asarray(
+        [
+            0.0,
+            1.955034214,
+            5.865102642000001,
+            13.685239498000001,
+            29.32551321,
+            60.606060634,
+            123.167155482,
+            248.289345178,
+            498.53372457,
+            999.022483354,
+            2000.0,
+        ]
+    )
+    config = build_config(jnp.diff(zz, prepend=0.0), zz)
+    mc = jnp.asarray([0.057] * 5 + [0.20] * 6)
+    roots = jnp.asarray([0.0] * 5 + [1.0 / 6] * 6)
+    state = WaterState(Soil(mc, roots, roots), 0.0, 0.0, 0.0)
+    exchange = WaterExchange(0.0, 0.0, 0.0, 0.0, 0.2, 0.2, 0.8, 2.0)
+    proposal = jnp.zeros(13).at[-1].set(0.3)
+    run = jax.jit(step)
+    dry, out = run(config, state, exchange, proposal)
+    np.testing.assert_array_equal(dry.soil.mc[:5], mc[:5])
+    assert out.feasible and out.virtual_budget > 0 and not out.under
+    assert dry.limit == 0.0
+    wet = state._replace(soil=state.soil._replace(mc=mc.at[:5].set(0.20)))
+    assert run(config, wet, exchange, proposal)[0].limit > 0.0
+
+
 def test_proposal_is_differentiable_through_next_water_and_moisture():
     dz = jnp.asarray([0.0, 10, 20, 30, 50, 90, 150, 250, 350, 450, 600], dtype=jnp.float64)
     config = build_config(dz, dz.cumsum())

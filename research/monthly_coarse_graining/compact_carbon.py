@@ -220,8 +220,13 @@ def carbon_step(state, forcing, params, geometry):
     balance = live - state.carbon[:12].sum() - budget.npp + dead + turnover
     available = gpp - jnp.minimum(jnp.sum(parts), .8 * gpp)
     finite = jnp.all(jnp.array([jnp.all(jnp.isfinite(x)) for x in (*state[:-1], *forcing, params)]))
+    # HYDROL reports the dot product of bounded factors and 11 normalized
+    # root fractions. Its denominator and weighted sum each round. Allow
+    # their x64 reduction error only in this diagnostic, leaving the values
+    # used by STOMATE (including the exact zero-GPP test) unchanged.
+    upper = 1. + 2 * geometry.root_weights.size * EPS
     valid = (finite & _valid_stock(state.carbon) & _valid_stock(new) & (gpp >= 0)
-             & (jnp.min(forcing.vegstress) >= 0) & (jnp.max(forcing.vegstress) <= 1)
+             & (jnp.min(forcing.vegstress) >= 0) & (jnp.max(forcing.vegstress) <= upper)
              & (jnp.min(forcing.shumdiag) >= 0) & (jnp.max(forcing.shumdiag) <= 1)
              & (vcmax25 >= 0) & (alloc_min >= 0) & (alloc_min <= .8) & (residence > 0)
              & (state.height > 0) & (jnp.abs(state.lai - .0153 * state.carbon[0]) < 1e-10)
