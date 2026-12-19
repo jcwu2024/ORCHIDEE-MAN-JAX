@@ -59,7 +59,7 @@ def observations(result):
     return jnp.stack(daily)
 
 
-def evaluator(config, options, *, remat=False):
+def evaluator(config, options, *, remat=False, readout=observations):
     """Return a pure staged function of weights, physical scales, initial packet and forcing.
 
     Like the ordinary block, only the static template uses year=1961 and
@@ -119,7 +119,7 @@ def evaluator(config, options, *, remat=False):
                 for c, names in zip(spec.components, spec.field_names_by_component, strict=True)
             )
             next_state = d.DriverFastStateBundle(packet.tstep, values, spec, packet.source_clock_runtime)
-            obs = observations(result)
+            obs = readout(result)
             checkify.check(jnp.all(jnp.isfinite(obs)), "invalid daily outputs")
             return next_state, obs
 
