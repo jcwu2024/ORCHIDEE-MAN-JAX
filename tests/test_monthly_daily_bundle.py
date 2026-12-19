@@ -27,17 +27,45 @@ def case(tmp_path):
     (folder / "weather").mkdir(parents=True)
     np.savez(folder / "initial.npz", **{k: np.asarray(0.0) for k in bundle.initial_fields()})
     np.savez(folder / "weather/atmosphere.npz", **{k: np.asarray(0.0) for k in bundle.WEATHER_FIELDS})
-    start = dict(site="test-site", year=1963, parameter_readback=[65.0, 0.03, 0.2, 80.0], initial_clock=0,
-                 checkpoint_sha256=HEX, forcing_sha256=HEX)
-    origin = dict(format=1, site_code="test-site", start=start, package=HEX, physics=PHYSICS,
-                  deck=HEX, config=HEX, mode="control", name="control", history={"original_deck_path": "private/path"})
-    weather = dict(format=1, inputs={k: origin[k] for k in ("physics", "deck", "config", "start")}, counts=[2],
-                   years=[dict(year=1963, days=2, first=1, last=96, co2=318.57, forcing_path="private/forcing.nc")],
-                   forcing=sha((folder / "weather/atmosphere.npz").read_bytes()), command=["private/path"])
+    start = dict(
+        site="test-site",
+        year=1963,
+        parameter_readback=[65.0, 0.03, 0.2, 80.0],
+        initial_clock=0,
+        checkpoint_sha256=HEX,
+        forcing_sha256=HEX,
+    )
+    origin = dict(
+        format=1,
+        site_code="test-site",
+        start=start,
+        package=HEX,
+        physics=PHYSICS,
+        deck=HEX,
+        config=HEX,
+        mode="control",
+        name="control",
+        history={"original_deck_path": "private/path"},
+    )
+    weather = dict(
+        format=1,
+        inputs={k: origin[k] for k in ("physics", "deck", "config", "start")},
+        counts=[2],
+        years=[dict(year=1963, days=2, first=1, last=96, co2=318.57, forcing_path="private/forcing.nc")],
+        forcing=sha((folder / "weather/atmosphere.npz").read_bytes()),
+        command=["private/path"],
+    )
     write(folder / "weather/run.json", weather)
-    write(folder / "case.json", dict(format=1, initial=sha((folder / "initial.npz").read_bytes()),
-                                    weather=sha((folder / "weather/run.json").read_bytes()), bundle=origin,
-                                    command=["private/path"]))
+    write(
+        folder / "case.json",
+        dict(
+            format=1,
+            initial=sha((folder / "initial.npz").read_bytes()),
+            weather=sha((folder / "weather/run.json").read_bytes()),
+            bundle=origin,
+            command=["private/path"],
+        ),
+    )
     (folder / "used_run.def").write_text("original exporter metadata")
     write(folder / "export.json", {"original_case": "private/path"})
     return folder
@@ -56,8 +84,15 @@ def fit(tmp_path, backend):
     checkpoint = folder / "weights-00007.npz"
     np.savez(checkpoint, **{f"leaf{i}": np.asarray(x) for i, x in enumerate(jax.tree.leaves((p, norm)))})
     row = dict(file=checkpoint.name, sha=sha(checkpoint.read_bytes()), optimizer="private-optimizer.npz")
-    report = dict(completed=7, network=NETWORK, physics=PHYSICS, roster={"group": "train", "selection": bundle.shared_data.SELECTION},
-                  source=bundle.scripts(sources), checkpoints={"7": row}, history=[{"label_path": "private/training-labels"}])
+    report = dict(
+        completed=7,
+        network=NETWORK,
+        physics=PHYSICS,
+        roster={"group": "train", "selection": bundle.shared_data.SELECTION},
+        source=bundle.scripts(sources),
+        checkpoints={"7": row},
+        history=[{"label_path": "private/training-labels"}],
+    )
     write(folder / "run.json", report)
     write(folder / "complete.json", dict(run=sha((folder / "run.json").read_bytes()), updates=7))
     return folder
@@ -89,7 +124,12 @@ def test_pack_minimal_and_reopen_with_actual_weight_loader(tmp_path, monkeypatch
         assert original["weights"] == derived["weights"] == sha((dest / "fit/weights.npz").read_bytes())
         assert original["report"] == sha((source_fit / "run.json").read_bytes())
         assert derived["report"] == sha((dest / "fit/run.json").read_bytes()) != original["report"]
-        assert set(json.loads((dest / "fit/run.json").read_bytes())) == {"completed", "network", "source", "checkpoints"}
+        assert set(json.loads((dest / "fit/run.json").read_bytes())) == {
+            "completed",
+            "network",
+            "source",
+            "checkpoints",
+        }
         for name in ("case/case.json", "case/weather/run.json", "fit/run.json", "manifest.json", "RUN.txt"):
             assert b"private/" not in (dest / name).read_bytes()
         assert not (dest / "fit/complete.json").exists()
@@ -109,9 +149,15 @@ def test_frozen_candidate_requires_exact_backend_weight_and_registration(tmp_pat
         monkeypatch.setattr(bundle.package, "load", stub_case_load)
         _, _, candidate, _ = bundle.fit_description(source_fit, "daily", PHYSICS)
         freeze = tmp_path / "frozen.json"
-        plan = dict(selection=bundle.shared_data.SELECTION, protocol=bundle.assess.protocol(),
-                    decision={"winner": "joint"}, names=["joint"], authorized=[candidate],
-                    script=bundle.scripts(("shared_selection",)), validation={"joint": {"candidate": candidate, "sha": HEX}})
+        plan = dict(
+            selection=bundle.shared_data.SELECTION,
+            protocol=bundle.assess.protocol(),
+            decision={"winner": "joint"},
+            names=["joint"],
+            authorized=[candidate],
+            script=bundle.scripts(("shared_selection",)),
+            validation={"joint": {"candidate": candidate, "sha": HEX}},
+        )
         write(freeze, plan)
         dest = tmp_path / "delivery"
         args = SimpleNamespace(case=source_case, fit=source_fit, output=dest, backend="daily", freeze=freeze, cpu=0)

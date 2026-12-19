@@ -201,3 +201,36 @@ Seven tests passed and the native symbolic-link test was skipped because
 this Windows account could not create that link. Ruff passed. The real development package
 and four forecast calls above additionally exercise the native case
 loader with authentic numerical initial and weather data.
+
+## 冻结后的独立交付和运行复核
+
+早期开发包如需原样复算，取提交 95a165c1 中的打包程序。其后只调整了源码排版和 RUN.txt 的提示文字。旧版包仍按当时源码校验。以下三个新包使用 daily_bundle.py 的 SHA-256 02ab4ba2f9269c6b00208868ec64d4ebfcc18dd99b2875c16306ff7b4752f595，均核对了[冻结清单](SPATIAL_FREEZE.md)。独立是指运行时只用数值初态、天气、权重及随附清单，仍需要研究分支源码、Git 工作树和 ORCJAX 环境。日预报和[观测入口](HYBRID_OBSERVE.md)均不访问教师轨迹、原训练目录、面板或外部冻结文件。
+
+以下相对目录在 shared_20261219/independent 下。每个包有七个载荷文件及 manifest.json。表中给出七个文件的字节数。全长运行固定 block=365，含天气，每次同步调用两遍，执行核秒不含编译。进程核秒含两遍、加载、编译和写盘。CPU12、4、2 分别为三行逻辑核，不能跨行算加速倍数。
+
+| 目录 | 站点 | 权重 | 日数 | 载荷字节 | 两次执行核秒 | 进程核秒 | 峰值 MiB |
+|---|---|---|---:|---:|---|---:|---:|
+| rooted-48y | 021 训练站 | roots_joint | 17520 | 26033058 | 3.70 / 3.78 | 12.00 | 572 |
+| rooted-6y | 131 测试站 | roots_joint | 2190 | 3521982 | 0.47 / 0.50 | 4.89 | 436 |
+| joint-6y | 021 训练站 | joint | 2190 | 3528681 | 0.44 / 0.39 | 8.23 | 459 |
+
+[核验程序](bundle_compare.py)先检查权重、源代码、气象初态清单、原评估或长窗求导报告和文件摘要，再比较逐字段数值、类型和字节。三个包均从中点落盘并启动新进程恢复，源时钟连续，分段拼接后与整段的 27 个日字段逐位一致，终态也逐位一致。两种六年包与原评估 base 全部日表和终态逐位一致。48 年包与 long_gradients/roots_joint-021 保存的日表逐位一致，共 560640 个数。原长窗求导报告没有另存终态文件，故与该报告只比较日表。分段终态仍独立比较了 17 个字段共 114 个值。
+
+| 目录 | manifest.json SHA-256 | checked 下同名 run.json SHA-256 |
+|---|---|---|
+| rooted-48y | 19813d1c3696712f6d22f81ca55d24ddd7b4d0c3b410feefd3ad34f23c34eacd | d34deb2ad11ccf8dae3e4b6776e7000bc1049267e8e7c25eabaa0d89aede00a0 |
+| rooted-6y | aa37710b8431efafafc804d7e886b8dee7d20cb26f3783ea79bf6cc8b3fe0e00 | bd469982f05e5af7c9c7384cd2b389d76719abfe791ae718334a1636858b11fc |
+| joint-6y | d857904ba07ea6b2d8b6e01fbc199410fd8675c97471a4c919fe9b7b36d82ecb | 61cda961b366e4428fe38f4decb21dc2c17eaf9b383ae606628be77d38f541b5 |
+
+在研究工作树、单核 ORCJAX x64 下，使用 [SHARED_TRAINING.md](SHARED_TRAINING.md) 的变量。完整复算时为每次另选新输出目录。下列示例仅最后一步证据复核需要原面板预测和冻结文件。
+
+~~~powershell
+$s="$x/independent/rooted-48y"
+$b="$s/bundle"
+$cache="tmp/horizon_20261219/cache"
+conda run -n ORCJAX python -B -m "$m.daily_bundle" verify --root . --cache $cache --bundle $b --cpu 12
+conda run -n ORCJAX python -B -m "$m.rooted_run" --root . --cache $cache --cpu 12 --case "$b/case" --fit "$b/fit" --step 730 --block 365 --repeats 2 --output "$x/repeat/rooted-48y-full"
+conda run -n ORCJAX python -B -m "$m.bundle_compare" --root . --cache $cache --cpu 16 --series $s --reference "$x/long_gradients/roots_joint-021" --freeze "$x/decision/frozen.json" --output "$x/repeat/check48"
+~~~
+
+每个系列包含 bundle、full、head、tail。重做分段时，head 增加参数 --days 8760，tail 改为 --resume 指向 head，六年包的中点用 1095 天。两个六年包的复核来源分别为 test/roots_joint 和 train/joint，后者使用 daily_run。
