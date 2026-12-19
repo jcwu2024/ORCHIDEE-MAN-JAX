@@ -83,3 +83,13 @@ def test_ticks_include_origin_and_maximum_without_pseudocount():
             ticks = tf.tick_values(limit, root)
             assert ticks[0] == 0 and np.all(np.diff(ticks) > 0)
             assert ticks[-1] >= limit * (1 - 1e-12)
+
+
+def test_forecast_axis_covers_all_positive_values_and_keeps_real_zeros_linear():
+    limits, ticks = tf.forecast_log_axis([0.213, 1.8, 113.337])
+    assert limits[0] < 0.213 < 113.337 < limits[1]
+    np.testing.assert_allclose(ticks, [0.2, 0.5, 1, 2, 5, 10, 20, 50, 100])
+    limits, ticks = tf.forecast_log_axis([0.7, 0.7])
+    assert limits[0] < 0.7 < limits[1] and len(ticks) >= 2
+    assert tf.forecast_log_axis([1, 0, 10]) is None
+    assert tf.forecast_log_axis([]) is None

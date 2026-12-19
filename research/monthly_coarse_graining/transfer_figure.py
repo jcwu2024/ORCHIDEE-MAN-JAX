@@ -142,6 +142,18 @@ def tick_values(top, root_scale):
     return MaxNLocator(nbins=5, steps=[1, 2, 2.5, 4, 5, 10]).tick_values(0, top)
 
 
+def forecast_log_axis(values):
+    """Use raw scores on a log axis only when every observed value is positive."""
+    if not values or min(values) <= 0:
+        return None
+    low, high = np.log10([min(values), max(values)])
+    padding = max(0.04 * (high - low), (0.8 - (high - low)) / 2)
+    limits = 10.0 ** np.array([low - padding, high + padding])
+    decades = 10.0 ** np.arange(np.floor(low - padding), np.ceil(high + padding) + 1)
+    ticks = np.outer(decades, [1, 2, 5]).ravel()
+    return limits, ticks[(ticks >= limits[0]) & (ticks <= limits[1])]
+
+
 def plot(rows, out, audit_scripts):
     import matplotlib
     import matplotlib.pyplot as plt
@@ -185,8 +197,8 @@ def plot(rows, out, audit_scripts):
         dict(marker="o", color="#006CA5", markerfacecolor="white", markersize=4.1),
         dict(marker="D", color="#BE5000", markerfacecolor="#BE5000", markersize=3.5),
     ]
-    titles = ("前三年的物理拟合", "真参数不变时的误调", "后 42 年的物理预报")
-    subtitles = ("每站 8 个改变目标", "每站 2 个不变对照，4 个参数", "每站 1 个预定加噪目标")
+    titles = ("前三年的物理拟合", "原参数正确时的误调", "后 42 年的物理预报")
+    subtitles = ("4 种干预，各含无噪和加噪观测", "每站 2 个不变对照，4 个参数", "每站 1 个预定加噪目标")
     xlabels = ("拟合损失中位数（平方根间距）", "最大绝对偏移（%）", "标准化残差均方根")
     with plt.rc_context(settings):
         fig, axes = plt.subplots(
@@ -201,15 +213,25 @@ def plot(rows, out, audit_scripts):
             ax.set_yticks(range(len(rows)), [r["site"] for r in rows] if j == 0 else [])
             ax.tick_params(axis="y", labelsize=6.4, pad=4, length=0)
             ax.tick_params(axis="x", labelsize=6.5, length=2.4, width=0.6, pad=3)
-            ax.set_xlabel(xlabels[j], fontsize=7, labelpad=5)
             ax.text(0, 1.109, "abc"[j], transform=ax.transAxes, fontsize=9, fontweight="bold", va="baseline")
             ax.text(0.085, 1.109, titles[j], transform=ax.transAxes, fontsize=8, fontweight="bold", va="baseline")
             ax.text(0.085, 1.052, subtitles[j], transform=ax.transAxes, fontsize=6.6, color="#44545D", va="baseline")
             vals = [[r[field + "_" + k] for k in SERIES] for r in rows]
-            top = max((x for v in vals for x in v if x is not None), default=0.0)
-            ticks = tick_values(top if top > 0 else 1.0, j == 0)
-            positions = np.sqrt(ticks) if j == 0 else ticks
-            ax.set_xlim(-0.038 * positions[-1], 1.038 * positions[-1])
+            present = [v for row_vals in vals for v in row_vals if v is not None]
+            scale = forecast_log_axis(present) if field == "future" else None
+            if scale is not None:
+                limits, ticks = scale
+                positions = ticks
+                ax.set_xscale("log")
+                ax.minorticks_off()
+                ax.set_xlim(*limits)
+            else:
+                top = max(present, default=0.0)
+                ticks = tick_values(top if top > 0 else 1.0, j == 0)
+                positions = np.sqrt(ticks) if j == 0 else ticks
+                ax.set_xlim(-0.038 * positions[-1], 1.038 * positions[-1])
+            xlabel = xlabels[j] + ("（对数轴）" if scale is not None else "")
+            ax.set_xlabel(xlabel, fontsize=7, labelpad=5)
             ax.set_xticks(positions, [f"{v:g}" for v in ticks])
             ax.set_axisbelow(True)
             for i, (row, v) in enumerate(zip(rows, vals, strict=True)):
