@@ -6,7 +6,11 @@
 
 [运行示例与命令](INDEPENDENT_GUIDE.md) · [数值包和求导验证](INDEPENDENT_RESULTS.md) · [第二轮独立确认](CONFIRM_RESULTS.md) · [48 年预报](FORWARD_RESULTS.md) · [可选物理复核](TRANSFER_CHECK_RESULTS.md) · [CPU 费用](CPU_ACCOUNT.md) · [工作计划](WORK_PLAN.md)
 
-第一版于提交 `0194ab23` 完成阶段交接。[阶段成果与独立运行边界](V1_MILESTONE.md) · [第二版先导设计](V2_PILOT.md)
+第一版于提交 `0194ab23` 完成阶段交接。请合看[独立运行边界](V1_MILESTONE.md)与[训练检查勘误](V2_CHECKS.md)。旧训练中 1,450 条样例有 6 条日活体碳残差超限。保留原末步权重的实测结果，不能据此确认每一步训练都有效。
+
+**第二版完成了一轮开发对照，暂不更换第一版。** 保留弱光日负同化，按原储备碳规则处理，并把检查提前到每次训练更新前。两组重训的 2,900 条六年样例都通过原活体碳门限。只做这项修复时，原预测误差几乎不变。再增加同冠层约束，部分长期通量改善，7 个可评开发验证站中有 6 个对改参数的响应变差。下一轮使用修正后的 `checked_control` 做研发对照，尚无新的独立反演结论。
+
+[完整重训结果](V2_CHECKED_RESULTS.md) · [七组逐站比较图](V2_FIGURE.md) · [直接约束观测误差](V2_OBSERVATION_RESULTS.md) · [同冠层续训](V2_SIGNED_RESULTS.md) · [复算和成本](V2_REPRODUCE.md)
 
 ## 模型每天做什么
 
