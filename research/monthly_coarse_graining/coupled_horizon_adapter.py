@@ -424,12 +424,16 @@ def make_scan(options):
 
 
 @contextmanager
-def installed(p, norm, *, rain_scale=1.0, rain_start=1, rain_days=1, record=None):
+def installed(p, norm, *, rain_scale=1.0, rain_start=1, rain_days=1, record=None, encoded_day=None):
     """Install a process-local research adapter. Every operand is per invocation.
 
     The original rebase runs before the first dawn is read. In control mode
     use p=None, preserving the original physical compiled scan and module.
+    During tracing of a compiled later-day block, encoded_day is the
+    differentiable weather code for the current row of the admitted scan.
     """
+    if encoded_day is not None:
+        verify(p is not None and rain_scale == 1.0 and record is None, "compiled day contract")
     original_day = driver._paper_1961_later_day_half_hour_transition
     original_scan = driver._paper_compiled_sechiba_scan
     original_core = hy._hydrol_module_closure_core_jit
@@ -499,9 +503,16 @@ def installed(p, norm, *, rain_scale=1.0, rain_start=1, rain_days=1, record=None
             kw["day_inputs"] = replace(day_inputs, compiled_forcing_series=forcing)
         if session.p is None:
             return original_day(config, **kw)
-        clock = np.asarray(forcing.source_clock.local_tstep).reshape(48)
-        verify(np.array_equal(clock, np.arange(day_inputs.start, day_inputs.start + 48)), "plan clock")
-        raw, ctx = daily_plan(session.p, session.norm, dawn(kw["initial_state"], kw["context"]), day_weather(forcing))
+        initial = dawn(kw["initial_state"], kw["context"])
+        if encoded_day is None:
+            clock = np.asarray(forcing.source_clock.local_tstep).reshape(48)
+            verify(np.array_equal(clock, np.arange(day_inputs.start, day_inputs.start + 48)), "plan clock")
+            raw, ctx = daily_plan(session.p, session.norm, initial, day_weather(forcing))
+        else:
+            # The original host validator has admitted the entire day series.
+            # day_inputs.start is a static template, not the dynamic clock.
+            clock = forcing.source_clock.local_tstep.reshape(48)
+            raw, ctx = plan(session.p, session.norm, initial, encoded_day)
         with (
             bound(plans, (raw, ctx)),
             bound(_active, DecoderRow(session.p, session.norm, raw[0], None if ctx is None else ctx[0], clock[0])),
