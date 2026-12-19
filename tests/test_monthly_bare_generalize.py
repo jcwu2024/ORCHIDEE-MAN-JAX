@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from research.monthly_coarse_graining import bare_generalize as generalize
+from research.monthly_coarse_graining.bare_readback import final_cursor
 
 
 def test_extrapolation_is_exact_training_tail_including_physical_failures():
@@ -70,3 +71,10 @@ def test_long_halves_and_supply_error_use_exact_calendar_and_signed_counts():
     assert result["daily_count_mae"] == 5.5
     summary = generalize.percent_period(dict(physical=dict(GPP=20.0, NPP=0.0), error=dict(GPP=-4.0, NPP=2.0)))
     assert summary["relative_percent"] == dict(GPP=-20.0, NPP=None)
+
+
+def test_strict_ledger_final_clock_is_nested_in_canopy_state():
+    final = {"column.canopy.clock": np.array(96), "column.soil_mm": np.array(180.0)}
+    final_cursor(final, np.array([48, 96]))
+    with pytest.raises(ValueError, match="final canopy cursor"):
+        final_cursor(final, np.array([48, 97]))
