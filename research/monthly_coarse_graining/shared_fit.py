@@ -82,11 +82,11 @@ def start_weights(args, dataset, config):
     return p, norm, start
 
 
-def resume_training(folder, contract, moments):
+def resume_training(folder, contract, moments, load_fit=fit.load_fit):
     raw = (folder / "run.json").read_bytes()
     r = json.loads(raw)
     verify(r["contract"] == contract and r["completed"] == len(r["history"]), "incompatible training continuation")
-    p, norm, ck = fit.load_fit(folder)
+    p, norm, ck = load_fit(folder)
     meta = r["checkpoints"][str(ck["step"])]
     mom = load_tree(folder / meta["optimizer"], meta["optimizer_sha"], moments)
     return p, norm, mom, r["history"], dict(run=sha(raw), step=ck["step"], optimizer=meta["optimizer_sha"])
@@ -116,7 +116,22 @@ def steps(dataset, epochs, seed, batch):
             yield epoch, [next(seq) for _ in range(min(batch, epoch_size - start))]
 
 
-def train(args, proc, record, dataset, initial, get, objective, tasks, start_clock, *, sources=SOURCES):
+def train(
+    args,
+    proc,
+    record,
+    dataset,
+    initial,
+    get,
+    objective,
+    tasks,
+    start_clock,
+    *,
+    sources=SOURCES,
+    recheck=None,
+    restore=fit.restore,
+    load_fit=fit.load_fit,
+):
     import jax
 
     t, c = start_clock
@@ -126,6 +141,7 @@ def train(args, proc, record, dataset, initial, get, objective, tasks, start_clo
     moments = init(p)
     contract = {k: record[k] for k in ("source", "network", "roster", "kind", "days", "starting", "physics")}
     contract.update(
+        experiment=record.get("experiment"),
         seed=args.seed,
         rate=args.rate,
         batch=args.batch,
@@ -134,7 +150,9 @@ def train(args, proc, record, dataset, initial, get, objective, tasks, start_clo
     )
     record.update(contract=contract, checkpoints={}, history=[], parameters=sum(x.size for x in jax.tree.leaves(p)))
     if args.resume:
-        p, norm, moments, record["history"], record["resume"] = resume_training(args.resume, contract, moments)
+        p, norm, moments, record["history"], record["resume"] = resume_training(
+            args.resume, contract, moments, load_fit
+        )
     offset = len(record["history"])
     verify(0 <= offset < len(tasks), "no pending updates")
     dest.mkdir(exist_ok=False, parents=True)
@@ -149,7 +167,7 @@ def train(args, proc, record, dataset, initial, get, objective, tasks, start_clo
         name, opt = f"weights-{i:05d}.npz", f"optimizer-{i:05d}.npz"
         digest = fit.save(dest / name, p, norm)
         od = save_tree(dest / opt, moments)
-        jax.tree.map(np.testing.assert_array_equal, (p, norm), fit.restore(dest / name, digest, record["network"]))
+        jax.tree.map(np.testing.assert_array_equal, (p, norm), restore(dest / name, digest, record["network"]))
         jax.tree.map(np.testing.assert_array_equal, moments, load_tree(dest / opt, od, moments))
         record["checkpoints"][str(i)] = dict(file=name, sha=digest, optimizer=opt, optimizer_sha=od)
         record.update(
@@ -205,7 +223,8 @@ def train(args, proc, record, dataset, initial, get, objective, tasks, start_clo
             checkpoint(i)
             print(i, epoch, key, row["loss"], row["norm"], row["cpu_s"], record["peak_mib"], flush=True)
     verify(scripts(sources) == record["source"], "source changed while training")
-    verify(data.roster(args.panel, "train", args.prefix) == dataset.roster, "training data changed")
+    current = data.roster(args.panel, "train", args.prefix) if recheck is None else recheck()
+    verify(current == dataset.roster, "training data changed")
     write(dest / "complete.json", dict(run=sha((dest / "run.json").read_bytes()), updates=len(tasks)))
 
 
