@@ -93,14 +93,21 @@ def installed(weights):
         driver._COMPILED_SECHIBA_SCAN_CACHE.clear()
 
 
-def check_budget(weights, f):
+def check_budget(weights, f, *, diagnose=False):
     """Check every call against the actual free-running states, not recorded inputs."""
     import numpy as np
 
     budget = estimate(weights, f["final_mc"], f["potential"], f["evapot_penm"], f["frac_bare"])
     np.testing.assert_array_equal(f["flux_bottom"], 0)
     gap = float(abs(f["tmcint"] - f["tmc_dummy"] - np.asarray(budget)).max())
-    verify(gap < 1e-9 and not f["under"].any(), ("virtual budget or unsupported low-water path", gap))
+    verify(gap < 1e-9, ("virtual budget", gap))
+    under = np.asarray(f["under"], dtype=bool)
+    if under.any():
+        verify(diagnose, "outside training domain, repeat with --diagnose-low-water to inspect")
+        # HYDROL hydrol_soil 6699-6727, 7159-7163. The original gates must
+        # suppress uptake and the next bare limit irrespective of learned b.
+        for name in ("end_humrel", "uptake", "limit_out"):
+            verify(np.all(f[name][under] == 0), ("low-water suppression", name))
     return gap
 
 
@@ -177,7 +184,12 @@ def run(args):
                 print(key, day, row["GPP"], time.process_time(), flush=True)
     f = {k: np.stack([day[k] for day in frames]) for k in frames[0]}
     _, gaps = validate(f)
-    report.update(water_checks=gaps, budget_check=check_budget(weights, f))
+    report.update(
+        water_checks=gaps,
+        budget_check=check_budget(weights, f, diagnose=args.diagnose_low_water),
+        under_steps=int(f["under"].sum()),
+        in_training_water_regime=not bool(f["under"].any()),
+    )
     f["virtual_budget"] = f["tmcint"] - f.pop("tmc_dummy") - f.pop("flux_bottom")
     target = d / "coupled.npz"
     np.savez_compressed(target, **f)
@@ -198,6 +210,11 @@ if __name__ == "__main__":
         parser.add_argument("--" + flag, type=Path, required=True)
     parser.add_argument("--site", choices=("109", "359"), required=True)
     parser.add_argument("--cpu", type=int, default=8)
+    parser.add_argument(
+        "--diagnose-low-water",
+        action="store_true",
+        help="Keep out-of-regime failures for attribution after checking all native low-water gates.",
+    )
     parser.add_argument(
         "--variant",
         required=True,

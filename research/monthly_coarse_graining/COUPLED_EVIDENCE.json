@@ -1,0 +1,1049 @@
+{
+  "records": {
+    "109-control": {
+      "sha": "031aa8f1723a9125a99bf04b2badeca511372e492fb4b23db6cd2fd545a6e972",
+      "files": 4,
+      "bytes": 6865263,
+      "cpu_s": 549.1875,
+      "wall_s": 801.0499921999872,
+      "peak_mib": 3997.8203125,
+      "cpu": 4
+    },
+    "109-paired_post_pen_17-diagnostic": {
+      "sha": "2d62f1e825a2e94f9482e0164ae4a462cbff461eef6d0efe1233e2aa885a1543",
+      "files": 4,
+      "bytes": 5693494,
+      "cpu_s": 186.625,
+      "wall_s": 190.9607902999851,
+      "peak_mib": 3900.359375,
+      "cpu": 8
+    },
+    "109-paired_post_pen_41-diagnostic": {
+      "sha": "70feea5b48bdcd978e61fa7ffce8b10576113062c6be36e163d3c0bfaf81f577",
+      "files": 4,
+      "bytes": 5979499,
+      "cpu_s": 185.46875,
+      "wall_s": 188.58488199999556,
+      "peak_mib": 3878.125,
+      "cpu": 12
+    },
+    "109-paired_post_pen_83-diagnostic": {
+      "sha": "894648e4dceb428a4f1bdd51f7242a9902343125a99183d689dbb273d2409174",
+      "files": 4,
+      "bytes": 5858383,
+      "cpu_s": 186.03125,
+      "wall_s": 189.13736720004817,
+      "peak_mib": 3889.58203125,
+      "cpu": 14
+    },
+    "359-control": {
+      "sha": "45ed89a4e35ca467d0e427f03129ccb6fcf6904dc08f448a2889e0f51072b529",
+      "files": 4,
+      "bytes": 851851,
+      "cpu_s": 430.796875,
+      "wall_s": 602.9055989999906,
+      "peak_mib": 3968.8046875,
+      "cpu": 6
+    },
+    "359-paired_post_pen_17": {
+      "sha": "8e496cf753d907d72b8e7385a8d1049b5ba103951f5c8e6e19f24f8abfddc690",
+      "files": 4,
+      "bytes": 850415,
+      "cpu_s": 383.640625,
+      "wall_s": 554.3681188999908,
+      "peak_mib": 3509.125,
+      "cpu": 10
+    },
+    "359-paired_post_pen_41": {
+      "sha": "19e5df215d5196b88f03f7b633df76b2fc3b084c28c8ed04b76736f244d627c5",
+      "files": 4,
+      "bytes": 850382,
+      "cpu_s": 148.171875,
+      "wall_s": 151.90009759995155,
+      "peak_mib": 3703.37890625,
+      "cpu": 4
+    },
+    "359-paired_post_pen_83": {
+      "sha": "582593c6dc529ccbc597a5c5dbb9ccd122239527a307706bb279658f03861509",
+      "files": 4,
+      "bytes": 850687,
+      "cpu_s": 149.0625,
+      "wall_s": 152.20392409997294,
+      "peak_mib": 3703.77734375,
+      "cpu": 6
+    },
+    "response-control": {
+      "sha": "05d29796a83b2a2fb25e34d03cc38b8fb7e681d78bf075152c2c65059ded8dd6",
+      "files": 4,
+      "bytes": 381831,
+      "cpu_s": 395.859375,
+      "wall_s": 584.659886599984,
+      "peak_mib": 8784.42578125,
+      "cpu": 2
+    },
+    "response-learned": {
+      "sha": "a86c34875e9f7adfd4a4cd503b6e2001d90af10845609c9328243cd9fbf65688",
+      "files": 4,
+      "bytes": 381925,
+      "cpu_s": 215.6875,
+      "wall_s": 242.03319629997713,
+      "peak_mib": 7726.36328125,
+      "cpu": 2
+    },
+    "alternating": {
+      "sha": "7e61d35b14cb6937c278cbf1a063a580f141537789982dfc03fff90905b23d73",
+      "files": 3,
+      "bytes": 245904,
+      "cpu_s": 149.578125,
+      "wall_s": 173.1856645999942,
+      "peak_mib": 5054.2890625,
+      "cpu": 2
+    }
+  },
+  "scripts": {
+    "coupled_trial": "15f7c9afd12e2f7f217bb8f5cf3c2429e1d2ebdc71e9fec8b4a6b0714d247248",
+    "coupled_metrics": "2dfe2ea9b00c1e078841b53e5e40d7e883eba37bee1c31585686366906db1397",
+    "coupled_response": "ff0b3a937198a4e607f2d4ec409ab54b04b65f2b63d5ddbfafc4dafa6a322aa1",
+    "coupled_bare": "6821667a33470e913ef1a2397919d2aaa4e8d9e014f5f3c1a4a75a9371803e4d",
+    "coupled_timing": "20fb9bfc441dc0ce22ec049f06366c0f649d2fd1e0e8eb6c44ce39a08aa70109"
+  },
+  "timing": {
+    "wall_ms": {
+      "control": [
+        1962.577530008275,
+        1992.9317999922205,
+        2087.467870034743
+      ],
+      "learned": [
+        1738.165379979182,
+        1772.035899979528,
+        1807.0954700058792
+      ],
+      "paired_speedup": [
+        1.0982965392861963,
+        1.1390251142023247,
+        1.1824395767489122
+      ]
+    },
+    "cpu_ms": {
+      "control": [
+        1784.375,
+        1828.125,
+        1875.0
+      ],
+      "learned": [
+        1593.75,
+        1609.375,
+        1625.0
+      ],
+      "paired_speedup": [
+        1.0980582524271845,
+        1.1262135922330097,
+        1.1841519131924614
+      ]
+    }
+  },
+  "sites": {
+    "109": {
+      "fields": 116,
+      "days": 101,
+      "control": {
+        "GPP": 7.65483365347768,
+        "NPP": -3.5211202584535553,
+        "resp_maint": 9.779454695777552,
+        "resp_growth": 1.3964992161537,
+        "AGB": 12.667390933990108,
+        "BGB": 6.537832576534194
+      },
+      "closure": {
+        "canopy_mm": 1.1102230246251565e-16,
+        "system_mm": 6.12396852529393e-14,
+        "latent_equivalent_mm": 5.551115123125783e-17,
+        "gpp_gC": 2.220446049250313e-16,
+        "npp_gC": 5.551115123125783e-17,
+        "live_gC": 3.766986722553156e-13
+      },
+      "trials": {
+        "17": {
+          "carbon": {
+            "GPP": 9.830761092672173,
+            "NPP": -8.516750498359674,
+            "resp_maint": 16.3413763986106,
+            "resp_growth": 2.006135192421252,
+            "AGB": 12.626039916105128,
+            "BGB": 6.488344066983908
+          },
+          "closure": {
+            "canopy_mm": 5.551115123125783e-17,
+            "system_mm": 1.3984850994200787e-11,
+            "latent_equivalent_mm": 8.326672684688674e-17,
+            "gpp_gC": 2.220446049250313e-16,
+            "npp_gC": 1.1102230246251565e-16,
+            "live_gC": 4.619082893952964e-13
+          },
+          "budget_check": 7.89385917743246e-15,
+          "rejected_daily_match": "deaaad0b60dcb874717d4fe0586da93e390bf6b80298d2419a309f54160de866",
+          "branches": {
+            "ref_zero_days": 64,
+            "alt_zero_days": 38,
+            "new_positive": {
+              "days": 30,
+              "gaps": {
+                "GPP": 0.0022555326228988893,
+                "resp_maint": 7.820068455283317,
+                "resp_growth": 0.0001263098268823378,
+                "NPP": -7.817939232487301
+              }
+            },
+            "lost_positive": {
+              "days": 4,
+              "gaps": {
+                "GPP": -8.634457491076152e-08,
+                "resp_maint": -1.0529840388266933,
+                "resp_growth": -4.835296195002648e-09,
+                "NPP": 1.0529839573174145
+              }
+            },
+            "same_branch": {
+              "days": 67,
+              "gaps": {
+                "GPP": 2.17367199291617,
+                "resp_maint": -0.20516271362356794,
+                "resp_growth": 0.6095096712759648,
+                "NPP": 1.7693250352637735
+              }
+            }
+          },
+          "first_support": {
+            "day": 1,
+            "step": 31,
+            "node": 2,
+            "ref_weight": 0.06474311403095515,
+            "alt_weight": 0.0,
+            "storage_mm": -0.10017791301596901,
+            "bare_mm": 0.123428903908969,
+            "transpir_mm": -0.0232509908929674
+          },
+          "first_day": {
+            "low_water": 7,
+            "support": 1,
+            "supply": 5,
+            "new_positive": 8
+          },
+          "week1": {
+            "bare": [
+              0.6792430873626781,
+              1.560146033869933
+            ],
+            "transpir": [
+              5.830030300689932,
+              4.967541062468301
+            ],
+            "wet": [
+              0.9641604207672028,
+              0.9635854306368132
+            ],
+            "gpp": [
+              3.4078517686095138,
+              2.8982956724856037
+            ]
+          },
+          "low_water_steps": 2551,
+          "low_water_days": 84,
+          "low_water_ref_steps": 0,
+          "last_soil_gap_mm": -1.0160395608856163,
+          "light_supply_ref": 348,
+          "light_supply_alt": 482,
+          "min_ref_tmc": 114.00387199524569,
+          "min_tmc": 113.96973630419734,
+          "min_mc": 0.05698486812582863,
+          "soil_temp_rmse": 0.10054988028375993,
+          "by_consumed_limit": {
+            "missed": {
+              "steps": 1753,
+              "bare_signed_mm": -1.8987326822929398,
+              "bare_abs_mm": 1.8993807013708421
+            },
+            "false": {
+              "steps": 52,
+              "bare_signed_mm": 0.40402868550672894,
+              "bare_abs_mm": 0.40402868550672894
+            },
+            "both_on": {
+              "steps": 1905,
+              "bare_signed_mm": 0.8568470544469498,
+              "bare_abs_mm": 6.641543974752907
+            },
+            "both_off": {
+              "steps": 1138,
+              "bare_signed_mm": -0.007057487280675021,
+              "bare_abs_mm": 0.007243239469310827
+            }
+          },
+          "limit_flip": {
+            "steps": 1805,
+            "positive_weight_error_steps": 1799,
+            "fraction_of_positive_weight_steps": 0.372232567763294,
+            "weight_on_error_steps_mm": 779.5753598641502,
+            "fraction_of_weight": 0.2202248472382717
+          },
+          "supply_flip": 240,
+          "wrong_root_days": 101,
+          "water_gap_mm": {
+            "bare": -0.6449144296199357,
+            "wet": -0.5284482102432468,
+            "transpir": 2.1885630417907653,
+            "drain": -8.702727427589707e-11,
+            "runoff": 0.0008384502935857019,
+            "measured_evapotranspiration": 1.0152004019275822,
+            "total_measured_water_loss": 1.0160388521341412
+          },
+          "energy_rmse": {
+            "sensible": 5.887655663004791,
+            "latent": 7.984559618947036,
+            "turbulent": 4.080141480215623,
+            "surface_temp_K": 0.22025265519173184
+          }
+        },
+        "41": {
+          "carbon": {
+            "GPP": 9.853515707900755,
+            "NPP": -7.8070166492511355,
+            "resp_maint": 15.57763031073908,
+            "resp_growth": 2.0829020464128045,
+            "AGB": 12.631370261151002,
+            "BGB": 6.495805534836584
+          },
+          "closure": {
+            "canopy_mm": 1.1102230246251565e-16,
+            "system_mm": 3.7417113277923e-12,
+            "latent_equivalent_mm": 1.1102230246251565e-16,
+            "gpp_gC": 4.440892098500626e-16,
+            "npp_gC": 1.1102230246251565e-16,
+            "live_gC": 2.651212582804874e-13
+          },
+          "budget_check": 7.570333249162786e-15,
+          "rejected_daily_match": "c851709f3bdf157274e7dd2946188ae82cf660eea30bc6fd4a039179b6f11add",
+          "branches": {
+            "ref_zero_days": 64,
+            "alt_zero_days": 41,
+            "new_positive": {
+              "days": 27,
+              "gaps": {
+                "GPP": 0.0004653127518258132,
+                "resp_maint": 7.0391136779073635,
+                "resp_growth": 2.605751410224554e-05,
+                "NPP": -7.038674422669638
+              }
+            },
+            "lost_positive": {
+              "days": 4,
+              "gaps": {
+                "GPP": -1.7525463818845983e-07,
+                "resp_maint": -1.0576819194771514,
+                "resp_growth": -9.814259738553751e-09,
+                "NPP": 1.057681754036773
+              }
+            },
+            "same_branch": {
+              "days": 70,
+              "gaps": {
+                "GPP": 2.1982169169258867,
+                "resp_maint": -0.1832561434686702,
+                "resp_growth": 0.686376782559262,
+                "NPP": 1.6950962778352952
+              }
+            }
+          },
+          "first_support": {
+            "day": 1,
+            "step": 35,
+            "node": 2,
+            "ref_weight": 0.03313199340896939,
+            "alt_weight": 0.0,
+            "storage_mm": -0.04992024597393652,
+            "bare_mm": 0.050946407744423175,
+            "transpir_mm": -0.0010261617704711975
+          },
+          "first_day": {
+            "low_water": 8,
+            "support": 1,
+            "supply": 5,
+            "new_positive": 8
+          },
+          "week1": {
+            "bare": [
+              0.6792430873626781,
+              1.5427935728901856
+            ],
+            "transpir": [
+              5.830030300689932,
+              4.943415098577268
+            ],
+            "wet": [
+              0.9641604207672028,
+              0.9634700940520222
+            ],
+            "gpp": [
+              3.4078517686095138,
+              2.9186879633406355
+            ]
+          },
+          "low_water_steps": 1345,
+          "low_water_days": 45,
+          "low_water_ref_steps": 0,
+          "last_soil_gap_mm": -2.873995106485367,
+          "light_supply_ref": 348,
+          "light_supply_alt": 429,
+          "min_ref_tmc": 114.00387199524569,
+          "min_tmc": 113.99193241316917,
+          "min_mc": 0.05699596618030943,
+          "soil_temp_rmse": 0.09727745176577689,
+          "by_consumed_limit": {
+            "missed": {
+              "steps": 1282,
+              "bare_signed_mm": -1.6237367384415609,
+              "bare_abs_mm": 1.6241762484453672
+            },
+            "false": {
+              "steps": 147,
+              "bare_signed_mm": 0.8885233665886467,
+              "bare_abs_mm": 0.8885233665886467
+            },
+            "both_on": {
+              "steps": 2376,
+              "bare_signed_mm": 2.1110993845566157,
+              "bare_abs_mm": 7.215530849524336
+            },
+            "both_off": {
+              "steps": 1043,
+              "bare_signed_mm": -0.006253930281079051,
+              "bare_abs_mm": 0.006480739174710286
+            }
+          },
+          "limit_flip": {
+            "steps": 1429,
+            "positive_weight_error_steps": 1424,
+            "fraction_of_positive_weight_steps": 0.2946410097248086,
+            "weight_on_error_steps_mm": 785.5211025467373,
+            "fraction_of_weight": 0.22190447994782658
+          },
+          "supply_flip": 225,
+          "wrong_root_days": 101,
+          "water_gap_mm": {
+            "bare": 1.369632082422623,
+            "wet": -0.48829736508840504,
+            "transpir": 1.9923603936221745,
+            "drain": -3.0112801141513046e-11,
+            "runoff": 0.0009481044206147704,
+            "measured_evapotranspiration": 2.8736951109563926,
+            "total_measured_water_loss": 2.8746432153468953
+          },
+          "energy_rmse": {
+            "sensible": 7.673501575203447,
+            "latent": 10.368469499424782,
+            "turbulent": 4.019448952625279,
+            "surface_temp_K": 0.2153173911842669
+          }
+        },
+        "83": {
+          "carbon": {
+            "GPP": 11.416582128566207,
+            "NPP": -11.14535594911987,
+            "resp_maint": 20.527807708282513,
+            "resp_growth": 2.0341303694035475,
+            "AGB": 12.601044312832544,
+            "BGB": 6.463365293783872
+          },
+          "closure": {
+            "canopy_mm": 5.551115123125783e-17,
+            "system_mm": 7.377691730051556e-12,
+            "latent_equivalent_mm": 8.326672684688674e-17,
+            "gpp_gC": 4.440892098500626e-16,
+            "npp_gC": 1.1102230246251565e-16,
+            "live_gC": 3.0819791163594346e-13
+          },
+          "budget_check": 7.757683384568281e-15,
+          "rejected_daily_match": "055fade7ad260362c0d36fd0a05165f0044b9cf9a57a4544c583ad6c5c0883be",
+          "branches": {
+            "ref_zero_days": 64,
+            "alt_zero_days": 21,
+            "new_positive": {
+              "days": 44,
+              "gaps": {
+                "GPP": 0.3015794807771212,
+                "resp_maint": 11.302590744700218,
+                "resp_growth": 0.016888450923518792,
+                "NPP": -11.017899714846616
+              }
+            },
+            "lost_positive": {
+              "days": 1,
+              "gaps": {
+                "GPP": -1.0878764167110364e-09,
+                "resp_maint": -0.25815688314038676,
+                "resp_growth": -6.092107933581803e-11,
+                "NPP": 0.2581568821134314
+              }
+            },
+            "same_branch": {
+              "days": 56,
+              "gaps": {
+                "GPP": 3.460168995399284,
+                "resp_maint": -0.2960808490548459,
+                "resp_growth": 0.6207427023872495,
+                "NPP": 3.135507142066881
+              }
+            }
+          },
+          "first_support": {
+            "day": 2,
+            "step": 44,
+            "node": 2,
+            "ref_weight": 0.057511980282929795,
+            "alt_weight": 0.0,
+            "storage_mm": -0.020515204895659167,
+            "bare_mm": 0.017898226814353085,
+            "transpir_mm": 0.0026173309226389004
+          },
+          "first_day": {
+            "low_water": 7,
+            "support": 2,
+            "supply": 6,
+            "new_positive": 8
+          },
+          "week1": {
+            "bare": [
+              0.6792430873626781,
+              0.886121866025174
+            ],
+            "transpir": [
+              5.830030300689932,
+              5.617086905880833
+            ],
+            "wet": [
+              0.9641604207672028,
+              0.963346500720901
+            ],
+            "gpp": [
+              3.4078517686095138,
+              3.2625491664432684
+            ]
+          },
+          "low_water_steps": 1996,
+          "low_water_days": 71,
+          "low_water_ref_steps": 0,
+          "last_soil_gap_mm": 0.15808091255300383,
+          "light_supply_ref": 348,
+          "light_supply_alt": 883,
+          "min_ref_tmc": 114.00387199524569,
+          "min_tmc": 113.9840277956352,
+          "min_mc": 0.056992013871544275,
+          "soil_temp_rmse": 0.11762261267951968,
+          "by_consumed_limit": {
+            "missed": {
+              "steps": 1856,
+              "bare_signed_mm": -4.465947766516234,
+              "bare_abs_mm": 4.466414740841939
+            },
+            "false": {
+              "steps": 30,
+              "bare_signed_mm": 0.11528017439108412,
+              "bare_abs_mm": 0.11528017439108412
+            },
+            "both_on": {
+              "steps": 1802,
+              "bare_signed_mm": -1.149302073976423,
+              "bare_abs_mm": 4.531493182583821
+            },
+            "both_off": {
+              "steps": 1160,
+              "bare_signed_mm": -0.008846281837965455,
+              "bare_abs_mm": 0.008985407097878161
+            }
+          },
+          "limit_flip": {
+            "steps": 1886,
+            "positive_weight_error_steps": 1881,
+            "fraction_of_positive_weight_steps": 0.3891992551210428,
+            "weight_on_error_steps_mm": 1110.5074409613403,
+            "fraction_of_weight": 0.3137109561611757
+          },
+          "supply_flip": 585,
+          "wrong_root_days": 100,
+          "water_gap_mm": {
+            "bare": -5.508815947939539,
+            "wet": -0.6837670991727096,
+            "transpir": 6.0333249937513855,
+            "drain": -6.214406766957836e-11,
+            "runoff": 0.001179484289423105,
+            "measured_evapotranspiration": -0.1592580533608624,
+            "total_measured_water_loss": -0.15807856913358403
+          },
+          "energy_rmse": {
+            "sensible": 8.135117571269966,
+            "latent": 10.364208360829648,
+            "turbulent": 4.265192996209194,
+            "surface_temp_K": 0.2667119589959075
+          }
+        }
+      }
+    },
+    "359": {
+      "fields": 116,
+      "days": 7,
+      "control": {
+        "GPP": 21.321764232813774,
+        "NPP": 10.529453323251934,
+        "resp_maint": 6.697523506074976,
+        "resp_growth": 4.0947874034868645,
+        "AGB": 9.20856920738824,
+        "BGB": 10.429578218938548
+      },
+      "closure": {
+        "canopy_mm": 3.3306690738754696e-16,
+        "system_mm": 1.681849104429034e-13,
+        "latent_equivalent_mm": 1.1102230246251565e-16,
+        "gpp_gC": 1.3322676295501878e-15,
+        "npp_gC": 2.220446049250313e-16,
+        "live_gC": 2.7333690866271354e-13
+      },
+      "trials": {
+        "17": {
+          "carbon": {
+            "GPP": 21.32176426923335,
+            "NPP": 10.5294862344546,
+            "resp_maint": 6.697477832490849,
+            "resp_growth": 4.0948002022878995,
+            "AGB": 9.20856910650796,
+            "BGB": 10.42957896037359
+          },
+          "closure": {
+            "canopy_mm": 2.220446049250313e-16,
+            "system_mm": 1.6420198534206065e-13,
+            "latent_equivalent_mm": 1.1102230246251565e-16,
+            "gpp_gC": 8.881784197001252e-16,
+            "npp_gC": 4.440892098500626e-16,
+            "live_gC": 2.913225216616411e-13
+          },
+          "budget_check": 2.839395385478838e-14,
+          "rejected_daily_match": null,
+          "branches": {
+            "ref_zero_days": 0,
+            "alt_zero_days": 0,
+            "new_positive": {
+              "days": 0,
+              "gaps": {
+                "GPP": 0.0,
+                "resp_maint": 0.0,
+                "resp_growth": 0.0,
+                "NPP": 0.0
+              }
+            },
+            "lost_positive": {
+              "days": 0,
+              "gaps": {
+                "GPP": 0.0,
+                "resp_maint": 0.0,
+                "resp_growth": 0.0,
+                "NPP": 0.0
+              }
+            },
+            "same_branch": {
+              "days": 7,
+              "gaps": {
+                "GPP": 3.641957357913839e-08,
+                "resp_maint": -4.5673584127214895e-05,
+                "resp_growth": 1.2798801036217888e-05,
+                "NPP": 3.291120266468717e-05
+              }
+            }
+          },
+          "first_support": null,
+          "first_day": {
+            "low_water": null,
+            "support": null,
+            "supply": null,
+            "new_positive": null
+          },
+          "week1": {
+            "bare": [
+              2.3756647641699256,
+              2.435689096396351
+            ],
+            "transpir": [
+              15.709088733160304,
+              15.692988876790412
+            ],
+            "wet": [
+              16.966681916080972,
+              16.951390678967826
+            ],
+            "gpp": [
+              21.321764232813777,
+              21.32176426923335
+            ]
+          },
+          "low_water_steps": 0,
+          "low_water_days": 0,
+          "low_water_ref_steps": 0,
+          "last_soil_gap_mm": -0.029170761641182708,
+          "light_supply_ref": 182,
+          "light_supply_alt": 182,
+          "min_ref_tmc": 423.8855753079876,
+          "min_tmc": 423.88614555366973,
+          "min_mc": 0.09335186925748808,
+          "soil_temp_rmse": 0.0032323618315879305,
+          "by_consumed_limit": {
+            "missed": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            },
+            "false": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            },
+            "both_on": {
+              "steps": 336,
+              "bare_signed_mm": 0.060024332226425635,
+              "bare_abs_mm": 0.1809226219775287
+            },
+            "both_off": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            }
+          },
+          "limit_flip": {
+            "steps": 0,
+            "positive_weight_error_steps": 0,
+            "fraction_of_positive_weight_steps": 0.0,
+            "weight_on_error_steps_mm": 0.0,
+            "fraction_of_weight": 0.0
+          },
+          "supply_flip": 0,
+          "wrong_root_days": 0,
+          "water_gap_mm": {
+            "bare": 0.060024332226425635,
+            "wet": -0.015291237113143744,
+            "transpir": -0.016099856369894035,
+            "drain": 0.0009268611715727362,
+            "runoff": -9.199502987339292e-05,
+            "measured_evapotranspiration": 0.028633238743387433,
+            "total_measured_water_loss": 0.029468104885086416
+          },
+          "energy_rmse": {
+            "sensible": 0.4287799057514318,
+            "latent": 0.7269633277015783,
+            "turbulent": 0.34557011851776565,
+            "surface_temp_K": 0.010126002564328851
+          }
+        },
+        "41": {
+          "carbon": {
+            "GPP": 21.32176419577024,
+            "NPP": 10.529427039717733,
+            "resp_maint": 6.697559973940052,
+            "resp_growth": 4.094777182112452,
+            "AGB": 9.208569324113581,
+            "BGB": 10.429577590917551
+          },
+          "closure": {
+            "canopy_mm": 2.220446049250313e-16,
+            "system_mm": 1.8030021919912542e-13,
+            "latent_equivalent_mm": 1.1102230246251565e-16,
+            "gpp_gC": 8.881784197001252e-16,
+            "npp_gC": 2.220446049250313e-16,
+            "live_gC": 3.015365734881925e-13
+          },
+          "budget_check": 2.8303748234037585e-14,
+          "rejected_daily_match": null,
+          "branches": {
+            "ref_zero_days": 0,
+            "alt_zero_days": 0,
+            "new_positive": {
+              "days": 0,
+              "gaps": {
+                "GPP": 0.0,
+                "resp_maint": 0.0,
+                "resp_growth": 0.0,
+                "NPP": 0.0
+              }
+            },
+            "lost_positive": {
+              "days": 0,
+              "gaps": {
+                "GPP": 0.0,
+                "resp_maint": 0.0,
+                "resp_growth": 0.0,
+                "NPP": 0.0
+              }
+            },
+            "same_branch": {
+              "days": 7,
+              "gaps": {
+                "GPP": -3.704353890299217e-08,
+                "resp_maint": 3.646786507682798e-05,
+                "resp_growth": -1.0221374412533457e-05,
+                "NPP": -2.6283534203308534e-05
+              }
+            }
+          },
+          "first_support": null,
+          "first_day": {
+            "low_water": null,
+            "support": null,
+            "supply": null,
+            "new_positive": null
+          },
+          "week1": {
+            "bare": [
+              2.3756647641699256,
+              2.2993596707569792
+            ],
+            "transpir": [
+              15.709088733160304,
+              15.745033465089422
+            ],
+            "wet": [
+              16.966681916080972,
+              16.966832871623524
+            ],
+            "gpp": [
+              21.321764232813777,
+              21.321764195770236
+            ]
+          },
+          "low_water_steps": 0,
+          "low_water_days": 0,
+          "low_water_ref_steps": 0,
+          "last_soil_gap_mm": 0.041519160964185176,
+          "light_supply_ref": 182,
+          "light_supply_alt": 182,
+          "min_ref_tmc": 423.8855753079876,
+          "min_tmc": 423.8914222837493,
+          "min_mc": 0.09397035922693392,
+          "soil_temp_rmse": 0.0030352434815792547,
+          "by_consumed_limit": {
+            "missed": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            },
+            "false": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            },
+            "both_on": {
+              "steps": 336,
+              "bare_signed_mm": -0.07630509341294617,
+              "bare_abs_mm": 0.16772620412858666
+            },
+            "both_off": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            }
+          },
+          "limit_flip": {
+            "steps": 0,
+            "positive_weight_error_steps": 0,
+            "fraction_of_positive_weight_steps": 0.0,
+            "weight_on_error_steps_mm": 0.0,
+            "fraction_of_weight": 0.0
+          },
+          "supply_flip": 0,
+          "wrong_root_days": 0,
+          "water_gap_mm": {
+            "bare": -0.07630509341294617,
+            "wet": 0.0001509555425542534,
+            "transpir": 0.03594473192911744,
+            "drain": -0.0008581678482454391,
+            "runoff": -2.8766161145055147e-05,
+            "measured_evapotranspiration": -0.04020940594127455,
+            "total_measured_water_loss": -0.04109633995066521
+          },
+          "energy_rmse": {
+            "sensible": 0.416983673524717,
+            "latent": 0.6517482077422624,
+            "turbulent": 0.28188155361508377,
+            "surface_temp_K": 0.009074662597199103
+          }
+        },
+        "83": {
+          "carbon": {
+            "GPP": 21.321764196010477,
+            "NPP": 10.529429420022318,
+            "resp_maint": 6.6975566682017,
+            "resp_growth": 4.094778107786459,
+            "AGB": 9.208569332492413,
+            "BGB": 10.429577628959311
+          },
+          "closure": {
+            "canopy_mm": 2.220446049250313e-16,
+            "system_mm": 1.657840531521515e-13,
+            "latent_equivalent_mm": 1.1102230246251565e-16,
+            "gpp_gC": 8.881784197001252e-16,
+            "npp_gC": 4.440892098500626e-16,
+            "live_gC": 2.091660178393795e-13
+          },
+          "budget_check": 2.864375403532904e-14,
+          "rejected_daily_match": null,
+          "branches": {
+            "ref_zero_days": 0,
+            "alt_zero_days": 0,
+            "new_positive": {
+              "days": 0,
+              "gaps": {
+                "GPP": 0.0,
+                "resp_maint": 0.0,
+                "resp_growth": 0.0,
+                "NPP": 0.0
+              }
+            },
+            "lost_positive": {
+              "days": 0,
+              "gaps": {
+                "GPP": 0.0,
+                "resp_maint": 0.0,
+                "resp_growth": 0.0,
+                "NPP": 0.0
+              }
+            },
+            "same_branch": {
+              "days": 7,
+              "gaps": {
+                "GPP": -3.680329818678274e-08,
+                "resp_maint": 3.31621267242177e-05,
+                "resp_growth": -9.295700406086738e-06,
+                "NPP": -2.3903229616761834e-05
+              }
+            }
+          },
+          "first_support": null,
+          "first_day": {
+            "low_water": null,
+            "support": null,
+            "supply": null,
+            "new_positive": null
+          },
+          "week1": {
+            "bare": [
+              2.3756647641699256,
+              2.3076103428378505
+            ],
+            "transpir": [
+              15.709088733160304,
+              15.740047731538915
+            ],
+            "wet": [
+              16.966681916080972,
+              16.96740698356669
+            ],
+            "gpp": [
+              21.321764232813777,
+              21.321764196010477
+            ]
+          },
+          "low_water_steps": 0,
+          "low_water_days": 0,
+          "low_water_ref_steps": 0,
+          "last_soil_gap_mm": 0.03805144519742498,
+          "light_supply_ref": 182,
+          "light_supply_alt": 182,
+          "min_ref_tmc": 423.8855753079876,
+          "min_tmc": 423.89495796673447,
+          "min_mc": 0.09398176538458368,
+          "soil_temp_rmse": 0.003132775244702247,
+          "by_consumed_limit": {
+            "missed": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            },
+            "false": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            },
+            "both_on": {
+              "steps": 336,
+              "bare_signed_mm": -0.06805442133207504,
+              "bare_abs_mm": 0.1733305267310251
+            },
+            "both_off": {
+              "steps": 0,
+              "bare_signed_mm": 0.0,
+              "bare_abs_mm": 0.0
+            }
+          },
+          "limit_flip": {
+            "steps": 0,
+            "positive_weight_error_steps": 0,
+            "fraction_of_positive_weight_steps": 0.0,
+            "weight_on_error_steps_mm": 0.0,
+            "fraction_of_weight": 0.0
+          },
+          "supply_flip": 0,
+          "wrong_root_days": 0,
+          "water_gap_mm": {
+            "bare": -0.06805442133207504,
+            "wet": 0.0007250674857193495,
+            "transpir": 0.030958998378610804,
+            "drain": -0.0011038581885296217,
+            "runoff": -7.337237517235362e-05,
+            "measured_evapotranspiration": -0.0363703554677451,
+            "total_measured_water_loss": -0.037547586031447235
+          },
+          "energy_rmse": {
+            "sensible": 0.43618335562597266,
+            "latent": 0.7154194166861019,
+            "turbulent": 0.3296100951761393,
+            "surface_temp_K": 0.009810939622691838
+          }
+        }
+      }
+    }
+  },
+  "response": {
+    "control": {
+      "90": {
+        "GPP": -1.2701364725098436,
+        "NPP": -0.9136539182242522,
+        "resp_maint": -0.001172697198382977,
+        "resp_growth": -0.35530985708720975,
+        "AGB": -0.008333363576936037,
+        "BGB": -0.009470178539967122
+      },
+      "110": {
+        "GPP": 1.1638216698109254,
+        "NPP": 0.8371558413606817,
+        "resp_maint": 0.0011052234766433244,
+        "resp_growth": 0.32556060497359773,
+        "AGB": 0.0076366477435385605,
+        "BGB": 0.00867624594805605
+      }
+    },
+    "learned": {
+      "90": {
+        "GPP": -1.270136462386514,
+        "NPP": -0.9136427547704553,
+        "resp_maint": -0.0011881918719947038,
+        "resp_growth": -0.3553055157440643,
+        "AGB": -0.008333335601980352,
+        "BGB": -0.009469989098231935
+      },
+      "110": {
+        "GPP": 1.1638216590602717,
+        "NPP": 0.8371448591819206,
+        "resp_maint": 0.0011204657520478278,
+        "resp_growth": 0.325556334126305,
+        "AGB": 0.007636648192200113,
+        "BGB": 0.0086760316641179
+      }
+    }
+  }
+}
