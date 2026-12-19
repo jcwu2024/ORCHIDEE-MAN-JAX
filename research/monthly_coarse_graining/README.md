@@ -2,7 +2,9 @@
 
 2026-12-18 更新 · 研究分支 `research/efficient-differentiable-hybrid` · 红树林 PFT14 · CPU 优先
 
-**进度**　已完成[裸土蒸发接回原驱动的耦合试验](COUPLED_BARE.md)。三组网络都能保持收支闭合，但在干旱站第 1–2 天就改变根系可取水层，进而改变光合与呼吸。湿润站七天的 VCMAX25 响应接近原式，单站逐日入口前向配对提速约 1.14 倍。这一局部替换暂不采用。下一步保留原水文，先测连续批量计算和求导的成本。独立模型和完整同化速度尚待验证。另见[此前训练](DECODER_TRIALS.md)、[接口核验](STAGE_REPLAY.md)和[耦合试验清单](COUPLED_EVIDENCE.json)。
+**当前主线**　[轻量化和长期连续训练](WORK_PLAN.md)。目标是让多年误差真正参与训练，并降低同等质量下的完整 CPU 同化成本。下一轮用同一套 13 项水文网络比较[每周重置、连续推演但截断梯度、连续 84 天完整反传](TRAINING_DESIGN.md)。原水文保留作对照。开发阶段先分辨训练方式的影响，再接回完整水热和碳循环，验证跨年漂移及参数回代。
+
+**已有证据**　[13 项网络](DECODER_TRIALS.md)只做过单日和七日训练，101 天连续模拟仅用于诊断。[完整驱动试验](COUPLED_BARE.md)只换了另一套裸土蒸发网络，测得单站逐日前向约 1.14 倍，干旱站偏差明显。该局部替换暂不采用。长期训练能否解决漂移、完整混合模型能否大幅降本均待验证。
 
 [每日计算图](DAILY_INTERFACE.md) · [变量表](DAILY_FIELDS.csv) · [记录清查](DECODE_DATA.md) · [网络设计](NETWORK_DESIGN.md) · [网络单核计时](NETWORK_COST.md) · [反馈成本](FEEDBACK_COST.md) · [原式水流响应](FEEDBACK_LINEAR.md) · [训练方案](TRAINING_DESIGN.md)
 
