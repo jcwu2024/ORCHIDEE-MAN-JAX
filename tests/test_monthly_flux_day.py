@@ -3,6 +3,7 @@ from types import SimpleNamespace as NS
 import jax
 import jax.numpy as jnp
 import numpy as np
+import pytest
 
 from research.monthly_coarse_graining import canopy_bridge as bridge
 from research.monthly_coarse_graining import flux_day
@@ -55,8 +56,17 @@ def test_dry_store_and_signed_dew_and_day_seam():
 def test_zero_store_gate_is_exact_without_dew_or_rain():
     site, plant, air, canopy, v = example()
     out = flux_day.exchange(
-        site, plant, air, v(0.5), canopy, jnp.asarray(0.0), jnp.asarray(50.0),
-        v(290.0), v(0.01), v(0.3), v(0.02),
+        site,
+        plant,
+        air,
+        v(0.5),
+        canopy,
+        jnp.asarray(0.0),
+        jnp.asarray(50.0),
+        v(290.0),
+        v(0.01),
+        v(0.3),
+        v(0.02),
     )
     np.testing.assert_array_equal(out.wet, np.zeros(48))
     np.testing.assert_array_equal(out.store, np.zeros(48))
@@ -76,3 +86,45 @@ def test_jvp_vjp_agree_on_smooth_initial_storage():
     grad = jax.grad(f)(jnp.asarray(0.03))
     assert np.isfinite(primal) and np.isfinite(tangent) and np.isfinite(grad)
     np.testing.assert_allclose(tangent, grad, atol=1e-11, rtol=1e-11)
+
+
+@pytest.mark.parametrize("size", [0.06, 1.4e-154, 1e-179, 1e-297])
+@pytest.mark.parametrize("drag", [0.002, 0.04])
+def test_extreme_storage_keeps_primal_and_local_derivatives(size, drag):
+    # Scale all six inputs independently. Changing wet0 changes the numerator
+    # and denominator on the clipped branch and must have no net derivative.
+    args = jnp.array([size * 3.5, size, 1800.0, drag, 1.17, 0.01])
+
+    def objective(q, original=False):
+        wet, store, dt, speed, rho, delta = args * q
+        est = dt * wet * speed * rho * delta
+        ratio = store / est
+        if original:
+            return jnp.where(ratio < 1.0, wet * ratio, wet)
+        return flux_day._limited_beta(wet, store, dt, speed, rho, delta, ratio < 1.0)
+
+    q = jnp.ones_like(args)
+    primal, reverse = jax.jit(jax.value_and_grad(objective))(q)
+    np.testing.assert_array_equal(primal, jax.jit(lambda q: objective(q, True))(q))
+    forward = jax.jacfwd(objective)(q)
+    expected = np.array([0, 1, -1, -1, -1, -1] if drag > 0.01 else [1, 0, 0, 0, 0, 0])
+    for grad in (forward, reverse):
+        np.testing.assert_allclose(grad / primal, expected, atol=1e-12, rtol=1e-12)
+    step = 1e-5 * jnp.eye(6)
+    diff = jax.vmap(objective)(q + step) - jax.vmap(objective)(q - step)
+    np.testing.assert_allclose((diff / primal) / 2e-5, expected, atol=1e-8, rtol=1e-8)
+
+
+def test_dry_trajectory_has_finite_wet_flux_sensitivity():
+    site, plant, air, canopy, v = example()
+
+    def forecast(storage):
+        out = flux_day.exchange(
+            site, plant, air, v(0.5), canopy, storage, jnp.asarray(50.0), v(290.0), v(0.01), v(0.3), v(0.02)
+        )
+        return out.wet.sum() + out.store[-1]
+
+    s = jnp.asarray(3.7e-179)
+    y, g = jax.jit(jax.value_and_grad(forecast))(s)
+    np.testing.assert_allclose(y / s, 1.0, atol=1e-12, rtol=0)
+    np.testing.assert_allclose(g, 1.0, atol=1e-12, rtol=0)
