@@ -193,14 +193,20 @@ Test-OrchideePlot seed_figure $z signed @('--backend','signed')
 Test-OrchideePlot forecast_figure $fp choices
 ```
 
+## 汇总曾在读取长期组名单时中止
+
+`b2618b71` 的日内注意力汇总入口第一次运行在读取第一个长期组时触发 `AttributeError`，未生成正式汇总或配置选择表。原程序把 `LONG_TASKS` 当作 `architecture_assess` 的模块属性。预测入口实际从 `capacity_assess` 读取该名单。已保存命令、错误栈和退出状态至 `architecture_readback_failure_b2618b71/first_attempt.json`，SHA-256 为 `753c665486ffca497032c639d7ae99944fda01b789cf9fa8e9c4420a6c34d2bf`。进程在写入计时前退出，无法恢复 CPU 秒。按启动和收回时间，经过时间保守上界为 910 秒。它不在成功进程费用内。
+
+修复提交 `a25924b5d3de0386b7d3ed62433c6c0062ddad44` 只改动汇总和对应测试。直接引用预测入口使用的名单，核对 29 站长短组、58 站长短组及 58 站等处理量组均须回读单方向干预，两个小组保持原范围。复现故障的回归项先失败，修复后通过。训练、预测、各指标公式、权重和已封存的原始数据都没有变化。复算时请使用含修复的研究树。
+
 ## 轻量回归
 
-研究树 `1b60fb829235eff8208f7ab7b19bc4daf26b2bc8`。在[训练性能检查](SCALE2_REPRODUCE.md)的 49 个文件上加入本轮的 47 个文件，合计 484 项通过。逻辑核 22，进程 CPU 262.125 秒，pytest 计时 266.01 秒，峰值工作集 3,973.73 MiB。94 个新增或修改的 Python 文件均通过 Ruff 检查与格式核对。测试覆盖程序和合成反例，站点预测质量另看实测。
+研究树 `a25924b5d3de0386b7d3ed62433c6c0062ddad44`。在[训练性能检查](SCALE2_REPRODUCE.md)的 49 个文件上加入本轮的 47 个文件，合计 485 项通过。逻辑核 20，进程 CPU 285.594 秒，pytest 计时 286.21 秒，峰值工作集 3,903.25 MiB。94 个新增或修改的 Python 文件均通过 Ruff 检查与格式核对。测试覆盖程序和合成反例，站点预测质量另看实测。
 
 ```powershell
-$tmp=Join-Path $t "suite_channels22"
-$extra=@(git diff --name-only 3ab85a80..1b60fb82 -- 'tests/test_monthly_*.py')
-$files=@(git diff --name-only 3ab85a80..1b60fb82 -- 'tests/test_monthly_*.py' 'research/monthly_coarse_graining/*.py')
+$tmp=Join-Path $t "suite_reporting20"
+$extra=@(git diff --name-only 3ab85a80..a25924b5 -- 'tests/test_monthly_*.py')
+$files=@(git diff --name-only 3ab85a80..a25924b5 -- 'tests/test_monthly_*.py' 'research/monthly_coarse_graining/*.py')
 if ($LASTEXITCODE -ne 0 -or $extra.Count -ne 47) {throw "missing test files"}
 conda run -n py312 ruff check @files
 if ($LASTEXITCODE -ne 0){throw "lint"}
@@ -227,6 +233,6 @@ $testNames = @(
 $testPaths = $testNames | ForEach-Object { "tests/test_monthly_$_.py" }
 $testPaths=@((@($testPaths)+$extra) | Sort-Object -Unique)
 Write-Output "$($testPaths.Count) test files"
-conda run -n ORCJAX --no-capture-output python -B -c "import time,psutil; p=psutil.Process();p.cpu_affinity([22]);t=time.process_time();import pytest,sys;status=pytest.main(sys.argv[1:]);print('CPU',time.process_time()-t,'Peak MiB',p.memory_info().peak_wset/2**20);sys.exit(status)" -q -o cache_dir=$tmp/pytest_cache @testPaths
+conda run -n ORCJAX --no-capture-output python -B -c "import time,psutil; p=psutil.Process();p.cpu_affinity([20]);t=time.process_time();import pytest,sys;status=pytest.main(sys.argv[1:]);print('CPU',time.process_time()-t,'Peak MiB',p.memory_info().peak_wset/2**20);sys.exit(status)" -q -o cache_dir=$tmp/pytest_cache @testPaths
 if ($LASTEXITCODE -ne 0){throw "regression"}
 ```
