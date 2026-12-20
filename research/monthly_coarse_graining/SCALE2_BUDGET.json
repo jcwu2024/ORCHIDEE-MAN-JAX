@@ -1,0 +1,427 @@
+{
+  "cohort": "052ba3062e46b86aee33fe73e54865b3b3fca09cbdd8d286ce3f271a47ef43a7",
+  "architectures": 5,
+  "seeds": 1,
+  "assumption": "same update and startup costs as the archived network",
+  "six_year": {
+    "conditional": {
+      "original": "118d5037162538b976e73694d39dc63459ebdd74f9f07c90c02da5dfccacb4e7",
+      "by_group": {
+        "10A": {
+          "pairs": 500,
+          "singles": 0,
+          "updates": 500,
+          "exposures": 1000
+        },
+        "10B": {
+          "pairs": 500,
+          "singles": 0,
+          "updates": 500,
+          "exposures": 1000
+        },
+        "core29": {
+          "pairs": 1440,
+          "singles": 20,
+          "updates": 1460,
+          "exposures": 2900
+        },
+        "expanded": {
+          "pairs": 2900,
+          "singles": 0,
+          "updates": 2900,
+          "exposures": 5800
+        }
+      },
+      "all_networks": {
+        "pairs": 26700,
+        "singles": 100,
+        "updates": 26800,
+        "exposures": 53500
+      },
+      "cost": {
+        "cpu_s": {
+          "original": 2858.671875,
+          "fixed": 51.21984668172354,
+          "per_pair": 1.936403318276581,
+          "per_single": 0.9515625,
+          "estimates": {
+            "10A": 1019.421505820014,
+            "10B": 1019.421505820014,
+            "core29": 2858.671875,
+            "expanded": 5666.789469683808
+          },
+          "total": 52821.52178161917
+        },
+        "wall_s": {
+          "original": 3455.8231995999813,
+          "fixed": 78.19307011902856,
+          "per_pair": 2.329905179431191,
+          "per_single": 1.1283335550018818,
+          "estimates": {
+            "10A": 1243.145659834624,
+            "10B": 1243.145659834624,
+            "core29": 3455.8231995999813,
+            "expanded": 6834.918090469482
+          },
+          "total": 63885.16304869356
+        }
+      }
+    },
+    "checked": {
+      "original": "1be0a67487f735a5a8f71783e97f65cecf55a034072d1814a1184ffac6a40681",
+      "by_group": {
+        "10A": {
+          "pairs": 250,
+          "singles": 0,
+          "updates": 250,
+          "exposures": 500
+        },
+        "10B": {
+          "pairs": 250,
+          "singles": 0,
+          "updates": 250,
+          "exposures": 500
+        },
+        "core29": {
+          "pairs": 720,
+          "singles": 10,
+          "updates": 730,
+          "exposures": 1450
+        },
+        "expanded": {
+          "pairs": 1450,
+          "singles": 0,
+          "updates": 1450,
+          "exposures": 2900
+        }
+      },
+      "all_networks": {
+        "pairs": 13350,
+        "singles": 50,
+        "updates": 13400,
+        "exposures": 26750
+      },
+      "cost": {
+        "cpu_s": {
+          "original": 2791.546875,
+          "fixed": 29.815390299026603,
+          "per_pair": 3.8096097009735743,
+          "per_single": 1.88125,
+          "estimates": {
+            "10A": 982.2178155424202,
+            "10B": 982.2178155424202,
+            "core29": 2791.546875,
+            "expanded": 5553.74945671071
+          },
+          "total": 51548.659813977756
+        },
+        "wall_s": {
+          "original": 2848.772714600025,
+          "fixed": 31.410584035890224,
+          "per_pair": 3.8861772641169603,
+          "per_single": 1.9314500399923418,
+          "estimates": {
+            "10A": 1002.9549000651303,
+            "10B": 1002.9549000651303,
+            "core29": 2848.772714600025,
+            "expanded": 5666.367617005482
+          },
+          "total": 52605.250658678844
+        }
+      }
+    }
+  },
+  "estimated_cpu_hours": 28.991717109888032,
+  "estimated_serial_hours": 32.35844825204789,
+  "replay": {
+    "conditional": {
+      "schedule": "b8df57d5ed44eb819b0f249b95428bba8f22e7ac49d787b83c4a80802344288e",
+      "receipt": "d388cd54e1d5256665899439e567be286b4e05d17f88107a9d4016598bd734de",
+      "serial": {
+        "run": "91edbaa97174ede73bf487c3cee14f8774c61b42b2fb269768a88976bfe51c9d",
+        "supervisor_cpu_s": 3.234375,
+        "total_cpu_s": 35.1875,
+        "total_wall_s": 43.50453889998607,
+        "peak_mib": 1356.86328125,
+        "warm_pairs": 9,
+        "warm_wall_s": 21.86091549997218
+      },
+      "parallel": {
+        "run": "831db800387bc30cf6c5af4cbd97f2178ba88ec14bafae3f133bf965350e3964",
+        "supervisor_cpu_s": 1.875,
+        "total_cpu_s": 46.328125,
+        "total_wall_s": 38.45591030002106,
+        "peak_mib": 2169.25,
+        "warm_pairs": 9,
+        "warm_wall_s": 15.828588200034574
+      },
+      "count": 1104918,
+      "mismatch": 0,
+      "max_abs": 0.0,
+      "pass_all": true,
+      "warm_ratio": 1.3811033064796283
+    },
+    "checked": {
+      "schedule": "5967b26e84053219bb92ece1d74da24a13a93389f166313542cc3b647051735f",
+      "receipt": "086a7e1cb11555c2c60f5422c46d27ed0d43487d2a3ffb5fa084a206b5232cc5",
+      "serial": {
+        "run": "191a19fc7d24bf78bfbcb43b84cf8b8fa7e362f60801a5a5ba0f64a298a8defb",
+        "supervisor_cpu_s": 5.578125,
+        "total_cpu_s": 84.765625,
+        "total_wall_s": 98.06038840004476,
+        "peak_mib": 1615.15625,
+        "warm_pairs": 9,
+        "warm_wall_s": 52.34712190006394
+      },
+      "parallel": {
+        "run": "42cf0ed4931f24f716934c404ada09dcaf2823dda350bb8e36ef70247d7faa0c",
+        "supervisor_cpu_s": 3.984375,
+        "total_cpu_s": 115.9375,
+        "total_wall_s": 86.85400330001721,
+        "peak_mib": 2692.3359375,
+        "warm_pairs": 9,
+        "warm_wall_s": 29.185565100051463
+      },
+      "count": 1347000,
+      "mismatch": 0,
+      "max_abs": 0.0,
+      "pass_all": true,
+      "warm_ratio": 1.7935963110740534
+    }
+  },
+  "long": {
+    "original": "8bbc6c411cf28ae2fc0119680878c04a1950bbf9ae77d14042c8b9ddda0e85f8",
+    "selection": "d9935a9d4b89910cec91f02c918735071101efad2d62f5d6ecd68c639dbb6040",
+    "receipt": "007281550060e3abff9e7f4eee7131dc6d864710b0955b425e0af30a8d7b5008",
+    "sites": [
+      "021.0-111.0",
+      "189.0-093.0",
+      "313.0-079.0",
+      "273.0-109.0",
+      "115.0-123.0",
+      "331.0-067.0",
+      "009.0-087.0",
+      "193.0-079.0"
+    ],
+    "considered": 10,
+    "retained": 8,
+    "trajectories": 40,
+    "training_years": [
+      1963,
+      1986
+    ],
+    "reserved_years": [
+      1987,
+      2010
+    ],
+    "cost": {
+      "cpu_s": 4906.1875,
+      "wall_s": 5838.7584529001615,
+      "peak_mib": 3385.84375,
+      "bytes": 2271248190,
+      "entries": 215
+    }
+  },
+  "catalog": {
+    "run": "785f91076007d76fe78678ecf19a6abd5626adff15b2ac3eee34387590ed298a",
+    "table": "081dce59bb6f30b717c110ca8d818020347678afb816a6575751a1eb0582d238",
+    "records": 330,
+    "paired": 40,
+    "elements_per_pair": {
+      "initial": 3753,
+      "forcing": 2527260,
+      "target": 2689320
+    },
+    "max_abs": {
+      "initial": 0.0,
+      "forcing": 0.0,
+      "target": 0.0
+    },
+    "extended_by_group": {
+      "10A": 5,
+      "10B": 0,
+      "core29": 8,
+      "expanded": 8
+    },
+    "cpu_s": 81.578125,
+    "wall_s": 89.13428449997446,
+    "peak_mib": 601.5390625
+  },
+  "example": {
+    "epochs": 1,
+    "work": {
+      "pairs": 20,
+      "singles": 0,
+      "updates": 20,
+      "exposures": 40
+    },
+    "simulated_years_added": 720,
+    "windows": {
+      "6": {
+        "step_cpu_s": 78.4375,
+        "step_s": 86.00805000052787
+      },
+      "24": {
+        "step_cpu_s": 355.3125,
+        "step_s": 413.00323000061326
+      }
+    },
+    "assumption": "one network, warm joint objective only, no loading, fitting or evaluation"
+  },
+  "ledger": "068946d5c9320eca2261c0351f6c84edabe21b86760007cc337cd383ae1ea45f",
+  "mixed": {
+    "run": "78a17509c5c59d0e78a592e902c7b8f6e0502260e13da8e0ff714c98aea67918",
+    "stats": {
+      "zero": {
+        "wall_s": {
+          "median": 3.5159090000088327,
+          "minimum": 3.427232699992601,
+          "maximum": 3.6332036000094377
+        },
+        "cpu_s": {
+          "median": 3.4375,
+          "minimum": 3.40625,
+          "maximum": 3.640625
+        },
+        "per_example_s": 1.7579545000044163,
+        "simulated_years_s": 3.4130576189457273
+      },
+      "mixed": {
+        "wall_s": {
+          "median": 9.564606700034346,
+          "minimum": 9.00572590000229,
+          "maximum": 10.827119800029323
+        },
+        "cpu_s": {
+          "median": 9.265625,
+          "minimum": 8.78125,
+          "maximum": 9.765625
+        },
+        "per_example_s": 4.782303350017173,
+        "simulated_years_s": 3.136563890273948
+      }
+    },
+    "checks": {
+      "loss": {
+        "count": 1,
+        "mismatch": 0,
+        "max_abs": 2.220446049250313e-16,
+        "pass_all": true,
+        "leaves": 1
+      },
+      "gradient": {
+        "count": 34512,
+        "mismatch": 0,
+        "max_abs": 2.220446049250313e-16,
+        "pass_all": true,
+        "leaves": 26
+      },
+      "weights": {
+        "count": 34512,
+        "mismatch": 0,
+        "max_abs": 5.889420681539872e-14,
+        "pass_all": true,
+        "leaves": 26
+      },
+      "adam": {
+        "count": 69025,
+        "mismatch": 0,
+        "max_abs": 1.0733601507606494e-17,
+        "pass_all": true,
+        "leaves": 53
+      }
+    },
+    "cpu_s": 135.09375,
+    "wall_s": 141.09707259997958
+  },
+  "scenario": {
+    "assumption": "one model, 10 joint epochs, equal per-trajectory weights, warm sequential evaluation only",
+    "costs": {
+      "6": {
+        "step_s": 2.037145799957216,
+        "step_cpu_s": 1.96875
+      },
+      "6+6": {
+        "step_s": 4.300402500026394,
+        "step_cpu_s": 3.921875
+      },
+      "24": {
+        "step_s": 9.157331700029317,
+        "step_cpu_s": 7.75
+      },
+      "24+24": {
+        "step_s": 20.650161500030663,
+        "step_cpu_s": 17.765625
+      },
+      "6+24": {
+        "step_s": 9.564606700034346,
+        "step_cpu_s": 9.265625
+      }
+    },
+    "groups": {
+      "core29": {
+        "unchanged": {
+          "schedule": "5967b26e84053219bb92ece1d74da24a13a93389f166313542cc3b647051735f",
+          "shapes": {
+            "6+6": 720,
+            "6": 10
+          },
+          "years": 8700,
+          "pairs": 720,
+          "singles": 10,
+          "updates": 730,
+          "exposures": 1450,
+          "step_s": 3116.6612580185756,
+          "step_cpu_s": 2843.4375
+        },
+        "mixed": {
+          "schedule": "5967b26e84053219bb92ece1d74da24a13a93389f166313542cc3b647051735f",
+          "shapes": {
+            "6+24": 295,
+            "6+6": 375,
+            "24+24": 50,
+            "24": 5,
+            "6": 5
+          },
+          "years": 15900,
+          "pairs": 720,
+          "singles": 10,
+          "updates": 730,
+          "exposures": 1450,
+          "step_s": 5522.690376521496,
+          "step_cpu_s": 5140.9375
+        }
+      },
+      "expanded": {
+        "unchanged": {
+          "schedule": "91ee02f1d52df5d408df21ba6942158c03cf39d9e932e39ab617a0c245793431",
+          "shapes": {
+            "6+6": 1450
+          },
+          "years": 17400,
+          "pairs": 1450,
+          "singles": 0,
+          "updates": 1450,
+          "exposures": 2900,
+          "step_s": 6235.583625038271,
+          "step_cpu_s": 5686.71875
+        },
+        "mixed": {
+          "schedule": "91ee02f1d52df5d408df21ba6942158c03cf39d9e932e39ab617a0c245793431",
+          "shapes": {
+            "6+6": 1075,
+            "6+24": 350,
+            "24+24": 25
+          },
+          "years": 24600,
+          "pairs": 1450,
+          "singles": 0,
+          "updates": 1450,
+          "exposures": 2900,
+          "step_s": 8486.799070041161,
+          "step_cpu_s": 7903.125
+        }
+      }
+    }
+  }
+}

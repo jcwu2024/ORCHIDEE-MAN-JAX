@@ -6,6 +6,10 @@
 
 [原模型与混合模型对照、网络结构和训练图解](HYBRID_ARCHITECTURE.md) · [四轮计划、候选站和计算预算](SCALING_PLAN.md)
 
+**第二轮的训练性能测量和长期教师准备已完成。** [实测结果](SCALE2_TRAINING_RESULTS.md)显示，单站 48 年整段反传和一次临时更新约 17 秒，峰值 4.29 GiB。按年传输并重算约 26 秒，峰值 1.01 GiB。四个独立任务同时跑的短时吞吐约为逐个跑的 3 倍。当前批量下本机 RTX 3050 较慢，先用现有 CPU。[教师核验](SCALE2_LONG_RESULTS.md)得到 58 站的六年记录，其中 8 站有完整的 24 年五组参数标签。下一步建议先在原 29 站做长短训练配对，再比较五类结构。尚无新的科学拟合或参数回代结论。
+
+[下一阶段建议](SCALE2_NEXT_DESIGN.md) · [测量方法](SCALE2_PROTOCOL.md) · [原始结果表](SCALE2_TRAINING_RUNS.tsv) · [计算预算](SCALE2_BUDGET.json) · [复算](SCALE2_REPRODUCE.md)
+
 **网络与数据规模研究已完成第一轮。** [同预算对照](SCALING_R1_RESULTS.md)中，额外学习调参前后的变化，7 个开发验证站有 3 站的响应误差下降，站均误差增加 6.59%。结论对 163 站敏感。长站部分通量和库存有改善，单参数结果随参数而变。继续用原训练目标作共同基准，保留五类网络的扩大数据比较。原独立运行包不变。
 
 [时间诊断与图](RESPONSE_TIMING_RESULTS.md) · [单参数和联动响应](WEAK_DIRECTIONS_RESULTS.md) · [58 站、290 条六年教师轨迹](EXPAND_TEACHER_RESULTS.md) · [复算与费用](SCALING_R1_REPRODUCE.md) · [技术参考](SCALING_LITERATURE.md)
