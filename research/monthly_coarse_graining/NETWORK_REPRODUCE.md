@@ -1,6 +1,6 @@
 # 四种网络、站点规模、重复训练与导数核验的复算
 
-[29 站起点](WINDOW_REPRODUCE.md) · [样本规模](SCALE_BASE_PROTOCOL.md) · [加宽](CAPACITY_PROTOCOL.md) · [日内注意力与快慢记忆](ARCHITECTURE_PROTOCOL.md) · [三配置判读](RESPONSE_CHOICES_PLAN.md) · [随机种子](SEED_PROTOCOL.md) · [导数](FORECAST_PROTOCOL.md)
+[29 站起点](WINDOW_REPRODUCE.md) · [样本规模](SCALE_BASE_PROTOCOL.md) · [加宽](CAPACITY_PROTOCOL.md) · [日内注意力与快慢记忆](ARCHITECTURE_PROTOCOL.md) · [三配置判读](RESPONSE_CHOICES_PLAN.md) · [随机种子](SEED_PROTOCOL.md) · [导数](FORECAST_PROTOCOL.md) · [按观测追溯误选](SEED_CHANNELS.md)
 
 ## 只复核已有数值
 
@@ -41,6 +41,7 @@ $a="$b/architecture_526334f9"
 $n="$b/network_comparison_2add5858"
 $z="$b/seed_d83a828f"
 $fp="$b/forecast_c5bbd43a"
+$ch="$b/channel_audit_1769d005"
 $forecastCpu=(Get-Content -Raw -LiteralPath "$fp/model/m48/run.json" | ConvertFrom-Json -AsHashtable).cpu
 function Test-OrchideeEvidence {
   param([string]$Module,[string]$Original,[string[]]$Extra=@(),[int]$Core=16)
@@ -69,12 +70,14 @@ foreach ($family in @('attention','timescale')) {
 Test-OrchideeEvidence network_comparison "$n/summary"
 Test-OrchideeEvidence seed_summary "$z/summary" @('--scope','all')
 Test-OrchideeEvidence forecast_summary "$fp/summary" -Core $forecastCpu
+Test-OrchideeEvidence seed_channels "$ch/summary" -Core 20
 ```
 
 - `$g/summary` 的资源和配对表覆盖 10 个原结构末步，包含 `$p` 下已有的两组。其余三类的各自对照覆盖 7 个末步和相应的原网络。不要把同一原网络的重复列示累计为多次训练。
 - `$n/summary` 的 `overview.tsv`、`decisions.tsv`、`learning.tsv`、`endpoints.tsv` 汇总 31 个联合末步的成本、配对判据、训练过程与长期终点。学习曲线为轮内每条轨迹在当时权重下的训练损失平均值。末步权重不由曲线选择。
 - `$z/summary` 汇集 4 类 × 2 种站数 × 3 个种子。逐种子的站点配对、三次先站内平均再作差、缺项和去掉单站后的变化，见 `repeat_pairs.tsv`、`repeat_sites.tsv` 与 `repeat_robust.tsv`。其中种子 17 的八个末步来自前一批，未重新训练。
 - `$fp/summary` 中 `sites.tsv`、`arms.tsv` 记录可用性，`differences.tsv` 记录中心差分和开关变化，`timings.tsv` 是分阶段计时。`errors.tsv` 对照有限变化与一阶近似，`choices.tsv` 和 `counts.tsv` 记录按不同起点残差选择的结果。候选包含真值。选定后用原物理同次连续模拟的后三年判读，无新物理积分。
+- `$ch/summary` 将相同选择的代价差按 GPP、自养呼吸、AGB 和 BGB 分开。原始权重不变，逐次核对封存的 `choices.tsv` 和 `terms.tsv`。
 
 ### 只看联合训练期间是否仍有改进
 
@@ -83,6 +86,7 @@ Test-OrchideeEvidence forecast_summary "$fp/summary" -Core $forecastCpu
 ```powershell
 conda run -n ORCJAX --no-capture-output python -B -m "$m.training_curves" --summary "$z/summary" --output "$out/training_curves.tsv"
 if ($LASTEXITCODE -ne 0) {throw 'training history'}
+if ((Get-FileHash -LiteralPath "$out/training_curves.tsv").Hash -ne (Get-FileHash -LiteralPath "$z/training_curves.tsv").Hash) {throw "changed training history"}
 ```
 
 完整保留十轮。比较最后两轮与第七、第八轮的平均损失，减少只看一轮起伏的影响。该变化不能说明在新站必然获益，也不能用作延长某个结构的独立依据。归一化仅在本组拟合，跨规模的辅助损失值须谨慎比较。每轮计时只包括记录内的更新部分，完整的进程费用另计。
@@ -114,3 +118,115 @@ $report.checkpoints[[string]$report.completed]
 ```
 
 成本按每个进程原始的 CPU 秒、经过秒、峰值工作集和核号列示。训练、汇总与参数求导分开。多个并行进程的经过秒不能直接相加作实际等待时间。预训练被长短两组共用时，单独训练一个模型的预算各自包含预训练，而计算研发总开销时只计一次。不同核和并发负载下的历史耗时不用于判断哪种架构求导更快。
+
+## 重算计算成本
+
+逐进程清单按运行报告去重。先独立读取 29 站、样本量、加宽、两种新架构及汇总的五个目录，包含已在[时长试验](WINDOW_RESULTS.md)中记录的 14 个进程。再把随机种子、技术复算、梯度、[按观测拆分](SEED_CHANNELS.md)与此前已报告过的[日内耗水核查](INTRADAY_RESULTS.md)单独汇总。下列命令把新表放在临时目录，原结果分别存于 `network_costs_2f547de4/all` 和 `network_costs_2f547de4/supplement`。记录的是研究任务本身的开销。核验脚本、编写程序及等候时间另计。
+
+```powershell
+conda run -n ORCJAX --no-capture-output python -B -m "$m.network_receipts" --root "$root" --scope all --output "$out/all"
+if ($LASTEXITCODE -ne 0) {throw 'first ledger'}
+$env:PYTHONPATH=(Get-Location).Path
+@'
+from pathlib import Path
+import csv,json,sys
+import psutil
+psutil.Process().cpu_affinity([16])
+from research.monthly_coarse_graining import network_receipts as cost
+base=Path(sys.argv[1])/cost.BASE
+dest=Path(sys.argv[2])/"supplement"
+refs=dest.parent/"all"/"records.tsv"
+old=json.loads((refs.parent/"inventory.json").read_bytes())
+cost.validate(cost.digest(refs)==old["records_sha256"] and old["scope"]=="all","altered original ledger")
+with refs.open(newline="",encoding="utf8") as stream:
+    history=list(csv.DictReader(stream,delimiter="\t"))
+rows=[]
+groups={}
+for name,n in [("seed_d83a828f",73),("seed_numeric_c01c919a",2),("forecast_c5bbd43a",5),("intraday_3c2e5191",2),("channel_audit_1769d005",1)]:
+    batch,groups[name]=cost.inventory(base,name)
+    cost.validate(len(batch)==n,"unexpected process count in "+name)
+    rows.extend(batch)
+cost.validate(len({r["report"] for r in history+rows})==len(rows)+len(history),"repeat charge")
+first=min(r["estimated_start_s"] for r in rows)
+last=max(r["end_s"] for r in rows)
+for r in rows:
+    del r["estimated_start_s"],r["end_s"]
+dest.mkdir(parents=True,exist_ok=False)
+table=dest/"records.tsv"
+with table.open("x",encoding="utf8",newline="") as stream:
+    w=csv.DictWriter(stream,fieldnames=list(history[0]),delimiter="\t",lineterminator="\n")
+    w.writeheader()
+    w.writerows(rows)
+summary=dict(groups=groups,base_ledger=cost.digest(refs),records_sha256=cost.digest(table),source=cost.digest(Path(cost.__file__)),approx_span_s=last-first)
+(dest/"inventory.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf8",newline="\n")
+print(summary)
+'@ | Set-Content -LiteralPath "$out/supplement.py" -Encoding utf8NoBOM
+conda run -n ORCJAX --no-capture-output python -B "$out/supplement.py" "$root" "$out"
+if ($LASTEXITCODE -ne 0) {throw 'additional ledger'}
+foreach ($group in @('all','supplement')) {
+  $prior="$b/network_costs_2f547de4/$group/records.tsv"
+  if ((Get-FileHash -LiteralPath "$out/$group/records.tsv").Hash -ne (Get-FileHash -LiteralPath $prior).Hash) {throw $group}
+}
+```
+
+表中的结束时间取自本机封存文件的修改时间。原目录如经搬迁或还原，文件时间戳、磁盘占用或文件数可能改变，应单独比较每项报告的摘要和计时。完整训练成本另按各组合的预训练与联合进程相加，包括原 29 站复用的历史预训练。
+
+## 重绘图表
+
+在同一工作树用 py312 与 Matplotlib 重绘到临时目录。可用下列命令检查图源 CSV。生成矢量 PDF、SVG、600 dpi PNG 和 TIFF，记录对齐核查。正式版还用 nature-figure 的 `validate_figure.py`、`audit_pdf_text.py --min-pt 5` 与 `audit_figure_collisions.py` 检查源码、文字及重叠。PDF 碰撞记录、对齐检查与原始图源在各图目录下。
+
+```powershell
+$env:PYTHONPATH='C:/Users/admin/.codex/skills/nature-figure/scripts'
+$env:MPLCONFIGDIR=Join-Path $out 'mpl'
+function Test-OrchideePlot {
+  param([string]$Name, [string]$Base, [string]$Figure, [string[]]$Extra=@())
+  $folder="$out/figures/$Figure"
+  conda run -n py312 --no-capture-output python -B -m "$m.$Name" --summary "$Base/summary" --output "$folder" --audit @Extra
+  if ($LASTEXITCODE -ne 0) {throw $Name}
+  if ((Get-FileHash -LiteralPath "$folder/source.csv").Hash -ne (Get-FileHash -LiteralPath "$Base/figures/$Figure/source.csv").Hash) {throw $Figure}
+}
+Test-OrchideePlot window_figure $g window58 @('--sites','58')
+Test-OrchideePlot scale_figure $g scale
+Test-OrchideePlot network_figure $n network
+Test-OrchideePlot seed_figure $z strict @('--backend','strict')
+Test-OrchideePlot seed_figure $z signed @('--backend','signed')
+Test-OrchideePlot forecast_figure $fp choices
+```
+
+## 轻量回归
+
+研究树 `1b60fb829235eff8208f7ab7b19bc4daf26b2bc8`。在[训练性能检查](SCALE2_REPRODUCE.md)的 49 个文件上加入本轮的 47 个文件，合计 484 项通过。逻辑核 22，进程 CPU 262.125 秒，pytest 计时 266.01 秒，峰值工作集 3,973.73 MiB。94 个新增或修改的 Python 文件均通过 Ruff 检查与格式核对。测试覆盖程序和合成反例，站点预测质量另看实测。
+
+```powershell
+$tmp=Join-Path $t "suite_channels22"
+$extra=@(git diff --name-only 3ab85a80..1b60fb82 -- 'tests/test_monthly_*.py')
+$files=@(git diff --name-only 3ab85a80..1b60fb82 -- 'tests/test_monthly_*.py' 'research/monthly_coarse_graining/*.py')
+if ($LASTEXITCODE -ne 0 -or $extra.Count -ne 47) {throw "missing test files"}
+conda run -n py312 ruff check @files
+if ($LASTEXITCODE -ne 0){throw "lint"}
+conda run -n py312 ruff format --check @files
+if ($LASTEXITCODE -ne 0){throw "format"}
+$env:TMP=(New-Item -ItemType Directory -Force -Path "$tmp/pytest").FullName
+$env:TEMP=$env:TMP
+$env:JAX_COMPILATION_CACHE_DIR=Join-Path $tmp "tests"
+$testNames = @(
+  'check_order', 'expand_roster', 'expand_teacher', 'independent_response'
+  'long_analyze', 'long_panel', 'long_shared', 'negative_gpp'
+  'pilot_review', 'process_fit', 'projection_review', 'response_pair'
+  'response_review', 'response_summary', 'response_timing', 'rooted_error_budget'
+  'rooted_span', 'rooted', 'scaling_cohort', 'scaling_figure'
+  'shared_fit', 'shared_score', 'signed_audit', 'signed_rooted'
+  'timing_figure', 'weak_directions_compare', 'weak_directions', 'scale2_cases'
+  'scale2_long', 'scale2_roster', 'scale2_teacher', 'training_budget'
+  'training_catalog', 'training_data', 'training_figure', 'training_mixed'
+  'training_parallel', 'training_probe', 'training_replay', 'training_review'
+  'training_stream', 'scale2_heat_check', 'training_throughput', 'long_fit'
+  'long_labels', 'compact_heat', 'projection_fit', 'daily_boundary'
+  'shared_gradient'
+)
+$testPaths = $testNames | ForEach-Object { "tests/test_monthly_$_.py" }
+$testPaths=@((@($testPaths)+$extra) | Sort-Object -Unique)
+Write-Output "$($testPaths.Count) test files"
+conda run -n ORCJAX --no-capture-output python -B -c "import time,psutil; p=psutil.Process();p.cpu_affinity([22]);t=time.process_time();import pytest,sys;status=pytest.main(sys.argv[1:]);print('CPU',time.process_time()-t,'Peak MiB',p.memory_info().peak_wset/2**20);sys.exit(status)" -q -o cache_dir=$tmp/pytest_cache @testPaths
+if ($LASTEXITCODE -ne 0){throw "regression"}
+```
