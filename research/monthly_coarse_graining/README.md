@@ -4,6 +4,8 @@
 
 **目前交付的是能独立运行、求导和估计四个参数的研究原型。** 一套共享权重可以在新站运行。参数能交回物理模型，但直接采纳全部估计值仍有误调风险。本次使用 2° 气象、固定初态和合成观测，限于暖区、已建群红树林、USDA 2 矿质土等已经检查的配置，还不足以支持全球真实同化。
 
+[原模型与混合模型对照、网络结构和训练图解](HYBRID_ARCHITECTURE.md)
+
 [运行示例与命令](INDEPENDENT_GUIDE.md) · [数值包和求导验证](INDEPENDENT_RESULTS.md) · [第二轮独立确认](CONFIRM_RESULTS.md) · [48 年预报](FORWARD_RESULTS.md) · [可选物理复核](TRANSFER_CHECK_RESULTS.md) · [CPU 费用](CPU_ACCOUNT.md) · [工作计划](WORK_PLAN.md)
 
 第一版于提交 `0194ab23` 完成阶段交接。请合看[独立运行边界](V1_MILESTONE.md)与[训练检查勘误](V2_CHECKS.md)。旧训练中 1,450 条样例有 6 条日活体碳残差超限。保留原末步权重的实测结果，不能据此确认每一步训练都有效。

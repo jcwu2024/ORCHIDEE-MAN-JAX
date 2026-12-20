@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="142.803mm" viewBox="0 0 519 405" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">教师数据与两阶段训练</title>
+<desc id="desc">原物理模型为 29 个站各生成五条六年参考轨迹。先指定冠层预训练，再六年自主联合训练。独立模拟不需要教师轨迹。</desc>
+<rect x="0" y="0" width="519" height="405" rx="0" fill="#FFFFFF"/>
+<text x="13" y="18" font-size="11.5" font-weight="bold" text-anchor="start" fill="#152F38">怎样用原物理模型训练混合模型</text>
+<text x="13" y="30.5" font-size="6.9" text-anchor="start" fill="#152F38">教师数据是原物理模型算出的参考轨迹。两阶段都只更新网络权重，每组生态参数保持固定。</text>
+<text x="506" y="17" font-size="7.2" font-weight="bold" text-anchor="end" fill="#46616B">03  /  03</text>
+<path d="M13 38 L506 38" fill="none" stroke="#C7D6DA" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="teacher-panel">
+<text x="13" y="53" font-size="8.25" font-weight="bold" text-anchor="start" fill="#152F38">先固定站点、初态与气象，再改变参数</text>
+<text x="506" y="53" font-size="7.45" font-weight="bold" text-anchor="end" fill="#18647F">29 个训练站  ×  每站 5 组参数  =  145 条六年轨迹</text>
+<rect x="13" y="62" width="493" height="65" rx="3" fill="#E1F1F9" stroke="#18647F" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M182 69 L182 120" fill="none" stroke="#99C1D1" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="77" font-size="7.38" font-weight="bold" text-anchor="start" fill="#152F38">同站五组共用该站 1962 年末初态</text>
+<text x="24" y="90" font-size="7.03" text-anchor="start" fill="#152F38">原模型计算 1963 至 1968 年</text>
+<text x="24" y="102" font-size="7.03" text-anchor="start" fill="#152F38">每条轨迹连续 2,190 天</text>
+<text x="24" y="114" font-size="7.03" text-anchor="start" fill="#152F38">保存水热、冠层与植被碳等结果</text>
+<text x="197" y="78" font-size="7.24" font-weight="bold" text-anchor="start" fill="#18647F">1 组</text>
+<text x="233" y="78" font-size="7.24" font-weight="bold" text-anchor="start" fill="#152F38">原参数</text>
+<text x="311" y="78" font-size="7.03" text-anchor="start" fill="#152F38">各站保留原配置</text>
+<path d="M194 85 L493 85" fill="none" stroke="#B5D2DD" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="197" y="97" font-size="7.24" font-weight="bold" text-anchor="start" fill="#18647F">2 组</text>
+<text x="233" y="97" font-size="7.24" font-weight="bold" text-anchor="start" fill="#152F38">单独改光合</text>
+<text x="311" y="97" font-size="7.03" text-anchor="start" fill="#152F38">25°C 最大羧化速率分别调低、调高 10%</text>
+<path d="M194 104 L493 104" fill="none" stroke="#B5D2DD" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="197" y="116" font-size="7.24" font-weight="bold" text-anchor="start" fill="#18647F">2 组</text>
+<text x="233" y="116" font-size="7.24" font-weight="bold" text-anchor="start" fill="#152F38">同时改三项</text>
+<text x="311" y="116" font-size="7.03" text-anchor="start" fill="#152F38">维持呼吸、碳分配、驻留时间同向调整</text>
+</g>
+<g id="stage-one">
+<path d="M114 127 L114 142.408" fill="none" stroke="#18647F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M114 145 L115.728 141.4 L112.272 141.4 Z" fill="#18647F"/>
+<rect x="13" y="145" width="202" height="95" rx="3" fill="#FFF5D2" stroke="#94620C" stroke-width="0.76" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="160" font-size="8.05" font-weight="bold" text-anchor="start" fill="#152F38">第一步   学水热条件</text>
+<text x="204" y="160" font-size="7.65" font-weight="bold" text-anchor="end" fill="#94620C">20 轮</text>
+<path d="M24 167 L204 167" fill="none" stroke="#DCC27A" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="180" font-size="7.1" text-anchor="start" fill="#152F38">每天从原模型读取日初冠层。</text>
+<text x="24" y="193" font-size="7.1" text-anchor="start" fill="#152F38">网络保留自己的记忆，根系也自行更新。</text>
+<text x="24" y="206" font-size="7.1" text-anchor="start" fill="#152F38">比较湿度、土温、根系供水等 10 项误差。</text>
+<text x="24" y="229" font-size="7.05" font-weight="bold" text-anchor="start" fill="#152F38">共更新网络 1,460 次</text>
+</g>
+<g id="stage-two">
+<path d="M378 127 L378 142.408" fill="none" stroke="#18647F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378 145 L379.728 141.4 L376.272 141.4 Z" fill="#18647F"/>
+<rect x="250" y="145" width="256" height="95" rx="3" fill="#FFDF72" stroke="#94620C" stroke-width="0.76" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="262" y="160" font-size="8.05" font-weight="bold" text-anchor="start" fill="#152F38">第二步   让水热、光合和碳库一起连续跑</text>
+<text x="494" y="160" font-size="7.65" font-weight="bold" text-anchor="end" fill="#94620C">10 轮</text>
+<path d="M262 167 L494 167" fill="none" stroke="#C99D35" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="262" y="180" font-size="7.1" text-anchor="start" fill="#152F38">只在起点给初态。每天的冠层由混合模型自己更新。</text>
+<text x="262" y="193" font-size="7.1" text-anchor="start" fill="#152F38">保留水热误差，加上碳通量和生物量的 5 项误差。</text>
+<text x="262" y="206" font-size="7.1" text-anchor="start" fill="#152F38">误差沿完整六年传回网络，中间不拿教师状态纠偏。</text>
+<text x="262" y="229" font-size="7.05" font-weight="bold" text-anchor="start" fill="#152F38">共更新网络 730 次</text>
+<rect x="358" y="218.5" width="21.8" height="13" rx="1" fill="#FFFFFF" stroke="#94620C" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="368.9" y="227.7" font-size="6.3" text-anchor="middle" fill="#152F38">1963</text>
+<rect x="381.8" y="218.5" width="21.8" height="13" rx="1" fill="#FFFFFF" stroke="#94620C" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="392.7" y="227.7" font-size="6.3" text-anchor="middle" fill="#152F38">1964</text>
+<rect x="405.6" y="218.5" width="21.8" height="13" rx="1" fill="#FFFFFF" stroke="#94620C" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="416.5" y="227.7" font-size="6.3" text-anchor="middle" fill="#152F38">1965</text>
+<rect x="429.4" y="218.5" width="21.8" height="13" rx="1" fill="#FFFFFF" stroke="#94620C" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="440.3" y="227.7" font-size="6.3" text-anchor="middle" fill="#152F38">1966</text>
+<rect x="453.2" y="218.5" width="21.8" height="13" rx="1" fill="#FFFFFF" stroke="#94620C" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="464.1" y="227.7" font-size="6.3" text-anchor="middle" fill="#152F38">1967</text>
+<rect x="477" y="218.5" width="21.8" height="13" rx="1" fill="#FFFFFF" stroke="#94620C" stroke-width="0.5" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="487.9" y="227.7" font-size="6.3" text-anchor="middle" fill="#152F38">1968</text>
+<path d="M215 194 L247.408 194" fill="none" stroke="#94620C" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M250 194 L246.4 192.272 L246.4 195.728 Z" fill="#94620C"/>
+<text x="232.5" y="187.5" font-size="6.35" font-weight="bold" text-anchor="middle" fill="#94620C">沿用权重</text>
+</g>
+<g id="independent-use">
+<path d="M378 240 L378 253.408" fill="none" stroke="#18644E" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M378 256 L379.728 252.4 L376.272 252.4 Z" fill="#18644E"/>
+<rect x="13" y="256" width="493" height="45" rx="3" fill="#E4F3E9" stroke="#18644E" stroke-width="0.73" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="standalone-tree" transform="translate(24 263)">
+<path d="M16 9 L16 23 M16 14 L9 8 M16 17 L23 10 M16 20 Q8 20 4 29 M16 21 Q12 23 11 30 M16 21 Q22 22 24 30 M17 18 Q28 19 30 28 M16 21 L16 30" fill="none" stroke="#18644E" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5 14 C-1 13 0 6 6 6 C6 1 10 1 13 3 C17 -3 24 0 24 5 C30 3 35 12 27 14 Q21 16 17 13 Q10 17 5 14 Z" fill="#A4CFA0" stroke="#18644E" stroke-width="0.75" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 9 Q16 7 18 14 M25 8 Q20 8 18 14 M15 5 L17 12" fill="none" stroke="#18644E" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 27 Q4 25 9 27 Q14 29 20 27 Q25 25 33 27" fill="none" stroke="#18647F" stroke-width="0.75" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="68" y="273" font-size="8.15" font-weight="bold" text-anchor="start" fill="#18644E">独立运行</text>
+<text x="68" y="287" font-size="7.15" text-anchor="start" fill="#18644E">固定网络权重</text>
+<path d="M130 263 L130 294" fill="none" stroke="#96BEAA" stroke-width="0.67" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="142" y="273" font-size="7.1" text-anchor="start" fill="#152F38">新站只需一次初态、气象、站点条件和生态参数，逐日模拟并按月汇总。</text>
+<text x="142" y="287" font-size="7.1" text-anchor="start" fill="#152F38">无需同步运行原模型。要检验反演结果，再把参数放回原模型验证。</text>
+</g>
+<g id="reuse-rules">
+<text x="13" y="322" font-size="8.3" font-weight="bold" text-anchor="start" fill="#152F38">什么时候需要重新跑教师数据</text>
+<path d="M13 330 L506 330" fill="none" stroke="#C7D6DA" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="14" y="343" font-size="7.45" font-weight="bold" text-anchor="start" fill="#18644E">复用</text>
+<text x="61" y="343" font-size="7.1" text-anchor="start" fill="#152F38">只改网络结构、训练方法，或用已有字段计算新目标。</text>
+<path d="M13 353 L506 353" fill="none" stroke="#C7D6DA" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="14" y="366" font-size="7.45" font-weight="bold" text-anchor="start" fill="#18647F">补采</text>
+<text x="61" y="366" font-size="7.1" text-anchor="start" fill="#152F38">缺少所需的参数变化、站点、林龄、年份或过程输出时，只补缺少的组合。</text>
+<path d="M13 376 L506 376" fill="none" stroke="#C7D6DA" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="14" y="389" font-size="7.45" font-weight="bold" text-anchor="start" fill="#152F38">重算</text>
+<text x="61" y="389" font-size="7.1" text-anchor="start" fill="#152F38">物理方程、驱动、初态或时钟发生实质变化时，从可信起点重算受影响的连续时段。</text>
+</g>
+</svg>

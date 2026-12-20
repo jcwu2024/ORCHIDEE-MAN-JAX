@@ -1,0 +1,258 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="142.803mm" viewBox="0 0 519 405" font-family="Microsoft YaHei, Noto Sans CJK SC, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">ORCHIDEE-MAN 原模型与混合模型</title>
+<desc id="desc">左右使用相同的气象、初态和生态参数。混合模型用每日网络提供水热条件，保留根系、光合和植被碳库的物理计算。</desc>
+<rect x="0" y="0" width="519" height="405" rx="0" fill="#FFFFFF"/>
+<text x="13" y="18" font-size="11.5" font-weight="bold" text-anchor="start" fill="#152F38">ORCHIDEE-MAN   原模型与混合模型</text>
+<text x="13" y="30.5" font-size="6.9" text-anchor="start" fill="#152F38">红树林 PFT14   /   黄色为神经网络，绿色为保留的植被过程。虚线表示状态反馈。</text>
+<text x="506" y="17" font-size="7.2" font-weight="bold" text-anchor="end" fill="#46616B">01  /  03</text>
+<path d="M13 38 L506 38" fill="none" stroke="#C7D6DA" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="forcing">
+<rect x="13" y="46" width="493" height="25" rx="3" fill="#F1F6F8" stroke="#C7D6DA" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="24" y="61.1" font-size="7.5" font-weight="bold" text-anchor="start" fill="#152F38">共同输入</text>
+<path d="M65 51 L65 66" fill="none" stroke="#93ABB0" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="76" y="61.1" font-size="7.25" text-anchor="start" fill="#152F38">六小时气象按原驱动展开为每天 48 个半小时</text>
+<text x="495" y="61.1" font-size="7.05" text-anchor="end" fill="#152F38">二氧化碳  ·  盐度与潮淹条件  ·  生态参数  ·  一次初态</text>
+</g>
+<path d="M259.5 82 L259.5 358" fill="none" stroke="#C7D6DA" stroke-width="0.66" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="phy-panel" transform="translate(10 0)">
+<text x="2" y="88.5" font-size="10" font-weight="bold" text-anchor="start" fill="#152F38">a</text>
+<text x="18" y="88.5" font-size="8.65" font-weight="bold" text-anchor="start" fill="#152F38">ORCHIDEE-MAN 原物理模型</text>
+<g id="phy-inlet">
+<rect x="21" y="98" width="199" height="19" rx="2.8" fill="#FFFFFF" stroke="#93ABB0" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="120.5" y="110.4" font-size="7.2" text-anchor="middle" fill="#152F38">当日气象、日初冠层与上一步状态</text>
+</g>
+<g id="phy-connections">
+<path d="M120.5 117 L120.5 125.408" fill="none" stroke="#152F38" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M120.5 128 L122.228 124.4 L118.772 124.4 Z" fill="#152F38"/>
+<path d="M220 107.5 L234 107.5 L234 214 L222.592 214" fill="none" stroke="#46616B" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M220 214 L223.6 215.728 L223.6 212.272 Z" fill="#46616B"/>
+<text x="0" y="0" font-size="6.4" text-anchor="middle" fill="#46616B" transform="matrix(0 -1 1 0 230 159)">气象与冠层</text>
+<path d="M21 292 L5 292 L5 107.5 L18.408 107.5" fill="none" stroke="#18644E" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 2.6"/>
+<path d="M21 107.5 L17.4 105.772 L17.4 109.228 Z" fill="#18644E"/>
+<text x="0" y="0" font-size="6.4" text-anchor="middle" fill="#18644E" transform="matrix(0 -1 1 0 13 194)">次日冠层</text>
+</g>
+<g id="phy-fast">
+<rect x="21" y="128" width="199" height="42" rx="4" fill="#E1F1F9" stroke="#18647F" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="phy-land" transform="translate(32 138)">
+<path d="M0 10 L24 10 L24 21 L0 21 Z" fill="#B9DDEC" stroke="#18647F" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 14 Q5 12 11 14 Q16 16 24 14 M0 18 Q7 16 12 18 Q16 20 24 18" fill="none" stroke="#18647F" stroke-width="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="5" cy="4" r="2.2" fill="#FFFFFF" stroke="#18647F" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8.5 4 L9.5 4" fill="none" stroke="#18647F" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M6.75 7.031 L7.25 7.897" fill="none" stroke="#18647F" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M3.25 7.031 L2.75 7.897" fill="none" stroke="#18647F" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M1.5 4 L0.5 4" fill="none" stroke="#18647F" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M3.25 0.969 L2.75 0.103" fill="none" stroke="#18647F" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M6.75 0.969 L7.25 0.103" fill="none" stroke="#18647F" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M16 -1 Q9 7 16 8 Q23 7 16 -1 Z" fill="#85BEDA" stroke="#18647F" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="65" y="140.5" font-size="7.7" font-weight="bold" text-anchor="start" fill="#152F38">地表交换、能量平衡与土壤水热</text>
+<text x="65" y="152" font-size="6.8" text-anchor="start" fill="#152F38">每半小时更新蒸散、土壤水分和热量</text>
+<text x="65" y="162" font-size="6.45" text-anchor="start" fill="#152F38">相邻时段传递土壤与地表状态</text>
+</g>
+<g id="phy-to-roots">
+<path d="M70.5 170 L70.5 193.408" fill="none" stroke="#18647F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70.5 196 L72.228 192.4 L68.772 192.4 Z" fill="#18647F"/>
+<text x="75" y="185.2" font-size="6.5" text-anchor="start" fill="#18647F">土壤湿度</text>
+</g>
+<g id="phy-to-c3">
+<path d="M145 170 L145 193.408" fill="none" stroke="#18647F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M145 196 L146.728 192.4 L143.272 192.4 Z" fill="#18647F"/>
+<text x="149" y="185.2" font-size="6.5" text-anchor="start" fill="#18647F">地表比湿</text>
+<path d="M216 196 L216 172.592" fill="none" stroke="#46616B" stroke-width="0.78" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2.2 2"/>
+<path d="M216 170 L214.272 173.6 L217.728 173.6 Z" fill="#46616B"/>
+<text x="212" y="185.2" font-size="6.2" text-anchor="end" fill="#152F38">气孔反馈</text>
+</g>
+<g id="phy-hydrol">
+<rect x="36" y="196" width="69" height="39" rx="3" fill="#F1F8F3" stroke="#18644E" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="phy-roots" transform="translate(41 206)">
+<path d="M-1 3 L14 3" fill="none" stroke="#78AEBD" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 7.5 L14 7.5" fill="none" stroke="#78AEBD" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 12 L14 12" fill="none" stroke="#78AEBD" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 16.5 L14 16.5" fill="none" stroke="#78AEBD" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M6 0 L6 9 L4 12 L4 16 M6 4 L2 7 L1 10 M6 6 L10 9 L11 13 M6 9 L8 12 L8 15 M6 3 L12 5 L13 7" fill="none" stroke="#18644E" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="81" y="211" font-size="7.35" font-weight="bold" text-anchor="middle" fill="#152F38">根系供水</text>
+<text x="81" y="222.5" font-size="6.45" text-anchor="middle" fill="#152F38">11 层逐步更新</text>
+</g>
+<g id="phy-photosynthesis">
+<rect x="141" y="196" width="79" height="39" rx="3" fill="#E4F3E9" stroke="#18644E" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="phy-leaf" transform="translate(147 207)">
+<path d="M1 13 Q0 2 16 0 Q17 16 1 13 Z" fill="#96C69A" stroke="#18644E" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 16 L12 4 M5 10 L5 6 M8 7 L12 7" fill="none" stroke="#18644E" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="191" y="211" font-size="7.35" font-weight="bold" text-anchor="middle" fill="#152F38">C3 光合</text>
+<text x="191" y="222.5" font-size="6.45" text-anchor="middle" fill="#152F38">20 层冠层光学</text>
+<path d="M105 215.5 L138.408 215.5" fill="none" stroke="#18644E" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M141 215.5 L137.4 213.772 L137.4 217.228 Z" fill="#18644E"/>
+<text x="123" y="209" font-size="6.5" text-anchor="middle" fill="#18644E">水分胁迫</text>
+</g>
+<g id="phy-routing">
+<path d="M70.5 235 L70.5 255.408" fill="none" stroke="#18644E" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70.5 258 L72.228 254.4 L68.772 254.4 Z" fill="#18644E"/>
+<text x="76" y="249" font-size="6.45" text-anchor="start" fill="#18644E">生长供水</text>
+<path d="M180.5 235 L180.5 255.408" fill="none" stroke="#18644E" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M180.5 258 L182.228 254.4 L178.772 254.4 Z" fill="#18644E"/>
+<text x="186" y="249" font-size="7.15" font-weight="bold" text-anchor="start" fill="#18644E">GPP</text>
+<path d="M24.5 170 L24.5 255.408" fill="none" stroke="#18647F" stroke-width="0.83" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24.5 258 L26.228 254.4 L22.772 254.4 Z" fill="#18647F"/>
+<text x="0" y="0" font-size="6.2" text-anchor="middle" fill="#18647F" transform="matrix(0 -1 1 0 31.8 216)">土温与土壤湿度</text>
+</g>
+<g id="phy-stomate">
+<rect x="21" y="258" width="199" height="74" rx="4" fill="#E4F3E9" stroke="#18644E" stroke-width="0.78" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="120.5" y="271" font-size="7.6" font-weight="bold" text-anchor="middle" fill="#152F38">逐日植被碳循环   ·   STOMATE</text>
+<text x="120.5" y="282.2" font-size="7.15" text-anchor="middle" fill="#152F38">GPP − 维持呼吸 − 生长呼吸 = NPP</text>
+<path d="M29 288 L212 288" fill="none" stroke="#A2C6B1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="phy-mangrove" transform="translate(32 295)">
+<path d="M16 9 L16 23 M16 14 L9 8 M16 17 L23 10 M16 20 Q8 20 4 29 M16 21 Q12 23 11 30 M16 21 Q22 22 24 30 M17 18 Q28 19 30 28 M16 21 L16 30" fill="none" stroke="#18644E" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5 14 C-1 13 0 6 6 6 C6 1 10 1 13 3 C17 -3 24 0 24 5 C30 3 35 12 27 14 Q21 16 17 13 Q10 17 5 14 Z" fill="#A4CFA0" stroke="#18644E" stroke-width="0.75" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 9 Q16 7 18 14 M25 8 Q20 8 18 14 M15 5 L17 12" fill="none" stroke="#18644E" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 27 Q4 25 9 27 Q14 29 20 27 Q25 25 33 27" fill="none" stroke="#18647F" stroke-width="0.75" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="73" y="300" font-size="7.45" font-weight="bold" text-anchor="start" fill="#152F38">12 个器官碳库与叶龄</text>
+<text x="73" y="311.5" font-size="6.64" text-anchor="start" fill="#152F38">叶、木质部、细根、气生根、果实和储备</text>
+<text x="73" y="322.2" font-size="6.64" text-anchor="start" fill="#152F38">碳分配、周转、死亡及冠层更新</text>
+</g>
+<path d="M120.5 332 L120.5 340.408" fill="none" stroke="#152F38" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M120.5 343 L122.228 339.4 L118.772 339.4 Z" fill="#152F38"/>
+<text x="120.5" y="353.3" font-size="6.9" font-weight="bold" text-anchor="middle" fill="#152F38">月均通量  GPP、NPP、自养呼吸    |    月末  AGB、BGB</text>
+</g>
+<g id="hyb-panel" transform="translate(268 0)">
+<text x="2" y="88.5" font-size="10" font-weight="bold" text-anchor="start" fill="#152F38">b</text>
+<text x="18" y="88.5" font-size="8.65" font-weight="bold" text-anchor="start" fill="#152F38">高效可微混合模型</text>
+<g id="hyb-inlet">
+<rect x="21" y="98" width="199" height="19" rx="2.8" fill="#FFFFFF" stroke="#93ABB0" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="120.5" y="110.4" font-size="7.2" text-anchor="middle" fill="#152F38">当日气象、日初冠层与上一步状态</text>
+</g>
+<g id="hyb-connections">
+<path d="M120.5 117 L120.5 125.408" fill="none" stroke="#152F38" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M120.5 128 L122.228 124.4 L118.772 124.4 Z" fill="#152F38"/>
+<path d="M220 107.5 L234 107.5 L234 214 L222.592 214" fill="none" stroke="#46616B" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M220 214 L223.6 215.728 L223.6 212.272 Z" fill="#46616B"/>
+<text x="0" y="0" font-size="6.4" text-anchor="middle" fill="#46616B" transform="matrix(0 -1 1 0 230 159)">气象与冠层</text>
+<path d="M21 292 L5 292 L5 107.5 L18.408 107.5" fill="none" stroke="#18644E" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="3 2.6"/>
+<path d="M21 107.5 L17.4 105.772 L17.4 109.228 Z" fill="#18644E"/>
+<text x="0" y="0" font-size="6.4" text-anchor="middle" fill="#18644E" transform="matrix(0 -1 1 0 13 194)">次日冠层</text>
+</g>
+<g id="hyb-fast">
+<rect x="21" y="128" width="199" height="42" rx="4" fill="#FFDF72" stroke="#94620C" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="hyb-net" transform="translate(33 139)">
+<path d="M0 1 L11 0" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 1 L11 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 1 L11 10" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 1 L11 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 1 L11 20" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 7 L11 0" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 7 L11 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 7 L11 10" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 7 L11 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 7 L11 20" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 13 L11 0" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 13 L11 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 13 L11 10" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 13 L11 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 13 L11 20" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 19 L11 0" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 19 L11 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 19 L11 10" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 19 L11 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M0 19 L11 20" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 0 L22 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 0 L22 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 5 L22 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 5 L22 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 10 L22 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 10 L22 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 15 L22 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 15 L22 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 20 L22 5" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 20 L22 15" fill="none" stroke="#9A6E17" stroke-width="0.47" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="1" r="1.55" fill="#FFFFFF" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="7" r="1.55" fill="#FFFFFF" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="13" r="1.55" fill="#FFFFFF" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="0" cy="19" r="1.55" fill="#FFFFFF" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="11" cy="0" r="1.55" fill="#152F38" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="11" cy="5" r="1.55" fill="#152F38" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="11" cy="10" r="1.55" fill="#152F38" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="11" cy="15" r="1.55" fill="#152F38" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="11" cy="20" r="1.55" fill="#152F38" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="22" cy="5" r="1.55" fill="#FFFFFF" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="22" cy="15" r="1.55" fill="#FFFFFF" stroke="#152F38" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="65" y="140.5" font-size="7.7" font-weight="bold" text-anchor="start" fill="#152F38">水热神经网络   ·   34,512 个参数</text>
+<text x="65" y="152" font-size="6.8" text-anchor="start" fill="#152F38">每日更新一次记忆，解码 48 个时段</text>
+<text x="65" y="162" font-size="6.45" text-anchor="start" fill="#152F38">给出 11 层土壤相对湿度、土温和地表比湿</text>
+</g>
+<g id="hyb-to-roots">
+<path d="M70.5 170 L70.5 193.408" fill="none" stroke="#18647F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70.5 196 L72.228 192.4 L68.772 192.4 Z" fill="#18647F"/>
+<text x="75" y="185.2" font-size="6.5" text-anchor="start" fill="#18647F">土壤湿度</text>
+</g>
+<g id="hyb-to-c3">
+<path d="M145 170 L145 193.408" fill="none" stroke="#18647F" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M145 196 L146.728 192.4 L143.272 192.4 Z" fill="#18647F"/>
+<text x="149" y="185.2" font-size="6.5" text-anchor="start" fill="#18647F">地表比湿</text>
+</g>
+<g id="hyb-hydrol">
+<rect x="36" y="196" width="69" height="39" rx="3" fill="#F1F8F3" stroke="#18644E" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="hyb-roots" transform="translate(41 206)">
+<path d="M-1 3 L14 3" fill="none" stroke="#78AEBD" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 7.5 L14 7.5" fill="none" stroke="#78AEBD" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 12 L14 12" fill="none" stroke="#78AEBD" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 16.5 L14 16.5" fill="none" stroke="#78AEBD" stroke-width="0.62" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M6 0 L6 9 L4 12 L4 16 M6 4 L2 7 L1 10 M6 6 L10 9 L11 13 M6 9 L8 12 L8 15 M6 3 L12 5 L13 7" fill="none" stroke="#18644E" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="81" y="211" font-size="7.35" font-weight="bold" text-anchor="middle" fill="#152F38">根系供水</text>
+<text x="81" y="222.5" font-size="6.45" text-anchor="middle" fill="#152F38">11 层逐步更新</text>
+</g>
+<g id="hyb-photosynthesis">
+<rect x="141" y="196" width="79" height="39" rx="3" fill="#E4F3E9" stroke="#18644E" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="hyb-leaf" transform="translate(147 207)">
+<path d="M1 13 Q0 2 16 0 Q17 16 1 13 Z" fill="#96C69A" stroke="#18644E" stroke-width="0.85" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 16 L12 4 M5 10 L5 6 M8 7 L12 7" fill="none" stroke="#18644E" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="191" y="211" font-size="7.35" font-weight="bold" text-anchor="middle" fill="#152F38">C3 光合</text>
+<text x="191" y="222.5" font-size="6.45" text-anchor="middle" fill="#152F38">20 层冠层光学</text>
+<path d="M105 215.5 L138.408 215.5" fill="none" stroke="#18644E" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M141 215.5 L137.4 213.772 L137.4 217.228 Z" fill="#18644E"/>
+<text x="123" y="209" font-size="6.5" text-anchor="middle" fill="#18644E">水分胁迫</text>
+</g>
+<g id="hyb-routing">
+<path d="M70.5 235 L70.5 255.408" fill="none" stroke="#18644E" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M70.5 258 L72.228 254.4 L68.772 254.4 Z" fill="#18644E"/>
+<text x="76" y="249" font-size="6.45" text-anchor="start" fill="#18644E">生长供水</text>
+<path d="M180.5 235 L180.5 255.408" fill="none" stroke="#18644E" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M180.5 258 L182.228 254.4 L178.772 254.4 Z" fill="#18644E"/>
+<text x="186" y="249" font-size="7.15" font-weight="bold" text-anchor="start" fill="#18644E">GPP</text>
+<path d="M24.5 170 L24.5 255.408" fill="none" stroke="#18647F" stroke-width="0.83" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M24.5 258 L26.228 254.4 L22.772 254.4 Z" fill="#18647F"/>
+<text x="0" y="0" font-size="6.2" text-anchor="middle" fill="#18647F" transform="matrix(0 -1 1 0 31.8 216)">土温与土壤湿度</text>
+</g>
+<g id="hyb-stomate">
+<rect x="21" y="258" width="199" height="74" rx="4" fill="#E4F3E9" stroke="#18644E" stroke-width="0.78" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="120.5" y="271" font-size="7.6" font-weight="bold" text-anchor="middle" fill="#152F38">逐日植被碳循环   ·   STOMATE</text>
+<text x="120.5" y="282.2" font-size="7.15" text-anchor="middle" fill="#152F38">GPP − 维持呼吸 − 生长呼吸 = NPP</text>
+<path d="M29 288 L212 288" fill="none" stroke="#A2C6B1" stroke-width="0.6" stroke-linejoin="round" stroke-linecap="round"/>
+<g id="hyb-mangrove" transform="translate(32 295)">
+<path d="M16 9 L16 23 M16 14 L9 8 M16 17 L23 10 M16 20 Q8 20 4 29 M16 21 Q12 23 11 30 M16 21 Q22 22 24 30 M17 18 Q28 19 30 28 M16 21 L16 30" fill="none" stroke="#18644E" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M5 14 C-1 13 0 6 6 6 C6 1 10 1 13 3 C17 -3 24 0 24 5 C30 3 35 12 27 14 Q21 16 17 13 Q10 17 5 14 Z" fill="#A4CFA0" stroke="#18644E" stroke-width="0.75" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M8 9 Q16 7 18 14 M25 8 Q20 8 18 14 M15 5 L17 12" fill="none" stroke="#18644E" stroke-width="0.65" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M-1 27 Q4 25 9 27 Q14 29 20 27 Q25 25 33 27" fill="none" stroke="#18647F" stroke-width="0.75" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<text x="73" y="300" font-size="7.45" font-weight="bold" text-anchor="start" fill="#152F38">12 个器官碳库与叶龄</text>
+<text x="73" y="311.5" font-size="6.64" text-anchor="start" fill="#152F38">叶、木质部、细根、气生根、果实和储备</text>
+<text x="73" y="322.2" font-size="6.64" text-anchor="start" fill="#152F38">碳分配、周转、死亡及冠层更新</text>
+</g>
+<path d="M120.5 332 L120.5 340.408" fill="none" stroke="#152F38" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M120.5 343 L122.228 339.4 L118.772 339.4 Z" fill="#152F38"/>
+<text x="120.5" y="353.3" font-size="6.9" font-weight="bold" text-anchor="middle" fill="#152F38">月均通量  GPP、NPP、自养呼吸    |    月末  AGB、BGB</text>
+</g>
+<g id="readout">
+<path d="M13 363 L506 363" fill="none" stroke="#C7D6DA" stroke-width="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="13" y="375" font-size="7" font-weight="bold" text-anchor="start" fill="#152F38">差异</text>
+<text x="38" y="375" font-size="6.9" text-anchor="start" fill="#152F38">原模型中，气孔变化会影响耗水和后续供水。混合模型在日初一次给出全天水热条件。</text>
+<text x="13" y="386.8" font-size="7" font-weight="bold" text-anchor="start" fill="#152F38">时序</text>
+<text x="38" y="386.8" font-size="6.9" text-anchor="start" fill="#152F38">光合读取上个半小时末的供水与比湿。日碳计算还使用气温、土温、土壤湿度和生长供水。</text>
+<text x="13" y="398.6" font-size="7" font-weight="bold" text-anchor="start" fill="#152F38">范围</text>
+<text x="38" y="398.6" font-size="6.9" text-anchor="start" fill="#152F38">两栏仅展开植被碳相关过程。混合模型未逐步结算完整水量与能量收支，也不模拟土壤碳分解。</text>
+</g>
+</svg>
