@@ -115,6 +115,34 @@ def timing(tab, years, batch, repeat):
     return stats
 
 
+def device_memory(r):
+    """Cumulative allocator peaks and external free-memory snapshots are different quantities."""
+    if r["platform"] != "gpu":
+        return {}
+
+    def snapshot(text):
+        header, row = csv.reader(text.splitlines(), skipinitialspace=True)
+        fields = dict(zip(header, row, strict=True))
+        verify(fields["name"] == r["device"], "device mismatch")
+        return int(fields["memory.free [MiB]"].split()[0])
+
+    stats = r["mem"]["warm_step"]["device"]
+    build = r["mem"]["compiled" if r["mode"] == "stream" else "compiled_step"]["device"]
+    verify(
+        0 <= build["peak_bytes_in_use"] <= stats["peak_bytes_in_use"] <= stats["peak_pool_bytes"]
+        and stats["bytes_limit"] > 0,
+        "GPU allocator statistics",
+    )
+    return dict(
+        device_build_peak_mib=build["peak_bytes_in_use"] / bench.MIB,
+        device_peak_pool_mib=stats["peak_pool_bytes"] / bench.MIB,
+        device_limit_mib=stats["bytes_limit"] / bench.MIB,
+        preallocate=r["environment"]["XLA_PYTHON_CLIENT_PREALLOCATE"],
+        initial_free_mib=snapshot(r["initial_gpu"]),
+        final_free_mib=snapshot(r["final_gpu"]),
+    )
+
+
 def metrics(r):
     y, b, n = r["years"], r["batch"], r["repeat"]
     mem = r["mem"]["warm_step"]
@@ -158,6 +186,7 @@ def metrics(r):
         max_candidate_diff=err["candidate"],
         max_diff=max(err.values()),
         max_live=r["max_live"],
+        **device_memory(r),
     )
 
 

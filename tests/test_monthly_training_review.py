@@ -115,3 +115,28 @@ def test_failed_runs_consume_cpu_but_are_never_comparisons():
     assert result["attempted"] == 2 and result["total_process_cpu_s"] == 4
     assert result["passed"] == 1 and result["comparisons"] == 0 and result["max_diff"] is None
     assert result["failures"] == ["oom"] and result["rejected"] == 2
+
+
+def test_device_peak_can_already_be_reached_during_build():
+    snapshot = "index, name, memory.free [MiB]\n0, device-name, 1234 MiB"
+    d = dict(peak_bytes_in_use=5 * 2**20, peak_pool_bytes=8 * 2**20, bytes_limit=10 * 2**20)
+    r = dict(
+        platform="gpu",
+        device="device-name",
+        mode="stream",
+        mem=dict(compiled=dict(device=d), warm_step=dict(device=d)),
+        environment={"XLA_PYTHON_CLIENT_PREALLOCATE": "false"},
+        initial_gpu=snapshot,
+        final_gpu=snapshot,
+    )
+    assert review.device_memory(r) == dict(
+        device_build_peak_mib=5,
+        device_peak_pool_mib=8,
+        device_limit_mib=10,
+        preallocate="false",
+        initial_free_mib=1234,
+        final_free_mib=1234,
+    )
+    r["device"] = "other"
+    with pytest.raises(ValueError, match="device mismatch"):
+        review.device_memory(r)
