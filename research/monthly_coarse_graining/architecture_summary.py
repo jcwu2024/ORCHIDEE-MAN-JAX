@@ -9,7 +9,7 @@ import numpy as np
 from . import architecture_assess as assess
 from . import architecture_fit as fit
 from . import architecture_predict as pred
-from . import architecture_weak, capacity_summary, rooted_boundary, window_long, window_review
+from . import architecture_weak, capacity_assess, capacity_summary, rooted_boundary, window_long, window_review
 from . import scale_summary as scale
 from . import training_replay as replay
 from . import weak_directions as weak
@@ -120,6 +120,11 @@ def normalization(first, second, variant):
     return dict(normalization=norm, seed=seed, **initialization(a, b, variant))
 
 
+def has_long_reference(task):
+    """Long and single-direction readbacks are run for the same three training groups."""
+    return task in capacity_assess.LONG_TASKS
+
+
 def matched_runs(root, ident, variant, name, reference, pre, models, dev, long, diagnostics, resources, controls):
     task, mode = name.rsplit("_", 1)
     suffix = Path(task) / mode
@@ -181,7 +186,7 @@ def matched_runs(root, ident, variant, name, reference, pre, models, dev, long, 
         storage = dev if kind == "validation" else long
         storage[first] = original
         storage[second] = rec
-    if task in assess.LONG_TASKS:
+    if has_long_reference(task):
         d1, labels = capacity_summary.weak_reference(root, task, mode, reference, resources, name)
         folder2 = home / "weak" / suffix
         d2, digest, raw = architecture_weak.readback(root, folder2)

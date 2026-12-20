@@ -8,6 +8,22 @@ import pytest
 from research.monthly_coarse_graining import architecture_summary as study
 
 
+def test_weak_readback_uses_the_same_long_groups_as_the_prediction_entry():
+    expected = {
+        ("core29", "short"),
+        ("core29", "extended"),
+        ("expanded", "short"),
+        ("expanded", "extended"),
+        ("matched", "short"),
+    }
+    observed = {tuple(n.rsplit("_", 1)) for n in study.NAMES if study.has_long_reference(n.rsplit("_", 1)[0])}
+    assert observed == expected
+    assert {task for task, _ in observed} == set(study.assess.capacity.LONG_TASKS)
+    assert "architecture_summary" not in study.assess.SOURCES
+    assert "architecture_summary" not in study.architecture_weak.SOURCES
+    assert "architecture_summary" not in study.fit.SOURCES
+
+
 @pytest.mark.parametrize("variant", ["attention", "timescale"])
 def test_each_registered_trial_is_matched_once(variant):
     pairs = study.comparisons(study.NAMES, variant)
