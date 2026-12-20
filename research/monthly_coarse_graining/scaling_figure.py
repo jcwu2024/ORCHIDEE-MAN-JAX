@@ -52,11 +52,18 @@ def plot(report, base, *, check):
     count = len(ids)
     fig = canvas(143)
     grid = fig.add_gridspec(
-        2, 3, left=0.134, right=0.965, bottom=0.183, top=0.794, hspace=0.87, wspace=0.38, height_ratios=[1.6, 1.0]
+        2, 3, left=0.134, right=0.965, bottom=0.183, top=0.769, hspace=0.64, wspace=0.38, height_ratios=[1.6, 1.0]
     )
     axes = [fig.add_subplot(grid[0, i]) for i in range(3)]
     bottom = fig.add_subplot(grid[1, :])
-    fig.text(0.038, 0.948, "额外学习调参前后的变化，能否让新站预报更准？", fontsize=11.3, weight="bold")
+    better = int(np.count_nonzero(values[0, :, 1] < values[0, :, 0]))
+    fig.text(
+        0.038,
+        0.948,
+        f"额外学习调参前后的变化，{count} 个验证站中有 {better} 个站的响应误差下降",
+        fontsize=11.3,
+        weight="bold",
+    )
     fig.text(
         0.038,
         0.894,
@@ -71,7 +78,7 @@ def plot(report, base, *, check):
         ],
         ncols=2,
         loc="center right",
-        bbox_to_anchor=(0.987, 0.846),
+        bbox_to_anchor=(0.977, 0.854),
         fontsize=7.6,
     )
     y = np.arange(count + 1)
@@ -103,6 +110,20 @@ def plot(report, base, *, check):
             vec, np.full_like(vec, i), s=14, facecolors="white", edgecolors="#657D94", linewidths=0.85, zorder=3
         )
         bottom.scatter(effect[i], i, marker="D", color=TEAL, s=28, zorder=4)
+        flipped = np.flatnonzero(vec * effect[i] < 0)
+        if len(flipped) == 1:
+            j = int(flipped[0])
+            left = vec[j] < 0
+            bottom.annotate(
+                f"去掉 {ids[j][:3]} 站",
+                xy=(vec[j], i),
+                xytext=(-6 if left else 6, 0),
+                textcoords="offset points",
+                ha="right" if left else "left",
+                va="center",
+                fontsize=7.2,
+                color=MUTED,
+            )
     bottom.set_xlabel("加响应目标后的误差 − 常规目标的误差     (负值表示改善)", color=INK)
     fig.text(
         0.038,

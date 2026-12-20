@@ -115,4 +115,48 @@ $env:JAX_COMPILATION_CACHE_DIR=Join-Path (Get-Location) 'tmp/scale1/tests'
 conda run -n ORCJAX --no-capture-output python -B -c "import time,psutil; p=psutil.Process();p.cpu_affinity([12]);t=time.process_time();import pytest,sys;status=pytest.main(sys.argv[1:]);print('CPU',time.process_time()-t,'Peak MiB',p.memory_info().peak_wset/2**20);sys.exit(status)" -q -o cache_dir=tmp/scale1/pytest_cache tests/test_monthly_check_order.py tests/test_monthly_expand_roster.py tests/test_monthly_expand_teacher.py tests/test_monthly_independent_response.py tests/test_monthly_long_analyze.py tests/test_monthly_long_panel.py tests/test_monthly_long_shared.py tests/test_monthly_negative_gpp.py tests/test_monthly_pilot_review.py tests/test_monthly_process_fit.py tests/test_monthly_projection_review.py tests/test_monthly_response_pair.py tests/test_monthly_response_review.py tests/test_monthly_response_summary.py tests/test_monthly_response_timing.py tests/test_monthly_rooted_error_budget.py tests/test_monthly_rooted_span.py tests/test_monthly_rooted.py tests/test_monthly_scaling_cohort.py tests/test_monthly_scaling_figure.py tests/test_monthly_shared_fit.py tests/test_monthly_shared_score.py tests/test_monthly_signed_audit.py tests/test_monthly_signed_rooted.py tests/test_monthly_timing_figure.py tests/test_monthly_weak_directions_compare.py tests/test_monthly_weak_directions.py
 ```
 
-本机通过 117 项测试，单逻辑核进程 52.08 CPU 秒、峰值工作集 3,014 MiB。第一轮最初的计费只估计两次联合训练与 31 个教师名额。逐项费用另报零变化控制、预检、时间诊断、七站弱响应、六年评估、长时段评估、样本读回和汇总。并行任务的进程 CPU 秒可以相加，墙钟秒不能按同样方式推算等待时间。
+本机通过 117 项测试，末次单逻辑核进程 56.53 CPU 秒、峰值工作集 3,003 MiB。第一轮最初的计费只估计两次联合训练与 31 个教师名额。逐项费用另报零变化控制、预检、时间诊断、七站弱响应、六年评估、长时段评估、样本读回和汇总。并行任务的进程 CPU 秒可以相加，墙钟秒不能按同样方式推算等待时间。
+
+## 正式输出核验
+
+[首轮清单](SCALING_R1_RUNS.tsv)含 21 个互不重叠的目录。每行指定一份报告或图件，目录摘要按相对路径的正斜杠形式逐文件排序，逐行写入 SHA-256、两个空格、相对路径和 LF 后再取 SHA-256。预期读回 4,187 个文件、3,297,928,176 字节，已计费 13,363.171875 CPU 秒。目录中包括收据和制图附件。独立复算请另用空目录，避免改变封存目录的文件清单。
+
+- 教师目录跨多个提交，以[逐站读回](EXPAND_TEACHER_RESULTS.md)记录为准，计费包括重建控制、31 个名额和最终读回，前四站已包含在内。训练输入核验 `cohorts` 另计。
+- `weak/compare` 原收据没有计时，另行计时的相同文件复算见[单参数结果](WEAK_DIRECTIONS_RESULTS.md)。两张图和未记录费用的部分用 `NA` 表示。
+- 两个训练收据均为 `9aaf645d`，后续完整审查含 `04b0933e` 的多段核验。原权重、输入、独立组和主物理树未更换。训练和预测中涉及的检查见[本轮结果](SCALING_R1_RESULTS.md)。
+- 开发验证结果还由单独的 NumPy 计算复核。直接读取每站三条逐日序列，用固定无闰月长逐月切片、各年最后一天取库存。先分别计算两个模型的参数变化，再将变化量相减。三组 A、A0 和 D 与原程序逐站最大绝差 1.11×10⁻¹⁶。方向分母、符合数、逐站差值和所有去掉单站的均值在相同分母下复核通过。
+
+在上文 PowerShell 环境中核对已有正式结果。
+
+```powershell
+$source=@'
+import csv, hashlib, sys
+from pathlib import Path
+
+def digest(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+root = Path(sys.argv[1])
+with Path(sys.argv[2]).open(encoding="utf-8", newline="") as stream:
+    rows = list(csv.DictReader(stream, delimiter="\t"))
+
+covered = set()
+for entry in rows:
+    report = root / entry["report"]
+    assert digest(report) == entry["report_sha256"], report
+    folder = report.parent
+    relative = lambda p: p.relative_to(folder).as_posix()
+    files = sorted((p for p in folder.rglob("*") if p.is_file()), key=relative)
+    assert covered.isdisjoint(files), folder
+    covered.update(files)
+    assert len(files) == int(entry["files"]), folder
+    assert sum(p.stat().st_size for p in files) == int(entry["bytes"]), folder
+    index = "".join(digest(p) + "  " + relative(p) + "\n" for p in files)
+    assert hashlib.sha256(index.encode()).hexdigest() == entry["directory_sha256"], folder
+assert covered == {p for p in root.rglob("*") if p.is_file()}
+seconds = sum(float(e["cpu_s"]) for e in rows if e["cpu_s"] != "NA")
+print(len(rows), len(covered), sum(p.stat().st_size for p in covered), seconds)
+'@
+$source | conda run -n ORCJAX --no-capture-output python -B - "$saved" "research/monthly_coarse_graining/SCALING_R1_RUNS.tsv"
+```
