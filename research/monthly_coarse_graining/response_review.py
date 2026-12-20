@@ -1,6 +1,7 @@
 """Read-only validation of the frozen paired training logs and saved optimizer states."""
 
 import json
+from pathlib import Path
 
 import numpy as np
 
@@ -96,18 +97,76 @@ def history(rows, tasks, coefficient):
     )
 
 
-def states(folder, keys):
+def checkpoint_chain(folder, report):
+    """Walk the actual restart links, checking each retained prefix and both copies of the seam."""
+    current, record = folder.resolve(), report
+    visited, keys, owners, segments = set(), {}, {}, []
+    while True:
+        verify(current not in visited, "cycle in paired restart history")
+        visited.add(current)
+        end = record["completed"]
+        restart = record.get("resume")
+        offset = restart["step"] if restart is not None else 0
+        verify(
+            0 <= offset <= end <= 1160
+            and end == len(record["history"])
+            and record["history"] == report["history"][:end]
+            and record["contract"] == report["contract"]
+            and record["runtime"] == report["runtime"],
+            "continuation prefix or contract changed",
+        )
+        entries = record["checkpoints"]
+        verify(str(offset) in entries and str(end) in entries, "restart must preserve boundary weights")
+        for key, entry in entries.items():
+            verify(offset <= int(key) <= end, "checkpoint outside segment")
+            if key in keys:
+                verify(int(key) == end and keys[key] == entry, "restart weights or optimizer changed")
+                # Both archives must still contain the exact weights and moments.
+                for where in (current, owners[key]):
+                    for kind, field, digest in (
+                        ("weights", "file", "sha"),
+                        ("optimizer", "optimizer", "optimizer_sha"),
+                    ):
+                        verify(
+                            entry[field] == f"{kind}-{end:05d}.npz"
+                            and sha((where / entry[field]).read_bytes()) == entry[digest],
+                            "restart files changed",
+                        )
+            keys[key], owners[key] = entry, current
+        segments.append(
+            dict(offset=offset, through=end, cpu=record["cpu"], git=record["git"], **{k: record[k] for k in COST})
+        )
+        if restart is None:
+            break
+        command = record["command"]
+        locations = [command[i + 1] for i, v in enumerate(command[:-1]) if v == "--resume"]
+        locations.extend(v.split("=", 1)[1] for v in command if v.startswith("--resume="))
+        verify(len(locations) == 1, "unresolved restart location")
+        current = Path(locations[0]).resolve()
+        raw = (current / "run.json").read_bytes()
+        verify(sha(raw) == restart["run"], "prior training receipt changed")
+        previous = json.loads(raw)
+        verify(
+            previous["completed"] == offset and entries[str(offset)]["optimizer_sha"] == restart["optimizer"],
+            "restart step or optimizer mismatch",
+        )
+        record = previous
+    return keys, owners, segments[::-1]
+
+
+def states(folder, keys, owners=None):
     """Check every archived weight/Adam file. Adam order follows the registered optax chain."""
     expected = {0, 1, 5, 10, *range(29, 1161, 29)}
     verify(set(keys) == set(map(str, expected)), "required checkpoints")
     raw, initial_norm = {}, None
     for i in sorted(expected):
         key = keys[str(i)]
+        location = owners[str(i)] if owners is not None else folder
         verify(
             key["file"] == f"weights-{i:05d}.npz" and key["optimizer"] == f"optimizer-{i:05d}.npz", "checkpoint name"
         )
-        weights = compact_package.read_npz(folder / key["file"], key["sha"])
-        adam = compact_package.read_npz(folder / key["optimizer"], key["optimizer_sha"])
+        weights = compact_package.read_npz(location / key["file"], key["sha"])
+        adam = compact_package.read_npz(location / key["optimizer"], key["optimizer_sha"])
         verify(len(weights) == 32 and len(adam) == 53, "rooted parameters and Adam moment arrays")
         vals = [weights[f"leaf{j}"] for j in range(32)]
         verify(all(a.dtype == np.float64 and np.isfinite(a).all() for a in vals), "parameter/norm arrays")
@@ -148,9 +207,7 @@ def inspect_pair(name, folder, roster, start, preflight):
         and r["runtime"]["x64"]
         and r["plan"] == sha(study.PLAN.read_bytes())
         and r["source"] == scripts(study.SOURCES)
-        and "resume" not in r
         and r["completed"] == 1160
-        and r["checkpoints"]["0"]["sha"] == start["weights"]
         and all(r[k] == v for k, v in HYPER.items()),
         "frozen paired training",
     )
@@ -175,15 +232,23 @@ def inspect_pair(name, folder, roster, start, preflight):
     contract.update(seed=17, schedule=sha(json.dumps(tasks).encode()))
     verify(r["contract"] == contract and len(tasks) == 1160 and len(r["history"]) == 1160, "training contract")
     result = history(r["history"], tasks, weight)
-    p = states(folder, r["checkpoints"])
+    saved, owners, segments = checkpoint_chain(folder, r)
+    verify(saved["0"]["sha"] == start["weights"], "initial weights changed")
+    p = states(folder, saved, owners)
     result.update(
         fit=ck,
         git=r["git"],
-        cost={k: r[k] for k in COST},
+        cost=dict(
+            cpu_s=sum(s["cpu_s"] for s in segments),
+            wall_s=sum(s["wall_s"] for s in segments),
+            peak_mib=max(s["peak_mib"] for s in segments),
+        ),
+        segments=segments,
+        partial_cost_possible=len(segments) > 1,
         build=r["build"],
         schedule=contract["schedule"],
         experiment=r["experiment"],
-        initial=r["checkpoints"]["0"],
+        initial=saved["0"],
         cpu=r["cpu"],
         runtime=r["runtime"],
         checkpoint_count=len(p),

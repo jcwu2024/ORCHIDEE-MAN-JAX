@@ -56,6 +56,10 @@ if ($LASTEXITCODE) {throw "pair_delta"}
 
 本轮两组实际并行，每组绑定一个核。顺序运行以上命令也可复算。用于计算原标量目标的独立对照，以及 34,512 维梯度、日通量和新增项等保存在 `preflight/comparison.npz`。预检另测无效根系输入，检查错误能在优化器更新前传出。该控制验证零系数的权重梯度与原实现一致，无法替代生态参数梯度的物理回代检验。
 
+**若遇技术中断。** 保留原目录和所有日志，核对剩余样本顺序与原输入，沿用原命令和保存频率，在另一个空目录中使用 `--resume <上段完整路径>`。不得跳过科学检查失败的样本。续跑段会从上一段末次已写入的权重和 Adam 恢复，保存一份相同的接续点。末步汇总按命令中记录的路径追溯各段，核验前一报告摘要、已完成样本记录、优化器、两处权重和全部保存点。跨段累计可核对的进程时间，未保存的中断开销标为可能缺失。单段的计费口径保持原样。
+
+曾在临时目录用实际的第 0、58 步保存点验证 `shared_fit.resume_training`，恢复并再次保存的权重与优化器摘要均与原件相同。该检查不进行额外更新。
+
 ### 2　严格、有符号与长时段入口
 
 ```powershell
@@ -111,4 +115,4 @@ $env:JAX_COMPILATION_CACHE_DIR=Join-Path (Get-Location) 'tmp/scale1/tests'
 conda run -n ORCJAX --no-capture-output python -B -c "import time,psutil; p=psutil.Process();p.cpu_affinity([12]);t=time.process_time();import pytest,sys;status=pytest.main(sys.argv[1:]);print('CPU',time.process_time()-t,'Peak MiB',p.memory_info().peak_wset/2**20);sys.exit(status)" -q -o cache_dir=tmp/scale1/pytest_cache tests/test_monthly_check_order.py tests/test_monthly_expand_roster.py tests/test_monthly_expand_teacher.py tests/test_monthly_independent_response.py tests/test_monthly_long_analyze.py tests/test_monthly_long_panel.py tests/test_monthly_long_shared.py tests/test_monthly_negative_gpp.py tests/test_monthly_pilot_review.py tests/test_monthly_process_fit.py tests/test_monthly_projection_review.py tests/test_monthly_response_pair.py tests/test_monthly_response_review.py tests/test_monthly_response_summary.py tests/test_monthly_response_timing.py tests/test_monthly_rooted_error_budget.py tests/test_monthly_rooted_span.py tests/test_monthly_rooted.py tests/test_monthly_scaling_cohort.py tests/test_monthly_scaling_figure.py tests/test_monthly_shared_fit.py tests/test_monthly_shared_score.py tests/test_monthly_signed_audit.py tests/test_monthly_signed_rooted.py tests/test_monthly_timing_figure.py tests/test_monthly_weak_directions_compare.py tests/test_monthly_weak_directions.py
 ```
 
-本机通过 110 项测试。第一轮最初的计费只估计两次联合训练与 31 个教师名额。逐项费用另报零变化控制、预检、时间诊断、七站弱响应、六年评估、长时段评估、样本读回和汇总。并行任务的进程 CPU 秒可以相加，墙钟秒不能按同样方式推算等待时间。
+本机通过 117 项测试，单逻辑核进程 52.08 CPU 秒、峰值工作集 3,014 MiB。第一轮最初的计费只估计两次联合训练与 31 个教师名额。逐项费用另报零变化控制、预检、时间诊断、七站弱响应、六年评估、长时段评估、样本读回和汇总。并行任务的进程 CPU 秒可以相加，墙钟秒不能按同样方式推算等待时间。
