@@ -1,2 +1,3 @@
-SCALE2_LONG_CANDIDATES.tsv text eol=lf
-SCALE2_TRAINING_RUNS.tsv text eol=lf
+# Keep archived table hashes stable when checked out on Windows.
+*.tsv text eol=lf
+*.csv text eol=lf
