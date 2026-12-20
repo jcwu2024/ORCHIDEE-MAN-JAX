@@ -76,6 +76,17 @@ Test-OrchideeEvidence forecast_summary "$fp/summary" -Core $forecastCpu
 - `$z/summary` 汇集 4 类 × 2 种站数 × 3 个种子。逐种子的站点配对、三次先站内平均再作差、缺项和去掉单站后的变化，见 `repeat_pairs.tsv`、`repeat_sites.tsv` 与 `repeat_robust.tsv`。其中种子 17 的八个末步来自前一批，未重新训练。
 - `$fp/summary` 中 `sites.tsv`、`arms.tsv` 记录可用性，`differences.tsv` 记录中心差分和开关变化，`timings.tsv` 是分阶段计时。`errors.tsv` 对照有限变化与一阶近似，`choices.tsv` 和 `counts.tsv` 记录按不同起点残差选择的结果。候选包含真值。选定后用原物理同次连续模拟的后三年判读，无新物理积分。
 
+### 只看联合训练期间是否仍有改进
+
+[训练记录读回](training_curves.py)在已知原 29 站结果后增加，作为解释性统计，不影响评分和选步。只读 24 个六年普通组的更新记录，每次在训练当时的权重下记录损失。每个站内对五种参数配置等权，分别报告原 29 站、新增 29 站、全部站点和按 10° 空间块先作均值再等权的结果。每轮全体站的平均损失与重复训练主表核对。分开看前五个碳目标和后十个水热、根系目标，并列出每轮更新时梯度范数超过 1 的次数。
+
+```powershell
+conda run -n ORCJAX --no-capture-output python -B -m "$m.training_curves" --summary "$z/summary" --output "$out/training_curves.tsv"
+if ($LASTEXITCODE -ne 0) {throw 'training history'}
+```
+
+完整保留十轮。比较最后两轮与第七、第八轮的平均损失，减少只看一轮起伏的影响。该变化不能说明在新站必然获益，也不能用作延长某个结构的独立依据。归一化仅在本组拟合，跨规模的辅助损失值须谨慎比较。每轮计时只包括记录内的更新部分，完整的进程费用另计。
+
 ## 追溯每个作业
 
 初态均来自 C108 对应站的 1962 年末，保留六小时驱动、无闰日历、半小时 C3 与逐日活体碳。六年五组与 8 站前 24 年五组从 `scaling_round2_dbca2c43/catalog` 读入，29 与 58 站清单来自 `scaling_round1_3fed736e/cohorts`。开发及额外单方向教师来自 `compact_20261219/panel` 的原划分与[既有干预](PANEL_DIRECTIONS.md)。长期原配置参考见[长期教师清单](SCALE2_LONG_RESULTS.md)。1987–2010 年仅用于从 1963 年初态连续推进后的评分。测试、独立确认和其余预留空间块不参与。
