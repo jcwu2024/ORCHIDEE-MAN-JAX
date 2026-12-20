@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from research.monthly_coarse_graining import training_budget as budget
@@ -79,3 +81,71 @@ def test_extending_only_matched_sites_keeps_shuffle_and_updates():
     assert after["shapes"]["6+24"] > 0
     with pytest.raises(ValueError, match="long sites"):
         budget.calendar(sites, ["unknown"])
+
+
+def test_cost_uses_only_catalogued_pairs_and_verifies_long_prefixes(tmp_path, monkeypatch):
+    folder = tmp_path / "catalog"
+    folder.mkdir()
+    groups = {"expanded": ["a", "b"]}
+    info = dict(sites=["a"], trajectories=5, receipt="x", original="y", training_years=[1963, 1986])
+    evidence = dict(extension="x", original_long="y")
+    index = {}
+    lines = ["site\tarm\tyears\tsource\tcase\tlabel\treport"]
+    pairs = []
+    for site, years in [("a", 6), ("a", 24), ("b", 6)]:
+        data = dict(case="case", arms={arm: arm for arm in budget.ARMS}, report="report")
+        index[site, years] = ("inputs", None, None, data)
+    for site in groups["expanded"]:
+        for arm in budget.ARMS:
+            for years in [6, 24] if site == "a" else [6]:
+                lines.append(f"{site}\t{arm}\t{years}\tinputs\tcase\t{arm}\treport")
+                if years == 24:
+                    pairs.append(
+                        dict(
+                            site=site,
+                            arm=arm,
+                            initial=dict(elements=3753, max_abs=0),
+                            forcing=dict(elements=2527260, max_abs=0),
+                            target=dict(elements=2689320, max_abs=0),
+                        )
+                    )
+    monkeypatch.setattr(budget.catalog, "index", lambda *args: (groups, index, evidence))
+    monkeypatch.setattr(budget, "scripts", lambda names: {})
+    item = dict(
+        groups=groups,
+        inputs=evidence,
+        physics=budget.review.PHYSICS,
+        protocol=budget.review.sha(budget.catalog.NOTE.read_bytes()),
+        source={},
+        training_years=[1963, 1986],
+        extended=["a"],
+        comparisons=pairs,
+        records=15,
+        cpu_s=2,
+        wall_s=3,
+        peak_mib=5,
+    )
+
+    def seal():
+        raw = json.dumps(item).encode()
+        table = "\n".join(lines).encode()
+        (folder / "run.json").write_bytes(raw)
+        (folder / "training.tsv").write_bytes(table)
+        (folder / "complete.json").write_text(
+            json.dumps(dict(run=budget.review.sha(raw), table=budget.review.sha(table)))
+        )
+
+    seal()
+    assert budget.catalog_receipt(tmp_path, groups, info)["paired"] == 5
+    pairs[-1]["forcing"]["max_abs"] = 1e-14
+    seal()
+    with pytest.raises(ValueError, match="prefix changed forcing"):
+        budget.catalog_receipt(tmp_path, groups, info)
+    pairs[-1]["forcing"]["max_abs"] = 0
+    lines[2] = lines[2].replace("24", "48")
+    seal()
+    with pytest.raises(ValueError, match="membership"):
+        budget.catalog_receipt(tmp_path, groups, info)
+    (folder / "training.tsv").write_text("")
+    with pytest.raises(ValueError, match="seal"):
+        budget.catalog_receipt(tmp_path, groups, info)

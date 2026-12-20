@@ -1,13 +1,18 @@
 """Account for real update replays and a hypothetical single-seed architecture comparison."""
 
 import argparse
+import csv
+import io
 import json
+import re
+import subprocess
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
 
 from . import scale2_teacher as teacher
 from . import shared_fit
+from . import training_catalog as catalog
 from . import training_mixed as mixed
 from . import training_replay as replay
 from . import training_review as review
@@ -249,6 +254,68 @@ def short(root):
     ), groups
 
 
+def catalog_receipt(root, groups, info):
+    """Rebind the training reader output to its sealed cohorts, time windows and prefix checks."""
+    folder = root / "catalog"
+    result, run = review.read(folder / "run.json")
+    table = (folder / "training.tsv").read_bytes()
+    seal = dict(run=run, table=review.sha(table))
+    verify(review.read(folder / "complete.json")[0] == seal, "training catalog seal")
+    names, rows, evidence = catalog.index(root.resolve().parents[3], root / "long_ext")
+    verify(
+        result["groups"] == names == groups
+        and result["inputs"] == evidence
+        and result["physics"] == review.PHYSICS
+        and result["protocol"] == review.sha(catalog.NOTE.read_bytes())
+        and result["source"] == scripts(catalog.SOURCES)
+        and result["training_years"] == info["training_years"]
+        and result["inputs"]["extension"] == info["receipt"]
+        and result["inputs"]["original_long"] == info["original"]
+        and result["extended"] == [site for site in groups["expanded"] if site in info["sites"]],
+        "training catalog inputs",
+    )
+    records = list(csv.DictReader(io.StringIO(table.decode()), delimiter="\t"))
+    expected = []
+    pairs = []
+    for site in groups["expanded"]:
+        for arm in ARMS:
+            for years in (6, 24) if site in info["sites"] else (6,):
+                kind, _, _, source = rows[site, years]
+                expected.append(
+                    dict(
+                        site=site,
+                        arm=arm,
+                        years=str(years),
+                        source=kind,
+                        case=source["case"],
+                        label=source["arms"][arm],
+                        report=source["report"],
+                    )
+                )
+                if years == 24:
+                    pairs.append((site, arm))
+    verify(records == expected and len(expected) == result["records"], "training catalog membership")
+    checks = result["comparisons"]
+    verify([(r["site"], r["arm"]) for r in checks] == pairs and len(pairs) == info["trajectories"], "prefix coverage")
+    sizes = {"initial": 3753, "forcing": 2527260, "target": 2689320}
+    for key, count in sizes.items():
+        tol = catalog.long_panel.ATOL if key == "target" else 0.0
+        verify(
+            all(r[key]["elements"] == count and 0 <= r[key]["max_abs"] <= tol for r in checks), "prefix changed " + key
+        )
+    return dict(
+        **seal,
+        records=len(records),
+        paired=len(pairs),
+        elements_per_pair=sizes,
+        max_abs={k: max(r[k]["max_abs"] for r in checks) for k in sizes},
+        extended_by_group={k: len(set(ls) & set(info["sites"])) for k, ls in groups.items()},
+        cpu_s=result["cpu_s"],
+        wall_s=result["wall_s"],
+        peak_mib=result["peak_mib"],
+    )
+
+
 def long_examples(info, rows, epochs=1):
     """Two paired windows on the same sites. Conditional computational examples only."""
     count = workload(info["retained"], epochs)
@@ -275,13 +342,25 @@ def long_examples(info, rows, epochs=1):
 
 def mixed_receipt(root):
     report, digest = review.sealed(root / "mixed")
+    # The post-processing code acquired native-interruption handling after this run.
+    # Recheck its actual tracked source at the recorded commit. All method files stay pinned.
+    source = scripts(mixed.SOURCES)
+    if report["source"]["training_review"] != source["training_review"]:
+        rev = report["git"]
+        verify(re.fullmatch("[0-9a-f]{40}", rev), "revision")
+        here = Path(__file__).resolve().parent
+        archived = subprocess.check_output(
+            ["git", "show", rev + ":research/monthly_coarse_graining/training_review.py"], cwd=here
+        )
+        source["training_review"] = review.sha(archived)
+
     verify(
         report["status"] == "passed"
         and report["physics"] == review.PHYSICS
         and report["precision"] == "float64"
         and report["cpu"] == 10
         and report["backend"] == "cpu"
-        and report["source"] == scripts(mixed.SOURCES)
+        and report["source"] == source
         and report["plan"] == review.sha(mixed.data.PLAN.read_bytes())
         and report["extension"] == review.sha(mixed.NOTE.read_bytes()),
         "mixed run source",
@@ -372,6 +451,7 @@ def build(root):
     return dict(
         **result,
         long=info,
+        catalog=catalog_receipt(root, groups, info),
         example=long_examples(info, rows),
         ledger=review.sha(runs),
         mixed=receipt,

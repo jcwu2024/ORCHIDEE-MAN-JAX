@@ -134,9 +134,49 @@ def test_device_peak_can_already_be_reached_during_build():
         device_peak_pool_mib=8,
         device_limit_mib=10,
         preallocate="false",
+        xla_flags="",
         initial_free_mib=1234,
         final_free_mib=1234,
     )
+    r["environment"]["XLA_FLAGS"] = "--xla_gpu_enable_command_buffer="
+    assert review.device_memory(r)["xla_flags"] == "--xla_gpu_enable_command_buffer="
     r["device"] = "other"
     with pytest.raises(ValueError, match="device mismatch"):
         review.device_memory(r)
+
+
+def test_interruption_keeps_the_last_snapshot_and_counts_only_finished_calls(tmp_path):
+    last = dict(status="run_step", platform="gpu", cpu_s=10, wall_s=20, repeat=3)
+    run = tmp_path / "run.json"
+    run.write_text(json.dumps(last))
+    data, digest = review.read(run)
+    event = dict(
+        run=digest,
+        stage="run_step",
+        kernel="WSL CaptureCrash: pid: 12, signal: 11",
+        signal=11,
+        process=12,
+        exit=1,
+        stderr_stdout="step first {'cpu_s': 4, 'wall_s': 5}\nSegmentation fault",
+        failure="native crash",
+        completed_step_timings=[dict(cpu_s=4, wall_s=5)],
+    )
+    marker = tmp_path / "interrupted.json"
+    marker.write_text(json.dumps(event))
+    failed, tag = review.interrupted(tmp_path, (data, digest))
+    assert tag == digest and failed["status"] == "failed" and failed["cpu_s"] == 14 and failed["wall_s"] == 25
+    assert review.read(run) == (last, digest) and data == last
+    with pytest.raises(ValueError, match="interruption"):
+        review.interrupted(tmp_path, (data, "different"))
+    marker.write_text(json.dumps(dict(event, completed_step_timings=[])))
+    with pytest.raises(ValueError, match="partial timings"):
+        review.interrupted(tmp_path, (data, digest))
+    marker.write_text(json.dumps(event))
+    (tmp_path / "complete.json").write_text("{}")
+    with pytest.raises(ValueError, match="interruption"):
+        review.interrupted(tmp_path, (data, digest))
+
+
+def test_sha_is_last_to_preserve_empty_device_cells():
+    data = review.table([dict(run_sha="abc", device=""), dict(run_sha="def", device="gpu")])
+    assert data.splitlines() == [b"device\trun_sha", b"\tabc", b"gpu\tdef"]

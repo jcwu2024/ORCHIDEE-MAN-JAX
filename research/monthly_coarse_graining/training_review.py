@@ -1,6 +1,7 @@
 """Validate the resource experiment receipts independently of elapsed time or hardware."""
 
 import argparse
+import ast
 import csv
 import io
 import json
@@ -138,6 +139,7 @@ def device_memory(r):
         device_peak_pool_mib=stats["peak_pool_bytes"] / bench.MIB,
         device_limit_mib=stats["bytes_limit"] / bench.MIB,
         preallocate=r["environment"]["XLA_PYTHON_CLIENT_PREALLOCATE"],
+        xla_flags=r["environment"].get("XLA_FLAGS") or "",
         initial_free_mib=snapshot(r["initial_gpu"]),
         final_free_mib=snapshot(r["final_gpu"]),
     )
@@ -213,6 +215,46 @@ def reference(key, records, sources, folder, binding, scratch):
     return name, sha(raw), raw
 
 
+def interrupted(folder, item):
+    """Bind a fatal native signal to its last, unmodified stage receipt. No performance scores."""
+    r, digest = item
+    evidence, marker = read(folder / "interrupted.json")
+    verify(
+        r["status"] == evidence["stage"] == "run_step"
+        and r["platform"] == "gpu"
+        and evidence["run"] == digest
+        and not (folder / "complete.json").exists()
+        and evidence["signal"] == 11
+        and evidence["exit"] != 0
+        and evidence["process"] > 0
+        and f"pid: {evidence['process']}," in evidence["kernel"]
+        and "signal: 11" in evidence["kernel"]
+        and "Segmentation fault" in evidence["stderr_stdout"],
+        "unverified interruption",
+    )
+    # run_step was saved before the first call. Count only completed timings printed since then.
+    done = evidence["completed_step_timings"]
+    printed = [s for s in evidence["stderr_stdout"].splitlines() if s.startswith(("step first {", "step warm "))]
+    calls = ["step first"] + [f"step warm {i}" for i in range(1, r["repeat"] + 1)]
+    verify(
+        [s.partition("{")[0].strip() for s in printed] == calls[: len(done)]
+        and done == [ast.literal_eval(s[s.index("{") :]) for s in printed]
+        and all(
+            set(x) == {"cpu_s", "wall_s"}
+            and math.isfinite(x["wall_s"])
+            and x["wall_s"] > 0
+            and math.isfinite(x["cpu_s"])
+            and x["cpu_s"] >= 0
+            for x in done
+        ),
+        "invalid partial timings",
+    )
+    lower = {k: r[k] + sum(x[k] for x in done) for k in ("wall_s", "cpu_s")}
+    return dict(
+        r, status="failed", failure=evidence["failure"], failed_at=r["status"], incident_sha=marker, **lower
+    ), digest
+
+
 def review(root, scratch=None):
     """Read the full directory. A partial run cannot silently disappear from the denominator."""
     plan = sha(data.PLAN.read_bytes())
@@ -223,7 +265,9 @@ def review(root, scratch=None):
     for folder in sorted((root / "timings").iterdir()):
         if folder.is_dir():
             item = read(folder / "run.json")
-            if item[0]["status"] == "failed":
+            if (folder / "interrupted.json").exists():
+                item = interrupted(folder, item)
+            elif item[0]["status"] == "failed":
                 verify(not (folder / "complete.json").exists(), "sealed failure")
             else:
                 item = sealed(folder)
@@ -245,6 +289,8 @@ def review(root, scratch=None):
             status=r["status"],
             git=r["git"],
             run_sha=digest,
+            incident_sha=r.get("incident_sha", ""),
+            lower_bound="incident_sha" in r,
             platform=r["platform"],
             system=r.get("host", "").split("-")[0],
             mode=r["mode"],
@@ -290,6 +336,9 @@ def review(root, scratch=None):
 
 def table(rows):
     fields = list(dict.fromkeys(k for row in rows for k in row))
+    if "run_sha" in fields:
+        fields.remove("run_sha")
+        fields.append("run_sha")
     stream = io.StringIO()
     writer = csv.DictWriter(stream, fieldnames=fields, delimiter="\t", lineterminator="\n")
     writer.writeheader()
@@ -315,6 +364,7 @@ def summary(rows):
         tested = [r for r in ok if not r["oracle"]]
         result["-".join(key)] = dict(
             attempted=len(group),
+            incomplete_costs=[r["run"] for r in group if r.get("lower_bound")],
             passed=len(ok),
             comparisons=len(tested),
             failures=[r["run"] for r in group if r["status"] == "failed"],
