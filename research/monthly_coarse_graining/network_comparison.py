@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import math
 from pathlib import Path
 from time import perf_counter, process_time
 
@@ -12,6 +13,7 @@ from . import (
     response_choices,
     weak_directions,
     window_analysis,
+    window_long,
     window_review,
 )
 from . import scale_summary as scale
@@ -286,12 +288,90 @@ def tables(reports, diagnostics):
     return dict(overview=overview, decisions=checks, learning=learning)
 
 
+def endpoint_fields(item):
+    """2010 stock errors in Mg dry matter per ha, complementary to the scaled multi-year T."""
+    result = dict(T=None, zero_gpp_disagreements=None)
+    for channel in ("AGB", "BGB"):
+        for k in ("reference", "forecast", "error"):
+            result[channel + "_" + k] = None
+    if item.get("status") != "ok":
+        return result
+    p = item["periods"]["future24"]
+    verify((p["first_year"], p["last_year"], p["days"]) == (1987, 2010, 8760), "fixed extrapolation window")
+    result.update(T=p["T"], zero_gpp_disagreements=p["zero"]["mismatches"])
+    for channel in ("AGB", "BGB"):
+        real, estimate = p["physical"][channel], p["predicted"][channel]
+        delta = estimate - real
+        verify(math.isclose(delta, p["stock_end_error"][channel], rel_tol=0, abs_tol=1e-10), "incorrect stock error")
+        result.update({channel + "_reference": real, channel + "_forecast": estimate, channel + "_error": delta})
+    return result
+
+
+def endpoints(root, reports, overview):
+    """Read only existing per-site scoring summaries, retaining additional and failed slots."""
+    out = []
+    seen = {}
+    for row in overview:
+        family, name, backend = (row[k] for k in ("family", "trial", "backend"))
+        task, mode = name.rsplit("_", 1)
+        for channel in ("AGB", "BGB"):
+            for stat in ("bias", "mae"):
+                row[channel + "_" + stat] = None
+        if task not in LONG:
+            continue
+        if family == "m48":
+            base, suffix = window_review.locations(root, task, mode)
+            key = name
+        else:
+            base = (
+                root / capacity_summary.fit.BASE if family == "m96" else root / architecture_summary.fit.BASE / family
+            )
+            suffix = Path(task) / mode
+            key = family + "_" + name
+        record, digest = weak_directions.complete_report(base / "long" / suffix)
+        report = reports[family]
+        verify(
+            digest == report["resources"][key + "_long"]["report"] and tuple(record["sites"]) == window_long.SITES,
+            "unverified long score",
+        )
+        future = report["models"][key][backend]["future"]
+        successful = {}
+        for site, r in record["sites"].items():
+            item = r.get("backends", {}).get(backend, {})
+            fields = endpoint_fields(item)
+            if fields["T"] is not None:
+                if site in window_long.MAIN:
+                    successful[site] = fields
+                ref = tuple(fields[k + "_reference"] for k in ("AGB", "BGB"))
+                verify(seen.setdefault(site, ref) == ref, "changed physical endpoint")
+            out.append(
+                dict(
+                    family=family,
+                    trial=name,
+                    backend=backend,
+                    site=site,
+                    role=r["role"],
+                    status=item.get("status", r["status"]),
+                    **fields,
+                )
+            )
+        verify({s: v["T"] for s, v in successful.items()} == future, "endpoints and long scores disagree")
+        if len(successful) == 8:
+            for channel in ("AGB", "BGB"):
+                values = [r[channel + "_error"] for r in successful.values()]
+                row[channel + "_bias"] = math.fsum(values) / 8
+                row[channel + "_mae"] = math.fsum(map(abs, values)) / 8
+    verify(len(out) == 400, "missing scored or failed long trajectories")
+    return out
+
+
 def run(args):
     wall, cpu = perf_counter(), process_time()
     proc, ident = runtime(args)
     source = scripts(SOURCES)
     reports, diagnostics, proof = load_all(args.root, ident)
     data = tables(reports, diagnostics)
+    data["endpoints"] = endpoints(args.root, reports, data["overview"])
     verify(
         source == scripts(SOURCES) and all(sha(Path(p) / "run.json") == v for p, v in proof.items()), "changed evidence"
     )

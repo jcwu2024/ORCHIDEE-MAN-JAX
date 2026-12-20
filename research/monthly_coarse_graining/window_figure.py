@@ -151,7 +151,7 @@ def draw(data, n, output, audit):
         ax.scatter(y, idx, marker="D", s=10, color=ORANGE, linewidths=0, zorder=4)
         ax.set_xlabel("站点归一化误差，越小越好", labelpad=5)
 
-    panel(c, "c", "从同一初态连续预报 48 年")
+    panel(c, "c", "连续预报 48 年，阴影为后 24 年")
     labels, x, y = series("c")
     years = np.array(labels, int)
     c.axvspan(1986.5, 2010.5, facecolor="#E8F3F1", zorder=0)
@@ -160,9 +160,6 @@ def draw(data, n, output, audit):
     c.plot(years, x, color=BLUE, lw=1.05)
     c.plot(years, y, color=ORANGE, lw=1.05, ls=(0, (4, 1.3)))
     c.set(xticks=[1963, 1975, 1987, 1999, 2010], xlim=(1962.5, 2010.5), ylim=(0, max(*x, *y) * 1.24))
-    c.text(
-        1998.5, 0.91, "后 24 年", ha="center", va="center", color=TEAL, fontsize=7.2, transform=c.get_xaxis_transform()
-    )
     c.set_ylabel("8 站年均误差", labelpad=4)
     c.set_xlabel("年份", labelpad=5)
     c.yaxis.set_major_locator(MaxNLocator(4))

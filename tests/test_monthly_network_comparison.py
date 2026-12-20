@@ -61,6 +61,27 @@ def test_missing_options_and_modified_counts_refused():
         study.attribution(records, "test", "strict", counts)
 
 
+def test_raw_endpoint_errors_preserve_sign_and_failure_slots():
+    output = study.endpoint_fields(dict(status="failed"))
+    assert output["AGB_error"] is output["BGB_error"] is None
+    p = dict(
+        first_year=1987,
+        last_year=2010,
+        days=8760,
+        T=0.2,
+        zero=dict(mismatches=10),
+        physical=dict(AGB=90.0, BGB=30.0),
+        predicted=dict(AGB=80.0, BGB=35.0),
+        stock_end_error=dict(AGB=-10.0, BGB=5.0),
+    )
+    item = dict(status="ok", periods=dict(future24=p))
+    values = study.endpoint_fields(item)
+    assert values["AGB_error"] == -10 and values["BGB_error"] == 5
+    p["stock_end_error"]["AGB"] = 10.0
+    with pytest.raises(ValueError, match="stock error"):
+        study.endpoint_fields(item)
+
+
 def test_clock_criterion_only_when_registered_and_no_new_decision():
     a = {"a": 0.4}
     earlier = study.window_analysis.paired(a, a)

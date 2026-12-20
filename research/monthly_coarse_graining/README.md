@@ -1,12 +1,14 @@
 # ORCHIDEE-MAN 高效可微混合模型研发
 
-2026-12-20 北京时间 · 研究分支 `research/efficient-differentiable-hybrid` · 红树林 PFT14 · CPU 优先
+2026-12-21 北京时间 · 研究分支 `research/efficient-differentiable-hybrid` · 红树林 PFT14 · CPU 优先
 
 **目前交付的是能独立运行、求导和估计四个参数的研究原型。** 一套共享权重可以在新站运行。参数能交回物理模型，但直接采纳全部估计值仍有误调风险。本次使用 2° 气象、固定初态和合成观测，限于暖区、已建群红树林、USDA 2 矿质土等已经检查的配置，还不足以支持全球真实同化。
 
 [原模型与混合模型对照、网络结构和训练图解](HYBRID_ARCHITECTURE.md) · [四轮计划、候选站和计算预算](SCALING_PLAN.md)
 
-**第二轮的训练性能测量和长期教师准备已完成。** [实测结果](SCALE2_TRAINING_RESULTS.md)显示，单站 48 年整段反传和一次临时更新约 17 秒，峰值 4.29 GiB。按年传输并重算约 26 秒，峰值 1.01 GiB。四个独立任务同时跑的短时吞吐约为逐个跑的 3 倍。当前批量下本机 RTX 3050 较慢，先用现有 CPU。[教师核验](SCALE2_LONG_RESULTS.md)得到 58 站的六年记录，其中 8 站有完整的 24 年五组参数标签。下一步建议先在原 29 站做长短训练配对，再比较五类结构。尚无新的科学拟合或参数回代结论。
+**第二轮已完成[原 29 站的时长对照](WINDOW_RESULTS.md)。** 将其中八站的联合训练期从六年延长到二十四年后，八站中只有两站在后 24 年的综合预测误差下降。七个开发站的调参响应误差平均增加 3.3%。让模型从三个备选配置中选择时，两组都误调了两个原参数正确的站。尚未更换独立运行包。[站点规模](SCALE_BASE_PROTOCOL.md)、[网络容量](CAPACITY_PROTOCOL.md)、[日内 Transformer 与快慢记忆](ARCHITECTURE_PROTOCOL.md)的对照使用同一批训练资料和原开发站。
+
+**第二轮的训练性能测量和长期教师准备已完成。** [实测结果](SCALE2_TRAINING_RESULTS.md)显示，单站 48 年整段反传和一次临时更新约 17 秒，峰值 4.29 GiB。按年传输并重算约 26 秒，峰值 1.01 GiB。四个独立任务同时跑的短时吞吐约为逐个跑的 3 倍。当前批量下本机 RTX 3050 较慢，先用现有 CPU。[教师核验](SCALE2_LONG_RESULTS.md)得到 58 站的六年记录，其中 8 站有完整的 24 年五组参数标签。
 
 [下一阶段建议](SCALE2_NEXT_DESIGN.md) · [测量方法](SCALE2_PROTOCOL.md) · [原始结果表](SCALE2_TRAINING_RUNS.tsv) · [计算预算](SCALE2_BUDGET.json) · [复算](SCALE2_REPRODUCE.md)
 
