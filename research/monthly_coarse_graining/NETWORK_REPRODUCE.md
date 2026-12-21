@@ -238,3 +238,73 @@ Write-Output "$($testPaths.Count) test files"
 conda run -n ORCJAX --no-capture-output python -B -c "import time,psutil; p=psutil.Process();p.cpu_affinity([20]);t=time.process_time();import pytest,sys;status=pytest.main(sys.argv[1:]);print('CPU',time.process_time()-t,'Peak MiB',p.memory_info().peak_wset/2**20);sys.exit(status)" -q -o cache_dir=$tmp/pytest_cache @testPaths
 if ($LASTEXITCODE -ne 0){throw "regression"}
 ```
+
+## 从三次重复的开发预报提取所有变化量
+
+[六年干预方向表](SEED_SIGNALS.tsv)直接摘录开发预报中各站两种配置相对原配置的变化。累计通量用 g C m⁻²，期末 AGB 和 BGB 用 Mg 干物质 ha⁻¹。每个有效站保留两种联合干预和六个量，不删弱信号。反号计数只在超过或等于门槛时使用。同一站同一入口的三个配置都成功才取，失败另见[状态表](SEED_STATUS.tsv)。先运行本文首段环境准备。已有 `seed_d83a828f/summary` 后，可在新文件中直接复核每份预报、逐项变化方向和总数。完整复算时，临时的 `$t` 目录如果不存在，先创建。
+
+```powershell
+$z="$b/seed_d83a828f"
+New-Item -ItemType Directory -Path $t -Force | Out-Null
+$outfile=Join-Path $t ('signals_'+[guid]::NewGuid().ToString('N')+'.tsv')
+@'
+import csv, hashlib, json, sys
+from pathlib import Path
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+def load(path):
+    return json.loads(path.read_bytes())
+def tsv(path):
+    with path.open(encoding="utf8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+source, destination = map(Path, sys.argv[1:])
+seal = load(source / "complete.json")
+for key in ("run", "overview", "status"):
+    assert seal[key] == sha(source / ("run.json" if key == "run" else key + ".tsv"))
+summary = load(source / "run.json")
+assert summary["scope"] == "all"
+records = {}
+for folder, sig in summary["proof"].items():
+    folder = Path(folder)
+    if "validation" not in folder.parts:
+        continue
+    assert sig == sha(folder / "run.json") == load(folder / "complete.json")["run"]
+    report = load(folder / "run.json")
+    key = report["fit"]["report"]
+    assert key not in records
+    records[key] = report["sites"]
+limits = {(r["model"], r["backend"], r["site"]):r["status"] for r in tsv(source / "status.tsv")}
+assert len(records) == 24 and len(limits) == 384
+rows = []
+for r in tsv(source / "overview.tsv"):
+    model = "_".join(r[k] for k in ("family","task","seed"))
+    backend = r["backend"]
+    selected = records[r["joint_report"]]
+    n = right = complete = 0
+    for site, data in selected.items():
+        part = data[backend]
+        assert limits.pop((model,backend,site)) == part["status"]
+        if part["status"] != "ok":
+            continue
+        complete += 1
+        for arm, signals in part["score"]["signals"].items():
+            for name, v in signals.items():
+                active = abs(v["physical"]) >= v["threshold"]
+                same = v["physical"] * v["predicted"] > 0
+                assert active == v["informative"] and (not active or same == v["same_direction"])
+                n += active
+                right += active and same
+                rows.append(dict(model=model, backend=backend, site=site, arm=arm, variable=name, **v))
+    assert (complete,n,right) == tuple(int(r[k]) for k in ("development_n","eligible_signs","right_signs"))
+assert not limits and len(rows) == 12 * sum(int(r["development_n"]) for r in tsv(source / "overview.tsv"))
+with destination.open("x", encoding="utf8", newline="") as out:
+    writer = csv.DictWriter(out, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+print(len(rows), sha(destination))
+'@ | conda run -n ORCJAX --no-capture-output python -B - "$z/summary" "$outfile"
+if ($LASTEXITCODE -ne 0){throw "signals"}
+if ((Get-FileHash -LiteralPath "$outfile").Hash -ne (Get-FileHash -LiteralPath "$z/signals.tsv").Hash) {throw "changed signals"}
+```
