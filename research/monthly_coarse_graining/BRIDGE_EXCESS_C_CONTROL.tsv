@@ -1,0 +1,9 @@
+seed	comparison	backend	passed	max_abs	core_max_abs	gs_sum_max_abs	observation_signs	closure	status	tolerance	zero_mismatches	strict_zeros	signed_zeros	signed_negative_days	clock_match
+43	disabled	strict	True	0.0	0.0	0.0	True								
+43	disabled	signed	True	0.0	0.0	0.0	True								
+43	B7b_archive	signed	True	0.0			True	True							
+43	enabled_overlap	both	True	1.8189894035458565e-12					overlap	1e-08	0	0	0	0	True
+71	disabled	strict	True	0.0	0.0	0.0	True								
+71	disabled	signed	True	0.0	0.0	0.0	True								
+71	B7b_archive	signed	True	0.0			True	True							
+71	enabled_overlap	both	True	2.7284841053187847e-12					overlap	1e-08	0	0	0	0	True
