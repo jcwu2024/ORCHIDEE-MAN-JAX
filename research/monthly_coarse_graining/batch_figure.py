@@ -158,10 +158,16 @@ def base(backend, title, subtitle, labels, height, bottom, *, changes=False):
 
 def draw_changes(data, backend, output, audit):
     from matplotlib.lines import Line2D
-    from matplotlib.ticker import MaxNLocator
 
     from .scaling_figures import MUTED, ORANGE, TEAL, panel
 
+    # Keep the same axes for the strict and signed versions of this sealed batch.
+    limits = {
+        "T": ((-78, 28), range(-75, 26, 25)),
+        "D": ((-30, 32), range(-30, 31, 15)),
+        "AGB": ((-45, 12), range(-40, 11, 10)),
+        "BGB": ((-15, 4.6), range(-12, 5, 4)),
+    }
     style = {"more": ("o", ORANGE), "extended": ("D", TEAL)}
     labels = [
         Line2D([], [], color=color, marker=m, ls="none", ms=4.6, label=name)
@@ -209,21 +215,21 @@ def draw_changes(data, backend, output, audit):
             if k != metric or delta is None:
                 continue
             m, c = style[mode]
-            y = list(FAMILIES).index(f) + (SEEDS.index(s) - 1) * 0.305 + (-0.067 if mode == "more" else 0.067)
+            y = list(FAMILIES).index(f) + (SEEDS.index(s) - 1) * 0.305 + (-0.07625 if mode == "more" else 0.07625)
             ax.plot(
                 delta,
                 y,
                 marker=m,
                 mfc=c if n == total else "white",
                 mec=c,
-                mew=0.9,
-                ms=3.7 if m == "o" else 3.4,
+                mew=0.78,
+                ms=3.45 if m == "o" else 3.05,
                 zorder=3,
             )
             extent.append(delta)
-        pad = max(max(extent) - min(extent), 0.01) * 0.10
-        ax.set_xlim(min(extent) - pad, max(extent) + pad)
-        ax.xaxis.set_major_locator(MaxNLocator(nbins=5, min_n_ticks=3))
+        (lo, hi), positions = limits[metric]
+        require(lo < min(extent) and max(extent) < hi, "effect outside shared axis")
+        ax.set(xticks=positions, xlim=(lo, hi))
     notes = (
         "每种网络的 17、43、71 是三次训练的随机种子。延长记录的 17 为已有结果，43 和 71 为本轮重复。",
         "a、c、d 在 8 个训练站连续预测 48 年，分别检查后 24 年和 2010 年末。b 用 7 个开发站的联合参数改动。",
@@ -237,10 +243,15 @@ def draw_changes(data, backend, output, audit):
 def draw_biomass(data, backend, output, audit):
     import numpy as np
     from matplotlib.lines import Line2D
-    from matplotlib.ticker import MaxNLocator
 
     from .scaling_figures import MUTED, ORANGE, TEAL, panel
 
+    limits = (
+        ((0, 40), range(0, 41, 10)),
+        ((0, 13.5), range(0, 13, 3)),
+        ((-16, 36), range(-10, 31, 10)),
+        ((-5.5, 12.5), range(-4, 13, 4)),
+    )
     styles = {
         "short": (MUTED, (0, (4, 2)), "6 年数据 10 轮"),
         "more": (ORANGE, (0, (1.5, 1.35)), "6 年数据 15 轮"),
@@ -265,6 +276,8 @@ def draw_biomass(data, backend, output, audit):
         ax.set(xticks=[1963, 1968, 1976, 1986, 1998, 2010], xlim=(1963, 2010))
         if index == 6:
             ax.axhline(0, color="#8C9BA7", lw=0.75, zorder=0)
+        (lo, hi), positions = limits[i]
+        ax.set(yticks=positions, ylim=(lo, hi))
         for mode, (color, ls, _) in styles.items():
             yearly = defaultdict(list)
             for r in data:
@@ -273,12 +286,12 @@ def draw_biomass(data, backend, output, audit):
             require(set(yearly) == set(YEARS) and all(len(v) == n for v in yearly.values()), "incomplete curve")
             matrix = np.asarray([yearly[y] for y in YEARS], dtype=float)
             lower, upper = np.percentile(matrix, (25, 75), axis=1, method="linear")
+            mean = matrix.mean(axis=1)
+            require(
+                min(lower.min(), mean.min()) >= lo and max(upper.max(), mean.max()) < hi, "curve outside shared axis"
+            )
             ax.fill_between(YEARS, lower, upper, facecolor=color, alpha=0.135, lw=0, zorder=1)
-            ax.plot(YEARS, matrix.mean(axis=1), lw=1.4, color=color, ls=ls, zorder=3)
-        ax.margins(y=0.13)
-        if index == 7:
-            ax.set_ylim(bottom=0)
-        ax.yaxis.set_major_locator(MaxNLocator(nbins=5))
+            ax.plot(YEARS, mean, lw=1.4, color=color, ls=ls, zorder=3)
     notes = (
         "每年末先对同站的混合模型与原物理模型求差，再对站点和配对训练取均值。偏差为正表示高估。",
         "长记录仅覆盖 1963–1986 年。1987–2010 年只用于评分。全部方案从 1962 年末开始，期间不重置状态。",
