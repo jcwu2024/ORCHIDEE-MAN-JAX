@@ -123,6 +123,8 @@ $report.checkpoints[[string]$report.completed]
 
 逐进程清单按运行报告去重。先独立读取 29 站、样本量、加宽、两种新架构及汇总的五个目录，包含已在[时长试验](WINDOW_RESULTS.md)中记录的 14 个进程。再把随机种子、技术复算、梯度、[按观测拆分](SEED_CHANNELS.md)与此前已报告过的[日内耗水核查](INTRADAY_RESULTS.md)单独汇总。下列命令把新表放在临时目录，原结果分别存于 `network_costs_2f547de4/all` 和 `network_costs_2f547de4/supplement`。记录的是研究任务本身的开销。核验脚本、编写程序及等候时间另计。
 
+**29 站的八份新种子联合训练曾因应用退出中断。** 按[恢复核验与附账](SEED_RECOVERY.md)读回完整链。原始汇总中这八份的联合 CPU 时间仅覆盖续段。累计费用应再加八份中断前已保存的时间，不能再加原有更新步数。其他进程照旧。
+
 ```powershell
 conda run -n ORCJAX --no-capture-output python -B -m "$m.network_receipts" --root "$root" --scope all --output "$out/all"
 if ($LASTEXITCODE -ne 0) {throw 'first ledger'}
