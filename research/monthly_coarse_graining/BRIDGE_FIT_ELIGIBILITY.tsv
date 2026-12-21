@@ -1,0 +1,4 @@
+objective	strict_both_seeds	signed_both_seeds	candidate_eligible
+water	False	False	False
+humidity	False	False	False
+both	False	False	False
