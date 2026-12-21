@@ -1,0 +1,13 @@
+kind	measure	elements	mismatch	exact	max_abs	max_threshold_distance
+continuous	h	635100	0	616697	2.220446049250313e-16	
+continuous	growth	635100	0	587017	3.3306690738754696e-16	
+continuous	profile	6986100	0	6759541	2.220446049250313e-16	
+continuous	own_roots	6986100	0	6826089	2.220446049250313e-16	
+strict_gate	h_zero	635100	0	635100	0.0	0.0
+strict_gate	h_full	635100	0	635100	0.0	0.0
+strict_gate	h_C3	635100	0	635100	0.0	0.0
+strict_gate	growth_zero	635100	0	635100	0.0	0.0
+strict_gate	growth_full	635100	0	635100	0.0	0.0
+strict_gate	profile_zero	6986100	0	6986100	0.0	0.0
+strict_gate	profile_full	6986100	0	6986100	0.0	0.0
+strict_gate	root_support	6986100	0	6986100	0.0	0.0
