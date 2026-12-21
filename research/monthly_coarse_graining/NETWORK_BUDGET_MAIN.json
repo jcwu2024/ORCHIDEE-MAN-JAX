@@ -1,0 +1,60 @@
+{
+  "scope": "all",
+  "physics": "6219279e75803ed1d36847771e56e18689a55001",
+  "source": "cf2be011f3554b0a8579fa7810a208591539cb0176ece63e78eef54ea09f2e46",
+  "groups": {
+    "window29_3ab85a80": {
+      "files": 1242,
+      "bytes": 458070083,
+      "processes": 14,
+      "cpu_s": 9587.1875,
+      "wall_s_sum": 9921.8069828999,
+      "peak_mib": 3714.44140625
+    },
+    "scale_base_a58df547": {
+      "files": 2627,
+      "bytes": 919697834,
+      "processes": 39,
+      "cpu_s": 45607.609375,
+      "wall_s_sum": 47124.83736360015,
+      "peak_mib": 4271.55078125
+    },
+    "capacity_8d512934": {
+      "files": 3299,
+      "bytes": 1397549196,
+      "processes": 36,
+      "cpu_s": 58613.0,
+      "wall_s_sum": 60177.492435199965,
+      "peak_mib": 4277.515625
+    },
+    "architecture_526334f9": {
+      "files": 6566,
+      "bytes": 2428363265,
+      "processes": 68,
+      "cpu_s": 128155.296875,
+      "wall_s_sum": 134968.6508406996,
+      "peak_mib": 4313.9453125
+    },
+    "network_comparison_2add5858": {
+      "files": 15,
+      "bytes": 5145056,
+      "processes": 1,
+      "cpu_s": 4.171875,
+      "wall_s_sum": 4.581597300013527,
+      "peak_mib": 264.125
+    }
+  },
+  "total": {
+    "files": 13749,
+    "bytes": 5208825434,
+    "processes": 158,
+    "cpu_s": 241967.265625,
+    "wall_s_sum": 252197.36921969964,
+    "peak_mib": 4313.9453125,
+    "approx_span_s": 34847.55538749695,
+    "start_utc": "2026-12-20T13:55:38+00:00",
+    "end_utc": "2026-12-20T23:36:25+00:00"
+  },
+  "note": "CPU and wall times come from process reports. Span uses seal timestamps minus reported duration and includes gaps. Peak is the largest single-process working set. Counts exclude this new manifest.",
+  "records_sha256": "4cf70c385481e3a83ddb5c8b568fce018e7a3623694021167931122d7cccf9f0"
+}

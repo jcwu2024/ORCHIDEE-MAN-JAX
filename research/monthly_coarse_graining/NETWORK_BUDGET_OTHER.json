@@ -1,0 +1,48 @@
+{
+  "groups": {
+    "seed_d83a828f": {
+      "files": 3798,
+      "bytes": 2095635465,
+      "processes": 73,
+      "cpu_s": 158003.640625,
+      "wall_s_sum": 166711.51860829996,
+      "peak_mib": 2390.00390625
+    },
+    "seed_numeric_c01c919a": {
+      "files": 20,
+      "bytes": 5475855,
+      "processes": 2,
+      "cpu_s": 208.796875,
+      "wall_s_sum": 221.61203280009795,
+      "peak_mib": 1560.60546875
+    },
+    "forecast_c5bbd43a": {
+      "files": 138,
+      "bytes": 21682719,
+      "processes": 5,
+      "cpu_s": 954.59375,
+      "wall_s_sum": 990.5149836000055,
+      "peak_mib": 891.4375
+    },
+    "intraday_3c2e5191": {
+      "files": 15,
+      "bytes": 12318875,
+      "processes": 2,
+      "cpu_s": 126.796875,
+      "wall_s_sum": 132.6681628000224,
+      "peak_mib": 523.9296875
+    },
+    "channel_audit_1769d005": {
+      "files": 4,
+      "bytes": 1162663,
+      "processes": 1,
+      "cpu_s": 16.140625,
+      "wall_s_sum": 16.948074799962342,
+      "peak_mib": 366.48828125
+    }
+  },
+  "base_ledger": "4cf70c385481e3a83ddb5c8b568fce018e7a3623694021167931122d7cccf9f0",
+  "records_sha256": "59d7b50b80018f1fecac2306f30714279e6b9f3df9f68550b9def47207d7cb7d",
+  "source": "cf2be011f3554b0a8579fa7810a208591539cb0176ece63e78eef54ea09f2e46",
+  "approx_span_s": 47330.717911958694
+}

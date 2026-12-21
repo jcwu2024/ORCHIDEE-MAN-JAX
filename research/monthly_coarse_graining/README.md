@@ -6,9 +6,15 @@
 
 [原模型与混合模型对照、网络结构和训练图解](HYBRID_ARCHITECTURE.md) · [四轮计划、候选站和计算预算](SCALING_PLAN.md)
 
+**[四种网络的三次重复](SEED_RESULTS.md)已完成。** 24 份普通六年权重都完成训练。在同一批空间块内将 29 站增加至 58 站，严格入口有完整开发站的 9 组都改善了原参数下的预报，其中 4 组满足全部开发判据。完整的有符号入口相应为 11/12 和 5/12。在有符号入口的原参数正确对照中，163、321 站在两档规模下各有 11/12 次被改错，其余五站全部保持。改变初始权重和样本顺序未能稳定消除这两站的误调。延长至 24 年的组仍只有一个种子。
+
+[严格入口对照图](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/seed_d83a828f/figures/strict/repeat_comparison.png) · [有符号入口对照图](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/seed_d83a828f/figures/signed/repeat_comparison.png) · [训练和同化费用](NETWORK_BUDGET.md) · [中断恢复与核对](SEED_RECOVERY.md)
+
+**接下来讨论训练和日内反馈怎样分开检验。** 建议保留四种结构，先给各类相同的额外训练机会。第五类若加入蒸腾对后续供水的反馈，应与只学蒸腾的对照一起比较。两项均未启动。保留已交付的独立运行包。
+
 **[四种网络的首次完整比较](NETWORK_RESULTS.md)已完成。** 58 站训练时，将其中 8 站的训练记录从 6 年延至 24 年，四种结构在这 8 站后 24 年的平均误差下降 45.9%–59.3%（有符号入口）。严格入口有一组在长期主站中止。在另外 7 个开发站上，四种结构的两个时长都把 163 和 321 站原本正确的参数调错。这是一个种子、三种备选配置的开发诊断。原独立运行包不变。
 
-[四种结构对照图](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/network_comparison_2add5858/figures/network/network_comparison.png) · [58 站原网络详表](SCALE_BASE_RESULTS.md) · [重复训练](SEED_PROTOCOL.md) · [求导和调参误差](FORECAST_RESULTS.md) · [误调与各类观测](SEED_CHANNELS.md) · [复算](NETWORK_REPRODUCE.md)
+[四种结构对照图](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/network_comparison_2add5858/figures/network/network_comparison.png) · [58 站原网络详表](SCALE_BASE_RESULTS.md) · [重复训练方案](SEED_PROTOCOL.md) · [求导和调参误差](FORECAST_RESULTS.md) · [误调与各类观测](SEED_CHANNELS.md) · [复算](NETWORK_REPRODUCE.md)
 
 **[三年求导与调参核验](FORECAST_RESULTS.md)已完成。** 58 站普通六年组中，单站三年正推并计算四个参数的观测导数约需 0.53–0.56 个 CPU 秒，气象、初态和首次编译另计。求导算法相互吻合，但用原配置的斜率一次估算较大变化时，14 个开发问题中有 11–12 个的响应误差高于直接重跑混合模型。七个训练站的单参数诊断还显示，分配下限和驻留时间本来正确时，混合模型仍经常建议改动。
 
