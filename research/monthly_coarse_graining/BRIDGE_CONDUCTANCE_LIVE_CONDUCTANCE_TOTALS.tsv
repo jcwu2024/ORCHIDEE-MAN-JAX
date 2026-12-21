@@ -1,0 +1,4 @@
+seed	planned	completed	first_steps	first_abs_gt_1	first_abs_gt_1e6	first_minimum	first_maximum	actual_steps	actual_abs_gt_1	actual_abs_gt_1e6	actual_minimum	actual_maximum	daily_sum_days	daily_sum_max_abs	daily_sum_over_atol
+43	290	290	30484800	0	0	0	0.69875951418	30484800	0	0	0	0.709701301901	635100	5.3290705182e-15	0
+71	290	290	30484800	0	0	0	0.71171472263	30484800	0	0	0	0.710565410144	635100	5.3290705182e-15	0
+both	580	580	60969600	0	0	0	0.71171472263	60969600	0	0	0	0.710565410144	1270200	5.3290705182e-15	0
