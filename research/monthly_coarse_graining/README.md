@@ -6,7 +6,9 @@
 
 [原模型与混合模型对照、网络结构和训练图解](HYBRID_ARCHITECTURE.md) · [四轮计划、候选站和计算预算](SCALING_PLAN.md)
 
-**[58 站的时长与训练量对照](SCALE_BASE_RESULTS.md)已完成。** 原混合网络扩大到 58 站后，将其中 8 个站的训练记录从 6 年延到 24 年，这 8 站在后 24 年的平均预测误差下降 59.3%，2010 年末 AGB 平均绝对误差从 41.35 降至 7.19 吨干物质/公顷。另 7 个开发站上，调参响应误差上升约 3%，仍有两个原本正确的站被误调。仅种子 17。对四种结构分别做[重复训练](SEED_PROTOCOL.md)和[求导核验](FORECAST_PROTOCOL.md)，范围和统计见[复算说明](NETWORK_REPRODUCE.md)。
+**[四种网络的首次完整比较](NETWORK_RESULTS.md)已完成。** 58 站训练时，将其中 8 站的训练记录从 6 年延至 24 年，四种结构在这 8 站后 24 年的平均误差下降 45.9%–59.3%（有符号入口）。严格入口有一组在长期主站中止。在另外 7 个开发站上，四种结构的两个时长都把 163 和 321 站原本正确的参数调错。这是一个种子、三种备选配置的开发诊断。原独立运行包不变。
+
+[四种结构对照图](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/network_comparison_2add5858/figures/network/network_comparison.png) · [58 站原网络详表](SCALE_BASE_RESULTS.md) · [重复训练](SEED_PROTOCOL.md) · [求导核验](FORECAST_PROTOCOL.md) · [误调与各类观测](SEED_CHANNELS.md) · [复算](NETWORK_REPRODUCE.md)
 
 **第二轮已完成[原 29 站的时长对照](WINDOW_RESULTS.md)。** 将其中八站的联合训练期从六年延长到二十四年后，八站中只有两站在后 24 年的综合预测误差下降。七个开发站的调参响应误差平均增加 3.3%。让模型从三个备选配置中选择时，两组都误调了两个原参数正确的站。尚未更换独立运行包。[站点规模](SCALE_BASE_PROTOCOL.md)、[网络容量](CAPACITY_PROTOCOL.md)、[日内 Transformer 与快慢记忆](ARCHITECTURE_PROTOCOL.md)的对照使用同一批训练资料和原开发站。
 
