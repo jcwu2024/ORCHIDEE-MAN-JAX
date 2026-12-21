@@ -1,0 +1,13 @@
+mode	seed	condition	planned	complete	common
+open	43	day	58	58	58
+open	43	free	58	58	58
+open	71	day	58	58	58
+open	71	free	58	58	58
+penalty	43	day	58	58	58
+penalty	43	free	58	58	58
+penalty	71	day	58	58	58
+penalty	71	free	58	58	58
+closed	43	day	58	58	58
+closed	43	free	58	58	58
+closed	71	day	58	58	58
+closed	71	free	58	58	58
