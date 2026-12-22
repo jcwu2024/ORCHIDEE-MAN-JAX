@@ -6,7 +6,7 @@
 
 ## 当前工作
 
-**C1 本机四组对照已完成。** [主要结果](BRIDGE_SCALE_RESULTS.md) · [四组对照图](figures/bridge_scale.svg) · [复算](BRIDGE_SCALE_REPRODUCE.md) · [单核成本](BRIDGE_SCALE_RUNTIME.tsv)。本轮还包括一次探索1000完整训练对照，完成核验后按约定暂停。无新一轮训练或付费作业授权。
+**C1 四组对照和探索1000完整训练验证已完成。** [主要结果](BRIDGE_SCALE_RESULTS.md) · [四组对照图](figures/bridge_scale.svg) · [复算](BRIDGE_SCALE_REPRODUCE.md) · [单核成本](BRIDGE_SCALE_RUNTIME.tsv)。作业 17651790 全部 1,450 步与本机一致到登记精度，费用估算 0.42 元。规模研究在此暂停。用户另指定本机三站 1961 年初态试跑，使用冻结权重，不加训练或集群任务。
 
 **下一笔算力的建议，待讨论。** 在相同条件下优先复核小网络 20 站、小网络 35 站、宽网络 35 站的另一个种子，尽量复用已有结果。后 24 年两种生物量、全段精度和参数误调分开判断。暂不启动续训、进一步扩容或最终独立检验。
 

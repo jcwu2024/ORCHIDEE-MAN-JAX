@@ -2,7 +2,7 @@
 
 **[长期记录与网络容量的四组对照](BRIDGE_SCALE_RESULTS.md)已在本机完成。** 对训练过的站，增加长期记录的收益最清楚。六个未入训的开发站上，宽网络配 35 个长期站相对小网络配 20 站，后 24 年地上、地下生物量平均绝差下降约 11% 和 8%。计入早期年份后，48 年平均地上基本持平，地下略差。原参数正确时仍误调 2/7 站。单种子开发结果，保留原独立运行包。
 
-[四组对照图](figures/bridge_scale.svg) · [复算与成本](BRIDGE_SCALE_REPRODUCE.md) · [教师核验](BRIDGE_SCALE_TEACHER.md) · [重启记录](BRIDGE_SCALE_RESTART.md) · [上一批收尾](BRIDGE_TRIAL_CLOSEOUT.md)
+[四组对照图](figures/bridge_scale.svg) · [复算与成本](BRIDGE_SCALE_REPRODUCE.md) · [探索1000完整训练对照](BRIDGE_SCALE_RESULTS.md#探索1000完整训练对照) · [教师核验](BRIDGE_SCALE_TEACHER.md) · [重启记录](BRIDGE_SCALE_RESTART.md) · [上一批收尾](BRIDGE_TRIAL_CLOSEOUT.md)
 
 ## 前一阶段的交付与适用范围
 
