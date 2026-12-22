@@ -1,0 +1,3 @@
+objective	reference	strict_both_seeds	signed_both_seeds	full_eligible
+rotate	historical	False	False	False
+rotate	joint	False	False	False

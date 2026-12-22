@@ -1,0 +1,4 @@
+phase	status	cost_complete	chargeable	report	cpu	cpu_s	wall_s	peak_mib	private_mib	invocation	folder	files	bytes	sealed_run	last_run	failure_receipt	teacher	sites	reason	current
+selection	complete	True	True	94f0dd993bf1ebf3a209e199ee5477faaf60851e8f23ea9f66632be2413e4416	16	16.875	17.9581209	159.37890625												
+finalization	complete	True	True	6528d58b4911bddfa880d7d79097c74c48335ce38825d0744e2a2178e7b29f4d	2	14.453125	16.8631416999	159.5546875	148.3828125											
+verification	complete	True	True	395ca0ac4d6e298cdc7f9d9bf294083a3ff83410657df33682932a0177d9364a	2	77.734375	88.3997319001	350.6484375	300.609375	1	E:\ORCHIDEE-MAN-JAX\outputs\research\monthly_coarse_graining\bridge_644ca7bf\direction\teacher\verification\attempt-0001	2	134438	395ca0ac4d6e298cdc7f9d9bf294083a3ff83410657df33682932a0177d9364a	395ca0ac4d6e298cdc7f9d9bf294083a3ff83410657df33682932a0177d9364a		6528d58b4911bddfa880d7d79097c74c48335ce38825d0744e2a2178e7b29f4d	46		
