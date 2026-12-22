@@ -35,8 +35,10 @@ def _resolve(root, name, seed):
             from . import bridge_enrich_assess as assess
 
         return assess.verified_fit(root, seed, "long")[:4]
-    if name in ("leaf", "leaf_pair", "joint20", "grouped20"):
-        if name in ("joint20", "grouped20"):
+    if name in ("leaf", "leaf_pair", "joint20", "grouped20", "mean8", "mean20"):
+        if name in ("mean8", "mean20"):
+            from . import bridge_mean_fit as trial
+        elif name in ("joint20", "grouped20"):
             from . import bridge_combined_fit as trial
         else:
             from . import bridge_leaf_fit as trial
