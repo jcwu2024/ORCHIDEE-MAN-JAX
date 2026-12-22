@@ -1,0 +1,9 @@
+seed	mode	forward_ratio	vjp_ratio	jvp_ratio	reverse_abs	missing	failed_sides	each_entry_any_step	reverse_ok	derivatives_ok	time_ok
+43	old	1	1	1	8.881784197e-15	0	0	True	True	True	True
+43	today	1.13513513514	1.10655737705	1.60465116279	1.7763568394e-15	0	0	True	True	True	True
+43	weather	1.16216216216	1.1393442623	1.52325581395	1.06581410364e-14	0	0	True	True	True	True
+43	living	1.08108108108	1.14754098361	1.51162790698	3.5527136788e-15	0	0	True	True	True	True
+71	old	1	1	1	2.84217094304e-14	0	0	True	True	True	True
+71	today	1.16666666667	1.09448818898	1.53409090909	1.95399252334e-14	0	0	True	True	True	True
+71	weather	1.16666666667	1.10236220472	1.51136363636	1.59872115546e-14	0	0	True	True	True	True
+71	living	1.22222222222	1.04724409449	1.52272727273	3.5527136788e-14	0	0	True	True	True	True

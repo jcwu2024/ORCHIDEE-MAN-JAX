@@ -1,0 +1,4 @@
+objective	priority	vs_historical	vs_joint	vs_today	vs_weather	forecast_eligible
+living	1	False	False	False	False	False
+weather	2	False	False	False		False
+today	3	False	False			False
