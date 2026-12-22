@@ -34,7 +34,7 @@ from . import batch_assess as batch
 from . import bridge_assess_summary as scores
 from . import bridge_expand_assess as assess
 from . import bridge_fit_summary as paired
-from . import seed_summary, weak_directions
+from . import seed_summary, weak_directions, window_review
 from .compact_audit import read_json, sha
 from .confirm_inputs import worktree_identity
 from .delivery_capture import verify
@@ -61,7 +61,7 @@ TABLES = (
 
 def source_ids():
     return assess.source_ids() | scripts(
-        tuple(dict.fromkeys(scores.SOURCES + ("bridge_fit_summary", "bridge_expand_readback")))
+        tuple(dict.fromkeys(scores.SOURCES + ("bridge_fit_summary", "bridge_expand_readback", "window_review")))
     )
 
 
@@ -106,10 +106,10 @@ def readback(root, folder, ident):
         assess.evaluator.verify_development(
             record, assess.original.development_roster(root / assess.long.PANEL, active), record["protocol"]
         )
-        n = assess.review.check_validation(root, folder, record, ident, {})
+        n = window_review.check_validation(root, folder, record, ident, {})
     else:
         assess.evaluator.verify_long(record, meta, original_roster)
-        n = assess.review.check_long(root, folder, record, ident)
+        n = window_review.check_long(root, folder, record, ident)
     verify(
         sha(folder / "run.json") == digest
         and read_json(folder / "complete.json") == assess.capacity.seal(record, digest),
