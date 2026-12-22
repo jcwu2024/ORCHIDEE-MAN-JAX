@@ -35,11 +35,14 @@ def _resolve(root, name, seed):
             from . import bridge_enrich_assess as assess
 
         return assess.verified_fit(root, seed, "long")[:4]
-    if name in ("leaf", "leaf_pair"):
-        from . import bridge_leaf_fit as leaf
+    if name in ("leaf", "leaf_pair", "joint20", "grouped20"):
+        if name in ("joint20", "grouped20"):
+            from . import bridge_combined_fit as trial
+        else:
+            from . import bridge_leaf_fit as trial
 
-        path = leaf.location(root, name, seed)
-        meta = leaf.verify_fit(root, path)
+        path = trial.location(root, name, seed)
+        meta = trial.verify_fit(root, path)
         active = set(meta["contract"]["years"])
         return path, meta, active, pair.shared_assess.provenance(path, pair.STEPS, meta["roster"])
     raise ValueError("unregistered M48 trial: " + str(name))
