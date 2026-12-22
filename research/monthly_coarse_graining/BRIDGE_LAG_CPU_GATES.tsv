@@ -1,0 +1,7 @@
+seed	mode	forward_ratio	vjp_ratio	jvp_ratio	reverse_abs	missing	failed_sides	each_entry_any_step	reverse_ok	derivatives_ok	time_ok
+43	old	1	1	1	8.881784197e-15	0	0	True	True	True	True
+43	water	1.15151515152	1.15384615385	1.58441558442	5.3290705182e-15	0	0	True	True	True	True
+43	canopy	1.15151515152	1.15384615385	1.5974025974	2.48689957516e-14	0	0	True	True	True	True
+71	old	1	1	1	2.84217094304e-14	0	0	True	True	True	True
+71	water	1.21875	1.14953271028	1.7027027027	8.881784197e-15	0	0	True	True	True	True
+71	canopy	1.15625	1.1214953271	1.68918918919	8.881784197e-15	0	0	True	True	True	True

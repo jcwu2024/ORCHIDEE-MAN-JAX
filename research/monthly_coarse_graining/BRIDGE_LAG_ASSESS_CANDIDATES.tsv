@@ -1,0 +1,3 @@
+objective	vs_historical	vs_joint	vs_water	forecast_eligible
+water	False	False		False
+canopy	False	False	False	False
