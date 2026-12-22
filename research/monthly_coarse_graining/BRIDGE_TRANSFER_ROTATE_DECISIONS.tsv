@@ -1,0 +1,3 @@
+candidate_model	baseline_model	cohort	strict_complete_both_seeds	signed_complete_both_seeds	strict_both_seeds	signed_both_seeds	stable_biomass_improvement	status
+rotate	joint	new12	True	True	False	False	False	unfavorable
+rotate	joint	transfer4	False	True	False	False	False	incomplete
