@@ -271,8 +271,16 @@ def legacy_model(root, name, seed, ident, data, old):
     rows = {s: old["sites"][mode, seed, s] for s in record["sites"]}
     attempts = {(s, a): old["attempts"][mode, seed, s, a] for s in record["sites"] for a in audit.ARMS}
     evidence = dict(
-        run=digest, folder=str(folder), summary=old["digest"], fit=str(fit), checkpoint=ck, trial_proof=proof,
-        tables={k: dict(**old["record"]["files"][k], path=str(old["path"] / ("BRIDGE_PAIR_PROCESS_" + k + ".tsv"))) for k in ("SITES", "ATTEMPTS")},
+        run=digest,
+        folder=str(folder),
+        summary=old["digest"],
+        fit=str(fit),
+        checkpoint=ck,
+        trial_proof=proof,
+        tables={
+            k: dict(**old["record"]["files"][k], path=str(old["path"] / ("BRIDGE_PAIR_PROCESS_" + k + ".tsv")))
+            for k in ("SITES", "ATTEMPTS")
+        },
     )
     return record, folder, meta, rows, attempts, evidence
 
@@ -296,7 +304,10 @@ def trial_model(root, name, seed, ident):
         fit=record["fit_path"],
         checkpoint=record["checkpoint"],
         trial_proof=record["trial_proof"],
-        tables={k: dict(**record["reports"][k], path=str(folder / ("BRIDGE_TRIAL_PROCESS_" + k + ".tsv"))) for k in ("SITES", "ATTEMPTS")},
+        tables={
+            k: dict(**record["reports"][k], path=str(folder / ("BRIDGE_TRIAL_PROCESS_" + k + ".tsv")))
+            for k in ("SITES", "ATTEMPTS")
+        },
     )
     return (
         record,
@@ -338,7 +349,13 @@ def load_models(root, ident, data, names, sites):
         )
         evidence[f"{name}/{seed}"] = proof
     legacy = (
-        dict(folder=str(old["path"]), run=old["digest"], historical_metrics=old["record"]["historical"], cpu_s=old["record"]["cpu_s"], wall_s=old["record"]["wall_s"])
+        dict(
+            folder=str(old["path"]),
+            run=old["digest"],
+            historical_metrics=old["record"]["historical"],
+            cpu_s=old["record"]["cpu_s"],
+            wall_s=old["record"]["wall_s"],
+        )
         if old
         else None
     )
