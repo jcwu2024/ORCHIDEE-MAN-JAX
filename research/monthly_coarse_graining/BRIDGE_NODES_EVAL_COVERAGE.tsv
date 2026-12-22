@@ -1,0 +1,9 @@
+mode	seed	condition	planned	complete	common
+split	43	day	58	58	58
+split	43	free	58	58	58
+split	71	day	58	58	58
+split	71	free	58	58	58
+linked	43	day	58	58	58
+linked	43	free	58	58	58
+linked	71	day	58	58	58
+linked	71	free	58	58	58
