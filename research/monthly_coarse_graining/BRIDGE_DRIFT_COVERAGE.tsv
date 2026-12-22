@@ -1,0 +1,9 @@
+mode	seed	condition	planned	successes	failures	planned_sites	complete_sites	common_sites
+aux	43	day	290	290	0	58	58	58
+aux	43	free	290	290	0	58	58	58
+aux	71	day	290	290	0	58	58	58
+aux	71	free	290	290	0	58	58	58
+coupled	43	day	290	290	0	58	58	58
+coupled	43	free	290	290	0	58	58	58
+coupled	71	day	290	290	0	58	58	58
+coupled	71	free	290	290	0	58	58	58
