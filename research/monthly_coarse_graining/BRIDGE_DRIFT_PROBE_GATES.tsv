@@ -1,0 +1,10 @@
+condition	seeds	sites	stable_vs_free	beats_zero
+mc	2	58	True	True
+roots	2	58	True	True
+mc_roots	2	58	True	True
+supply	2	58	False	False
+mc_supply	2	58	True	True
+roots_supply	2	58	True	True
+day	2	58	True	True
+dark_off	2	58	False	False
+known_take	2	58	False	False
