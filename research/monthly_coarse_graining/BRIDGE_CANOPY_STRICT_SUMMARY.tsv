@@ -1,0 +1,37 @@
+kind	seed	group	arm	planned	signed_ok	strict_ok	strict_failed	upstream_failed	strict_failed_sites
+joint	43	diagnostic	base	8	8	8	0	0	
+joint	43	diagnostic	alloc_minus	8	8	8	0	0	
+joint	43	diagnostic	alloc_plus	8	8	8	0	0	
+joint	43	legacy	base	8	7	7	0	1	
+joint	43	legacy	alloc_minus	8	7	7	0	1	
+joint	43	legacy	alloc_plus	8	7	7	0	1	
+joint	43	training	base	38	38	38	0	0	
+joint	43	training	alloc_minus	38	38	38	0	0	
+joint	43	training	alloc_plus	38	38	38	0	0	
+joint	71	diagnostic	base	8	8	8	0	0	
+joint	71	diagnostic	alloc_minus	8	8	8	0	0	
+joint	71	diagnostic	alloc_plus	8	8	8	0	0	
+joint	71	legacy	base	8	7	7	0	1	
+joint	71	legacy	alloc_minus	8	7	7	0	1	
+joint	71	legacy	alloc_plus	8	7	7	0	1	
+joint	71	training	base	38	38	37	1	0	311.0-077.0
+joint	71	training	alloc_minus	38	38	37	1	0	311.0-077.0
+joint	71	training	alloc_plus	38	38	37	1	0	311.0-077.0
+rotate	43	diagnostic	base	8	8	8	0	0	
+rotate	43	diagnostic	alloc_minus	8	8	8	0	0	
+rotate	43	diagnostic	alloc_plus	8	8	8	0	0	
+rotate	43	legacy	base	8	7	7	0	1	
+rotate	43	legacy	alloc_minus	8	7	7	0	1	
+rotate	43	legacy	alloc_plus	8	7	7	0	1	
+rotate	43	training	base	38	38	37	1	0	255.0-101.0
+rotate	43	training	alloc_minus	38	38	37	1	0	255.0-101.0
+rotate	43	training	alloc_plus	38	38	37	1	0	255.0-101.0
+rotate	71	diagnostic	base	8	8	8	0	0	
+rotate	71	diagnostic	alloc_minus	8	8	8	0	0	
+rotate	71	diagnostic	alloc_plus	8	8	8	0	0	
+rotate	71	legacy	base	8	7	7	0	1	
+rotate	71	legacy	alloc_minus	8	7	7	0	1	
+rotate	71	legacy	alloc_plus	8	7	7	0	1	
+rotate	71	training	base	38	38	37	1	0	311.0-077.0
+rotate	71	training	alloc_minus	38	38	38	0	0	
+rotate	71	training	alloc_plus	38	38	37	1	0	311.0-077.0
