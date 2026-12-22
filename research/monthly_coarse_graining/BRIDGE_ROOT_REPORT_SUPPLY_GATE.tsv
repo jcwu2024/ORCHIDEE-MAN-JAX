@@ -1,0 +1,7 @@
+candidate	seed	h	response	passed
+both	43	True	True	True
+both	71	True	True	True
+network	43	False	False	False
+network	71	False	False	False
+uptake	43	True	True	True
+uptake	71	True	True	True
