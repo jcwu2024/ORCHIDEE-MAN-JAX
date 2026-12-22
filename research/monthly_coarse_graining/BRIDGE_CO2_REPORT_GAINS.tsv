@@ -1,0 +1,9 @@
+backend	candidate	seed	expected	n	missing	AGB_passed	BGB_passed	GPP_passed	NPP_passed	AGB_annual_mae_delta	BGB_annual_mae_delta	AGB_last_year_abs_delta	BGB_last_year_abs_delta	GPP_annual_mae_delta	NPP_annual_mae_delta	AGB_annual_mae_lower	BGB_annual_mae_lower	passed	signed_support	supported_pass
+strict	hold	43	8	8		True	True	True	True	-1.51271930607	-0.423613083009	-5.71587809789	-1.71913505573	-25.4283998103	-15.0896574198	6	6	True	True	True
+strict	hold	71	8	8		False	False	True	True	-0.228651007302	0.0703946324436	-3.00506773335	-0.532939445124	-11.9809853776	-6.74367059458	4	4	False	False	False
+strict	half	43	8	8		True	True	True	True	-1.25612046526	-0.35721123372	-4.73509565741	-1.38465133469	-21.4473928904	-13.2534354932	6	6	True	True	True
+strict	half	71	8	8		True	False	True	True	-0.476516971614	-0.0407547402466	-3.56989871965	-0.767283252135	-9.87518943449	-5.70077024139	7	4	False	False	False
+signed	hold	43	8	8		True	True	True	True	-1.51271930607	-0.423613083009	-5.71587809789	-1.71913505573	-25.4283998103	-15.0896574198	6	6	True	True	True
+signed	hold	71	8	8		False	False	True	True	-0.228651007302	0.0703946324436	-3.00506773335	-0.532939445124	-11.9809853776	-6.74367059458	4	4	False	False	False
+signed	half	43	8	8		True	True	True	True	-1.25612046526	-0.35721123372	-4.73509565741	-1.38465133469	-21.4473928904	-13.2534354932	6	6	True	True	True
+signed	half	71	8	8		True	False	True	True	-0.476516971614	-0.0407547402466	-3.56989871965	-0.767283252136	-9.87518943449	-5.70077024139	7	4	False	False	False
