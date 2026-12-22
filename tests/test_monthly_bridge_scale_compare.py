@@ -1,5 +1,7 @@
 """Paired coverage, yearly definitions, and parameter decision accounting for C1."""
 
+import json
+
 import numpy as np
 import pytest
 
@@ -162,3 +164,58 @@ def test_history_rejects_duplicate_and_substituted_short_examples():
     rows[200]["examples"] = rows[201]["examples"]
     with pytest.raises(ValueError, match="exposure"):
         compare.epochs("m48x20", fit)
+
+
+def test_restart_cost_joins_process_counters_but_not_duplicate_updates(tmp_path):
+    folder = tmp_path / "interrupted/m96x20/43"
+    folder.mkdir(parents=True)
+    run = folder / "run.json"
+    w, opt = compare.batch_fit.window_fit.ck_files(2)
+    for name in (w, opt):
+        (folder / name).write_bytes(name.encode())
+    ck = dict(file=w, sha=compare.sha(folder / w), optimizer=opt, optimizer_sha=compare.sha(folder / opt))
+    old = dict(
+        name="m96x20",
+        cpu=8,
+        network={"memory": 96},
+        contract={"seed": 43},
+        initial={},
+        starting={},
+        source={},
+        runtime={},
+        physics="fixed",
+        completed=2,
+        history=[dict(cpu_s=1, wall_s=2)] * 2,
+        checkpoints={"2": ck},
+        cpu_s=4,
+        wall_s=6,
+        peak_mib=60,
+        peak_private_mib=55,
+    )
+    run.write_text(json.dumps(old), encoding="utf8")
+    fit = dict(
+        old,
+        completed=3,
+        history=old["history"] + [dict(cpu_s=1, wall_s=2)],
+        resume=dict(folder=str(folder), report=compare.sha(run), step=2),
+        cpu_s=3,
+        wall_s=4,
+        peak_mib=50,
+        peak_private_mib=57,
+    )
+    assert compare.recorded_cost(fit, tmp_path) == dict(
+        segments=2, resume_steps="2", cpu_s=7, wall_s=10, peak_mib=60, peak_private_mib=57
+    )
+    for changed in (dict(network={"memory": 48}), dict(history=[fit["history"][-1] | {"cpu_s": 2}] * 3)):
+        with pytest.raises(ValueError, match="prefix"):
+            compare.recorded_cost(fit | changed, tmp_path)
+    with pytest.raises(ValueError, match="timing"):
+        compare.recorded_cost(fit | {"wall_s": 1}, tmp_path)
+    with pytest.raises(ValueError, match="archive"):
+        compare.recorded_cost(fit, tmp_path / "other")
+    (folder / opt).write_bytes(b"changed")
+    with pytest.raises(ValueError, match="checkpoint"):
+        compare.recorded_cost(fit, tmp_path)
+    run.write_text("{}", encoding="utf8")
+    with pytest.raises(ValueError, match="SHA-256"):
+        compare.recorded_cost(fit, tmp_path)

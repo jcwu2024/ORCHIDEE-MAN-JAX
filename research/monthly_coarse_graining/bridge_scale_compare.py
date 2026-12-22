@@ -9,6 +9,7 @@ from time import perf_counter, process_time
 import numpy as np
 
 from . import batch_choices as choices
+from . import batch_fit
 from . import bridge_scale_summary as review
 from .compact_audit import read_json, sha
 from .delivery_capture import verify
@@ -24,7 +25,7 @@ PAIRS = (
     ("data96", "m96x20", "m96x36"),
     ("both", "m48x20", "m96x36"),
 )
-SOURCES = (*review.SOURCES, "bridge_scale_compare", "batch_choices", "response_choices")
+SOURCES = (*review.SOURCES, "bridge_scale_compare", "batch_choices", "response_choices", "batch_fit", "window_fit")
 SEED = 43
 STATS = ("physical_mean", "mae", "abs_bias", "bias", "end_abs", "end_error", "rmse")
 
@@ -84,7 +85,55 @@ def epochs(name, fit):
     return result, order
 
 
-def training(fits):
+def recorded_cost(fit, archive):
+    """A resume inherits the update history, but its process counters start over."""
+    current, pieces = fit, []
+    while True:
+        link = current.get("resume")
+        start = 0 if link is None else link["step"]
+        stop = current["completed"]
+        rows = current["history"][start:]
+        verify(
+            0 <= start < stop == len(current["history"])
+            and all(np.isfinite(current[k]) and 0 < sum(r[k] for r in rows) <= current[k] for k in ("cpu_s", "wall_s")),
+            "C1 segment timing",
+        )
+        pieces.append(current)
+        if link is None:
+            break
+        path = Path(link["folder"]).resolve()
+        verify(
+            path.is_relative_to(archive.resolve())
+            and path.parts[-2:] == (fit["name"], str(SEED))
+            and not (path / "complete.json").exists()
+            and not (path / "failure.json").exists(),
+            "C1 unfinished restart archive",
+        )
+        old = read_json(path / "run.json", link["report"])
+        verify(
+            old["completed"] == start
+            and old["history"] == current["history"][:start]
+            and all(
+                old[k] == fit[k]
+                for k in ("cpu", "name", "network", "contract", "initial", "starting", "source", "runtime", "physics")
+            )
+            and str(start) in old["checkpoints"]
+            and old["checkpoints"] == {k: v for k, v in current["checkpoints"].items() if int(k) <= start},
+            "C1 restart prefix or identity",
+        )
+        batch_fit.check_files(path, old)
+        current = old
+    return dict(
+        segments=len(pieces),
+        resume_steps=",".join(str(p["completed"]) for p in reversed(pieces[1:])),
+        cpu_s=sum(p["cpu_s"] for p in pieces),
+        wall_s=sum(p["wall_s"] for p in pieces),
+        peak_mib=max(p["peak_mib"] for p in pieces),
+        peak_private_mib=max((p["peak_private_mib"] for p in pieces if "peak_private_mib" in p), default=None),
+    )
+
+
+def training(fits, archive):
     curves, costs, orders = [], [], []
     for name, f in fits.items():
         rows, order = epochs(name, f)
@@ -111,12 +160,9 @@ def training(fits):
                 long_sites=n,
                 arm_years=c["total_years"],
                 cpu=f["cpu"],
-                cpu_s=f["cpu_s"],
-                wall_s=f["wall_s"],
+                **recorded_cost(f, archive),
                 update_cpu_s=sum(r["cpu_s"] for r in rows),
                 update_wall_s=sum(r["wall_s"] for r in rows),
-                peak_mib=f["peak_mib"],
-                peak_private_mib=f.get("peak_private_mib"),
                 git=f["git"],
                 pretraining=f["starting"]["weights"],
                 final=f["checkpoints"]["1450"]["sha"],
@@ -397,7 +443,8 @@ def collect(root, ident):
         proof[name] = dict(reviews=receipts, fit=fit, path=str(folder))
     windows = {k: r["contract"]["years"] for k, r in fits.items()}
     attempts, metrics = long_index(data, windows)
-    return training(fits) | long_scores(attempts, metrics) | development(data), proof
+    costs = training(fits, root / review.scale.BASE / "restart")
+    return costs | long_scores(attempts, metrics) | development(data), proof
 
 
 def run(args):
