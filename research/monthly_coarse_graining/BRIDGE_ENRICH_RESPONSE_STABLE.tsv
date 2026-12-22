@@ -1,0 +1,13 @@
+group	comparison	factor	planned	primary	strict_seeds_passed	signed_seeds_passed	stable
+long	enrich_vs_joint	1.1	8	False	0	0	False
+long	enrich_vs_joint	1.2	8	True	1	2	False
+short	enrich_vs_joint	1.1	12	False	0	0	False
+short	enrich_vs_joint	1.2	12	True	2	2	True
+long	enrich_vs_zero	1.1	8	False	1	2	False
+long	enrich_vs_zero	1.2	8	True	1	2	False
+short	enrich_vs_zero	1.1	12	False	2	2	True
+short	enrich_vs_zero	1.2	12	True	2	2	True
+long	joint_vs_zero	1.1	8	False	2	2	True
+long	joint_vs_zero	1.2	8	True	2	2	True
+short	joint_vs_zero	1.1	12	False	2	2	True
+short	joint_vs_zero	1.2	12	True	2	2	True

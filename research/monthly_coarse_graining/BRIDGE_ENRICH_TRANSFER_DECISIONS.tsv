@@ -1,0 +1,3 @@
+candidate_model	baseline_model	cohort	strict_complete_both_seeds	signed_complete_both_seeds	strict_both_seeds	signed_both_seeds	stable_biomass_improvement	status
+enrich	joint	new12	False	True	False	True	False	incomplete
+enrich	joint	transfer4	False	True	False	False	False	incomplete
