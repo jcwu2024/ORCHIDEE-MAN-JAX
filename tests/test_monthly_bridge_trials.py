@@ -74,3 +74,38 @@ def test_registration_exposure_and_identity(tmp_path, monkeypatch, expand):
 def test_unregistered_model_not_accepted():
     with pytest.raises(ValueError):
         reg._resolve(reg.pair.ROOT, "unregistered", 43)
+
+
+@pytest.mark.parametrize(("name", "parent", "count"), [("mean8", "joint", 8), ("mean20", "joint20", 20)])
+def test_prediction_only_export_retains_audited_parent_balance(tmp_path, name, parent, count):
+    import json
+
+    from research.monthly_coarse_graining import bridge_pair_assess_summary as scores
+
+    rows = [
+        dict(step=i, epoch=(i - 1) // 58 + 1, examples=[dict(stats=[0] * 7 + [i * 1e-13, 0])] * 5)
+        for i in range(1, 233)
+    ]
+    history_path = tmp_path / "run.json"
+    spec = dict(
+        completed=232,
+        epochs=4,
+        objective="joint",
+        contract=dict(coefficients=[1, 1]),
+        history=rows,
+        checkpoints={str(s): {} for s in (58, 116, 174, 232)},
+    )
+    history_path.write_text(json.dumps(spec))
+    proof = dict(report=sha(history_path), name=parent, seed=43, step=232, nlong=count)
+    meta = dict(parent_path=str(tmp_path), parent=proof, derived=True, resumable=False, additional_updates=0)
+    joined = reg._parent_history(meta, name, 43)
+    assert scores.training_balance(joined) == 232 * 1e-13
+    assert "history" not in meta and "checkpoints" not in joined
+    assert joined["history_parent"] == proof["report"] and joined["additional_updates"] == 0
+    with pytest.raises(ValueError):
+        reg._parent_history(dict(meta, history=rows), name, 43)
+    with pytest.raises(ValueError):
+        reg._parent_history(meta, name, 71)
+    history_path.write_text("{}")
+    with pytest.raises(ValueError, match="SHA-256"):
+        reg._parent_history(meta, name, 43)

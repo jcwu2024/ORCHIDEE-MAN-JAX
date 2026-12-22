@@ -66,9 +66,11 @@ def test_registry_keeps_both_combinations_separate(tmp_path, monkeypatch):
         return dict(roster={}, contract=dict(years={"one": 6}))
 
     monkeypatch.setattr(mean, "verify_fit", read)
+    monkeypatch.setattr(mean.registry, "_parent_history", lambda m, n, s: dict(m, origin=(n, s)))
     monkeypatch.setattr(mean.registry.pair.shared_assess, "provenance", lambda *args: {})
     for name in mean.PARENTS:
-        path, _, _, _ = mean.registry._resolve(tmp_path, name, 43)
+        path, meta, _, _ = mean.registry._resolve(tmp_path, name, 43)
+        assert meta["origin"] == (name, 43)
         assert path == tmp_path / mean.BASE / name / "43"
     with pytest.raises(ValueError):
         mean.location(tmp_path, "../mean8", 71)

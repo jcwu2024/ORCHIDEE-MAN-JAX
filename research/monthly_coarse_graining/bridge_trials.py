@@ -7,7 +7,7 @@ each training procedure stay bound by its own verifier and output receipt.
 from pathlib import Path
 
 from . import bridge_pair_assess as pair
-from .compact_audit import sha
+from .compact_audit import read_json, sha
 from .delivery_capture import verify
 
 BASE = pair.original.BRIDGE / "trials"
@@ -15,6 +15,23 @@ SEEDS = (43, 71)
 EXPANSION = "aa14b7678f5e009dfadcc4c819e2c3375d21f5965dc2442ad47b4dc1b9d15a1d"
 TRANSFER_PLAN = Path(__file__).with_name("BRIDGE_TRANSFER_PROTOCOL.md")
 TRANSFER_SHA = "2f5f8a0b7e6932118287543329db14c6bd68ba2bfab09c6649edaa07cc832b54"
+
+
+def _parent_history(meta, name, seed):
+    """Expose the training balance of the already verified parent, only in memory."""
+    from . import bridge_mean_fit as trial
+
+    verify(
+        meta["derived"] is True
+        and meta["resumable"] is False
+        and meta["additional_updates"] == 0
+        and "history" not in meta,
+        "B26 export has no independent training history",
+    )
+    proof = meta["parent"]
+    parent = read_json(Path(meta["parent_path"]) / "run.json", proof["report"])
+    trial.check_parent(parent, proof, name, seed)
+    return dict(meta, history_parent=proof["report"], history=parent["history"])
 
 
 def _resolve(root, name, seed):
@@ -45,6 +62,8 @@ def _resolve(root, name, seed):
 
         path = trial.location(root, name, seed)
         meta = trial.verify_fit(root, path)
+        if name in ("mean8", "mean20"):
+            meta = _parent_history(meta, name, seed)
         active = set(meta["contract"]["years"])
         return path, meta, active, pair.shared_assess.provenance(path, pair.STEPS, meta["roster"])
     raise ValueError("unregistered M48 trial: " + str(name))
