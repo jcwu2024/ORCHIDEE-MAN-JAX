@@ -1,5 +1,9 @@
 # C1 重启交接　2026-12-22 北京时间 18:46
 
+**此页下文是重启前的历史记录。** 恢复后发现三份更晚的有效检查点。M96×20、M48×35、M96×35 分别从 1,332、612、540 步接续，均已完成 1,450 步。原现场与恢复摘要保存在 `restart/20261222-1945-interrupted`，较早独立备份仍在。恢复时代码提交为 `64afa2f500d62027c0fe5e28d8b9afd4029e7008`。三组均核对历史、归一化、权重、Adam、取样顺序和分段计时。四组数据、评估及成本详见 [C1 结果](BRIDGE_SCALE_RESULTS.md)与[复算说明](BRIDGE_SCALE_REPRODUCE.md)。不要再次恢复或提交。
+
+## 重启时的现场
+
 用户要重启 Codex，当前暂停。下次先检查已有运行。用户要求的停止点仍是**本轮四组规模对照、已提交的探索1000完整训练验证和必要核对**，汇报后等用户明确决定。不开第二个种子、额外轮次、更宽网络、新实验或新的付费作业。独立空间、联合留出和确认资料继续封存。
 
 - 研究工作树 `C:/Users/admin/.codex/worktrees/monthly-coarse-graining/ORCHIDEE-MAN-JAX`，分支 `research/efficient-differentiable-hybrid`。主树 `E:/ORCHIDEE-MAN-JAX` 是数据根，不在主树改代码。下文相对输出路径从主树 `outputs/research/monthly_coarse_graining/bridge_644ca7bf/scale` 起算。

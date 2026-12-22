@@ -1,10 +1,16 @@
 # ORCHIDEE-MAN 高效可微混合模型研发
 
-[研究入口与核心需求](README.md) · 2026-12-21 北京时间 · [独立运行示例](INDEPENDENT_GUIDE.md) · [运行与求导证据](INDEPENDENT_RESULTS.md)
+[研究入口与核心需求](README.md) · 研究分支 `research/efficient-differentiable-hybrid` · [独立运行示例](INDEPENDENT_GUIDE.md) · [运行与求导证据](INDEPENDENT_RESULTS.md)
 
 **最终目标**　在相同 CPU 资源和推断质量下，显著降低全球红树林多年、多参数、多源观测同化的总成本。交付能独立运行的可微混合模型，保留 ORCHIDEE-MAN 关键参数的物理意义，并把反演参数原样放回原模型检验。配套交付固定权重、初态与重启规范、数据划分、验证、成本清单及适用范围。
 
 ## 当前工作
+
+**C1 本机四组对照已完成。** [主要结果](BRIDGE_SCALE_RESULTS.md) · [四组对照图](figures/bridge_scale.svg) · [复算](BRIDGE_SCALE_REPRODUCE.md) · [单核成本](BRIDGE_SCALE_RUNTIME.tsv)。本轮还包括一次探索1000完整训练对照，完成核验后按约定暂停。无新一轮训练或付费作业授权。
+
+**下一笔算力的建议，待讨论。** 在相同条件下优先复核小网络 20 站、小网络 35 站、宽网络 35 站的另一个种子，尽量复用已有结果。后 24 年两种生物量、全段精度和参数误调分开判断。暂不启动续训、进一步扩容或最终独立检验。
+
+## 早期 A 组工作与当时建议
 
 **A1–A7 已完成。** [本轮结论、适用边界和分项成本](BATCH_RESULTS.md) · [事先登记](BATCH_PROTOCOL.md) · [证据和复算](BATCH_REPRODUCE.md)
 

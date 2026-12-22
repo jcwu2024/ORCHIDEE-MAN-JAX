@@ -21,13 +21,13 @@ from .window_figure import finish, require, save_source
 
 MODELS = comparison.MODELS
 GROUPS = {
-    "old8": "最早加长",
-    "b15_12": "上轮加长",
-    "expanded": "本轮加长",
-    "short4": "仍用六年",
+    "old8": "首批长记录",
+    "b15_12": "第二批长记录",
+    "expanded": "本轮新增",
+    "short4": "仅训练六年",
     "dev7": "跨站开发",
 }
-LABELS = ("原网络 · 20 站", "加宽网络 · 20 站", "原网络 · 35 站", "加宽网络 · 35 站")
+LABELS = ("小网络 · 20 站（基准）", "宽网络 · 20 站", "小网络 · 35 站", "宽网络 · 35 站")
 STOCKS = ("AGB", "BGB")
 COLUMNS = ("group", "planned", "common_sites", "model", "variable", "year", "mae", "change", "omit_min", "omit_max")
 
@@ -135,11 +135,11 @@ def draw(rows):
     colors = ("#606B78", BLUE, TEAL, ORANGE)
     marks = (None, "o", "s", "D")
     styles = ("--", "-.", (0, (4, 1.5)), "-")
-    fig.text(0.035, 0.943, "扩大网络和长期训练数据，生物量误差怎样变化？", weight="bold", fontsize=11.3)
+    fig.text(0.035, 0.943, "ORCHIDEE-MAN 混合模型的长期生物量误差", weight="bold", fontsize=11.3)
     fig.text(
         0.035,
         0.898,
-        "58 个训练站中，20 或 35 站使用 24 年记录。其余站只用 6 年。每个模型从同一初态连续运行 48 年。",
+        "图例中的站数指 58 个训练站里使用 24 年记录的站数，其余站用 6 年。所有模型从同一初态连续推演 48 年。",
         fontsize=7.6,
         color=MUTED,
     )
@@ -173,7 +173,7 @@ def draw(rows):
         ax.spines["left"].set_visible(False)
         ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
         ax.margins(x=0.085)
-        ax.set_xlabel("相对原网络 20 站组的变化（吨/公顷）", labelpad=4, fontsize=7.35)
+        ax.set_xlabel("相对基准组的误差变化（吨/公顷）", labelpad=4, fontsize=7.35)
 
         bx = fig.add_subplot(layout[1, col])
         panel(bx, "cd"[col], "跨站开发 · " + title + "逐年误差")
@@ -188,9 +188,9 @@ def draw(rows):
         bx.yaxis.set_major_locator(MaxNLocator(nbins=4))
         bx.set_ylabel("平均绝对误差（吨/公顷）", labelpad=4, fontsize=7.35)
     notes = (
-        "上排为 1987–2010 年末干物质库存的平均绝对误差变化。负值为改善。短线表示逐一去掉一站后均值变化的范围。",
-        "各组按四个模型都成功的站等权计算，分数为共同站数 / 该组站数。下排阴影为上述 24 年。跨站开发站均未参加训练。",
-        "严格入口，种子 43。原网络有 34,512 个参数，加宽后有 75,504 个。跨站结果用于研发，最终独立检验仍封存。",
+        "上排比较 1987–2010 年各年末干物质的平均绝对误差。负值为改善。横线表示逐一去掉一站后，误差变化的范围。",
+        "各站等权，分数为四组均成功的站数 / 该组站数。下排阴影为后 24 年。6 个跨站开发站未参加训练，曾用于研发。",
+        "以 ORCHIDEE-MAN-JAX 为参照。小网络有 34,512 个参数，宽网络有 75,504 个。严格入口，种子 43。",
     )
     for y, note in zip((0.084, 0.053, 0.022), notes, strict=True):
         fig.text(0.035, y, note, color=MUTED, fontsize=7.0)
