@@ -1,0 +1,681 @@
+objective	family	task	seed	mode	backend	domain	site	role	arm	status	reason	live	npp	last_clock	negative_days	min_negative_gpp	zero_days
+historical	m48	expanded	43	extended	strict	development	163.0-101.0	validation	base	ok		8.796852135617428e-13	6.661338147750939e-16	140160	0		413
+historical	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		1.038530372809987e-12	4.440892098500626e-16	140160	0		394
+historical	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		9.497680419912058e-13	6.661338147750939e-16	140160	0		446
+historical	m48	expanded	43	extended	strict	development	259.0-097.0	validation	base	ok		8.661404926613159e-13	4.440892098500626e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		4.2521541843143495e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		8.417155861195624e-13	6.661338147750939e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	43	extended	strict	development	339.0-097.0	validation	base	ok		5.324352070346094e-13	2.498001805406602e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		3.851363672424668e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.1472381084872723e-13	2.7755575615628914e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	261.0-095.0	validation	base	ok		4.0592529337857286e-13	1.6653345369377348e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		4.405364961712621e-13	1.3877787807814457e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		4.4708681201655054e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	321.0-075.0	validation	base	ok		4.3298697960381105e-13	4.440892098500626e-16	140160	0		513
+historical	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		5.128675262255911e-13	4.440892098500626e-16	140160	0		473
+historical	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		5.299094496535872e-13	4.440892098500626e-16	140160	0		514
+historical	m48	expanded	43	extended	strict	development	237.0-069.0	validation	base	ok		4.580225088091083e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		5.00530172864444e-13	1.6653345369377348e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		4.864858516029358e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	003.0-077.0	validation	base	ok		4.3251513481834536e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.92675344965221e-13	2.7755575615628914e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		6.075140390748857e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	43	extended	strict	long	021.0-111.0	main	base	ok		4.6035397716082116e-12	1.3322676295501878e-15	876000	0		23
+historical	m48	expanded	43	extended	strict	long	189.0-093.0	main	base	ok		3.483657806668816e-12	6.661338147750939e-16	876000	0		0
+historical	m48	expanded	43	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+historical	m48	expanded	43	extended	strict	long	313.0-079.0	main	base	ok		4.9729664830522324e-12	1.3322676295501878e-15	876000	0		1868
+historical	m48	expanded	43	extended	strict	long	273.0-109.0	main	base	ok		3.770539436231957e-12	1.3322676295501878e-15	876000	0		18
+historical	m48	expanded	43	extended	strict	long	115.0-123.0	main	base	ok		4.304057110715576e-12	1.3322676295501878e-15	876000	0		3
+historical	m48	expanded	43	extended	strict	long	331.0-067.0	main	base	ok		2.0549117962787022e-12	8.881784197001252e-16	876000	0		300
+historical	m48	expanded	43	extended	strict	long	009.0-087.0	main	base	ok		1.9565460362969134e-12	8.881784197001252e-16	876000	0		0
+historical	m48	expanded	43	extended	strict	long	193.0-079.0	main	base	ok		1.0002554340360348e-12	4.440892098500626e-16	876000	0		1147
+historical	m48	expanded	43	extended	strict	long	249.0-111.0	additional	base	ok		9.094947017729282e-13	6.661338147750939e-16	876000	0		4125
+historical	m48	expanded	43	extended	signed	development	163.0-101.0	validation	base	ok		9.96647209206003e-13	6.661338147750939e-16	140160	0		413
+historical	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		8.252287742038789e-13	6.661338147750939e-16	140160	0		394
+historical	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		8.899547765395255e-13	6.661338147750939e-16	140160	0		446
+historical	m48	expanded	43	extended	signed	development	259.0-097.0	validation	base	ok		8.871792189779626e-13	4.440892098500626e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		5.091482790930968e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		9.41746680638289e-13	4.440892098500626e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	43	extended	signed	development	339.0-097.0	validation	base	ok		4.839323386462979e-13	2.498001805406602e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		3.8355429943237596e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.068412273738886e-13	2.7755575615628914e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	261.0-095.0	validation	base	ok		3.9757086511826856e-13	1.6653345369377348e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		4.4200754167889045e-13	1.3877787807814457e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		3.886752031334595e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	321.0-075.0	validation	base	ok		4.4486636596730023e-13	4.440892098500626e-16	140160	0		513
+historical	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		5.12423437015741e-13	3.3306690738754696e-16	140160	0		473
+historical	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		5.0531800965814e-13	4.440892098500626e-16	140160	0		514
+historical	m48	expanded	43	extended	signed	development	237.0-069.0	validation	base	ok		4.586886426238834e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		5.00530172864444e-13	1.6653345369377348e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.873323966592125e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	003.0-077.0	validation	base	ok		4.1736059053221197e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.659328478595626e-13	2.7755575615628914e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		6.976641486744484e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	43	extended	signed	long	021.0-111.0	main	base	ok		4.485911642149176e-12	1.3322676295501878e-15	876000	0		23
+historical	m48	expanded	43	extended	signed	long	189.0-093.0	main	base	ok		3.4980907059889432e-12	6.661338147750939e-16	876000	0		0
+historical	m48	expanded	43	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+historical	m48	expanded	43	extended	signed	long	313.0-079.0	main	base	ok		4.577616063983214e-12	1.3322676295501878e-15	876000	0		1868
+historical	m48	expanded	43	extended	signed	long	273.0-109.0	main	base	ok		4.296341060694431e-12	1.3322676295501878e-15	876000	0		18
+historical	m48	expanded	43	extended	signed	long	115.0-123.0	main	base	ok		4.070188630578286e-12	1.3322676295501878e-15	876000	0		3
+historical	m48	expanded	43	extended	signed	long	331.0-067.0	main	base	ok		2.0583257320794246e-12	8.881784197001252e-16	876000	0		300
+historical	m48	expanded	43	extended	signed	long	009.0-087.0	main	base	ok		2.0891621765883883e-12	8.881784197001252e-16	876000	0		0
+historical	m48	expanded	43	extended	signed	long	193.0-079.0	main	base	ok		9.212075546827236e-13	4.440892098500626e-16	876000	0		1147
+historical	m48	expanded	43	extended	signed	long	249.0-111.0	additional	base	ok		9.946210521860621e-13	4.440892098500626e-16	876000	0		4125
+grouped	m48	expanded	43	extended	strict	development	163.0-101.0	validation	base	ok		8.734402090482263e-13	6.661338147750939e-16	140160	0		406
+grouped	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		1.004196725773454e-12	4.440892098500626e-16	140160	0		393
+grouped	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		8.922862448912383e-13	6.661338147750939e-16	140160	0		420
+grouped	m48	expanded	43	extended	strict	development	259.0-097.0	validation	base	ok		8.660849815100846e-13	4.440892098500626e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		4.856115509710435e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		8.398837181289309e-13	6.661338147750939e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	43	extended	strict	development	339.0-097.0	validation	base	ok		4.353323257433317e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		4.000966224992908e-13	1.3877787807814457e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.55052662218236e-13	2.7755575615628914e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	261.0-095.0	validation	base	ok		3.84747789183848e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		3.8019587478288486e-13	1.3877787807814457e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		4.3223757906218907e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	321.0-075.0	validation	base	ok		4.513611706613574e-13	4.440892098500626e-16	140160	0		495
+grouped	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		5.276890036043369e-13	4.440892098500626e-16	140160	0		402
+grouped	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		5.451195050909519e-13	4.440892098500626e-16	140160	0		447
+grouped	m48	expanded	43	extended	strict	development	237.0-069.0	validation	base	ok		4.801159469991489e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		3.883005028626485e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		4.4086956307864966e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	003.0-077.0	validation	base	ok		4.48474590797332e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.453104551771503e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		6.665223928337127e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	43	extended	strict	long	021.0-111.0	main	base	ok		5.099254352103344e-12	1.7763568394002505e-15	876000	0		26
+grouped	m48	expanded	43	extended	strict	long	189.0-093.0	main	base	ok		3.659794689525597e-12	6.661338147750939e-16	876000	0		0
+grouped	m48	expanded	43	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+grouped	m48	expanded	43	extended	strict	long	313.0-079.0	main	base	ok		4.7600257069291274e-12	1.3322676295501878e-15	876000	0		1800
+grouped	m48	expanded	43	extended	strict	long	273.0-109.0	main	base	ok		3.445965734982792e-12	1.3322676295501878e-15	876000	0		26
+grouped	m48	expanded	43	extended	strict	long	115.0-123.0	main	base	ok		3.3019698086889093e-12	1.3322676295501878e-15	876000	0		0
+grouped	m48	expanded	43	extended	strict	long	331.0-067.0	main	base	ok		2.2293833445985456e-12	8.881784197001252e-16	876000	0		333
+grouped	m48	expanded	43	extended	strict	long	009.0-087.0	main	base	ok		2.0019541580040823e-12	8.881784197001252e-16	876000	0		0
+grouped	m48	expanded	43	extended	strict	long	193.0-079.0	main	base	ok		1.0030587471732133e-12	4.440892098500626e-16	876000	0		1038
+grouped	m48	expanded	43	extended	strict	long	249.0-111.0	additional	base	ok		8.867351297681125e-13	4.440892098500626e-16	876000	0		4362
+grouped	m48	expanded	43	extended	signed	development	163.0-101.0	validation	base	ok		7.6261219561502e-13	6.661338147750939e-16	140160	0		406
+grouped	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		9.690026558928366e-13	4.440892098500626e-16	140160	0		393
+grouped	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		9.538481116067032e-13	6.661338147750939e-16	140160	0		420
+grouped	m48	expanded	43	extended	signed	development	259.0-097.0	validation	base	ok		8.225087277935472e-13	4.440892098500626e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		5.458411500569582e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		9.424683256042954e-13	6.661338147750939e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	43	extended	signed	development	339.0-097.0	validation	base	ok		4.355266147726411e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		3.8191672047105385e-13	1.3877787807814457e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.3240411251588284e-13	2.7755575615628914e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	261.0-095.0	validation	base	ok		3.850531005156199e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		3.843869667008448e-13	1.3877787807814457e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		5.180716966535215e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	321.0-075.0	validation	base	ok		5.421774140756952e-13	4.440892098500626e-16	140160	0		495
+grouped	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		4.701794509287538e-13	3.3306690738754696e-16	140160	0		402
+grouped	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		4.834188604974088e-13	4.440892098500626e-16	140160	0		447
+grouped	m48	expanded	43	extended	signed	development	237.0-069.0	validation	base	ok		5.187378304682966e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		4.1369685455094896e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.4306225355228435e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	003.0-077.0	validation	base	ok		5.820482984475461e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.4614312244561916e-13	2.7755575615628914e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		5.253297796770084e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	43	extended	signed	long	021.0-111.0	main	base	ok		4.519939977853937e-12	1.3322676295501878e-15	876000	0		26
+grouped	m48	expanded	43	extended	signed	long	189.0-093.0	main	base	ok		3.6183278595558477e-12	6.661338147750939e-16	876000	0		0
+grouped	m48	expanded	43	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+grouped	m48	expanded	43	extended	signed	long	313.0-079.0	main	base	ok		4.780925655367696e-12	1.3322676295501878e-15	876000	0		1800
+grouped	m48	expanded	43	extended	signed	long	273.0-109.0	main	base	ok		4.0857317529230386e-12	1.3322676295501878e-15	876000	0		26
+grouped	m48	expanded	43	extended	signed	long	115.0-123.0	main	base	ok		3.630429290524262e-12	1.3322676295501878e-15	876000	0		0
+grouped	m48	expanded	43	extended	signed	long	331.0-067.0	main	base	ok		2.2874480087864413e-12	8.881784197001252e-16	876000	0		333
+grouped	m48	expanded	43	extended	signed	long	009.0-087.0	main	base	ok		1.7188472867246674e-12	8.881784197001252e-16	876000	0		0
+grouped	m48	expanded	43	extended	signed	long	193.0-079.0	main	base	ok		1.0066392164276294e-12	4.440892098500626e-16	876000	0		1038
+grouped	m48	expanded	43	extended	signed	long	249.0-111.0	additional	base	ok		8.298639553316889e-13	4.440892098500626e-16	876000	0		4362
+base	m48	expanded	43	extended	strict	development	163.0-101.0	validation	base	ok		8.083533842295765e-13	6.661338147750939e-16	140160	0		407
+base	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		8.945066909404886e-13	4.440892098500626e-16	140160	0		390
+base	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		1.2874146193553315e-12	6.661338147750939e-16	140160	0		420
+base	m48	expanded	43	extended	strict	development	259.0-097.0	validation	base	ok		8.315292898686266e-13	4.440892098500626e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		4.755640325981858e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		9.2612029156669e-13	6.661338147750939e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	43	extended	strict	development	339.0-097.0	validation	base	ok		4.377262441401797e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		4.2540970746074436e-13	1.1622647289044608e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.619638005465276e-13	2.7755575615628914e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	261.0-095.0	validation	base	ok		3.9246383920499284e-13	1.6653345369377348e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		3.8699599080871394e-13	1.3877787807814457e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		4.771738559838923e-13	2.7755575615628914e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	321.0-075.0	validation	base	ok		4.993783164763954e-13	3.3306690738754696e-16	140160	0		493
+base	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		4.59771110072893e-13	3.3306690738754696e-16	140160	0		420
+base	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		4.438671652451376e-13	4.440892098500626e-16	140160	0		449
+base	m48	expanded	43	extended	strict	development	237.0-069.0	validation	base	ok		4.0918657351340926e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		4.927169783286445e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		4.4969583612441966e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	003.0-077.0	validation	base	ok		4.98365237966425e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.099776074184547e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		5.810907310888069e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	43	extended	strict	long	021.0-111.0	main	base	ok		4.89208673570829e-12	1.3322676295501878e-15	876000	0		18
+base	m48	expanded	43	extended	strict	long	189.0-093.0	main	base	ok		3.736622122829658e-12	6.661338147750939e-16	876000	0		0
+base	m48	expanded	43	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+base	m48	expanded	43	extended	strict	long	313.0-079.0	main	base	ok		4.763522909456697e-12	1.3322676295501878e-15	876000	0		1624
+base	m48	expanded	43	extended	strict	long	273.0-109.0	main	base	ok		3.4290348338572585e-12	1.3322676295501878e-15	876000	0		27
+base	m48	expanded	43	extended	strict	long	115.0-123.0	main	base	ok		4.073907877710781e-12	1.7763568394002505e-15	876000	0		3
+base	m48	expanded	43	extended	strict	long	331.0-067.0	main	base	ok		2.234656903965515e-12	8.881784197001252e-16	876000	0		314
+base	m48	expanded	43	extended	strict	long	009.0-087.0	main	base	ok		1.9606538614880265e-12	8.881784197001252e-16	876000	0		0
+base	m48	expanded	43	extended	strict	long	193.0-079.0	main	base	ok		9.713063686689338e-13	6.661338147750939e-16	876000	0		991
+base	m48	expanded	43	extended	strict	long	249.0-111.0	additional	base	ok		9.476863738200336e-13	4.440892098500626e-16	876000	0		4254
+base	m48	expanded	43	extended	signed	development	163.0-101.0	validation	base	ok		8.718026300869042e-13	6.661338147750939e-16	140160	0		407
+base	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		8.760214775804798e-13	4.440892098500626e-16	140160	0		390
+base	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		9.614531393253856e-13	6.661338147750939e-16	140160	0		420
+base	m48	expanded	43	extended	signed	development	259.0-097.0	validation	base	ok		7.469580509678053e-13	4.440892098500626e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		5.823674875671259e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		8.957556918431919e-13	6.661338147750939e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	43	extended	signed	development	339.0-097.0	validation	base	ok		4.3798992210852816e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		4.2540970746074436e-13	1.1731067506293158e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.543587728278453e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	261.0-095.0	validation	base	ok		3.922417946000678e-13	1.6653345369377348e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		3.6493030819428895e-13	1.3877787807814457e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		4.177491685908308e-13	2.7755575615628914e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	321.0-075.0	validation	base	ok		5.074551889805434e-13	4.440892098500626e-16	140160	0		493
+base	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		4.579947532334927e-13	3.3306690738754696e-16	140160	0		420
+base	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		5.526412660827873e-13	4.440892098500626e-16	140160	0		449
+base	m48	expanded	43	extended	signed	development	237.0-069.0	validation	base	ok		4.787281682183675e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		4.1869285816176216e-13	1.6653345369377348e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.4653170050423796e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	003.0-077.0	validation	base	ok		4.3326453535996734e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.143074772144928e-13	2.7755575615628914e-16	140160	0		0
+base	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		7.199241203181828e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	43	extended	signed	long	021.0-111.0	main	base	ok		5.147493542523307e-12	1.3322676295501878e-15	876000	0		18
+base	m48	expanded	43	extended	signed	long	189.0-093.0	main	base	ok		3.899214284786012e-12	6.661338147750939e-16	876000	0		0
+base	m48	expanded	43	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+base	m48	expanded	43	extended	signed	long	313.0-079.0	main	base	ok		4.9131254620249365e-12	1.3322676295501878e-15	876000	0		1624
+base	m48	expanded	43	extended	signed	long	273.0-109.0	main	base	ok		3.676947635256056e-12	1.3322676295501878e-15	876000	0		27
+base	m48	expanded	43	extended	signed	long	115.0-123.0	main	base	ok		3.2020497364726452e-12	1.7763568394002505e-15	876000	0		3
+base	m48	expanded	43	extended	signed	long	331.0-067.0	main	base	ok		2.0077828288833643e-12	8.881784197001252e-16	876000	0		314
+base	m48	expanded	43	extended	signed	long	009.0-087.0	main	base	ok		1.8091084186266926e-12	8.881784197001252e-16	876000	0		0
+base	m48	expanded	43	extended	signed	long	193.0-079.0	main	base	ok		9.426071034823735e-13	6.661338147750939e-16	876000	0		991
+base	m48	expanded	43	extended	signed	long	249.0-111.0	additional	base	ok		1.0308698339400735e-12	4.440892098500626e-16	876000	0		4254
+response	m48	expanded	43	extended	strict	development	163.0-101.0	validation	base	ok		8.651135363635376e-13	6.661338147750939e-16	140160	0		415
+response	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		7.696066006701585e-13	6.661338147750939e-16	140160	0		395
+response	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		1.0419998197619407e-12	6.661338147750939e-16	140160	0		414
+response	m48	expanded	43	extended	strict	development	259.0-097.0	validation	base	ok		8.132383655379272e-13	4.440892098500626e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		4.407307852005715e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		1.0315359677548486e-12	6.661338147750939e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	43	extended	strict	development	339.0-097.0	validation	base	ok		5.441584682852607e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		3.806954751439662e-13	1.942890293094024e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.2088554863539684e-13	2.7755575615628914e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	261.0-095.0	validation	base	ok		3.940736625906993e-13	1.6653345369377348e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		4.1867898037395435e-13	1.3877787807814457e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		4.1300296516055823e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	321.0-075.0	validation	base	ok		4.772016115595079e-13	4.440892098500626e-16	140160	0		449
+response	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		5.092315458199437e-13	3.3306690738754696e-16	140160	0		405
+response	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		5.083711229758592e-13	4.440892098500626e-16	140160	0		493
+response	m48	expanded	43	extended	strict	development	237.0-069.0	validation	base	ok		4.926337116017976e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		4.826694599557868e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		5.355160759279443e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	003.0-077.0	validation	base	ok		4.543587728278453e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.319045121548015e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		6.968037258303639e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	43	extended	strict	long	021.0-111.0	main	base	ok		4.3337555766242986e-12	1.3322676295501878e-15	876000	0		15
+response	m48	expanded	43	extended	strict	long	189.0-093.0	main	base	ok		3.993083641518069e-12	6.661338147750939e-16	876000	0		0
+response	m48	expanded	43	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+response	m48	expanded	43	extended	strict	long	313.0-079.0	main	base	ok		5.357436716479924e-12	1.3322676295501878e-15	876000	0		1762
+response	m48	expanded	43	extended	strict	long	273.0-109.0	main	base	ok		3.8691272408186705e-12	1.3322676295501878e-15	876000	0		30
+response	m48	expanded	43	extended	strict	long	115.0-123.0	main	base	ok		4.548472709586804e-12	1.3322676295501878e-15	876000	0		1
+response	m48	expanded	43	extended	strict	long	331.0-067.0	main	base	ok		2.058880843591737e-12	8.881784197001252e-16	876000	0		207
+response	m48	expanded	43	extended	strict	long	009.0-087.0	main	base	ok		1.7678081221106368e-12	8.881784197001252e-16	876000	0		0
+response	m48	expanded	43	extended	strict	long	193.0-079.0	main	base	ok		9.37777633325254e-13	4.440892098500626e-16	876000	0		998
+response	m48	expanded	43	extended	strict	long	249.0-111.0	additional	base	ok		1.0915990333870695e-12	4.440892098500626e-16	876000	0		4171
+response	m48	expanded	43	extended	signed	development	163.0-101.0	validation	base	ok		8.041345367360009e-13	6.661338147750939e-16	140160	0		415
+response	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		8.339995360984176e-13	6.661338147750939e-16	140160	0		395
+response	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		1.1537437671904627e-12	6.661338147750939e-16	140160	0		414
+response	m48	expanded	43	extended	signed	development	259.0-097.0	validation	base	ok		8.961720254774264e-13	4.440892098500626e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		4.976574707882264e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		7.744360708272779e-13	6.661338147750939e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	43	extended	signed	development	339.0-097.0	validation	base	ok		4.3050285558621226e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		3.748806820524919e-13	1.942890293094024e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.17582635137137e-13	2.7755575615628914e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	261.0-095.0	validation	base	ok		3.8133385338312564e-13	1.6653345369377348e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		4.1867898037395435e-13	1.3877787807814457e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		4.234390615920347e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	321.0-075.0	validation	base	ok		4.0045744498229396e-13	3.3306690738754696e-16	140160	0		449
+response	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		5.551670234638095e-13	4.440892098500626e-16	140160	0		405
+response	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		4.590494651068866e-13	4.440892098500626e-16	140160	0		493
+response	m48	expanded	43	extended	signed	development	237.0-069.0	validation	base	ok		4.906908213087036e-13	1.6653345369377348e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		4.62463400907609e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.4758641237763186e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	003.0-077.0	validation	base	ok		4.520550600517481e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.222802663100822e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		6.08763039977589e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	43	extended	signed	long	021.0-111.0	main	base	ok		4.6844750301033855e-12	1.3322676295501878e-15	876000	0		15
+response	m48	expanded	43	extended	signed	long	189.0-093.0	main	base	ok		3.4951486149736866e-12	6.661338147750939e-16	876000	0		0
+response	m48	expanded	43	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+response	m48	expanded	43	extended	signed	long	313.0-079.0	main	base	ok		4.810263298793416e-12	1.3322676295501878e-15	876000	0		1762
+response	m48	expanded	43	extended	signed	long	273.0-109.0	main	base	ok		3.538946913295149e-12	1.3322676295501878e-15	876000	0		30
+response	m48	expanded	43	extended	signed	long	115.0-123.0	main	base	ok		4.358458038922208e-12	1.3322676295501878e-15	876000	0		1
+response	m48	expanded	43	extended	signed	long	331.0-067.0	main	base	ok		2.1574408926028354e-12	8.881784197001252e-16	876000	0		207
+response	m48	expanded	43	extended	signed	long	009.0-087.0	main	base	ok		1.8209878049901818e-12	8.881784197001252e-16	876000	0		0
+response	m48	expanded	43	extended	signed	long	193.0-079.0	main	base	ok		1.0713097076120448e-12	4.440892098500626e-16	876000	0		998
+response	m48	expanded	43	extended	signed	long	249.0-111.0	additional	base	ok		8.970602038971265e-13	4.440892098500626e-16	876000	0		4171
+joint	m48	expanded	43	extended	strict	development	163.0-101.0	validation	base	ok		8.875122858853501e-13	6.661338147750939e-16	140160	0		407
+joint	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		9.817147095247947e-13	4.440892098500626e-16	140160	0		400
+joint	m48	expanded	43	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		9.134359935103475e-13	6.661338147750939e-16	140160	0		413
+joint	m48	expanded	43	extended	strict	development	259.0-097.0	validation	base	ok		7.665534873524393e-13	4.440892098500626e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		5.005440506522518e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		1.0004774786409598e-12	6.661338147750939e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	43	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	43	extended	strict	development	339.0-097.0	validation	base	ok		5.12950792952438e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		4.3348657996489237e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.945210907436604e-13	2.7755575615628914e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	261.0-095.0	validation	base	ok		3.69565489322099e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		3.852473895449293e-13	1.3877787807814457e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		5.010714065889488e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	321.0-075.0	validation	base	ok		5.316858064929875e-13	4.440892098500626e-16	140160	0		420
+joint	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		4.900801986451597e-13	3.3306690738754696e-16	140160	0		372
+joint	m48	expanded	43	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		5.32768273941997e-13	4.440892098500626e-16	140160	0		473
+joint	m48	expanded	43	extended	strict	development	237.0-069.0	validation	base	ok		4.1627812308320244e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		4.833911049217932e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		5.090095012150186e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	003.0-077.0	validation	base	ok		4.548167398255032e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.188038804642247e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		5.981881656680343e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	43	extended	strict	long	021.0-111.0	main	base	ok		4.603595282759443e-12	1.3322676295501878e-15	876000	0		16
+joint	m48	expanded	43	extended	strict	long	189.0-093.0	main	base	ok		4.588496249624541e-12	6.661338147750939e-16	876000	0		0
+joint	m48	expanded	43	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+joint	m48	expanded	43	extended	strict	long	313.0-079.0	main	base	ok		5.056760565835816e-12	1.3322676295501878e-15	876000	0		1778
+joint	m48	expanded	43	extended	strict	long	273.0-109.0	main	base	ok		3.867239861676808e-12	1.3322676295501878e-15	876000	0		15
+joint	m48	expanded	43	extended	strict	long	115.0-123.0	main	base	ok		4.3516301673207636e-12	1.7763568394002505e-15	876000	0		5
+joint	m48	expanded	43	extended	strict	long	331.0-067.0	main	base	ok		2.0159984792655905e-12	6.661338147750939e-16	876000	0		264
+joint	m48	expanded	43	extended	strict	long	009.0-087.0	main	base	ok		1.884103983940122e-12	8.881784197001252e-16	876000	0		0
+joint	m48	expanded	43	extended	strict	long	193.0-079.0	main	base	ok		1.0097200853209642e-12	4.440892098500626e-16	876000	0		980
+joint	m48	expanded	43	extended	strict	long	249.0-111.0	additional	base	ok		8.658629369051596e-13	4.440892098500626e-16	876000	0		4052
+joint	m48	expanded	43	extended	signed	development	163.0-101.0	validation	base	ok		1.0220158053186879e-12	6.661338147750939e-16	140160	0		407
+joint	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		8.03523914072457e-13	4.440892098500626e-16	140160	0		400
+joint	m48	expanded	43	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		1.1224909890472645e-12	6.661338147750939e-16	140160	0		413
+joint	m48	expanded	43	extended	signed	development	259.0-097.0	validation	base	ok		7.706613125435524e-13	4.440892098500626e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		4.736211423050918e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		8.146816554699399e-13	6.661338147750939e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	43	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	43	extended	signed	development	339.0-097.0	validation	base	ok		4.2213454953810015e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		4.78617145915905e-13	1.3877787807814457e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.708178291679133e-13	2.7755575615628914e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	261.0-095.0	validation	base	ok		3.6742830999969556e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		4.0036030046763926e-13	1.3877787807814457e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		5.078160114635466e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	321.0-075.0	validation	base	ok		4.834188604974088e-13	3.3306690738754696e-16	140160	0		420
+joint	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		4.636013795078497e-13	4.440892098500626e-16	140160	0		372
+joint	m48	expanded	43	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		4.925504448749507e-13	4.440892098500626e-16	140160	0		473
+joint	m48	expanded	43	extended	signed	development	237.0-069.0	validation	base	ok		3.9862557699166246e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		3.8691272408186705e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.2099657093785936e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	003.0-077.0	validation	base	ok		5.400679903289074e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.103661854770735e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		5.183631301974856e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	43	extended	signed	long	021.0-111.0	main	base	ok		4.99184027447086e-12	1.3322676295501878e-15	876000	0		16
+joint	m48	expanded	43	extended	signed	long	189.0-093.0	main	base	ok		3.694600181347596e-12	6.661338147750939e-16	876000	0		0
+joint	m48	expanded	43	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+joint	m48	expanded	43	extended	signed	long	313.0-079.0	main	base	ok		4.846345547093733e-12	1.3322676295501878e-15	876000	0		1778
+joint	m48	expanded	43	extended	signed	long	273.0-109.0	main	base	ok		3.9569458820665204e-12	1.3322676295501878e-15	876000	0		15
+joint	m48	expanded	43	extended	signed	long	115.0-123.0	main	base	ok		4.141298415305528e-12	1.7763568394002505e-15	876000	0		5
+joint	m48	expanded	43	extended	signed	long	331.0-067.0	main	base	ok		2.0893009544664665e-12	8.881784197001252e-16	876000	0		264
+joint	m48	expanded	43	extended	signed	long	009.0-087.0	main	base	ok		1.6456835894018695e-12	8.881784197001252e-16	876000	0		0
+joint	m48	expanded	43	extended	signed	long	193.0-079.0	main	base	ok		1.0031975250512914e-12	4.440892098500626e-16	876000	0		980
+joint	m48	expanded	43	extended	signed	long	249.0-111.0	additional	base	ok		8.972822485020515e-13	4.440892098500626e-16	876000	0		4052
+historical	m48	expanded	71	extended	strict	development	163.0-101.0	validation	base	ok		9.9253938401489e-13	6.661338147750939e-16	140160	0		389
+historical	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		8.598677325721837e-13	6.661338147750939e-16	140160	0		370
+historical	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		8.945622020917199e-13	6.661338147750939e-16	140160	0		410
+historical	m48	expanded	71	extended	strict	development	259.0-097.0	validation	base	ok		7.8026474170656e-13	4.440892098500626e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		5.494771304626056e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		9.444667270486207e-13	6.661338147750939e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	71	extended	strict	development	339.0-097.0	validation	base	ok		4.030664690901631e-13	2.498001805406602e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		4.1475156642434285e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.212047377549766e-13	2.7755575615628914e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	261.0-095.0	validation	base	ok		4.151956556341929e-13	1.3877787807814457e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		4.1397441030710525e-13	1.3877787807814457e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		4.701516953531382e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	321.0-075.0	validation	base	ok		4.755779103859936e-13	4.440892098500626e-16	140160	0		561
+historical	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		5.042632977847461e-13	3.3306690738754696e-16	140160	0		509
+historical	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		4.877626080812547e-13	4.440892098500626e-16	140160	0		572
+historical	m48	expanded	71	extended	strict	development	237.0-069.0	validation	base	ok		4.1822101337629647e-13	1.6653345369377348e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		4.941325126850415e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		4.1697201247359317e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	003.0-077.0	validation	base	ok		4.973382816686467e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.21697399222154e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		5.653255641391297e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	71	extended	strict	long	021.0-111.0	main	base	ok		4.268141395868952e-12	1.3322676295501878e-15	876000	0		376
+historical	m48	expanded	71	extended	strict	long	189.0-093.0	main	base	ok		3.5749736504442353e-12	6.661338147750939e-16	876000	0		0
+historical	m48	expanded	71	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+historical	m48	expanded	71	extended	strict	long	313.0-079.0	main	base	ok		5.71165337248658e-12	1.3322676295501878e-15	876000	0		3451
+historical	m48	expanded	71	extended	strict	long	273.0-109.0	main	base	ok		2.0597690220114373e-12	6.661338147750939e-16	876000	0		32
+historical	m48	expanded	71	extended	strict	long	115.0-123.0	main	base	ok		3.746447596597591e-12	1.3322676295501878e-15	876000	0		22
+historical	m48	expanded	71	extended	strict	long	331.0-067.0	main	base	ok		1.9441115384211116e-12	8.881784197001252e-16	876000	0		1344
+historical	m48	expanded	71	extended	strict	long	009.0-087.0	main	base	ok		1.5555334798023068e-12	8.881784197001252e-16	876000	0		0
+historical	m48	expanded	71	extended	strict	long	193.0-079.0	main	base	ok		9.901524045119459e-13	4.440892098500626e-16	876000	0		2902
+historical	m48	expanded	71	extended	strict	long	249.0-111.0	additional	base	ok		6.023723186920904e-13	3.3306690738754696e-16	876000	0		5019
+historical	m48	expanded	71	extended	signed	development	163.0-101.0	validation	base	ok		9.935385847370526e-13	6.661338147750939e-16	140160	0		389
+historical	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		7.945866187242245e-13	4.440892098500626e-16	140160	0		370
+historical	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		9.315326288117376e-13	6.661338147750939e-16	140160	0		410
+historical	m48	expanded	71	extended	signed	development	259.0-097.0	validation	base	ok		9.777734177873754e-13	4.440892098500626e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		5.212080766980876e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		8.664735595687034e-13	6.661338147750939e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+historical	m48	expanded	71	extended	signed	development	339.0-097.0	validation	base	ok		5.176900574888066e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		4.1447401066818657e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.679312493038879e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	261.0-095.0	validation	base	ok		3.751443600208404e-13	1.3877787807814457e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		4.106714968088454e-13	1.3877787807814457e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		4.866107516932061e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	321.0-075.0	validation	base	ok		5.296041383218153e-13	4.440892098500626e-16	140160	0		561
+historical	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		5.03375119365046e-13	3.3306690738754696e-16	140160	0		509
+historical	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		5.352940313230192e-13	4.440892098500626e-16	140160	0		572
+historical	m48	expanded	71	extended	signed	development	237.0-069.0	validation	base	ok		4.601180547680883e-13	1.6653345369377348e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		4.941325126850415e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.688749388748192e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	003.0-077.0	validation	base	ok		5.022648963404208e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.054118152296837e-13	2.220446049250313e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		5.532241331707155e-13	3.3306690738754696e-16	140160	0		0
+historical	m48	expanded	71	extended	signed	long	021.0-111.0	main	base	ok		4.055977775863084e-12	1.3322676295501878e-15	876000	0		376
+historical	m48	expanded	71	extended	signed	long	189.0-093.0	main	base	ok		3.686939642477682e-12	6.661338147750939e-16	876000	0		0
+historical	m48	expanded	71	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+historical	m48	expanded	71	extended	signed	long	313.0-079.0	main	base	ok		5.1148529855993274e-12	1.3322676295501878e-15	876000	0		3451
+historical	m48	expanded	71	extended	signed	long	273.0-109.0	main	base	ok		2.167266366370768e-12	8.881784197001252e-16	876000	0		32
+historical	m48	expanded	71	extended	signed	long	115.0-123.0	main	base	ok		3.994360397996388e-12	1.3322676295501878e-15	876000	0		22
+historical	m48	expanded	71	extended	signed	long	331.0-067.0	main	base	ok		2.271377530504992e-12	8.881784197001252e-16	876000	0		1344
+historical	m48	expanded	71	extended	signed	long	009.0-087.0	main	base	ok		1.7739143487460751e-12	8.881784197001252e-16	876000	0		0
+historical	m48	expanded	71	extended	signed	long	193.0-079.0	main	base	ok		9.618972285352356e-13	3.3306690738754696e-16	876000	0		2902
+historical	m48	expanded	71	extended	signed	long	249.0-111.0	additional	base	ok		5.709530070951985e-13	3.3306690738754696e-16	876000	0		5019
+grouped	m48	expanded	71	extended	strict	development	163.0-101.0	validation	base	ok		9.53570555850547e-13	6.661338147750939e-16	140160	0		348
+grouped	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		7.685518887967646e-13	6.661338147750939e-16	140160	0		307
+grouped	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		9.514056209525279e-13	6.661338147750939e-16	140160	0		365
+grouped	m48	expanded	71	extended	strict	development	259.0-097.0	validation	base	ok		8.015255126281318e-13	4.440892098500626e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		5.383887780041618e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		7.591982598142977e-13	6.661338147750939e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	71	extended	strict	development	339.0-097.0	validation	base	ok		4.715672297095352e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		4.273525977538384e-13	1.3877787807814457e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.70762318016682e-13	2.7755575615628914e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	261.0-095.0	validation	base	ok		4.234390615920347e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		4.0401015866109447e-13	1.3877787807814457e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		4.76896300227736e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	321.0-075.0	validation	base	ok		4.952704912852823e-13	4.440892098500626e-16	140160	0		512
+grouped	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		4.789502128232925e-13	3.3306690738754696e-16	140160	0		491
+grouped	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		5.12423437015741e-13	4.440892098500626e-16	140160	0		520
+grouped	m48	expanded	71	extended	strict	development	237.0-069.0	validation	base	ok		4.4353409833775004e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		4.602984660095899e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		4.3712256037053976e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	003.0-077.0	validation	base	ok		5.395267566044026e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.4304837576447653e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		6.261935414642039e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	71	extended	strict	long	021.0-111.0	main	base	ok		4.82236472976183e-12	1.3322676295501878e-15	876000	0		252
+grouped	m48	expanded	71	extended	strict	long	189.0-093.0	main	base	ok		3.2296387786345804e-12	6.661338147750939e-16	876000	0		0
+grouped	m48	expanded	71	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+grouped	m48	expanded	71	extended	strict	long	313.0-079.0	main	base	ok		5.927036639263861e-12	1.3322676295501878e-15	876000	0		3188
+grouped	m48	expanded	71	extended	strict	long	273.0-109.0	main	base	ok		2.0344836926255994e-12	6.661338147750939e-16	876000	0		4
+grouped	m48	expanded	71	extended	strict	long	115.0-123.0	main	base	ok		3.948730231684294e-12	1.3322676295501878e-15	876000	0		16
+grouped	m48	expanded	71	extended	strict	long	331.0-067.0	main	base	ok		2.708333557421838e-12	8.881784197001252e-16	876000	0		1202
+grouped	m48	expanded	71	extended	strict	long	009.0-087.0	main	base	ok		2.0990986726587835e-12	8.881784197001252e-16	876000	0		0
+grouped	m48	expanded	71	extended	strict	long	193.0-079.0	main	base	ok		9.110490140074035e-13	6.661338147750939e-16	876000	0		2643
+grouped	m48	expanded	71	extended	strict	long	249.0-111.0	additional	base	ok		9.100498132852408e-13	6.661338147750939e-16	876000	0		5011
+grouped	m48	expanded	71	extended	signed	development	163.0-101.0	validation	base	ok		9.4002583495012e-13	6.661338147750939e-16	140160	0		348
+grouped	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		9.43023437116608e-13	6.661338147750939e-16	140160	0		307
+grouped	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		9.247602683615241e-13	6.661338147750939e-16	140160	0		365
+grouped	m48	expanded	71	extended	signed	development	259.0-097.0	validation	base	ok		8.621714453482809e-13	4.440892098500626e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		5.160039062701571e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		9.358624986077757e-13	6.661338147750939e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+grouped	m48	expanded	71	extended	signed	development	339.0-097.0	validation	base	ok		4.465455782920458e-13	2.498001805406602e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		4.27380353329454e-13	1.3877787807814457e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.23265589244437e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	261.0-095.0	validation	base	ok		3.7672642783093124e-13	1.6653345369377348e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		3.9535041906901824e-13	1.3877787807814457e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		4.46975789714088e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	321.0-075.0	validation	base	ok		4.702904732312163e-13	4.440892098500626e-16	140160	0		512
+grouped	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		5.154210391822289e-13	3.3306690738754696e-16	140160	0		491
+grouped	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		4.958256027975949e-13	4.440892098500626e-16	140160	0		520
+grouped	m48	expanded	71	extended	signed	development	237.0-069.0	validation	base	ok		4.4708681201655054e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		4.1350256552163955e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.797828800917614e-13	2.220446049250313e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	003.0-077.0	validation	base	ok		4.271999420879524e-13	2.7755575615628914e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.0697306635806285e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		7.425171588693047e-13	3.3306690738754696e-16	140160	0		0
+grouped	m48	expanded	71	extended	signed	long	021.0-111.0	main	base	ok		4.3632319979280965e-12	1.7763568394002505e-15	876000	0		252
+grouped	m48	expanded	71	extended	signed	long	189.0-093.0	main	base	ok		3.4572344986827375e-12	6.661338147750939e-16	876000	0		0
+grouped	m48	expanded	71	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+grouped	m48	expanded	71	extended	signed	long	313.0-079.0	main	base	ok		6.521172490892013e-12	1.3322676295501878e-15	876000	0		3188
+grouped	m48	expanded	71	extended	signed	long	273.0-109.0	main	base	ok		2.1509460879087783e-12	8.881784197001252e-16	876000	0		4
+grouped	m48	expanded	71	extended	signed	long	115.0-123.0	main	base	ok		3.5416114485542494e-12	1.3322676295501878e-15	876000	0		16
+grouped	m48	expanded	71	extended	signed	long	331.0-067.0	main	base	ok		2.837674539790669e-12	8.881784197001252e-16	876000	0		1202
+grouped	m48	expanded	71	extended	signed	long	009.0-087.0	main	base	ok		1.871003352249545e-12	8.881784197001252e-16	876000	0		0
+grouped	m48	expanded	71	extended	signed	long	193.0-079.0	main	base	ok		1.1014245071550022e-12	4.440892098500626e-16	876000	0		2643
+grouped	m48	expanded	71	extended	signed	long	249.0-111.0	additional	base	ok		9.163503289499886e-13	6.661338147750939e-16	876000	0		5011
+base	m48	expanded	71	extended	strict	development	163.0-101.0	validation	base	ok		1.0380585280245214e-12	6.661338147750939e-16	140160	0		343
+base	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		8.407163853973998e-13	6.661338147750939e-16	140160	0		301
+base	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		9.298672942747999e-13	6.661338147750939e-16	140160	0		361
+base	m48	expanded	71	extended	strict	development	259.0-097.0	validation	base	ok		8.389400285579995e-13	4.440892098500626e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		5.736522368238184e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		8.811285034937555e-13	6.661338147750939e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	71	extended	strict	development	339.0-097.0	validation	base	ok		4.3806624994147114e-13	2.498001805406602e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		4.363176486776865e-13	1.1796119636642288e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.202610481840452e-13	2.7755575615628914e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	261.0-095.0	validation	base	ok		4.4786396813378815e-13	1.6653345369377348e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		3.7980729672426605e-13	1.3877787807814457e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		3.748668042646841e-13	1.6653345369377348e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	321.0-075.0	validation	base	ok		5.311584505562905e-13	4.440892098500626e-16	140160	0		531
+base	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		4.658773367083313e-13	4.440892098500626e-16	140160	0		486
+base	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		5.339340081178534e-13	4.440892098500626e-16	140160	0		531
+base	m48	expanded	71	extended	strict	development	237.0-069.0	validation	base	ok		4.319877788816484e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		5.638267630558857e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		5.181688411681762e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	003.0-077.0	validation	base	ok		5.644928968706608e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		5.061229213509932e-13	2.7755575615628914e-16	140160	0		0
+base	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		6.374900607397649e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	71	extended	strict	long	021.0-111.0	main	base	ok		4.579059353915227e-12	1.3322676295501878e-15	876000	0		245
+base	m48	expanded	71	extended	strict	long	189.0-093.0	main	base	ok		3.8047343053904115e-12	6.661338147750939e-16	876000	0		0
+base	m48	expanded	71	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+base	m48	expanded	71	extended	strict	long	313.0-079.0	main	base	failed	JaxRuntimeError: unsupported plant transition at 101616 gpp=-3.6776339345790015e-05 (`check` failed)						
+base	m48	expanded	71	extended	strict	long	273.0-109.0	main	base	ok		2.415456723525722e-12	8.881784197001252e-16	876000	0		13
+base	m48	expanded	71	extended	strict	long	115.0-123.0	main	base	ok		3.998357200885039e-12	1.3322676295501878e-15	876000	0		18
+base	m48	expanded	71	extended	strict	long	331.0-067.0	main	base	ok		2.7230995236493527e-12	8.881784197001252e-16	876000	0		1265
+base	m48	expanded	71	extended	strict	long	009.0-087.0	main	base	ok		2.06673567149096e-12	8.881784197001252e-16	876000	0		0
+base	m48	expanded	71	extended	strict	long	193.0-079.0	main	base	ok		1.0312584119986923e-12	4.440892098500626e-16	876000	0		2854
+base	m48	expanded	71	extended	strict	long	249.0-111.0	additional	base	ok		7.942257962412214e-13	4.440892098500626e-16	876000	0		4915
+base	m48	expanded	71	extended	signed	development	163.0-101.0	validation	base	ok		8.766321002440236e-13	6.661338147750939e-16	140160	0		343
+base	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		8.254508188088039e-13	6.661338147750939e-16	140160	0		301
+base	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		9.072187445724467e-13	6.661338147750939e-16	140160	0		361
+base	m48	expanded	71	extended	signed	development	259.0-097.0	validation	base	ok		7.686629110992271e-13	4.440892098500626e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		5.740963260336684e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		8.050782263069323e-13	6.661338147750939e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+base	m48	expanded	71	extended	signed	development	339.0-097.0	validation	base	ok		4.3279269057450165e-13	2.498001805406602e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		4.367894934631522e-13	1.3877787807814457e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.533040609544514e-13	2.7755575615628914e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	261.0-095.0	validation	base	ok		4.024836020022349e-13	1.3877787807814457e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		3.95516952522712e-13	1.3877787807814457e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		4.27380353329454e-13	1.6653345369377348e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	321.0-075.0	validation	base	ok		4.701794509287538e-13	4.440892098500626e-16	140160	0		531
+base	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		4.5161097084189805e-13	4.440892098500626e-16	140160	0		486
+base	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		5.100919686640282e-13	4.440892098500626e-16	140160	0		531
+base	m48	expanded	71	extended	signed	development	237.0-069.0	validation	base	ok		4.3978709562964013e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		3.816669202905132e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.3912096181486504e-13	2.220446049250313e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	003.0-077.0	validation	base	ok		4.557881849720502e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.771114059387571e-13	2.7755575615628914e-16	140160	0		0
+base	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		5.236922007156863e-13	3.3306690738754696e-16	140160	0		0
+base	m48	expanded	71	extended	signed	long	021.0-111.0	main	base	ok		4.562683564302006e-12	1.3322676295501878e-15	876000	0		245
+base	m48	expanded	71	extended	signed	long	189.0-093.0	main	base	ok		3.4085512190529244e-12	6.661338147750939e-16	876000	0		0
+base	m48	expanded	71	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+base	m48	expanded	71	extended	signed	long	313.0-079.0	main	base	ok		5.35194111250803e-12	1.3322676295501878e-15	876000	1	-3.6776339345790015e-05	3244
+base	m48	expanded	71	extended	signed	long	273.0-109.0	main	base	ok		2.2312707237404084e-12	6.661338147750939e-16	876000	0		13
+base	m48	expanded	71	extended	signed	long	115.0-123.0	main	base	ok		3.755162847340898e-12	1.3322676295501878e-15	876000	0		18
+base	m48	expanded	71	extended	signed	long	331.0-067.0	main	base	ok		3.036404461198572e-12	8.881784197001252e-16	876000	0		1265
+base	m48	expanded	71	extended	signed	long	009.0-087.0	main	base	ok		1.984468145366236e-12	8.881784197001252e-16	876000	0		0
+base	m48	expanded	71	extended	signed	long	193.0-079.0	main	base	ok		9.18709552877317e-13	4.440892098500626e-16	876000	0		2854
+base	m48	expanded	71	extended	signed	long	249.0-111.0	additional	base	ok		8.610612223236558e-13	4.440892098500626e-16	876000	0		4915
+response	m48	expanded	71	extended	strict	development	163.0-101.0	validation	base	ok		9.170442183403793e-13	6.661338147750939e-16	140160	0		364
+response	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		7.366329768387914e-13	6.661338147750939e-16	140160	0		349
+response	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		8.986145161316017e-13	6.661338147750939e-16	140160	0		380
+response	m48	expanded	71	extended	strict	development	259.0-097.0	validation	base	ok		7.277511926417901e-13	4.440892098500626e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		4.563432964843628e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		7.743528041004311e-13	6.661338147750939e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	71	extended	strict	development	339.0-097.0	validation	base	ok		4.4683007294210597e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		4.413830412275388e-13	1.3877787807814457e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.40696090731052e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	261.0-095.0	validation	base	ok		4.4170223034711853e-13	1.6653345369377348e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		3.8785641365279844e-13	1.3877787807814457e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		4.972688927296076e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	321.0-075.0	validation	base	ok		4.930778008116476e-13	3.3306690738754696e-16	140160	0		514
+response	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		4.578004642041833e-13	4.440892098500626e-16	140160	0		485
+response	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		5.113964807179627e-13	4.440892098500626e-16	140160	0		540
+response	m48	expanded	71	extended	strict	development	237.0-069.0	validation	base	ok		4.4604597793096445e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		4.1935899197653725e-13	1.6653345369377348e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		5.211664433346641e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	003.0-077.0	validation	base	ok		4.266864639390633e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.763828220788469e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		5.451750162421831e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	71	extended	strict	long	021.0-111.0	main	base	ok		4.30688817942837e-12	1.3322676295501878e-15	876000	0		296
+response	m48	expanded	71	extended	strict	long	189.0-093.0	main	base	ok		3.919198299229265e-12	6.661338147750939e-16	876000	0		0
+response	m48	expanded	71	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+response	m48	expanded	71	extended	strict	long	313.0-079.0	main	base	ok		5.4007909255915365e-12	1.3322676295501878e-15	876000	0		3228
+response	m48	expanded	71	extended	strict	long	273.0-109.0	main	base	ok		2.293665257724342e-12	8.881784197001252e-16	876000	0		4
+response	m48	expanded	71	extended	strict	long	115.0-123.0	main	base	ok		4.104938611249054e-12	1.3322676295501878e-15	876000	0		18
+response	m48	expanded	71	extended	strict	long	331.0-067.0	main	base	ok		2.4383828289842313e-12	8.881784197001252e-16	876000	0		1334
+response	m48	expanded	71	extended	strict	long	009.0-087.0	main	base	ok		1.942002114674324e-12	8.881784197001252e-16	876000	0		0
+response	m48	expanded	71	extended	strict	long	193.0-079.0	main	base	ok		9.720002580593246e-13	4.440892098500626e-16	876000	0		2773
+response	m48	expanded	71	extended	strict	long	249.0-111.0	additional	base	ok		8.84903261777481e-13	4.440892098500626e-16	876000	0		4968
+response	m48	expanded	71	extended	signed	development	163.0-101.0	validation	base	ok		9.164891068280667e-13	6.661338147750939e-16	140160	0		364
+response	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		8.341660695521114e-13	6.661338147750939e-16	140160	0		349
+response	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		1.0538236949741986e-12	6.661338147750939e-16	140160	0		380
+response	m48	expanded	71	extended	signed	development	259.0-097.0	validation	base	ok		1.0554057627842894e-12	4.440892098500626e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		5.198341757051139e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		8.72191208145523e-13	6.661338147750939e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+response	m48	expanded	71	extended	signed	development	339.0-097.0	validation	base	ok		4.427291866448968e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		4.672651154891128e-13	1.3877787807814457e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		5.796058077933708e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	261.0-095.0	validation	base	ok		3.8759273568444996e-13	1.6653345369377348e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		3.5310643298203104e-13	1.3877787807814457e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		4.58494353594574e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	321.0-075.0	validation	base	ok		4.503897255148104e-13	4.440892098500626e-16	140160	0		514
+response	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		4.704570066849101e-13	3.3306690738754696e-16	140160	0		485
+response	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		4.587441537751147e-13	4.440892098500626e-16	140160	0		540
+response	m48	expanded	71	extended	signed	development	237.0-069.0	validation	base	ok		4.323486013646516e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		4.194977698546154e-13	1.6653345369377348e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.781453011304393e-13	2.220446049250313e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	003.0-077.0	validation	base	ok		4.785061236134425e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.0926290134635224e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		7.742417817979685e-13	3.3306690738754696e-16	140160	0		0
+response	m48	expanded	71	extended	signed	long	021.0-111.0	main	base	ok		4.260036767789188e-12	1.3322676295501878e-15	876000	0		296
+response	m48	expanded	71	extended	signed	long	189.0-093.0	main	base	ok		3.797240299974192e-12	6.661338147750939e-16	876000	0		0
+response	m48	expanded	71	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+response	m48	expanded	71	extended	signed	long	313.0-079.0	main	base	ok		5.053790719244944e-12	1.3322676295501878e-15	876000	0		3228
+response	m48	expanded	71	extended	signed	long	273.0-109.0	main	base	ok		1.9017842856072775e-12	8.881784197001252e-16	876000	0		4
+response	m48	expanded	71	extended	signed	long	115.0-123.0	main	base	ok		3.643085833004989e-12	1.3322676295501878e-15	876000	0		18
+response	m48	expanded	71	extended	signed	long	331.0-067.0	main	base	ok		2.3109014701816477e-12	8.881784197001252e-16	876000	0		1334
+response	m48	expanded	71	extended	signed	long	009.0-087.0	main	base	ok		1.781852443372145e-12	8.881784197001252e-16	876000	0		0
+response	m48	expanded	71	extended	signed	long	193.0-079.0	main	base	ok		1.0514644710468701e-12	4.440892098500626e-16	876000	0		2773
+response	m48	expanded	71	extended	signed	long	249.0-111.0	additional	base	ok		8.847367283237872e-13	4.440892098500626e-16	876000	0		4968
+joint	m48	expanded	71	extended	strict	development	163.0-101.0	validation	base	ok		9.67781410565749e-13	6.661338147750939e-16	140160	0		343
+joint	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_lo	ok		9.537370893042407e-13	4.440892098500626e-16	140160	0		303
+joint	m48	expanded	71	extended	strict	development	163.0-101.0	validation	mixed_hi	ok		7.94475596421762e-13	6.661338147750939e-16	140160	0		360
+joint	m48	expanded	71	extended	strict	development	259.0-097.0	validation	base	ok		7.543965452327939e-13	4.440892098500626e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_lo	ok		5.08981745639403e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	259.0-097.0	validation	mixed_hi	ok		8.374967386259868e-13	6.661338147750939e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	71	extended	strict	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	71	extended	strict	development	339.0-097.0	validation	base	ok		4.270750419976821e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_lo	ok		3.986533325672781e-13	1.3877787807814457e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	339.0-097.0	validation	mixed_hi	ok		4.2328640592614875e-13	2.7755575615628914e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	261.0-095.0	validation	base	ok		4.906630657330879e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_lo	ok		4.578837309310302e-13	1.3877787807814457e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	261.0-095.0	validation	mixed_hi	ok		4.422573418594311e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	321.0-075.0	validation	base	ok		4.655720253765594e-13	3.3306690738754696e-16	140160	0		508
+joint	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_lo	ok		4.85195217336809e-13	3.3306690738754696e-16	140160	0		507
+joint	m48	expanded	71	extended	strict	development	321.0-075.0	validation	mixed_hi	ok		4.868883074493624e-13	4.440892098500626e-16	140160	0		566
+joint	m48	expanded	71	extended	strict	development	237.0-069.0	validation	base	ok		4.554967514280861e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_lo	ok		4.2971182168116684e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	237.0-069.0	validation	mixed_hi	ok		4.656414143155985e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	003.0-077.0	validation	base	ok		4.676259379721159e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_lo	ok		4.3828829454639617e-13	2.7755575615628914e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	development	003.0-077.0	validation	mixed_hi	ok		5.879741138414829e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	71	extended	strict	long	021.0-111.0	main	base	ok		4.291844657444699e-12	1.3322676295501878e-15	876000	0		318
+joint	m48	expanded	71	extended	strict	long	189.0-093.0	main	base	ok		3.945399562610419e-12	6.661338147750939e-16	876000	0		0
+joint	m48	expanded	71	extended	strict	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+joint	m48	expanded	71	extended	strict	long	313.0-079.0	main	base	ok		5.163980354438991e-12	1.3322676295501878e-15	876000	0		3262
+joint	m48	expanded	71	extended	strict	long	273.0-109.0	main	base	ok		2.157163336846679e-12	6.661338147750939e-16	876000	0		6
+joint	m48	expanded	71	extended	strict	long	115.0-123.0	main	base	ok		4.109768081406173e-12	1.3322676295501878e-15	876000	0		16
+joint	m48	expanded	71	extended	strict	long	331.0-067.0	main	base	ok		2.163769163843199e-12	8.881784197001252e-16	876000	0		1241
+joint	m48	expanded	71	extended	strict	long	009.0-087.0	main	base	ok		1.8762769116165146e-12	8.881784197001252e-16	876000	0		0
+joint	m48	expanded	71	extended	strict	long	193.0-079.0	main	base	ok		8.928413564035509e-13	4.440892098500626e-16	876000	0		2648
+joint	m48	expanded	71	extended	strict	long	249.0-111.0	additional	base	ok		8.597844658453369e-13	4.440892098500626e-16	876000	0		4916
+joint	m48	expanded	71	extended	signed	development	163.0-101.0	validation	base	ok		8.754108549169359e-13	6.661338147750939e-16	140160	0		343
+joint	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_lo	ok		8.546496843564455e-13	6.661338147750939e-16	140160	0		303
+joint	m48	expanded	71	extended	signed	development	163.0-101.0	validation	mixed_hi	ok		8.770206783026424e-13	6.661338147750939e-16	140160	0		360
+joint	m48	expanded	71	extended	signed	development	259.0-097.0	validation	base	ok		8.549549956882174e-13	4.440892098500626e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_lo	ok		4.603817327364368e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	259.0-097.0	validation	mixed_hi	ok		9.757195051918188e-13	6.661338147750939e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	229.0-117.0	validation	base	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_lo	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	71	extended	signed	development	229.0-117.0	validation	mixed_hi	physical_failed	JaxRuntimeError: new heat profile is outside warm branch (`check` failed)						
+joint	m48	expanded	71	extended	signed	development	339.0-097.0	validation	base	ok		4.698845479378377e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_lo	ok		5.063310881681105e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	339.0-097.0	validation	mixed_hi	ok		4.821143484434742e-13	2.7755575615628914e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	261.0-095.0	validation	base	ok		3.793909630900316e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_lo	ok		3.4494629375103614e-13	1.3877787807814457e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	261.0-095.0	validation	mixed_hi	ok		4.784506124622112e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	321.0-075.0	validation	base	ok		5.003497616229424e-13	3.3306690738754696e-16	140160	0		508
+joint	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_lo	ok		4.2663095278783203e-13	3.3306690738754696e-16	140160	0		507
+joint	m48	expanded	71	extended	signed	development	321.0-075.0	validation	mixed_hi	ok		5.123679258645097e-13	4.440892098500626e-16	140160	0		566
+joint	m48	expanded	71	extended	signed	development	237.0-069.0	validation	base	ok		4.5258241598844506e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_lo	ok		4.707345624410664e-13	1.6653345369377348e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	237.0-069.0	validation	mixed_hi	ok		4.65530392013136e-13	2.220446049250313e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	003.0-077.0	validation	base	ok		4.66349181493797e-13	2.7755575615628914e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_lo	ok		4.581127144298591e-13	2.7755575615628914e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	development	003.0-077.0	validation	mixed_hi	ok		5.091482790930968e-13	3.3306690738754696e-16	140160	0		0
+joint	m48	expanded	71	extended	signed	long	021.0-111.0	main	base	ok		4.228006833528752e-12	1.7763568394002505e-15	876000	0		318
+joint	m48	expanded	71	extended	signed	long	189.0-093.0	main	base	ok		3.552325100741882e-12	6.661338147750939e-16	876000	0		0
+joint	m48	expanded	71	extended	signed	long	083.0-113.0	original_physical_failure	base	physical_failed	physical weather 48y and warm soil 20y						
+joint	m48	expanded	71	extended	signed	long	313.0-079.0	main	base	ok		5.097700039868869e-12	1.3322676295501878e-15	876000	0		3262
+joint	m48	expanded	71	extended	signed	long	273.0-109.0	main	base	ok		2.2409296640546472e-12	8.881784197001252e-16	876000	0		6
+joint	m48	expanded	71	extended	signed	long	115.0-123.0	main	base	ok		3.5756397842590104e-12	1.7763568394002505e-15	876000	0		16
+joint	m48	expanded	71	extended	signed	long	331.0-067.0	main	base	ok		2.3533397452979443e-12	8.881784197001252e-16	876000	0		1241
+joint	m48	expanded	71	extended	signed	long	009.0-087.0	main	base	ok		1.8500201370841296e-12	8.881784197001252e-16	876000	0		0
+joint	m48	expanded	71	extended	signed	long	193.0-079.0	main	base	ok		9.073020112992936e-13	4.440892098500626e-16	876000	0		2648
+joint	m48	expanded	71	extended	signed	long	249.0-111.0	additional	base	ok		8.903988657493755e-13	4.440892098500626e-16	876000	0		4916

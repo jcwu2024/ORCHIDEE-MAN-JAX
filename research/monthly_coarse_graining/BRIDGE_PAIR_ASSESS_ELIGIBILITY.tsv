@@ -1,0 +1,8 @@
+objective	reference	primary	strict_both_seeds	signed_both_seeds	full_eligible
+grouped	historical	False	False	False	False
+base	historical	False	False	False	False
+response	historical	False	False	False	False
+joint	historical	True	False	False	False
+base	grouped	False	False	False	False
+response	grouped	False	False	False	False
+joint	grouped	True	False	False	False
