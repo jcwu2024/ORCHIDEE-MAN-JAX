@@ -1,0 +1,31 @@
+mode	seed	check	step	count	max_abs	mismatch	pass_all	leaves	site	arm	gradient_norm	update_norm
+control	43	historical_update	1	53	0							
+control	43	historical_update	2	53	0							
+control	43	historical_update	3	53	0							
+control	43	historical_update	4	53	0							
+control	43	historical_update	5	53	0							
+control	43	historical_checkpoint	0	103587	0	0	True	85				
+control	43	historical_checkpoint	1	103587	0	0	True	85				
+control	43	historical_checkpoint	5	103587	0	0	True	85				
+pilot	43	new_label_prefix		5220333	0	0	True		329.0-089.0	base		
+pilot	43	new_label_prefix		5220333	0	0	True		329.0-089.0	vc90		
+pilot	43	new_label_prefix		5220333	0	0	True		329.0-089.0	vc110		
+pilot	43	new_label_prefix		5220333	0	0	True		329.0-089.0	slow_minus		
+pilot	43	new_label_prefix		5220333	0	0	True		329.0-089.0	slow_plus		
+pilot	43	repeated_row	1	53	0				329.0-089.0		0.225304751778	0.0442628982174
+pilot	43	repeated_tree	1	172561	0	0	True	131	329.0-089.0		0.225304751778	0.0442628982174
+control	71	historical_update	1	53	0							
+control	71	historical_update	2	53	0							
+control	71	historical_update	3	53	0							
+control	71	historical_update	4	53	0							
+control	71	historical_update	5	53	0							
+control	71	historical_checkpoint	0	103587	0	0	True	85				
+control	71	historical_checkpoint	1	103587	0	0	True	85				
+control	71	historical_checkpoint	5	103587	0	0	True	85				
+pilot	71	new_label_prefix		5220333	0	0	True		329.0-089.0	base		
+pilot	71	new_label_prefix		5220333	0	0	True		329.0-089.0	vc90		
+pilot	71	new_label_prefix		5220333	0	0	True		329.0-089.0	vc110		
+pilot	71	new_label_prefix		5220333	0	0	True		329.0-089.0	slow_minus		
+pilot	71	new_label_prefix		5220333	0	0	True		329.0-089.0	slow_plus		
+pilot	71	repeated_row	1	53	0				329.0-089.0		0.180201215912	0.0413932549707
+pilot	71	repeated_tree	1	172561	0	0	True	131	329.0-089.0		0.180201215912	0.0413932549707

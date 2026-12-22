@@ -1,0 +1,5 @@
+group	seed	planned	baseline	candidate	metric	n	baseline_complete	candidate_complete	missing	baseline_mean	candidate_mean	delta	lower	higher	equal	minimum_improved	passed
+all58	43	58	historical	expand	h_mae	58	58	58		0.04436718012	0.044374745675	7.56555500197e-06	32	26	0	30	False
+all58	71	58	historical	expand	h_mae	58	58	58		0.0428996673717	0.043295215172	0.000395547800258	35	23	0	30	False
+all58	43	58	historical	expand	response_supply_error_abs	58	58	58		0.0318224776703	0.030123547474	-0.00169893019636	40	18	0	30	True
+all58	71	58	historical	expand	response_supply_error_abs	58	58	58		0.0323385701511	0.031715270916	-0.00062329923503	35	23	0	30	True

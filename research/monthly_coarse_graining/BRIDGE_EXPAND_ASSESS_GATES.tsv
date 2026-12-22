@@ -1,0 +1,5 @@
+objective	reference	aggregation	seed	backend	dev_complete	dev_D_lower	dev_D_majority	dev_A_protected	dev_B_protected	dev_eligible	dev_unstable	time_complete	time_T_lower	time_T_majority	time_eligible	time_unstable	joint_eligible	joint_unstable	AGB_complete	BGB_complete	AGB_mae_nonincrease	BGB_mae_nonincrease	endpoints_eligible	base_common	base_before_wrong_move	base_after_wrong_move	base_move_eligible	full_eligible	development_eligible	original8_eligible
+expand	historical	seed	43	strict	True	True	True	True	True	True	True	True	False	False	False	True	False	True	True	True	True	True	True	7	2	1	True	False	True	False
+expand	historical	seed	43	signed	True	True	True	True	True	True	True	True	False	False	False	True	False	True	True	True	True	True	True	7	2	1	True	False	True	False
+expand	historical	seed	71	strict	True	False	False	True	True	False	False	True	True	True	True	False	False	False	True	True	True	True	True	7	2	2	True	False	False	True
+expand	historical	seed	71	signed	True	False	False	True	True	False	False	True	True	True	True	False	False	False	True	True	True	True	True	7	2	2	True	False	False	True
