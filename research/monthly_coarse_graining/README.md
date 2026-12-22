@@ -1,5 +1,7 @@
 # ORCHIDEE-MAN 高效可微混合模型研发
 
+**2026-12-22　[本轮规模对照的重启交接](BRIDGE_SCALE_RESTART.md)** · [35 个长记录站和 6 个跨站开发参照](BRIDGE_SCALE_TEACHER.md) · [上一批收尾](BRIDGE_TRIAL_CLOSEOUT.md)。本轮尚未完成，以下保留前一阶段记录。
+
 2026-12-21 北京时间 · 研究分支 `research/efficient-differentiable-hybrid` · 红树林 PFT14 · CPU 优先
 
 **目前交付的是能独立运行、求导和估计四个参数的研究原型。** 一套共享权重可以在新站运行。参数能交回物理模型，但直接采纳全部估计值仍有误调风险。本次使用 2° 气象、固定初态和合成观测，限于暖区、已建群红树林、USDA 2 矿质土等已经检查的配置，还不足以支持全球真实同化。
