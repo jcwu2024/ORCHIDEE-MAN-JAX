@@ -6,7 +6,11 @@
 
 ## 气象入口和原物理范围
 
-论文脚本 `fortran_run_scripts/paper_250919` 的 Job 334–335 行按原实际年从年度表取 ATM_CO2。 `fortran_source/ORCHIDEE/src_driver/dim2_driver.f90` 708–719、1009 将年度值写入 `for_ccanopy`；`sechiba.f90::sechiba_main` 1001 和 `diffuco.f90::diffuco_main` 669 传入 C3。源 `diffuco_trans_co2` 2727–2783 的 Yin 方程使用当前 Ca 计算同化量、叶内 CO₂ 及气孔导度；2884–2969 由二者得到 GPP、冠层水汽导度、植被与结构阻力、蒸腾系数，继续作用于 ENERBIL、HYDROL 和土温。原 `leaf_ci` 2205、2405 的每半小时处理复用当前 Ca。源 2240–2246 还有可选下调 Vcmax 分支，本研究论文 `run.def.vn` 100 行为 `DOWNREGULATION_CO2=n`，76 行 `RIVER_ROUTING=n`；B23a 从每站原 bundle 的有效 `used_run.def` 核其 SHA-256 和这两个禁用标志。实验限于已核对的紧凑活体水热碳模型。
+论文脚本 `fortran_run_scripts/paper_250919` 的 Job 334–335 行按原实际年从年度表取 ATM_CO2。 `fortran_source/ORCHIDEE/src_driver/dim2_driver.f90` 708–719、1009 将年度值写入 `for_ccanopy`。`sechiba.f90::sechiba_main` 1001 和 `diffuco.f90::diffuco_main` 669 传入 C3。源 `diffuco_trans_co2` 2727–2783 的 Yin 方程使用当前 Ca 计算同化量、叶内 CO₂ 及气孔导度。2884–2969 由二者得到 GPP、冠层水汽导度、植被与结构阻力、蒸腾系数，继续作用于 ENERBIL、HYDROL 和土温。原 `leaf_ci` 2205、2405 的每半小时处理复用当前 Ca。源 2240–2246 还有可选下调 Vcmax 分支，本研究论文 `run.def.vn` 100 行为 `DOWNREGULATION_CO2=n`，76 行 `RIVER_ROUTING=n`。
+
+本次实际使用的 58 份 `used_run.def` 的第 717 行均为 `DOWNREGULATION_CO2=FALSE`，第 2198 行均为 `RIVER_ROUTING=TRUE`。`sechiba.f90::sechiba_main` 1227–1249 要求同时满足 `nbp_glo > 1` 才调用 `routing_main`，见[路由分支审计](../../docs/source_audits/routing_pft14_branch_ledger.md)。本入口每次推进一个站的一列，核对原 deck 摘要、原单站重启、标量 ARJV 和单列半小时输入。路由开关如实记录，实际分支不进入路由。禁止直接下调 Vcmax。此处不推及多网格耦合运行。
+
+初版 `2eb692b8` 误要求路由开关关闭，两个先导在读取输入时被拦下，未执行任何物理臂。首次诊断保存在 `enrich/failed-attempt-01-routing`，约 15.33 核秒。修正检查后以同一初态、同一配置重新启动。
 
 在 [bridge_enrich_reference.py](bridge_enrich_reference.py) 中，`changed_days(days, factor)` 以实际原 `Days.air.ccanopy` 乘 1.0、1.1 或 1.2，保留 `Days.met`、年界、源钟及其他大气字段，检查全部半小时的年度常值、形状、精度和正值。 `compact_driver.Atmosphere` 的 `ccanopy` 是唯一输入浓度，`compact_driver.load` 153–169 逐年核对其原记录。原 `Days.met` 由 `decoder_weather.weather` 28–73 产生九个气象量与四个时钟周期量，无 CO₂；`daily_boundary.atmosphere` 58–63 从 `Days.air.ccanopy` 动态构造神经编码最后一维。B23a 逐站逐浓度在派生气象上同时核对物理和神经通道的完整半小时数组相等、其他 12 个编码通道逐值不变。每年原 318.57–322.48 ppm 的区间及实际六个年度值从原气象回执核实；浓度 1.2 后为约 382.28–386.98 ppm。
 

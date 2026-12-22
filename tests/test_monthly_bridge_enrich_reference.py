@@ -127,6 +127,9 @@ class Data:
 def tiny(tmp_path, monkeypatch):
     # Keep the source's physical/numeric and label-reader guards. Substitute
     # a deterministic one-year transition for the checked native six-year run.
+    # Synthetic receipts describe one simulated logical CPU, independent of
+    # the runner's real affinity. Never repin pytest or other tests.
+    monkeypatch.setattr(psutil.Process, "cpu_affinity", lambda self: [19])
     monkeypatch.setattr(ref, "DAYS", 365)
     monkeypatch.setattr(ref.old, "DAYS", 365)
     monkeypatch.setattr(ref, "BASE", Path("enrich"))
@@ -368,7 +371,10 @@ def test_source_binds_original_five_arms_and_effective_co2_switches(tmp_path, mo
     }
     ref.write(labels / "run.json", dict(arms=arms))
     source = dict(
-        origin=dict(weather=ref.sha(weather / "run.json"), bundle={"deck": ref.sha(deck)}),
+        origin=dict(
+            weather=ref.sha(weather / "run.json"),
+            bundle={"deck": ref.sha(deck), "site_code": SITE, "start": {"site": SITE}},
+        ),
         arjv=2.75,
         parameters=params.tolist(),
     )
@@ -381,7 +387,15 @@ def test_source_binds_original_five_arms_and_effective_co2_switches(tmp_path, mo
     monkeypatch.setattr(ref.old, "source_input", lambda *_: source)
     actual = ref.source_input(tmp_path, declared, SITE)
     assert actual["co2"] == co2 and actual["ordinary"] == arms
-    assert actual["co2_flags"] == {"DOWNREGULATION_CO2": False, "RIVER_ROUTING": False}
+    assert actual["co2_flags"] == {"DOWNREGULATION_CO2": False, "RIVER_ROUTING": False, "routing_active": False}
+    deck.write_text("DOWNREGULATION_CO2 = n\nRIVER_ROUTING = y\n", encoding="utf8")
+    source["origin"]["bundle"]["deck"] = ref.sha(deck)
+    actual = ref.source_input(tmp_path, declared, SITE)
+    assert actual["co2_flags"] == {"DOWNREGULATION_CO2": False, "RIVER_ROUTING": True, "routing_active": False}
+    source["origin"]["bundle"]["start"]["site"] = "other"
+    with pytest.raises(ValueError, match="one station"):
+        ref.source_input(tmp_path, declared, SITE)
+    source["origin"]["bundle"]["start"]["site"] = SITE
     deck.write_text("DOWNREGULATION_CO2 = y\nRIVER_ROUTING = n\n", encoding="utf8")
     source["origin"]["bundle"]["deck"] = ref.sha(deck)
     with pytest.raises(ValueError, match="disabled downregulation"):

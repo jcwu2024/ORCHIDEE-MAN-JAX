@@ -286,7 +286,13 @@ def source_input(root, declared, site):
     verify(sha(deck) == source["origin"]["bundle"]["deck"], "original effective deck")
     values = read_run_def_values(deck)
     flags = {k: parse_run_def_bool(values[k]) for k in ("DOWNREGULATION_CO2", "RIVER_ROUTING")}
-    verify(not any(flags.values()), "B23 compact CO2 route requires disabled downregulation and routing")
+    verify(not flags["DOWNREGULATION_CO2"], "B23 compact CO2 route requires disabled downregulation")
+    # sechiba.f90::sechiba_main 1227-1249 needs both RIVER_ROUTING
+    # and nbp_glo > 1. This driver advances exactly one restart column,
+    # with a scalar ARJV and one (day,48) forcing field per run.
+    bundle = source["origin"]["bundle"]
+    verify(bundle["site_code"] == bundle["start"]["site"] == site, "B23 requires one station per physical column")
+    flags["routing_active"] = False
     original = read_json(label_dir / "run.json", declared["report"])
     ordinary = {}
     for name in ARMS:
