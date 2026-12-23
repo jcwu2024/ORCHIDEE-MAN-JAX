@@ -27,3 +27,23 @@ a、b 正值表示新方案误差升高，负值表示降低。点是 1996–201
 | d | 同一批站、同一年度 BGB 的平均绝差 | 地下部分是否同步改善 |
 
 上排每轮均包含全部准入训练站。轮内网络在变化，跨轮配置也在轮换，曲线只描述训练过程。下排用四种全批模型都严格通过的 35 年训练站，同站先求绝对值，再逐年按站等权。阴影标记 1996–2010 年，权重不随年份变化。早期和后期共用连续轨迹，年龄、天气和训练时期相互关联，曲线不能单独识别漂移原因。另存有符号入口逐年结果以核对失败筛选的影响。两图采用相同的输出和审查标准。
+
+## 2026 年 12 月 24 日导出和核验
+
+- [配对误差、失败和用时 PDF](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/large_f660541f/figure-02/comparison.pdf) · [PNG](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/large_f660541f/figure-02/comparison.png) · [制图程序](large_figure.py)
+- [训练与逐年误差 PDF](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/large_f660541f/learning-01/learning.pdf) · [PNG](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/large_f660541f/learning-01/learning.png) · [制图程序](large_learning_figure.py)
+
+每个目录同时有 SVG、600 dpi TIFF、绘图数值、静态检查和渲染检查记录。主图以第二次导出为准，在共同坐标轴上直接标出均值。两份脚本的静态检查分别通过 21 项。两图各 4 组绘图区几何比较均通过 1.5 pt 门限，没有豁免。最终 PDF 的最小字号分别为 7.0 和 7.1 pt。未检出裁切、文字冲突或警告。主图有 12 个文字框位于填充区域之内，逐个对应上排两组各六个数值标签，背景为空白，均清晰可读。
+
+两图均看过整页和四个分图。主图 a、b 的数值符号和共同样本数对应[配对表](LARGE_PAIRS.tsv)。M96 地上绝差变化的逐站剔除范围略跨零，图上靠近点和虚线，应读表，不能宣称方向稳健。c 的五个蓝色方块均在零，表示允许负日 GPP 后没有失败。d 三次用时范围很窄，部分短线会被点覆盖，原值在[计时表](LARGE_SPEED.tsv)。补图 a、b 用独立纵轴，后期多条线接近，查看细小差异请用[训练记录](LARGE_HISTORY.tsv)。c、d 的曲线和阴影边界核对了[逐年表](LARGE_ANNUAL.tsv)。对应年末绝差的量级不同，分别按轴读数。两图保留一次训练的实际波动。
+
+复算时，在 [D3 环境](LARGE_METHOD.md)中将本机 `nature-figure/scripts` 目录加入 `PYTHONPATH`，使用新的输出位置。两脚本在导出前对原始表摘要和样本匹配关系进行核验。每次导出还需对相应 PDF 使用 `audit_pdf_text.py` 和 `audit_figure_collisions.py`。
+
+```powershell
+$env:PYTHONPATH = "$HOME/.codex/skills/nature-figure/scripts"
+$out = 'E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/large_f660541f'
+conda run -n ORCJAX python -B -m "$m.large_figure" --output "$out/figure-reproduction"
+conda run -n ORCJAX python -B -m "$m.large_learning_figure" --output "$out/learning-reproduction"
+```
+
+主图 PDF 的 SHA-256 为 `c743d4a839df0da930c5e07f1a967811faf7b25a8be97e6beb320a8c9fa9422a`，补图为 `966b65ea3d87398596191ca6055a348616618a2b888a6b17d72561780c6e8851`。它们标识本机导出文件。重新导出的 PDF 元数据可能不同。

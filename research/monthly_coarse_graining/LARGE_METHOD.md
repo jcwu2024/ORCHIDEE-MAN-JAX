@@ -1,6 +1,6 @@
 # D3　数据、训练与自主推演的复算方法
 
-[教师登记](TEACHER_BULK_PROTOCOL.md) · [训练规则](LARGE_FIT_PROTOCOL.md) · [评分细则](LARGE_EVAL_METHOD.md) · [结构与论文](TEACHER50_NETWORK.md) · [独立运行](LARGE_RUNTIME.md) · [计时](LARGE_COST_RESULTS.md)
+[本轮结论](LARGE_RESULTS.md) · [教师登记](TEACHER_BULK_PROTOCOL.md) · [训练规则](LARGE_FIT_PROTOCOL.md) · [评分细则](LARGE_EVAL_METHOD.md) · [结构与论文](TEACHER50_NETWORK.md) · [独立运行](LARGE_RUNTIME.md) · [训练前计时](LARGE_COST_RESULTS.md)
 
 ## 运行身份和原始输入
 
@@ -44,7 +44,7 @@
 
 ## 评价、重放和恢复
 
-- [评价入口](large_eval.py)只取联合末步。每套都在相同的累计三批准入站上使用严格与有符号入口分别跑满 18,250 日。[独立检查](large_eval_report.py)从日记录重算年值和参数扰动评分。两套训练集和四套架构的比较规则见[细则](LARGE_EVAL_METHOD.md)。没有使用独立空间、时空联合、确认和原跨站开发数据。此处的时间外推比较用于研发。
+- [评价入口](large_eval.py)只取联合末步。每套都在相同的累计三批准入站上使用严格与有符号入口分别尝试 18,250 日。失败时保留记录，不计入该入口的完整轨迹评分。[独立检查](large_eval_report.py)从日记录重算年值和参数扰动评分。两套训练集和四套架构的比较规则见[细则](LARGE_EVAL_METHOD.md)。没有使用独立空间、时空联合、确认和原跨站开发数据。此处的时间外推比较用于研发。
 - [运行包](large_export.py)另存模型和输入。端到端核验在新进程执行公开命令行，仅对原项目数据路径的 Python 文件打开操作登记，核对实际读取为两个包的七个文件。另把 021 的 18,250 日六量、光合零值掩膜、投影及四轴导数与独立评价和计时逐项比较。该证据仅覆盖已检验的入口和场景。
 - Git 仅保存代码、协议及紧凑清单。物理数据保留 `teacher50_e5c0e4eb`、`teacher_bulk_f660541f`，训练与评价保留 `large_f660541f`。物理和扰动复核仍需历次归档。独立推演只需模型与气象包及本研究工作树。不要靠清理旧试验目录来回收未知依赖。
 
@@ -64,6 +64,8 @@ conda run -n ORCJAX python -B -m "$m.large_cost_release" --root "$root" --cpu 18
 conda run -n ORCJAX python -B -m "$m.large_results" --root "$root" --cpu 18
 conda run -n ORCJAX python -B -m "$m.large_paired_time" --root "$root" --cpu 18
 conda run -n ORCJAX python -B -m "$m.large_annual" --root "$root" --cpu 18
+conda run -n ORCJAX python -B -m "$m.large_repeats" --root "$root" --cpu 18
+conda run -n ORCJAX python -B -m "$m.large_probe_trace" --root "$root" --cpu 6
 ```
 
 若某份拟合在登记条件下失败，需用 `--models` 明列完成的子集，另核失败证据。未跑完的架构保留缺失记录，不可以中间步骤代替。可用 [large_runtime_check.py](large_runtime_check.py) 的 `--compare` 复核已输出的独立重放结果。
@@ -80,11 +82,46 @@ conda run -n ORCJAX python -B -m "$m.large_annual" --root "$root" --cpu 18
 
 作为[补充描述](LARGE_FIGURE.md)，[逐年汇总](large_annual.py)读取已签收的全批四模型逐站结果，复核逐日、年值和物理参照摘要，在各入口分别取四组都通过的长记录站。对每年每站先算混合预测减物理参照，保留物理均值、平均绝差和平均有符号差。水热另保留四项年平均绝差。逐年汇总后按原时间窗再平均，与原来先按站求时段均值的结果逐项核对。站内持续偏差取绝对值的顺序不同，仍使用原表。共同站名册、入选前分母及文件摘要一并记录。该补图不改变预先登记的逐对比较和判据。
 
+后期绝差相对量为同一批站、同一时段的平均绝差除以物理参照均值。逐站相对误差在库存接近零时可能很大，本轮没有对它们取均值。站内持续偏差为逐年有符号差先在站内平均，再取绝对值。另直接从 [M96 的评价目录](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/large_f660541f/P3/m96/eval-01)按[共同长站名册](LARGE_ANNUAL_MANIFEST.json)复核。对每站使用 `large_eval_report.read_site` 查验原始摘要，取 `series["strict"][0][35:, :2] - target[35:, :2]`。对每列判定 15 个差值是否全正或全负。取严格组的 `late_mae_AGB` 最大三站，分别求其两项绝差总和占 66 站相应总和的比例。这个排序只用于描述误差集中程度，三站仍在主表中。
+
+## 同一站同一参数在训练中的重复出现
+
+看过训练曲线后，增加[训练记录的配对汇总](large_repeats.py)，不改变末步和评价。按模型、阶段核对原始 `history.jsonl` 和预先锁定的样本次序。每条损失来自当次更新前的权重。对每个在同一阶段出现至少两次的站点与参数配置，取首次和末次记录。先在站内对不同配置等权，再按站等权。分别算十项水热和根系损失均值、五项碳损失均值及各分量。下降站数、变化中位数和每次剔除一站的均值范围见[明细](LARGE_REPEATS.tsv)。
+
+条件阶段匹配 78 站全部 470 个配置。联合阶段五配置站每站有四个配置各出现两次，故匹配 58 站的 232 个配置。额外四轴采样的 20 站各配置只出现一次。这里的 58 站按配置数筛选，与历史的 58 站训练队列定义不同。不同样本的两次出现并非两个统一检查点，结果不能用来估计延长训练的因果收益。
+
+## 两年权重方向导数的复核
+
+实际训练归一化下的十组初值核验保存在[主清单](LARGE_MANIFEST.json)各模型的 `training.probe`。两年窗口为 021 站 1961–1962 年，方向是原始反向梯度除以其范数。正向方向导数和反向投影按原容差核验，三档中心差分独立记录。该项与[只用本站归一化的成本试验](LARGE_COST_RESULTS.md)输入不同。
+
+全批 M96 联合损失在步长 10⁻⁴ 时出现一次明显偏离。[复算程序](large_probe_trace.py)核原验收配置、样本前缀、随机初权和原始梯度文件，只重放登记过的零变化及正负三档权重扰动。使用同一建群和自主更新函数，记录晨间叶面积指数与实际光合掩膜。零变化与未增加记录的入口逐日六量最大绝差 1.29 × 10⁻¹⁴，GPP 零值掩膜相同。全部三档差分斜率复算与存档相符。程序不调用优化器。
+
+对应原过程为 `fortran_source/ORCHIDEE/src_sechiba/diffuco.f90` 的 `diffuco_trans_co2` 第 2503–2558、2705–2785、2788–2832 行。已激活光合的时段按 `laitab(jl) <= lai` 纳入整层，再按层宽累计。项目实现见 `jax_orchidee/sechiba/diffuco.py` 第 2809–2975 行及 [daily_canopy.evaluate](daily_canopy.py)。第 666 天的阈值为 3.1749575512，负向、零、正向的 LAI 分别为 3.1749566421、3.1749710526、3.1749854624。共有 23 个半小时的层数改变，日 GPP 两端相差 0.22414 g C/m²。两端的湿润层判定、日末根权非零掩膜、供水判定和光合激活均相同。没有调整原前向或反向公式。[原始数值和复核记录](LARGE_PROBE_TRACE.json)
+
+| 网络初权方向步长 | 原中心差分斜率 | 相对局部导数的差 | 跨光合层的天数 |
+|---:|---:|---:|---:|
+| 10⁻⁴ | 3.8527916163 | 9.391 | 1 |
+| 10⁻⁶ | 0.3707814491 | 1.73 × 10⁻¹⁰ | 0 |
+| 10⁻⁸ | 0.3707814278 | 5.73 × 10⁻⁸ | 0 |
+
+局部反向投影为 0.3707814490。这个例子检验的是网络训练中跨阈值的有限改动。它没有检验 50 年原物理模型和混合模型的梯度一致性，也不能用于解释 313 站的误调。
+
 ## 提交前的联合回归
 
-本机逻辑核 14，已有 ORCJAX 环境，在 `large_f660541f/checks-01` 的 `tests.txt` 中列出 40 份文件，覆盖四种网络、教师验收、冷启动、反传、独立运行和评估。运行耗时 638.29 秒，194 项全部通过，无跳过。运行日志为 `run.log`，JUnit 记录 `results.xml` 的 SHA-256 为 `c58a5cbe8e68e166e0572268039f2fbd4cfeef0111341400d044e14575b41c18`。该批未包含随后单测的制图文件。代码与运行正确性检查和实际拟合精度分开判定。
+本机逻辑核 14，已有 ORCJAX 环境。首轮 `large_f660541f/checks-01` 覆盖四种网络、教师验收、冷启动、反传、独立运行和评估，40 个测试文件，638.29 秒，194 项通过。第二轮增加逐年汇总、两份制图程序、跨站计时、光合阈值复核和重复样本分析，使用代码提交 `69c807e298ecabb23237c705a29a626ba1760996`。共 46 个文件，427.93 秒，**204 项全部通过**。两轮均无跳过、错误或失败。测试时间受并发负载和编译缓存影响，不能据此比较运行速度。代码正确性检查与拟合精度分开判定。
+
+两份 JUnit 记录 `results.xml` 的 SHA-256 分别为 `c58a5cbe8e68e166e0572268039f2fbd4cfeef0111341400d044e14575b41c18`、`1c8b08eb04ecc474d7d2a76cdcad6d676faa2704d60e763e42f462ffbb6088ae`。第二轮的[测试清单](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/large_f660541f/checks-02/tests.txt)和[执行日志](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/large_f660541f/checks-02/run.log)与记录同目录。以下为同一批测试的复算命令，另建临时目录以保留原记录。
 
 ```powershell
-$tests = Get-Content "$root/outputs/research/monthly_coarse_graining/large_f660541f/checks-01/tests.txt"
-conda run --no-capture-output -n ORCJAX python -B -u -c "import psutil,pytest,sys;psutil.Process().cpu_affinity([14]);sys.exit(pytest.main(['--durations=10','-q','-o','cache_dir=tmp/teacher_bulk/regression-cache',*sys.argv[1:]]))" @tests
+$tests = Get-Content "$root/outputs/research/monthly_coarse_graining/large_f660541f/checks-02/tests.txt"
+$p = New-Item -ItemType Directory -Path ("tmp/d3-check-" + [guid]::NewGuid())
+conda run --no-capture-output -n ORCJAX python -B -u -c "import psutil,pytest,sys;psutil.Process().cpu_affinity([14]);sys.exit(pytest.main(['--durations=10','-q',*sys.argv[1:]]))" -o "cache_dir=$p/cache" "--basetemp=$p/tests" "--junitxml=$p/results.xml" @tests
 ```
+
+## 发布核对
+
+结果表提交为 `a9d6f758`。11 张表共 2,534 行数据。另用逐站表分别按站点和入口重算 308 行配对结果、304 行汇总的两库绝差及后期过程误差。与 400 行逐年结果的四个时窗交叉核对。用 90 行参数选择和 360 行响应核对 20 行汇总，再从原始训练记录复核 112 行重复样本统计。四种全批架构的训练顺序逐条一致。每份导出权重都对应各自的最后一步，021 站独立重放按日重算年值也与导出文件一致。
+
+表中 `long_four` 和 `short_four` 的 `total` 是四套模型的共同成功数。长站原始分母 74、短站分母 4 可在 `long` 和 `short` 中查看。首批权重遇到未入训的站时，逐站表的 `train_end` 为 `NA`。两张补充表的 SHA-256 分别为 [LARGE_PAIRED_TIME.tsv](LARGE_PAIRED_TIME.tsv) 的 `48f9f0fd5312f3061b91aa27c6be5fd0e5a8cff5dc17e6333e33b95c2d4d8d49` 和 [LARGE_REPEATS.tsv](LARGE_REPEATS.tsv) 的 `7a762f111cbe925b9accde514869ca1dfb7a652fe57edfa403c4d5270ace61aa`。其余表的摘要见[主清单](LARGE_MANIFEST.json)和[逐年清单](LARGE_ANNUAL_MANIFEST.json)。
+
+截至第二轮核验结束，`large_f660541f` 共 4,970 个文件，959 个子目录，2,854,650,701 字节。内含 `standalone` 的 34 个文件，11 个子目录，36,691,461 字节，包含五份模型、一份站点输入和五次独立重放。教师数据另计，见[物理生产报告](TEACHER_BULK_RESULTS.md)。
