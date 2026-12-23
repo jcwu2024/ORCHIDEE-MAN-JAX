@@ -133,16 +133,31 @@ def interval(ax, mid, lo, hi, y, marker, color):
     ax.scatter([mid], [y], s=24, marker=marker, color=color, edgecolors="white", linewidths=0.45, zorder=3)
 
 
-def errors(ax, data, extent):
+def errors(ax, data, extent, *, right):
     styles = (("o", GREEN), ("D", AMBER))
     legend(ax, ("地上生物量", "地下生物量"), styles)
     ax.axvline(0, color=SLATE, lw=0.85, ls=(0, (3, 2)))
+    # Keep a common horizontal scale. Print the mean changes on the less crowded side.
+    ranges = [v for pair in data.values() for v in pair.values() if v["n"]]
+    edge = max([0] + [v["hi"] for v in ranges]) if right else min([0] + [v["lo"] for v in ranges])
     ticks = []
     for i, (name, pair) in enumerate(data.items()):
         ticks.append(f"{name}   {pair['AGB']['n']}/{pair['AGB']['N']}")
         for j, (key, style) in enumerate(zip(("AGB", "BGB"), styles, strict=True)):
             v = pair[key]
-            interval(ax, v["mean"], v["lo"], v["hi"], i + (-0.13 if j == 0 else 0.13), *style)
+            y = i + (-0.14 if j == 0 else 0.14)
+            interval(ax, v["mean"], v["lo"], v["hi"], y, *style)
+            if v["n"]:
+                ax.annotate(
+                    f"{v['mean']:+.2f}".replace("-", "−"),
+                    xy=(edge, y),
+                    xytext=(6 if right else -6, 0),
+                    textcoords="offset points",
+                    va="center",
+                    ha="left" if right else "right",
+                    color=style[1],
+                    fontsize=7.0,
+                )
     ax.set_yticks(range(len(ticks)), labels=ticks)
     ax.set_ylim(len(ticks) - 0.50, -0.50)
     ax.set_xlim(*extent)
@@ -152,7 +167,7 @@ def errors(ax, data, extent):
 
 def failures(ax, coverage):
     styles = (("o", INK), ("s", BLUE))
-    legend(ax, ("严格入口", "有符号入口"), styles)
+    legend(ax, ("拒绝负日 GPP", "保留负日 GPP"), styles)
     largest = max(v[k] for v in coverage.values() for k in ("strict", "signed"))
     for j, (key, (marker, color)) in enumerate(zip(("strict", "signed"), styles, strict=True)):
         for i, v in enumerate(coverage.values()):
@@ -224,7 +239,7 @@ def draw(source, out):
     for ax, letter, title in zip(
         axes.flat,
         "abcd",
-        ("扩大训练范围，保留 M48", "扩大网络，与全批 M48 比较", "连续推演的完整性", "同站推演与参数求导"),
+        ("M48 从 35 站扩至 78 站", "同用 78 站，与 M48 比较", "连续推演 50 年的失败数", "同站推演与参数求导"),
         strict=True,
     ):
         label(ax, letter, title)
@@ -233,21 +248,21 @@ def draw(source, out):
     ]
     span = max(max(xs, default=0), 0) - min(min(xs, default=0), 0)
     extent = (min(0, min(xs, default=0)) - 0.09 * max(span, 0.01), max(0, max(xs, default=0)) + 0.09 * max(span, 0.01))
-    errors(axes[0, 0], a, extent)
-    errors(axes[0, 1], b, extent)
+    errors(axes[0, 0], a, extent, right=True)
+    errors(axes[0, 1], b, extent, right=False)
     failures(axes[1, 0], coverage)
     times(axes[1, 1], cost)
     fig.text(
         0.028,
         0.036,
-        "上排为 1996–2010 年严格入口配对差，负值表示误差下降。横线为逐站剔除范围，数字为配对站数 / 总站数。",
+        "上排为 1996–2010 年误差变化，负值表示改善。横线为逐站剔除范围，左侧为严格通过的配对站数 / 总站数。",
         fontsize=7.1,
         color=SLATE,
     )
     fig.text(
         0.028,
         0.009,
-        "失败统计涵盖所有合格站。耗时取 021 站 3 次有符号热调用的中位数，横线为最小至最大值。训练种子为 43。",
+        "耗时取 021 站保留负日 GPP 时 3 次预热后运行的中位数，横线为最小至最大值。所有训练使用种子 43。",
         fontsize=7.1,
         color=SLATE,
     )
