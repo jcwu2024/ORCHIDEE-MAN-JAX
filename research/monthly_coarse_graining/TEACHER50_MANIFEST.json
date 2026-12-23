@@ -1,0 +1,209 @@
+{
+  "contract": {
+    "protocol": "2082ece6f78e413cef9f237ad7caec42424bccbefc00d74f3a20893efcc20d66",
+    "physics": "6219279e75803ed1d36847771e56e18689a55001",
+    "package": "b3cd41866f31d9fd569d08232f307b14ae1034cafe765f7c0d6c4fb021998361"
+  },
+  "roster": "034320ff2736a7518ae2b0e174e3d8ac34561f226f4b568d78c794c3e2b4be2b",
+  "coverage": "1a591b2514bc0e71732faf748360316d503d704ada704e03ae1b3eae8856e311",
+  "jobs": {
+    "files01": {
+      "report": "73b07594c2d1e7639efd35dbbbf391a654d84be721832da13411bcbd65e0fcbf",
+      "git": "5a3c8f28b1393943b066e9e38ff0392f8b9e14ad",
+      "launch": "cd15d5a97b107f9ab49be02d7212599e5fe67b2121238fe08101213ced9b66bf"
+    },
+    "021.0-111.0/input01": {
+      "report": "ca1ba0e80c97802ac67dc95145470ce940287296a1f9d8671b679849d04f44d7",
+      "git": "b341eb64e7c72bd548fba1a47714a08809d0b3a6",
+      "launch": "3e8bcc4305d1ce277182cb772918424c14cc87a1577b7d3ee030ee22013e70c8"
+    },
+    "021.0-111.0/generate01": {
+      "report": "1468bd7a574b072ef05652ac69107a57edc71c5dc5397c62d36668ebbb1d2fe4",
+      "git": "278329eee3cd1f903b68d0120aacff2aa224b96a",
+      "launch": "0171ec82937ae2602c785a8ddbb8e7d30b47000e1e6b78b5be43711d7f940fbf"
+    },
+    "021.0-111.0/generate02": {
+      "report": "7ef4cd870fca3d56b7c321434ca03958cbb9b05f5c56c826d48f8c19432b300a",
+      "git": "278329eee3cd1f903b68d0120aacff2aa224b96a",
+      "launch": "3471419bc330d3ed9f38569263ca2c11282be2047c112e2cc4b37e6a9c47e5e7"
+    },
+    "021.0-111.0/replay01": {
+      "report": "da19d179f09d6884abe49af60183b32d690660143c9cfd4987d34e67453881d0",
+      "git": "f49db13c11cc7c6787e51fedbdcf30390fc0a056",
+      "launch": "013414654904602e5cb4fe378fd36d8ad63c0495e26c3379751d6e8009adf3af"
+    },
+    "021.0-111.0/accept01": {
+      "report": "08a3e5d73007f5f79b68300dfcbbd6137b2f70d89b0b325cc435c76e28298e35",
+      "git": "291e74a9fa080320794866ada254a0793c6a208b",
+      "launch": "863b52753a6e580ba9912187c314bad149fa30d180fbc79ccbfe7e038f25f15c"
+    },
+    "021.0-111.0/reader01": {
+      "report": "7f5b6df1f9767fe88c0cc39e3a7668c7a87f18a25dc787ab9a9f7d79ded38919",
+      "git": "291e74a9fa080320794866ada254a0793c6a208b",
+      "launch": "c9d864c9181e8a44edbff664b4f9bcd739fb54cddbd31477b6f6a776a0d892d3"
+    },
+    "281.0-103.0/input01": {
+      "report": "f2d6be8de77951d538e0bd265a959663fa6504b193d032a830111f21374456c4",
+      "git": "b341eb64e7c72bd548fba1a47714a08809d0b3a6",
+      "launch": "c3982ab98741fe0647a00d7e459c37ba62517c8fc17265132dea033294a1a7ee"
+    },
+    "281.0-103.0/generate01": {
+      "report": "90a41d338bcaf3655a04e6c6553bc0a1eeeb92ecfd14ad8de705ed2afbc3c818",
+      "git": "278329eee3cd1f903b68d0120aacff2aa224b96a",
+      "launch": "a2279870a7a1d8458f909343c01c617ac740c37ca25ba71cf3db6b37943cb163"
+    },
+    "281.0-103.0/native01": {
+      "report": "d51f4c67f39f326d6c99fc952f017ebe2344e2d06b91f56bbeefa2e6afb63d7f",
+      "git": "bb0173550fda7ce30d17bcab5050105580ec3723",
+      "launch": "b503273a04a16ab855ee781bbfe1f5a2becc10a868bd09bfd458135f5f7f142f"
+    },
+    "281.0-103.0/physical01": {
+      "report": "fd821e786ec6f7a0d40ce76fbf6d7049b326e5199e4aa4ca2f017400792802b6",
+      "git": "278329eee3cd1f903b68d0120aacff2aa224b96a",
+      "launch": "fdfc349ebdc3442256feb5ce99ad91a2c908214e93d30c7522f4ab37e95e8363"
+    },
+    "281.0-103.0/accept01": {
+      "report": "10d3bda07849b29373d437406645eadb7ae6497bfd0a6af7a25e6019a00b17a3",
+      "git": "291e74a9fa080320794866ada254a0793c6a208b",
+      "launch": "94134332c824586b746fb381288ee80b324d682d537e541107edffc182df1e96"
+    },
+    "281.0-103.0/reader01": {
+      "report": "a38ded804e96c952350bd3611568fccda3bf74109a22f3ea6315ea14adf3ba40",
+      "git": "291e74a9fa080320794866ada254a0793c6a208b",
+      "launch": "0b55915f50835bd4bc245ec6ac6ac326c76dfe1616ff8998b6f9e971777ea3ca"
+    }
+  },
+  "sites": {
+    "021.0-111.0": {
+      "accept": "08a3e5d73007f5f79b68300dfcbbd6137b2f70d89b0b325cc435c76e28298e35",
+      "initial": "f263bb938f374b928107a50d701a89586ec558b2377038c7e09009b6f920add0",
+      "inputs": "ca1ba0e80c97802ac67dc95145470ce940287296a1f9d8671b679849d04f44d7",
+      "weather": "reuse",
+      "input_cpu_s": 27.9375,
+      "weather_cpu_s": 0.328125,
+      "split": {
+        "1995": {
+          "index": "3e35249f04f3cc34bb6a4ebc821b790144c8403ac4566e9765891b3f8d8c5de6",
+          "arms": 5,
+          "days": 12775,
+          "last_clock": 613200,
+          "files": 90,
+          "later_arrays": 0,
+          "norm_values": 50,
+          "norm_max_abs": 1.8569039639260154e-09
+        },
+        "2000": {
+          "index": "5d411f26ef8ff7cc073f902984dee10552d1a0300074218ec1699cef2f8b8b0a",
+          "arms": 5,
+          "days": 14600,
+          "last_clock": 700800,
+          "files": 102,
+          "later_arrays": 0,
+          "norm_values": 50,
+          "norm_max_abs": 2.4164137357729487e-10
+        }
+      },
+      "replayed_elements": 30372884,
+      "initial_exact": 136
+    },
+    "281.0-103.0": {
+      "accept": "10d3bda07849b29373d437406645eadb7ae6497bfd0a6af7a25e6019a00b17a3",
+      "initial": "5e8116bef49ed010b058dc782fececd058dd563583113c8a2efc3009868d6f6b",
+      "inputs": "f2d6be8de77951d538e0bd265a959663fa6504b193d032a830111f21374456c4",
+      "weather": "fresh",
+      "input_cpu_s": 274.375,
+      "weather_cpu_s": 247.3125,
+      "split": {
+        "1995": {
+          "index": "fdc25c538d01f9e90db1d8a575177fd1b2c9633b6752a0bce79049f65dfa1c96",
+          "arms": 5,
+          "days": 12775,
+          "last_clock": 613200,
+          "files": 90,
+          "later_arrays": 0,
+          "norm_values": 50,
+          "norm_max_abs": 1.8569039639260154e-09
+        },
+        "2000": {
+          "index": "bf1aa1631c8a52f586d71753786cd31b8170a2156cae1d0c46ea0c7e89eb7955",
+          "arms": 5,
+          "days": 14600,
+          "last_clock": 700800,
+          "files": 102,
+          "later_arrays": 0,
+          "norm_values": 50,
+          "norm_max_abs": 5.133983904670458e-09
+        }
+      },
+      "native_day1_max_abs": 1.734723475976807e-18,
+      "suffix_exact": 16,
+      "carry": {
+        "fields": 44,
+        "samples": 443,
+        "different": 345,
+        "beyond": 0,
+        "max_scaled": 0.004072743193529124
+      }
+    }
+  },
+  "cn_price": 0.05,
+  "cn_training_ratio": 2.077590670129147,
+  "runtime": {
+    "source_sha256": "b3cd41866f31d9fd569d08232f307b14ae1034cafe765f7c0d6c4fb021998361",
+    "python": "3.11.15",
+    "platform": [
+      "Windows",
+      "AMD64"
+    ],
+    "packages": {
+      "jax": "0.10.1",
+      "jaxlib": "0.10.1",
+      "numpy": "2.4.6",
+      "netCDF4": "1.7.4",
+      "xarray": "2026.4.0",
+      "PyYAML": "6.0.3"
+    },
+    "backend": "cpu",
+    "x64": true,
+    "disable_jit": false,
+    "matmul_precision": null,
+    "xla_flags": null
+  },
+  "shared_cpu_s": 22.59375,
+  "totals": {
+    "files": 510,
+    "directories": 131,
+    "bytes": 1399384981,
+    "cpu_s": 2042.21875,
+    "production_cpu_s": 1625.328125,
+    "trajectories": 10,
+    "station_parameter_years": 500
+  },
+  "cost_inputs": {
+    "arm_cpu_s": [
+      109.19375,
+      125.221875
+    ],
+    "build_cpu_s": [
+      14.203125,
+      53.875,
+      60.265625
+    ],
+    "site_bytes": [
+      29375871,
+      29865916
+    ],
+    "arm_bytes": [
+      130471219.2,
+      135734715.4
+    ],
+    "retained_pilot_bytes": 1390271460,
+    "full_check_cpu_s": 280.609375,
+    "full_check_bytes": 9039046
+  },
+  "tables": {
+    "COST.tsv": "c474067d6b9bd8dbc8b482372f975c6aa4bd11dae71ebe26c76156e13437635a",
+    "CHECKS.tsv": "1a9c3bba83a00bd17413d3d84c53579fd6f8a389d95a155b41fe2116c2648ba4",
+    "BUDGET.tsv": "9db746f1d31666a051a34c8f03500bcb87a563c886bbc66b4d323e1c8d2202a7"
+  }
+}
