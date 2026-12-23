@@ -1,0 +1,194 @@
+{
+  "site": "021.0-111.0",
+  "folder": "outputs/research/monthly_coarse_graining/teacher_bulk_f660541f",
+  "precision": "float64",
+  "runtime": {
+    "source_sha256": "b3cd41866f31d9fd569d08232f307b14ae1034cafe765f7c0d6c4fb021998361",
+    "python": "3.11.15",
+    "platform": [
+      "Windows",
+      "AMD64"
+    ],
+    "packages": {
+      "jax": "0.10.1",
+      "jaxlib": "0.10.1",
+      "numpy": "2.4.6",
+      "netCDF4": "1.7.4",
+      "xarray": "2026.4.0",
+      "PyYAML": "6.0.3"
+    },
+    "backend": "cpu",
+    "x64": true,
+    "disable_jit": false,
+    "matmul_precision": null,
+    "xla_flags": null
+  },
+  "protocols": [
+    "820e0bb2c346e3f07b194e8767d18e33e9f24e5e673e1498faae440f56295529",
+    "fca2273fdf03c7d1a192cf0b470b0770b16df12198d6bd67f7185b0125686b43"
+  ],
+  "runtime_gate": "f98343fcdd5add4d0c394f789c7d35c3216309f8698c598c58d2640665896c54",
+  "contract": {
+    "protocol": "f97e468f842127bee671360378d131dc1754abe406e2439cdf1eb6a51b4087cc",
+    "roster": "034320ff2736a7518ae2b0e174e3d8ac34561f226f4b568d78c794c3e2b4be2b",
+    "pilot": "206b7f2487bc6de782b1e5154a33899985c90636eb05e61f83c83e557d2359d6",
+    "physics": "6219279e75803ed1d36847771e56e18689a55001",
+    "package": "b3cd41866f31d9fd569d08232f307b14ae1034cafe765f7c0d6c4fb021998361"
+  },
+  "normalization": "28a3adda1976ac82d16737188aa0e5e3f581b6070aa5c10dafcdb828538b5ae0",
+  "seed": 43,
+  "inputs": "ca1ba0e80c97802ac67dc95145470ce940287296a1f9d8671b679849d04f44d7",
+  "accept": "08a3e5d73007f5f79b68300dfcbbd6137b2f70d89b0b325cc435c76e28298e35",
+  "checks": {
+    "cost-m48-probe": {
+      "report": "62a111ff0067270a01eef8297a363680ff6b0ee260fb2aa018ef7635df7e21c0",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 53.796875,
+      "wall_s": 54.814661699929275,
+      "peak_mib": 1347.49609375
+    },
+    "cost-m48-conditional": {
+      "report": "b0972a0bc33b7332dff5217e8fd0909a388ecb9f1ca192ebe5a585ea1fe9fda9",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 21.9375,
+      "wall_s": 22.590635199914686,
+      "peak_mib": 3191.6484375
+    },
+    "cost-m48-joint": {
+      "report": "8cdfe2f4ac1a6f79714aabcf91736fb9d60753cd5cb44e99c8da0c5543e1afc5",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 61.484375,
+      "wall_s": 63.629492000094615,
+      "peak_mib": 3761.90234375
+    },
+    "cost-m48-speed": {
+      "report": "e4209ed6fd11ba8aca144dce6c8fab0d1d273793432980961dfb43f884b76651",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 219.09375,
+      "wall_s": 225.905837600003,
+      "peak_mib": 1424.3203125
+    },
+    "reuse-m48": {
+      "report": "b50c149cba7486dd0c721d1f31ff51e1ab28ee6db5d27cdc619ad33225ad52a6",
+      "git": "980889a22d2e98305ac83b8aaf72811b30809115",
+      "cpu": 14,
+      "cpu_s": 297.3125,
+      "wall_s": 305.0656856999267,
+      "peak_mib": 1663.66796875
+    },
+    "cost-m96-probe": {
+      "report": "833df4705a98dbb7076b42d808f8f835910a61e82a27149728185f45001dc30b",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 8,
+      "cpu_s": 56.484375,
+      "wall_s": 57.939523799926974,
+      "peak_mib": 1340.5234375
+    },
+    "cost-m96-conditional": {
+      "report": "96a3313369ce8ad6a4649169dce9e50d5afe07fe39e3dcc6aecc703bbb885c97",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 30.203125,
+      "wall_s": 31.596500999992713,
+      "peak_mib": 3211.3671875
+    },
+    "cost-m96-joint": {
+      "report": "b44d7538cef54a8fddff4bb5674d315d1409e213c7269576dcf85c9195828eb0",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 74.453125,
+      "wall_s": 76.56347239995375,
+      "peak_mib": 3766.71484375
+    },
+    "cost-m96-speed": {
+      "report": "2b4a2bbc11c2a87b62c4669ff6528f3e4b0303c718c3688581fca95c3bee9c77",
+      "git": "9ea4f15692349cc0e5190c25f4ad42235afbc85f",
+      "cpu": 14,
+      "cpu_s": 220.46875,
+      "wall_s": 226.12715169996955,
+      "peak_mib": 1331.390625
+    },
+    "cost-wide-probe": {
+      "report": "ce6062dc678ee7c98609cfcb74c24302fa4275103fcee254f874f16a17e05177",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 10,
+      "cpu_s": 61.3125,
+      "wall_s": 62.535682199988514,
+      "peak_mib": 1551.05078125
+    },
+    "cost-wide-conditional": {
+      "report": "3b89a7c3aed309ffbe3ad2429929131b9ade9d0c88bf64dcc869f181973c4132",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 61.65625,
+      "wall_s": 63.413254800019786,
+      "peak_mib": 6488.23046875
+    },
+    "cost-wide-joint": {
+      "report": "076bbf69757985e7b834fd8876c98de538d680083588d82e345352fc09b21ea2",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 134.8125,
+      "wall_s": 138.75867090001702,
+      "peak_mib": 7254.71875
+    },
+    "cost-wide-speed": {
+      "report": "ebdabe2523c00c1fcda1de4e900f6c3b0e8e4dfb6582e3a50cb1fe3c774670f7",
+      "git": "9ea4f15692349cc0e5190c25f4ad42235afbc85f",
+      "cpu": 14,
+      "cpu_s": 295.578125,
+      "wall_s": 303.9100377999712,
+      "peak_mib": 1503.51171875
+    },
+    "cost-lstm-probe": {
+      "report": "21b025f1b456c8bc85e4e3cdbde39b3858b90305ada3a42e4b54d2a4bdd0f05f",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 12,
+      "cpu_s": 66.40625,
+      "wall_s": 67.68718300003093,
+      "peak_mib": 1584.44140625
+    },
+    "cost-lstm-conditional": {
+      "report": "bcbc5480907a811dc25cb0f5e4672d46469d4921b5d73825d6cbd7bae7a64afd",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 76.75,
+      "wall_s": 78.34441869996954,
+      "peak_mib": 6505.07421875
+    },
+    "cost-lstm-joint": {
+      "report": "3026b9c8b98f1a384285f1cc9ef0758ada59a9df342ff655f671ea81872de9bc",
+      "git": "7f6f029770ece88a0fb93eb104aa28e6914d5a3c",
+      "cpu": 14,
+      "cpu_s": 149.4375,
+      "wall_s": 153.38077050005086,
+      "peak_mib": 7257.62109375
+    },
+    "cost-lstm-speed": {
+      "report": "7bf29a9f1cee1c8d02c172fc7b1621ddbcc320a0a3a0175658affcfd8e995611",
+      "git": "9ea4f15692349cc0e5190c25f4ad42235afbc85f",
+      "cpu": 14,
+      "cpu_s": 341.203125,
+      "wall_s": 354.53628719993867,
+      "peak_mib": 1511.66796875
+    },
+    "reuse-lstm": {
+      "report": "b288254d3da1e5336e1e6b108d4822f1d554b025dfc498780e035c8a89bec7a3",
+      "git": "980889a22d2e98305ac83b8aaf72811b30809115",
+      "cpu": 14,
+      "cpu_s": 487.390625,
+      "wall_s": 501.79638690000866,
+      "peak_mib": 2646.75
+    }
+  },
+  "cpu_s": 2709.78125,
+  "tables": {
+    "LARGE_COST.tsv": "aa6e1ce56609462cd072ec040c435953b0563df32dc09352561888bbfb1e3014",
+    "LARGE_GRADIENT.tsv": "baf5a017fd01409993442c085ca8eca8d18db733100922f42e6922e20f1504ce",
+    "LARGE_REUSE.tsv": "2c83b6ea8b80cb1e9e9a78cc24f0f3b9ca8c835392e30684ae2b82d6e881f65e"
+  }
+}
