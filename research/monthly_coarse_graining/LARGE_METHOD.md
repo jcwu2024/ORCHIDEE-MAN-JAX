@@ -62,9 +62,18 @@ conda run -n ORCJAX python -B -m "$m.teacher_bulk_report" --root "$root" --cohor
 conda run -n ORCJAX python -B -m "$m.teacher_bulk_tables" --root "$root" --cpu 18
 conda run -n ORCJAX python -B -m "$m.large_cost_release" --root "$root" --cpu 18
 conda run -n ORCJAX python -B -m "$m.large_results" --root "$root" --cpu 18
+conda run -n ORCJAX python -B -m "$m.large_paired_time" --root "$root" --cpu 18
 ```
 
 若某份拟合在登记条件下失败，需用 `--models` 明列完成的子集，另核失败证据。未跑完的架构保留缺失记录，不可以中间步骤代替。可用 [large_runtime_check.py](large_runtime_check.py) 的 `--compare` 复核已输出的独立重放结果。
+
+## 从已保存的逐站调用补充核算时间
+
+首批 M48 评价后，补充[跨站用时汇总](large_paired_time.py)，用于判断单站耗时的代表性。该汇总只读已有调用日志，没有重新运行模型或修改比较规则。两类速度证据单列。
+
+- 主比较是在 021 同一站测量预热后正推及求导的三次中位数。补充比较使用其余本次新生成物理对照的 76 个站，每站每套模型每种入口只有一次 50 年正推，排除按旧试点流程生产的 021、281。所有符合条件的站均入分母。按同一入口取所有已完成模型共同成功的站，失败和无配对情况单列。
+- 核对输入摘要、四个参数、固定 ARJV、原参采集前后逐日一致和首末时钟。紧凑物理列取[冷启动、余下 364 天及随后 49 年](bridge_cold_run.py)的 51 次同步调用总和。混合模型取[整段自主推演](large_eval_core.py)的同步调用，保留供评分的逐时段水热量。两边都排除编译、外部加载、后处理和写盘。分别给出墙钟秒和进程 CPU 秒。总比值为共同站紧凑物理秒数之和除以混合秒数之和，另列各自中位数和逐站比值中位数。
+- 核号、进程并发负载、计时日期、分段方式和输出量有差别，不能当作同负载下的精确倍率。完整原驱动、参数反演一次迭代和训练用时有不同开销。
 
 ## 提交前的联合回归
 
