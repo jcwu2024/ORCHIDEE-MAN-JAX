@@ -152,7 +152,12 @@ def speed(root, cohort, model, fit_stamp, pin, sites):
             gaps[mode] = max(abs(trajectory["terminal"][k] - stock[k]) for k in score.STOCK)
         else:
             gaps[mode] = None
-    return dict(**training.receipt(r, digest), metrics=checked, terminal_gap=gaps)
+    ranges = {
+        kind + "_" + key: r["speed"]["signed"][kind].get(key)
+        for kind in ("forward", "reverse")
+        for key in ("min_s", "max_s")
+    }
+    return dict(**training.receipt(r, digest), metrics=checked, terminal_gap=gaps, hot_ranges=ranges)
 
 
 def collect(root, cohort, model, training_record, release_digest, eval_pin, speed_pin):

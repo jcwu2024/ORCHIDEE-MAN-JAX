@@ -298,6 +298,7 @@ def speed(models, proofs):
             },
             duality_pass=grad.get("passed"),
             duality_error=grad.get("error"),
+            **t["hot_ranges"],
             **{mode + "_gap": t["terminal_gap"][mode] for mode in score.MODES},
         )
 
