@@ -1,5 +1,11 @@
 # ORCHIDEE-MAN 高效可微混合模型研发
 
+**[从 1961 年建群开始训练的三站对照](BRIDGE_ORIGIN_RESULTS.md)已完成。** 两组都能从空碳库独立推演到 2010 年。相对从 1963 年重启训练的三站组，新组在后 25 年的地上、地下生物量平均绝差分别下降 38% 和 30%。021 和 189 改善，313 变差且仍有误调。两组的误差均高于旧多站权重。暂保留现用基准，未启动扩大训练。
+
+[逐年偏差图](figures/bridge_origin.svg) · [训练与计时复算](BRIDGE_ORIGIN_METHOD.md) · [1961 年物理初态与 50 年对照](BRIDGE_COLD1961.md) · [三站试验清单](BRIDGE_ORIGIN_MANIFEST.json)
+
+## 多站基准
+
 **[长期记录与网络容量的四组对照](BRIDGE_SCALE_RESULTS.md)已在本机完成。** 对训练过的站，增加长期记录的收益最清楚。六个未入训的开发站上，宽网络配 35 个长期站相对小网络配 20 站，后 24 年地上、地下生物量平均绝差下降约 11% 和 8%。计入早期年份后，48 年平均地上基本持平，地下略差。原参数正确时仍误调 2/7 站。单种子开发结果，保留原独立运行包。
 
 [四组对照图](figures/bridge_scale.svg) · [复算与成本](BRIDGE_SCALE_REPRODUCE.md) · [探索1000完整训练对照](BRIDGE_SCALE_RESULTS.md#探索1000完整训练对照) · [教师核验](BRIDGE_SCALE_TEACHER.md) · [重启记录](BRIDGE_SCALE_RESTART.md) · [上一批收尾](BRIDGE_TRIAL_CLOSEOUT.md)
