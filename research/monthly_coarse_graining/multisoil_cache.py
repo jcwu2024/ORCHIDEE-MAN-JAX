@@ -11,6 +11,7 @@ import numpy as np
 
 from . import compact_package as pkg
 from . import multisoil_common as common
+from . import multisoil_filters as codec
 from . import multisoil_input as inputs
 from . import multisoil_labels as labels
 from . import teacher50_source as source
@@ -20,6 +21,7 @@ from .delivery_capture import verify
 SOURCES = (
     *labels.SOURCES,
     "multisoil_cache",
+    "multisoil_filters",
     "multisoil_net",
     "teacher50_data",
     "bridge_origin_data",
@@ -86,7 +88,16 @@ def check_properties(start, material):
     return dict(zip(net.CHANNELS, actual.tolist(), strict=True))
 
 
-def write_drivers(where, folder, weather):
+def write_fields(path, fields, mode):
+    return store.saved(path, codec.pack(fields) if mode == codec.FORMAT else fields)
+
+
+def read_fields(path, pin, mode):
+    fields = pkg.read_npz(path, pin)
+    return codec.unpack(fields) if mode == codec.FORMAT else fields
+
+
+def write_drivers(where, folder, weather, mode):
     start = pkg.read_npz(folder / "initial.npz", weather["initial"])
     initial = store.saved(where / "initial.npz", start)
     records = {}
@@ -96,11 +107,11 @@ def write_drivers(where, folder, weather):
         for kind, combine in (("raw", join), ("half", source.join)):
             x = combine([pkg.read_npz(folder / f"{kind}-{e}.npz", weather["blocks"][str(e)][kind]) for e in ends])
             data.update({kind + "." + k: v for k, v in x.items()})
-        records[str(last)] = store.saved(where / f"forcing-{last}.npz", data)
+        records[str(last)] = write_fields(where / f"forcing-{last}.npz", data, mode)
     return initial, records
 
 
-def write_arm(where, folder, record, params, arm):
+def write_arm(where, folder, record, params, arm, mode):
     tables, parts, meta = {}, [], None
     for end, header, fields, _, _ in labels.read(folder, record, params, arm):
         link = header["link"]
@@ -109,7 +120,7 @@ def write_arm(where, folder, record, params, arm):
         verify(link == meta, "constant arm")
         parts.append({k: fields[k] for k in TARGETS})
         if end in (1995, 2010):
-            tables[str(end)] = store.saved(where / f"{arm}-{end}.npz", join(parts))
+            tables[str(end)] = write_fields(where / f"{arm}-{end}.npz", join(parts), mode)
             parts = []
     verify(not parts and len(tables) == 2, "two target partitions")
     return dict(link=meta, files=tables)
@@ -117,7 +128,10 @@ def write_arm(where, folder, record, params, arm):
 
 def read_data(folder, site, record, arm, *, last):
     windows = periods(last)
-    verify(record["format"] == "D5-cache-1" and record["site"] == site and arm in record["arms"], "cache identity")
+    verify(
+        record["format"] in (codec.RAW, codec.FORMAT) and record["site"] == site and arm in record["arms"],
+        "cache identity",
+    )
     start = pkg.rebuild(pkg.read_npz(folder / "initial.npz", record["initial"]))
     verify(set(start) == {"site", "column", "params", "seed"} and int(start["column"].clock) == 0, "clock-zero schema")
     np.testing.assert_array_equal(start["site"].heat.njsc, [record["njsc"]])
@@ -133,7 +147,7 @@ def read_data(folder, site, record, arm, *, last):
     raw, half, target = [], [], []
     for first, end in windows:
         n = (end - first + 1) * 365
-        data = pkg.read_npz(folder / f"forcing-{end}.npz", record["drivers"][str(end)])
+        data = read_fields(folder / f"forcing-{end}.npz", record["drivers"][str(end)], record["format"])
         a, b = split(data, "raw"), split(data, "half")
         verify(
             len(a) + len(b) == len(data)
@@ -141,7 +155,7 @@ def read_data(folder, site, record, arm, *, last):
             and all(v.shape == (n, 4) and v.dtype == np.float64 and np.isfinite(v).all() for v in a.values()),
             "six-hour arrays",
         )
-        z = pkg.read_npz(folder / f"{arm}-{end}.npz", meta["files"][str(end)])
+        z = read_fields(folder / f"{arm}-{end}.npz", meta["files"][str(end)], record["format"])
         verify(set(z) == set(TARGETS) and all(len(v) == n for v in z.values()), "target length")
         raw.append(a)
         half.append(b)
@@ -201,7 +215,7 @@ def run(args, report):
             "physical instrument control and D2 regression",
         )
     report.update(
-        format="D5-cache-1",
+        format=codec.FORMAT if args.packed else codec.RAW,
         inputs=pin,
         labels=token,
         paper=weather["paper"],
@@ -213,9 +227,9 @@ def run(args, report):
     )
     start = pkg.rebuild(pkg.read_npz(src / "initial.npz", weather["initial"]))
     report["properties"] = check_properties(start, weather["materials"])
-    report["initial"], report["drivers"] = write_drivers(args.output, src, weather)
+    report["initial"], report["drivers"] = write_drivers(args.output, src, weather, report["format"])
     for arm in teacher["arms"]:
-        report["arms"][arm] = write_arm(args.output, lab, teacher, start["params"], arm)
+        report["arms"][arm] = write_arm(args.output, lab, teacher, start["params"], arm, report["format"])
         report["arms"][arm]["checks"] = {
             str(k): verify_prefix(args.output, src, lab, report, teacher, site, arm, k) for k in (1995, 2010)
         }
@@ -225,6 +239,7 @@ def run(args, report):
 
 if __name__ == "__main__":
     p = common.parser(__doc__)
+    p.add_argument("--packed", action="store_true", help="lossless integer and byte filters before compression")
     for name in ("inputs", "labels", "control"):
         stem = "input" if name == "inputs" else name
         p.add_argument("--" + name, default=stem + "-01", choices=[stem + f"-{i:02}" for i in range(1, 5)])
