@@ -91,3 +91,49 @@ def test_native_gradient_prefix_keeps_later_failures_separate():
     assert full["directions"]["worst"] == [2, 363, 3]
     with pytest.raises(ValueError):
         comparison(a[:28], b[:28], b[:28], x[:, :28], y[:, :28], 364)
+
+
+def test_direct_native_reopens_the_original_binding_and_never_rewrites_the_deck(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from jax_orchidee.driver import orchestration as d
+    from jax_orchidee.driver import reference_layout
+    from research.monthly_coarse_graining import multisoil_grad_native as gn
+    from research.monthly_coarse_graining import native_return
+
+    folder = tmp_path / "native-01" / "1961"
+    folder.mkdir(parents=True)
+    manifest = folder / "used_run.def"
+    deck = b"fixture"
+    manifest.write_bytes(deck)
+    proof = dict(deck=gn.sha(deck), parameter_readback=[1, 2, 3, 4], arjv=1.5, site="station")
+    opened = []
+
+    def context(config, *, year, used_run_def_path, reference_run_dir):
+        opened.append((used_run_def_path, year))
+        return SimpleNamespace(binding=SimpleNamespace(run_id=str(used_run_def_path)))
+
+    monkeypatch.setattr(d, "prepare_paper_1961_driver_context", context)
+    monkeypatch.setattr(d, "_source_clock_setup", lambda ctx: ctx)
+    monkeypatch.setattr(d, "_paper_native_initialization_context", lambda ctx, year: ctx)
+    monkeypatch.setattr(native_return, "effective", lambda ctx, p, a: (p, a))
+    monkeypatch.setattr(
+        reference_layout, "resolve_paper_landpoint_reference", lambda root, site: SimpleNamespace(output_dir=root)
+    )
+    _, _, checks = gn.native_context(tmp_path, folder, proof, deck)
+    assert checks["run_id"] == str(manifest)
+    with pytest.raises(ValueError):
+        gn.native_context(tmp_path, folder, proof, b"changed")
+    assert opened == [(manifest, 1961)] and manifest.read_bytes() == deck
+
+
+def test_only_one_constant_cell_is_passed_to_salinity_control():
+    from research.monthly_coarse_graining.multisoil_grad_native import static_salinity
+
+    series = np.full((28, 48, 1), 12.5)
+    np.testing.assert_array_equal(static_salinity(series, 28), [12.5])
+    series[:, 2] = 14.0
+    with pytest.raises(AssertionError):
+        static_salinity(series, 28)
+    with pytest.raises(ValueError):
+        static_salinity(series[:1], 28)

@@ -6,7 +6,7 @@ import pickle
 import numpy as np
 
 from .compact_run import OBS, PARAMS, execute, interval
-from .delivery_capture import prepare, sha, verify
+from .delivery_capture import sha, verify
 from .multisoil_common import SITES, job, paper, parser
 from .multisoil_grad import SOURCES, checked, compare
 
@@ -63,6 +63,44 @@ def comparison(base, x, control_obs, grads, dx, count):
     )
 
 
+def native_context(root, year, proof, deck):
+    """Reopen the exact native deck read-only. Its path is part of the source clock identity."""
+    from jax_orchidee.driver import orchestration as d
+    from jax_orchidee.driver.reference_layout import resolve_paper_landpoint_reference
+
+    from .native_return import effective
+
+    config = root / "configs/orchidee_man_250919.yaml"
+    path = year / "used_run.def"
+    verify(path.read_bytes() == deck and proof["deck"] == sha(deck), "native day-one deck")
+    context = d.prepare_paper_1961_driver_context(
+        config,
+        year=1961,
+        used_run_def_path=path,
+        reference_run_dir=resolve_paper_landpoint_reference(root, proof["site"]).output_dir,
+    )
+    context = d._paper_native_initialization_context(context, year=1961)
+    values = effective(context, proof["parameter_readback"], proof["arjv"])
+    return (
+        config,
+        context,
+        dict(
+            effective=values,
+            path=str(path),
+            deck_sha256=sha(deck),
+            run_id=d._source_clock_setup(context).binding.run_id,
+        ),
+    )
+
+
+def static_salinity(series, count):
+    """Compare every half hour to one cell, including within-day changes."""
+    salt = np.asarray(series)
+    verify(salt.shape == (count, 48, 1) and np.isfinite(salt).all(), "salinity axes")
+    np.testing.assert_array_equal(salt, np.broadcast_to(salt[0, 0], salt.shape))
+    return salt[0, 0]
+
+
 def work(args, record):
     import jax
 
@@ -79,8 +117,6 @@ def work(args, record):
     verify(args.site in SITES and OBS == OBSERVABLES == FIELDS[:6], "pilot site and observation order")
     path = args.output.parent
     proof, deck = paper(args.root, args.site)
-    config, context, checks = prepare(args.root, args.output, proof, deck, 1.0)
-    context = d._paper_native_initialization_context(context, year=1961)
     native = path / "native-01"
     verify(json.loads((native / "paper.json").read_bytes()) == proof, "native deck mismatch")
     year = native / "1961"
@@ -95,6 +131,10 @@ def work(args, record):
     verify(info["first_sha"] == control["first_sha"], "year integrity")
     state = pickle.loads(packet)
     verify(int(state.source_clock_runtime.last_applied_istp) == 48, "native start")
+    config, context, checks = native_context(args.root, year, proof, deck)
+    verify(checks["effective"] == control["before"] == control["after"], "effective parameters")
+    verify(state.source_clock_runtime.binding == d._source_clock_setup(context).binding, "native day-one binding")
+    record.update(paper=proof, checks=checks)
     count = args.days
     data, options = admit(config, context, state, 1961, count)
     start, days, _, digest = load(path / "input-01", args.site, last=1965)
@@ -113,15 +153,12 @@ def work(args, record):
     )
     tide = np.asarray(data.forcing.tide_height)
     np.testing.assert_array_equal(tide, np.broadcast_to(start["site"].tide, tide.shape))
-    salt = np.asarray(data.forcing.salinity)
-    np.testing.assert_array_equal(salt, np.broadcast_to(salt[0], salt.shape))
+    salt = static_salinity(data.forcing.salinity, count)
     control_salt = cp.df.assemble_pft14_control_salinity_first_step(
-        salinity=salt[0], control_salinity_min=context.control_salinity_min
+        salinity=salt, control_salinity_min=context.control_salinity_min
     ).payload["control_salinity"]
     np.testing.assert_array_equal(start["site"].salt, np.asarray(control_salt).reshape(()))
     record.update(
-        paper=proof,
-        checks=checks,
         input_report=digest,
         first_json=sha(receipt),
         first_sha=sha(packet),
@@ -155,6 +192,7 @@ def work(args, record):
         compact_jvp=grads.tolist(),
         native_jvp=dx.tolist(),
     )
+    verify((year / "used_run.def").read_bytes() == deck, "native deck changed")
     print(record["daily"], record["directions"], flush=True)
 
 
