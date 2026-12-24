@@ -398,6 +398,24 @@ def effect_sizes(arms, recovered, annual):
             )
 
 
+def response_rows(site, recovered):
+    """Annual compact responses relative to the same compact base, with no implied native perturbation."""
+    source = recovered["arms"]
+    fields = ("AGB", "BGB", "GPP", "NPP", "resp_maint", "resp_growth")
+    baseline = np.column_stack((source["base"]["endpoint"], source["base"]["annual_carbon"]))
+    verify(baseline.shape == (50, 6) and np.isfinite(baseline).all(), "reference arm")
+    rows = []
+    for name, record in source.items():
+        annual = np.column_stack((record["endpoint"], record["annual_carbon"]))
+        verify(annual.shape == baseline.shape and np.isfinite(annual).all(), "response arm")
+        for year, data, diff in zip(ds.YEARS, annual, annual - baseline, strict=True):
+            row = dict(site=site, usda=common.SITES[site], arm=name, year=year)
+            row.update({k + "_compact": x for k, x in zip(fields, data, strict=True)})
+            row.update({k + "_vs_compact_base": x for k, x in zip(fields, diff, strict=True)})
+            rows.append(row)
+    return rows
+
+
 def station(root, site):
     verify(site in ds.SITES, "D5 pilot only")
     folder = root / "sites" / site
@@ -429,6 +447,7 @@ def station(root, site):
     )
     result = {"PILOT": [site_data], "ANNUAL": annual, "ARMS": arms, "RUNS": rows, "DIRECTIONS": details}
     result["COUPLING"] = coupling.daily_rows(folder, site, runs, pins)
+    result["RESPONSE"] = response_rows(site, runs["recover"])
     if "localize" in runs:
         result["BOUNDARY"] = drought(folder, runs, pins)
     if "roundoff" in runs:

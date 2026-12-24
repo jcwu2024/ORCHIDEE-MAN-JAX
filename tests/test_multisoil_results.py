@@ -116,3 +116,18 @@ def test_only_compact_perturbations_have_an_observed_effect_in_this_pilot():
     assert rows[1]["AGB_compact_shift_ma_1996_2010"] == 1
     assert rows[1]["AGB_base_gap_ma_1996_2010"] == 2
     assert rows[1]["AGB_base_gap_2010"] == -2
+
+
+def test_all_fifty_annual_response_rows_use_the_compact_reference_only():
+    def arm(stock, slope):
+        return {"endpoint": [[stock, j] for j in range(50)], "annual_carbon": [[2, 3, 4, j * slope] for j in range(50)]}
+
+    data = dict(arms={"base": arm(2, 1), "other": arm(1, 2)})
+    rows = results.response_rows(ds.SITES[0], data)
+    assert len(rows) == 100 and rows[0]["year"] == 1961 and rows[-1]["year"] == 2010
+    assert rows[49]["AGB_vs_compact_base"] == 0 and rows[-1]["AGB_vs_compact_base"] == -1
+    assert rows[-1]["resp_growth_vs_compact_base"] == 49
+    assert not any("native" in k for k in rows[-1])
+    data["arms"]["other"]["endpoint"][0][0] = float("nan")
+    with pytest.raises(ValueError, match="response arm"):
+        results.response_rows(ds.SITES[0], data)
