@@ -49,7 +49,7 @@ cmp "$launcher" research/monthly_coarse_graining/growth_node.sh
 hostname
 date -u
 uptime
-free -m | head -2
+free -m | sed -n '1,2p'
 grep Cpus_allowed_list /proc/self/status
 export PYTHONDONTWRITEBYTECODE=1 PYTHONNOUSERSITE=1 PYTHONUTF8=1
 export ORCHIDEE_REPO_ROOT="$wp" JAX_ENABLE_X64=1 XLA_PYTHON_CLIENT_PREALLOCATE=false
@@ -64,8 +64,9 @@ else
     nvidia-smi --query-gpu=index,name,memory.used,utilization.gpu --format=csv,noheader
     nvidia-smi --query-compute-apps=gpu_uuid,pid,used_gpu_memory --format=csv,noheader
     if [[ "$mode" == probe ]]; then
+        # Drain all rows. Closing the pipe on card 0 can SIGPIPE nvidia-smi on card 1.
         card=$(nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader,nounits |
-            awk -F, '$2 + 0 < 8 && $3 + 0 == 0 {print $1; exit}')
+            awk -F, '!seen && $2 + 0 < 8 && $3 + 0 == 0 {print $1; seen=1}')
         [[ "$card" =~ ^[0-9]+$ ]]
         export CUDA_VISIBLE_DEVICES="$card"
     else
