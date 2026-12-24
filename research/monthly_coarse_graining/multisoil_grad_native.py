@@ -1,4 +1,4 @@
-"""Independent physical JVPs on days 2–29 with a fixed, unperturbed day-one boundary."""
+"""Independent physical JVPs on days 2–29 or 2–365 with a fixed, unperturbed day-one boundary."""
 
 import json
 import pickle
@@ -13,6 +13,8 @@ from .multisoil_grad import SOURCES, checked, compare
 REFERENCE = (
     *SOURCES,
     "multisoil_grad_native",
+    "multisoil_grad_static",
+    "multisoil_physical",
     "hybrid_block",
     "retained_joint_gradient",
     "retained_joint",
@@ -49,6 +51,18 @@ def compact(q, data):
     return integrate(site, state, q * params, days)[1].obs
 
 
+def comparison(base, x, control_obs, grads, dx, count):
+    """Identical pointwise criteria for the 28-day prefix and any full-year extension."""
+    verify(count in (28, 364) and x.shape[0] >= count, "comparison span")
+    verify(x.shape == control_obs.shape == base.shape == (len(x), 6), "daily observables")
+    verify(grads.shape == dx.shape == (4, len(x), 6), "JVP shape")
+    return dict(
+        native_control=compare(x[:count], control_obs[:count], atol=1e-8, rtol=0.0),
+        daily=compare(base[:count], x[:count], atol=1e-8, rtol=0.0),
+        directions=compare(grads[:, :count], dx[:, :count], atol=1e-9, rtol=1e-8),
+    )
+
+
 def work(args, record):
     import jax
 
@@ -58,7 +72,9 @@ def work(args, record):
     from .bridge_cold_model import physical_first
     from .hybrid_block import OBSERVABLES, admit, evaluator
     from .hybrid_run import FIELDS
+    from .multisoil_grad_static import production_start
     from .multisoil_input import load
+    from .multisoil_physical import check_texture
 
     verify(args.site in SITES and OBS == OBSERVABLES == FIELDS[:6], "pilot site and observation order")
     path = args.output.parent
@@ -79,11 +95,15 @@ def work(args, record):
     verify(info["first_sha"] == control["first_sha"], "year integrity")
     state = pickle.loads(packet)
     verify(int(state.source_clock_runtime.last_applied_istp) == 48, "native start")
-    count = 28
+    count = args.days
     data, options = admit(config, context, state, 1961, count)
     start, days, _, digest = load(path / "input-01", args.site, last=1965)
     np.testing.assert_array_equal(start["params"], proof["parameter_readback"])
     np.testing.assert_array_equal(start["site"].heat.njsc, SITES[args.site])
+    check_texture(start["site"], SITES[args.site])
+    if SITES[args.site] == 2:
+        start = production_start(start)
+    record["water_thresholds"] = "legacy2" if SITES[args.site] == 2 else "indexed"
     portion = interval(days, 48, 1, count)
     for field in portion.air._fields:
         actual = np.asarray(getattr(data.forcing, field)).reshape(count, 48)
@@ -128,9 +148,8 @@ def work(args, record):
     control_obs = np.load(year / "days.npy", allow_pickle=False)[1 : count + 1, :6]
     record.update(
         year_report=sha(annual),
-        native_control=compare(x, control_obs, atol=1e-8, rtol=0.0),
-        daily=compare(base, x, atol=1e-8, rtol=0.0),
-        directions=compare(grads, dx, atol=1e-9, rtol=1e-8),
+        prefix28=comparison(base, x, control_obs, grads, dx, 28),
+        **comparison(base, x, control_obs, grads, dx, count),
         compact_daily=base.tolist(),
         native_daily=x.tolist(),
         compact_jvp=grads.tolist(),
@@ -140,4 +159,6 @@ def work(args, record):
 
 
 if __name__ == "__main__":
-    job(parser(__doc__).parse_args(), "gradient-native", REFERENCE, work)
+    p = parser(__doc__)
+    p.add_argument("--days", type=int, choices=(28, 364), default=28)
+    job(p.parse_args(), "gradient-native", REFERENCE, work)

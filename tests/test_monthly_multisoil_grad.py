@@ -74,3 +74,20 @@ def test_class_2_host_guard_binds_only_verified_raw_table():
             production_start(prepared)
         with pytest.raises(ValueError):
             production_start({"site": Site(water.build_config(dz, dz.cumsum(), njsc=[1]), heat)})
+
+
+def test_native_gradient_prefix_keeps_later_failures_separate():
+    from research.monthly_coarse_graining.multisoil_grad_native import comparison
+
+    a = np.zeros((364, 6))
+    x = np.zeros((4, 364, 6))
+    b, y = a.copy(), x.copy()
+    b[28, 4], y[2, -1, 3] = 2e-8, -1e-7
+    early = comparison(a, b, b, x, y, 28)
+    full = comparison(a, b, b, x, y, 364)
+    assert all(v["ok"] for v in early.values())
+    assert full["native_control"]["ok"]
+    assert full["daily"]["misses"] == full["directions"]["misses"] == 1
+    assert full["directions"]["worst"] == [2, 363, 3]
+    with pytest.raises(ValueError):
+        comparison(a[:28], b[:28], b[:28], x[:, :28], y[:, :28], 364)
