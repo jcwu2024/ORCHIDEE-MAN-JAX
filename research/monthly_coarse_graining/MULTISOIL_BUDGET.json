@@ -1,0 +1,65 @@
+{
+  "batches": 29,
+  "core_arms": 2255,
+  "e_fits_all_caches_and_margin_without_roll": false,
+  "estimated_cache_35_payload_B": 117662569207,
+  "estimated_cache_B": 169572171965,
+  "estimated_cache_files": 7216,
+  "estimated_cache_shared_payload_B": 5490199385,
+  "estimated_raw_B": 319340440297,
+  "estimated_source_dirs": 27511,
+  "estimated_source_files": 131692,
+  "local_core_h": {
+    "cache": 9.067786458333334,
+    "control": 0.5772916666666666,
+    "input": 66.35049479166666,
+    "labels": 89.32826388888888,
+    "physical": 22.5523046875
+  },
+  "local_elapsed_sum_h": 240.88138294373547,
+  "local_lower_bound_h_by_workers": {
+    "1": 187.87614149305554,
+    "16": 11.742258843315971,
+    "4": 46.969035373263885,
+    "8": 23.484517686631943
+  },
+  "local_total_core_h": 187.87614149305554,
+  "n_fits_all_including_cache_and_margin": true,
+  "pack_verify_restore_sum_h": {
+    "pack_s": 3.2478195594722346,
+    "restore_s": 1.7527397081666711,
+    "verify_s": 0.4245780402500008
+  },
+  "reserve_rule": {
+    "cache_peak_B": 489614574,
+    "e_capacity_sites_per_batch": 41,
+    "free_E_B": 262000000000,
+    "free_N_B": 15000000000000,
+    "local_reserve_B": 64424509440,
+    "max_planned_hot_B": 68157628128,
+    "min_remaining_E_B": 172367535392,
+    "multiplier": 1.2,
+    "n_capacity_one_batch": 9216,
+    "n_reserve_B": 107374182400,
+    "per_archive_slot_B": 1615796416,
+    "per_concurrent_slot_B": 4259851758,
+    "raw_peak_B": 856882439,
+    "rolling_limit": 16,
+    "scratch_B": 21474836480
+  },
+  "sites": 451,
+  "sources": {
+    "MULTISOIL_PILOT.tsv": "83c2c7c2ed8c54bb2b6c66f3b2752d2e2b8d3a33312ba7e8c1eca6321bf1d6ab",
+    "MULTISOIL_ROSTER.tsv": "efe8709e5af39cbaf26173df7b58233a4236b16bd3577cc6ebed566f5f42e8c3",
+    "MULTISOIL_RUNS.tsv": "fabde2111d969cfd1f1a0a6d314abe8878bcdd2db5d2b914e6e7362eb59f6026"
+  },
+  "status": "scenario_only_no_submission_or_permission",
+  "texture_counts": {
+    "1": 52,
+    "2": 194,
+    "3": 96,
+    "4": 46,
+    "5": 58,
+    "7": 5
+  }
+}
