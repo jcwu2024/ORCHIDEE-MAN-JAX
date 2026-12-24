@@ -261,6 +261,14 @@ def main(args):
 
     runtime = runtime_identity()
     runtime["packages"]["optax"] = optax.__version__
+    if args.backend == "gpu" and jax.__version__ == "0.4.38" and not hasattr(jax, "enable_x64"):
+        # The archived V100 environment exposes this context manager under experimental.
+        # thermosoil imports it from the top level in current JAX. x64 must already be on.
+        from jax.experimental import enable_x64
+
+        verify(runtime["x64"], "GPU double precision required before imports")
+        jax.enable_x64 = enable_x64
+        runtime["enable_x64_import"] = "jax.experimental.enable_x64"
     verify(
         Path(sys.modules["jax_orchidee"].__file__).resolve().parents[1] == HERE.parents[1]
         and runtime["backend"] == args.backend and runtime["x64"] and not runtime["disable_jit"],

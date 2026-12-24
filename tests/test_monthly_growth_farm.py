@@ -31,7 +31,7 @@ def test_charge_is_all_tasks_and_partial_restart_keeps_indices(tmp_path):
     gpu = farm.preview(dict(p, partition="gnall"), pin, [0, 2])
     assert "--array=0,2%2" in gpu["command"] and "--gres=gpu:1" in gpu["command"]
     assert gpu["gpu_hours"] == 2 and gpu["upper_cny"] == "4.60"
-    for kw in (dict(name="../bad"), dict(parallel=4), dict(threads=0), dict(tasks=[p["tasks"][0]] * 2)):
+    for kw in (dict(name="../bad"), dict(input_tag="../outside"), dict(parallel=4), dict(threads=0), dict(tasks=[p["tasks"][0]] * 2)):
         with pytest.raises(ValueError):
             farm.preview({**p, **kw}, pin)
     for sel in ([], [-1], [2, 2], [0, 3]):

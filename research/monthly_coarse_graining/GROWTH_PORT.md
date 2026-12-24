@@ -64,7 +64,7 @@ conda run -n ORCJAX python -B -m research.monthly_coarse_graining.growth_farm cr
   --bundle smoke-teacher --task first=smoke-m96 --task second=smoke-m96
 ```
 
-将输出的 `pair.json` 传至 `runtime/transfer/hybrid-growth-a9103e80/`，使用打印的清单 SHA-256。此例重复同两步，仅测多进程吞吐及重复性。不同模型用各自前缀。在项目目录下，以下为通用命令。设置 `$WP`、`$TP`、`$RESULT` 为同一部署名的 worktrees、transfer、outputs/research 路径，`$PIN` 为清单摘要。
+将输出的 `pair.json` 传至 `runtime/transfer/hybrid-growth-a9103e80/`，使用打印的清单 SHA-256。此例重复同两步，仅测多进程吞吐及重复性。不同模型用各自前缀。换部署版本时用新 `--tag` 和新提交，并指定原来的 `--input-tag hybrid-growth-a9103e80` 直接读取原数据，保留已登记的只读依赖。新旧部署各自管理输出，不跨版本续用断点。在项目目录下，以下为通用命令。设置 `$WP`、`$TP`、`$RESULT` 为同一部署名的 worktrees、transfer、outputs/research 路径，`$PIN` 为清单摘要。
 
 ```bash
 module=research.monthly_coarse_graining.growth_farm

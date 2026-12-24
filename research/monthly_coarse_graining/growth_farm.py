@@ -30,6 +30,7 @@ def check(plan):
     verify(plan["partition"] in PARTITIONS, "partition")
     for key in ("name", "tag", "bundle"):
         label(plan[key])
+    label(plan.get("input_tag", plan["tag"]))
     tasks = plan["tasks"]
     verify(1 <= plan["parallel"] <= len(tasks) <= 1001, "invalid array concurrency")
     verify(1 <= plan["threads"] <= 56 and plan["minutes"] > 0, "CPU count or time")
@@ -61,6 +62,8 @@ def plan_for(args):
         format=FORMAT, tasks=items,
         **{k: getattr(args, k) for k in ("tag", "name", "commit", "partition", "threads", "minutes", "parallel", "bundle")},
     )
+    if args.input_tag is not None:
+        plan["input_tag"] = args.input_tag
     return check(plan)
 
 
@@ -159,7 +162,7 @@ def dispatch(plan, pin, args):
     verify(plan["tag"] == args.tag and plan["name"] == args.plan.stem, "deployment name")
     paths = Path(ROOT)
     checkout = paths / "worktrees" / args.tag
-    inputs = paths / "transfer" / args.tag / "inputs"
+    inputs = paths / "transfer" / plan.get("input_tag", args.tag) / "inputs"
     verify(
         Path.cwd() == checkout
         and subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip() == plan["commit"],
@@ -192,6 +195,7 @@ def cli():
     for name in ("tag", "name", "commit", "bundle"):
         create.add_argument("--" + name, required=True)
     create.add_argument("--task", required=True, action="append", metavar="RUN=MODEL_STEM")
+    create.add_argument("--input-tag", help="reuse inputs from an existing versioned transfer directory")
     create.add_argument("--inputs", type=Path, required=True)
     create.add_argument("--folder", type=Path, required=True)
     create.add_argument("--partition", choices=PARTITIONS, required=True)
