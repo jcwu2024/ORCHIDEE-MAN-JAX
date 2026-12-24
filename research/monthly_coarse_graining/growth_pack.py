@@ -39,11 +39,11 @@ def contents(root):
     for key in TABLES:
         name = "GROWTH_" + key + ".tsv"
         files[name] = checked(HERE / name, manifest["portable"][name])
-    view = "viewer-01/run.json"
+    view, = (key for key in manifest["receipts"] if key.startswith("viewer-") and key.endswith("/run.json"))
     index = json.loads(checked(store / view, manifest["receipts"][view]))
     if index["accepted"] != manifest["counts"]["status"]["ok"]:
         raise ValueError("viewer registration")
-    files["biomass.html"] = checked(store / "viewer-01/biomass.html", index["file"])
+    files["biomass.html"] = checked((store / view).with_name("biomass.html"), index["file"])
     links = ["[逐站交互图](biomass.html)"]
     for key, label in zip(FIGURES, ("全组对比", "开发站逐站轨迹", "过程替换诊断"), strict=True):
         folder = "figure-" + key + "-01"

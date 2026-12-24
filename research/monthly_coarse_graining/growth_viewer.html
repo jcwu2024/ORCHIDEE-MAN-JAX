@@ -219,6 +219,8 @@ function update() {
   let notice = fail.length ? fail.map(s=>s.slice(0,3)).join("、") + " 物理参照失败，保留在分母中。" : "";
   const unavailable = row && row.physical_failure;
   if (unavailable) {
+    el("desc").textContent = "该站未参与训练或归一化。因缺少完整参照，五份权重均不在本站评分。";
+    el("method").textContent = "本站保留在 8 个开发站的分母中，不用其他站替换，也不把缺失计作零误差。";
     notice = site.startsWith("163.") ? "物理参照完成到 1985 年末。1986 年内触发日植被更新限制，无法比较 50 年轨迹。" :
         "物理参照未通过暖区无雪气象条件，无法比较 50 年轨迹。";
   } else if (row) {
