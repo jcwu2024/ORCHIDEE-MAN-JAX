@@ -6,10 +6,10 @@ from jax.experimental import checkify
 
 from . import bridge_cold_model as cold
 from . import compact_carbon as carbon
+from . import compact_water, negative_gpp, rooted_model, signed_rooted
 from . import daily_boundary as net
 from . import daily_reduced as base
 from . import large_boundary as decoder
-from . import negative_gpp, rooted_model, signed_rooted
 
 State = rooted_model.State
 
@@ -42,7 +42,9 @@ def _valid_prediction(memory, roots, pred):
 
 def _forecast(site, state, roots, day, p, norm):
     features = net.dawn(site, state.plant, state.inundation, day.new_year)
-    memory, pred = decoder.decode(p, norm, state.memory, roots, state.humrel, features, day.code, day.air.qair)
+    memory, pred = decoder.decode(
+        p, norm, state.memory, roots, state.humrel, features, day.code, day.air.qair, njsc=site.heat.njsc
+    )
     fields = net.inlet(pred.end, state.humrel, state.qsurf)
     return memory, pred, fields
 
@@ -73,6 +75,12 @@ def _forcing(site, state, day, fields):
     return x, f
 
 
+def _verified_texture(site, p):
+    if "soil" not in p:
+        return jnp.all(site.heat.njsc == 2)
+    return compact_water.texture_matches(site.water, site.heat.njsc)
+
+
 def hybrid_first(site, column, params, seed, day, p, norm):
     """Run the first, pre-prescription day from the empty source column."""
     if decoder.is_original(p):
@@ -82,7 +90,7 @@ def hybrid_first(site, column, params, seed, day, p, norm):
     encoded = base.Atmosphere(day.air, net.encode(p, norm, net.atmosphere(day)), day.new_year, day.end_clock)
     roots = state.roots
     checkify.check(
-        jnp.all(site.heat.njsc == 2) & (roots[0] == 0.0) & jnp.all(roots >= 0.0) & (jnp.abs(roots.sum() - 1.0) < 1e-8),
+        _verified_texture(site, p) & (roots[0] == 0.0) & jnp.all(roots >= 0.0) & (jnp.abs(roots.sum() - 1.0) < 1e-8),
         "cold root geometry",
     )
     memory, pred, fields = _forecast(site, state, roots, encoded, p, norm)
@@ -126,11 +134,11 @@ def scan(site, initial, params, encoded, p, norm, *, signed=True, trace=False, r
     if params.shape != (4,) or encoded.end_clock.ndim != 1 or not encoded.end_clock.size:
         raise ValueError("expected four parameters and a nonempty trajectory")
     checkify.check(
-        jnp.all(site.heat.njsc == 2)
+        _verified_texture(site, p)
         & (site.initial_roots[0] == 0.0)
         & jnp.all(site.initial_roots >= 0.0)
         & (jnp.abs(site.initial_roots.sum() - 1.0) < 1e-10),
-        "requires verified USDA2 root configuration",
+        "requires verified mineral root configuration",
     )
 
     def step(state, day):

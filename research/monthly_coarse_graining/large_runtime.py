@@ -11,7 +11,7 @@ import numpy as np
 FORMAT = 1
 AXES = ("VCMAX25", "MAINT_RESP_SLOPE_C", "ALLOC_MIN", "RESIDENCE_TIME")
 OUTPUT = ("GPP", "NPP", "AGB", "BGB", "resp_maint", "resp_growth")
-COUNTS = dict(m48=34512, m96=75504, wide=261424, lstm=343424)
+COUNTS = dict(m48=34512, m96=75504, m96_soil=78312, wide=261424, lstm=343424)
 
 
 class Case(NamedTuple):

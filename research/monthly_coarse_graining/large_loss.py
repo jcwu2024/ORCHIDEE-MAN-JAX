@@ -10,8 +10,10 @@ from . import large_boundary as decoder
 from . import large_model, projection_fit, rooted_boundary
 
 
-def conditional(p, norm, s, initial_roots, reset_roots, initial_h, year):
+def conditional(p, norm, s, initial_roots, reset_roots, initial_h, year, njsc=None):
     """Train with prescribed canopy and prognostic roots and memory."""
+    if njsc is not None and "soil" not in p:
+        checkify.check(jnp.all(jnp.asarray(njsc) == 2), "requires USDA2")
     if decoder.is_original(p):
         return original.conditional(p, norm, s, initial_roots, reset_roots, initial_h, year)
     if year.ndim != 1 or not year.size or initial_roots.shape != (11,) or reset_roots.shape != (11,):
@@ -32,7 +34,7 @@ def conditional(p, norm, s, initial_roots, reset_roots, initial_h, year):
         memory, roots, h = state
         plant, code, qair, reset = rows
         entering = jnp.where(reset, reset_roots, roots)
-        new, pred = decoder.decode(p, norm, memory, entering, h, plant, code, qair)
+        new, pred = decoder.decode(p, norm, memory, entering, h, plant, code, qair, njsc=njsc)
         return (new, pred.roots, pred.end.humrel[-1]), pred
 
     # Cold roots on the first day, normal site root reset on later year starts.

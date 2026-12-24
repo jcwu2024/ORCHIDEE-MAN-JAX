@@ -5,8 +5,10 @@ import jax.numpy as jnp
 import numpy as np
 
 from . import daily_boundary as net
+from . import multisoil_net
 from . import rooted_boundary as rooted
 
+# Original D3 comparison set, kept separate from the new mineral experiment.
 ARCHITECTURES = ("m48", "m96", "wide", "lstm")
 
 
@@ -21,6 +23,8 @@ def initialize(architecture, seed=43):
         return rooted.initialize(seed=seed, width=24, memory=48)
     if architecture == "m96":
         return rooted.initialize(seed=seed, width=24, memory=96)
+    if architecture == "m96_soil":
+        return multisoil_net.initialize(initialize("m96", seed), seed)
     if architecture not in ARCHITECTURES:
         raise ValueError(f"unknown architecture {architecture}")
 
@@ -63,7 +67,7 @@ def initialize(architecture, seed=43):
 
 
 def is_original(p):
-    return "refine_extra" not in p and "lstm" not in p
+    return "refine_extra" not in p and "lstm" not in p and "soil" not in p
 
 
 def initial_memory(p, initial):
@@ -108,8 +112,11 @@ def _wide_decode(p, old, features, code):
     return memory, net.dense(p["out"], x), memory
 
 
-def decode(p, norm, memory, entering, prior_h, plant, code, qair):
+def decode(p, norm, memory, entering, prior_h, plant, code, qair, *, njsc=None):
     """Emit the existing physically linked boundary fields for one day."""
+    if "soil" in p:
+        p = multisoil_net.condition(p, njsc)
+        return rooted.decode(p, norm, memory, entering, prior_h, plant, code, qair)
     if is_original(p):
         return rooted.decode(p, norm, memory, entering, prior_h, plant, code, qair)
     features = jnp.concatenate((plant, entering, (entering != 0.0).astype(plant.dtype), prior_h[None]))
