@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>红树林生物量对照 · ORCHIDEE-MAN</title>
+<style>
+:root{color-scheme:light;--ink:#182f43;--muted:#496174;--line:#d6e1e7;--deep:#135e60;--bg:#f4f8fa;--late:#eaf2f7}
+*{box-sizing:border-box}
+html{font:16px/1.55 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+body{margin:0;background:#fefefe}
+main{margin:auto;width:min(100% - 64px,1192px);padding:25px 0 32px}
+header,.subhead,.axisbar{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:1.55rem}
+h2{font-size:1.12rem}
+h3{font-size:1rem}
+h3 span{font-weight:400;margin-left:.45rem;color:var(--muted)}
+small,footer,.dim{font-size:.83rem;color:var(--muted)}
+header{padding-bottom:13px;border-bottom:2px solid var(--ink)}
+header span{color:var(--deep);font-weight:600}
+#bar{margin:16px 0 18px;display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center}
+label,.picker{display:flex;align-items:center;gap:8px;font-size:.88rem}
+select,button{font:inherit;color:inherit;border:1px solid #93a7b5;border-radius:5px;background:white;min-height:36px;padding:4px 10px;cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--deep);background:var(--bg)}
+button:active:not(:disabled){background:var(--late)}
+button:disabled{cursor:default;color:#637786;background:var(--bg);border-color:var(--line)}
+:focus-visible{outline:3px solid #176d9e;outline-offset:3px}
+::selection{color:var(--ink);background:#c4e7e2}
+#site{min-width:190px}
+#desc{margin-top:3px}
+#warning{margin-top:8px;color:#88350e;font-size:.89rem}
+#warning:empty,[hidden]{display:none!important}
+#key{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin:10px 0 8px}
+#key button,#key span{align-items:center;display:flex;padding:3px 9px;min-height:33px;gap:5px;font-size:.86rem;font-weight:600}
+#key button[aria-pressed="true"]{border:1px solid var(--line);color:var(--mark)}
+#key button[aria-pressed="false"]{border-style:dashed;color:var(--muted);text-decoration:line-through}
+#key span{padding-left:0}
+#key small{margin-left:auto}
+#key svg{width:30px;height:10px}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+figure{min-width:0;padding-top:6px}
+figure>svg{width:100%;height:232px;display:block;touch-action:pan-y;cursor:crosshair;overflow:visible}
+.chart-label{fill:var(--muted);font-size:12px}
+.axisbar{margin:1px 0 16px;align-items:center;gap:12px}
+.axisbar label{font-size:.86rem;flex:auto;max-width:620px}
+input[type=range]{width:0;min-width:120px;flex:auto;accent-color:var(--deep);height:22px;cursor:pointer}
+output{font-weight:700;min-width:55px}
+.swatch{display:inline-block;width:20px;height:12px;background:var(--late);border:1px solid #c0d1df;margin-right:7px;vertical-align:-1px}
+.tabletop{border-top:1px solid #9eb2bf;padding:11px 0 7px}
+.tablebody{overflow:auto}
+table{border-collapse:collapse;font-size:.84rem;width:100%;text-align:right;white-space:nowrap}
+td,th{padding:7px 8px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+thead th{background:var(--bg);font-weight:600;color:#365065}
+tbody th{font-weight:600}
+tbody tr:hover{background:#f4f8fa}
+td:nth-child(3),th:nth-child(3){background:#edf7f5;font-weight:600;color:#135e60}
+td:nth-child(6),th:nth-child(6){background:#edf4f9;font-weight:600}
+td:first-child,th:first-child{position:sticky;left:0;background:white;z-index:1}
+thead th:first-child{background:var(--bg)}
+footer{margin:14px 0 0;line-height:1.8}
+footer details{margin-top:5px}
+summary{cursor:pointer;width:max-content;color:var(--deep);text-underline-offset:3px}
+summary:hover{text-decoration:underline}
+details p{max-width:82ch;margin:4px 0}
+@media(max-width:940px){
+ main{width:calc(100% - 36px);padding:16px 0}
+ .panels{gap:15px}
+ #bar{gap:8px 12px}
+ #key small{width:100%;margin:1px 0 0}
+}
+@media(max-width:745px){
+ .panels{grid-template-columns:1fr;gap:4px}
+ h1{font-size:1.25rem}
+ header{gap:2px}
+ header span{font-size:.86rem}
+ #bar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}
+ #bar label{gap:4px;flex-wrap:wrap;min-width:0}
+ #bar label>select{width:100%;min-width:0}
+ .picker{grid-column:1/-1;grid-row:2;gap:6px}
+ .picker label{flex:auto;flex-wrap:nowrap!important}
+ #site{min-width:0;flex:1}
+ #viewbox{grid-column:1/-1}
+ figure>svg{height:195px}
+ .axisbar{gap:5px;margin-top:8px}
+ #key button,#key span{font-size:.8rem;padding:3px 5px}
+ .subhead{gap:2px}
+ .tablebody{border-right:1px solid var(--line)}
+ th,td{padding:7px 6px}
+}
+@media print{
+ main{width:100%;padding:0}
+ header,#bar,footer{break-inside:avoid}
+ .picker button,#key small,details,.axisbar input{display:none}
+ .tablebody{overflow:visible}
+ table{font-size:9pt}
+ select{appearance:none;border:0}
+ .panels{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<main>
+<header><h1>红树林生物量对照</h1><span id="brand">ORCHIDEE-MAN　1961–2010</span></header>
+<div id="bar">
+<label>分组<select id="group"></select></label>
+<div class="picker">
+<label>站点<select id="site"></select></label>
+<button type="button" id="prev" aria-label="上一站或返回组平均">上一项</button>
+<button type="button" id="next" aria-label="下一站">下一项</button>
+</div>
+<label>入口<select id="mode"><option value="strict">严格</option><option value="signed">允许微负日 GPP</option></select></label>
+<label id="viewbox">图中显示<select id="view"></select></label>
+</div>
+<section aria-labelledby="heading">
+<div class="subhead"><h2 id="heading"></h2><span class="dim">单位均为吨干物质/公顷</span></div>
+<p class="dim" id="desc"></p>
+<p id="warning" role="status"></p>
+<div id="plot">
+<div id="key" aria-label="曲线显示"></div>
+<div class="panels">
+<figure><h3>地上生物量<span>AGB</span></h3><svg id="a" role="img" aria-label="地上生物量逐年图"></svg></figure>
+<figure><h3>地下生物量<span>BGB</span></h3><svg id="b" role="img" aria-label="地下生物量逐年图"></svg></figure>
+</div>
+<div class="axisbar">
+<label>查看年份<input id="year" type="range" min="1961" max="2010" value="2010" step="1"><output id="yearLabel" for="year">2010 年</output></label>
+<small><i class="swatch"></i>1996–2010 年　从 1961 年连续模拟，跨年不校正</small>
+</div>
+</div>
+</section>
+<section id="readings" aria-labelledby="tabletitle">
+<div class="subhead tabletop">
+<h2 id="tabletitle">逐年读数与时段误差</h2>
+<small>每格依次为地上 / 地下。误差越小越好。</small>
+</div>
+<div class="tablebody" tabindex="0" aria-label="逐模型结果，可横向滚动">
+<table>
+<thead><tr><th scope="col">模型与轮数</th><th scope="col" id="denom"></th><th scope="col" id="snapshot"></th>
+<th scope="col">前 35 年误差</th><th scope="col">全程误差</th><th scope="col">后 15 年误差</th><th scope="col">2010 误差</th>
+<th scope="col">年增误差</th><th scope="col">净增误差</th></tr></thead>
+<tbody id="grid"></tbody>
+</table>
+</div>
+</section>
+<footer>
+<p id="method"></p>
+<details><summary>计算方法与适用范围</summary>
+<p>同站、同初态、同一组原参数，从空碳库独立建群并连续推演 18,250 天。黑线为经核查的紧凑物理列。站组图先对每站取绝差，再按站等权。单站图可切换库存和有符号偏差，正表示混合模型高估。</p>
+<p>时段误差按年末库存的平均绝差计算。后 15 年为 1996–2010。年增误差是后 15 年各年净增量绝差的平均，净增误差是整段累计净增长的绝差，各自从 1995 年末起算。年与年之间可能相互抵消。</p>
+<p>轮数指自主联合训练，M48 为 9 轮。各组在此之前均经过 18 轮水热训练。严格入口完整推演为主，补充入口允许微负日 GPP 并计入碳账。切换曲线仅改变显示，组平均始终使用全部候选的共同通过站。</p>
+<p>开发站未用于训练或归一化。结果供研发比较，未启用独立测试。单个随机种子不能确定最终模型。</p>
+<p id="fingerprint"></p>
+</details>
+</footer>
+<noscript>此离线交互图需要启用 JavaScript。也可打开同一批结果的 PDF 图。</noscript>
+</main>
+<script id="values" type="application/json">__TRAJECTORIES__</script>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const evidence = JSON.parse(el("values").textContent), models = evidence.models;
+const styles = {
+  "ref": ["物理参照", "#182f43", ""],
+  "m48": ["M48", "#596978", "2 5"],
+  "m96": ["M96 · 9 轮", "#a35d2f", "7 4"],
+  "m96-18": ["M96 · 18 轮", "#ac4113", ""],
+  "lstm": ["LSTM · 9 轮", "#436d97", "4 4"],
+  "lstm-18": ["LSTM · 18 轮", "#155b97", ""]
+};
+const groups = {
+  long:["长记录训练站","前 35 年用于训练，后 15 年考察同站时间外推。"],
+  dev:["跨站开发站","这些站未参加训练。前 35 年比较跨站表现，后 15 年同时跨站和跨年份。"],
+  short:["短记录训练站","只有前 6 年用于训练。1967 年起已属同站时间外推。"]
+};
+const years = Array.from({length:50}, (_, i) => i + 1961);
+const axes = [el("a"), el("b")], hidden = new Set();
+let curves = {}, ymin = 0, panels = [], reading = {}, groupView = true;
+
+function options(node, rows, preferred) {
+  node.replaceChildren(...rows.map(([id, text]) => new Option(text, id)));
+  node.value = rows.some(x => x[0] === preferred) ? preferred : rows[0][0];
+}
+function series(row, k, j, i, variable) {
+  const v = row.series[k][j], r = row.series.ref[j];
+  if (variable === "actual") return v[i];
+  const bias = v[i] - r[i];
+  return variable === "growth" ? bias - (v[34] - r[34]) : bias;
+}
+function failure(rec) {
+  if (rec.first_invalid_carbon_gpp !== "" && rec.first_invalid_carbon_gpp != null) {
+    return "日 GPP 为 " + Number(rec.first_invalid_carbon_gpp).toPrecision(4) + " g C/m²";
+  }
+  return rec.reason || "完整推演未通过";
+}
+function update() {
+  const g = el("group").value, mode = el("mode").value;
+  const b = evidence.data[g][mode], site = el("site").value, row = b.sites[site];
+  groupView = !site;
+  const oldView = el("view").value;
+  const opts = groupView ? [["stock","年末库存绝差"],["growth","累计净增量绝差"]] :
+      [["actual","年末库存"],["bias","年末库存偏差"],["growth","累计净增量偏差"]];
+  options(el("view"), opts, oldView);
+  const v = el("view").value, growth = v === "growth";
+  ymin = growth ? 34 : 0;
+  el("year").min = years[ymin];
+  el("prev").disabled = el("site").selectedIndex === 0;
+  el("next").disabled = el("site").selectedIndex === el("site").length - 1;
+  const summary = b.summary[models[0]];
+  const sub = groupView ? "共同通过 " + b.common.length + " / " + summary.total + " 站" : site;
+  el("heading").textContent = groups[g][0] + "　" + sub;
+  el("desc").textContent = groups[g][1] + (growth ? "累计净增量从各自的 1995 年末算起。" :
+      groupView ? "图中为逐年站均绝差。" : v === "actual" ? "图中为各模型的年末库存。" : "图中为混合模型减物理参照，零线表示完全相符。");
+  el("method").textContent = (groupView ? "通过数按各模型分别统计。全部误差在同一批共同通过站上比较。" :
+      "表中后六列是与物理参照相比的绝对误差。") +
+      "年增和净增均指后 15 年。" + (mode === "signed" ? " 当前为允许微负日 GPP 的补充结果。" : "");
+  const fail = groupView ? Object.keys(b.sites).filter(s => b.sites[s].physical_failure) : [];
+  let notice = fail.length ? fail.map(s=>s.slice(0,3)).join("、") + " 物理参照失败，保留在分母中。" : "";
+  const unavailable = row && row.physical_failure;
+  if (unavailable) {
+    notice = site.startsWith("163.") ? "物理参照完成到 1985 年末。1986 年内触发日植被更新限制，无法比较 50 年轨迹。" :
+        "物理参照未通过暖区无雪气象条件，无法比较 50 年轨迹。";
+  } else if (row) {
+    notice = Object.entries(row.failures).map(([k, f])=>styles[k][0]+" 未通过，"+failure(f)+"。").join(" ");
+  }
+  el("warning").textContent = notice;
+  el("plot").hidden = el("readings").hidden = el("viewbox").hidden = !!unavailable;
+  if (unavailable) { curves = {}; panels = []; return; }
+  curves = {};
+  if (v === "actual") curves.ref = row.series.ref;
+  for (const k of models) {
+    if (row && !row.scores[k]) continue;
+    const keep = groupView ? b.common.map(s=>b.sites[s]) : [row];
+    curves[k] = [0,1].map(j=>years.map((_,i)=>{
+      if (row) return series(row,k,j,i,v);
+      return keep.reduce((x,z)=>x+Math.abs(series(z,k,j,i,v)),0)/keep.length;
+    }));
+  }
+  if (!Object.keys(curves).some(k=>k!=="ref" && !hidden.has(k))) hidden.clear();
+  el("denom").textContent = groupView ? "通过" : "状态";
+  const target = el("grid");
+  target.replaceChildren();
+  reading = {};
+  for (const k of [...(v === "actual" ? ["ref"] : []), ...models]) {
+    const tr = target.insertRow(), name = document.createElement("th");
+    name.scope="row"; name.textContent=styles[k][0]; name.style.color=styles[k][1]; tr.appendChild(name);
+    const score = groupView ? b.summary[k].scores : row.scores[k];
+    tr.insertCell().textContent = groupView ? b.summary[k].ok + " / " + summary.total : (k==="ref" || score ? "通过" : "失败");
+    reading[k] = tr.insertCell();
+    for (let j=0; j<6; ++j) tr.insertCell().textContent = score ? fmt(score[j]) : "—";
+  }
+  plot();
+}
+function fmt(vals) {
+  return vals.map(x=>(Math.abs(x)<.005 ? 0 : x).toFixed(2).replace("-","−")).join(" / ");
+}
+function svg(parent, tag, attrs, text) {
+  const node = document.createElementNS("http://www.w3.org/2000/svg",tag);
+  for (const [k,v] of Object.entries(attrs)) node.setAttribute(k,v);
+  if (text !== undefined) node.textContent=text;
+  parent.appendChild(node);
+  return node;
+}
+function legend() {
+  const key=el("key"); key.replaceChildren();
+  for (const k of Object.keys(curves)){
+    const [name,col,pattern]=styles[k], pick=document.createElement(k==="ref" ? "span" : "button");
+    pick.style.setProperty("--mark",col);
+    if (k!=="ref") {
+      pick.type="button"; pick.setAttribute("aria-pressed",String(!hidden.has(k)));
+      pick.onclick=()=>{
+        if (hidden.has(k)) hidden.delete(k);
+        else if (models.filter(m=>curves[m]&&!hidden.has(m)).length>1) hidden.add(k);
+        else { hidden.clear(); }
+        plot();
+        el("key").querySelector('[data-model="'+k+'"]').focus({preventScroll:true});
+      };
+      pick.dataset.model=k;
+    }
+    const sample=svg(pick,"svg",{viewBox:"0 0 30 10","aria-hidden":true});
+    svg(sample,"line",{x1:0,y1:5,x2:30,y2:5,stroke:col,"stroke-width":2.5,"stroke-dasharray":pattern||"none"});
+    pick.append(name); key.appendChild(pick);
+  }
+  const hint=document.createElement("small");
+  hint.textContent="点图例隐藏曲线，点最后一条恢复全部。";
+  key.appendChild(hint);
+}
+function chart(node,j) {
+  node.replaceChildren();
+  const W=node.getBoundingClientRect().width,H=node.getBoundingClientRect().height;
+  const left=43,right=W-18,top=16,bottom=H-28;
+  const vals=Object.entries(curves).filter(([k])=>!hidden.has(k)).flatMap(([,z])=>z[j].slice(ymin));
+  const low=Math.min(0,...vals),high=Math.max(0,...vals);
+  const unit=Math.pow(10,Math.floor(Math.log10((high-low||1)/4)));
+  const step=([1,2,2.5,5,10].find(x=>x*unit>=(high-low)/5)||10)*unit;
+  const lo=Math.floor(low/step)*step,hi=high===low?step:Math.ceil(high/step)*step;
+  const X=i=>left+(right-left)*(i-ymin)/(49-ymin),Y=t=>bottom-(bottom-top)*(t-lo)/(hi-lo);
+  node.setAttribute("viewBox","0 0 "+W+" "+H);
+  svg(node,"rect",{x:X(34.5),y:top,width:right-X(34.5),height:bottom-top,fill:"#eaf2f7"});
+  const ticks= Math.round((hi-lo)/step);
+  for(let t=0;t<=ticks;t++){
+    const v=lo+t*step,q=Y(v);
+    svg(node,"line",{x1:left,y1:q,x2:right,y2:q,stroke:Math.abs(v)<1e-10?"#8b9fab":"#d6e1e7"});
+    const label=Math.abs(v)<step*1e-8 ? "0" : Number(v.toPrecision(5)).toString().replace("-","−");
+    svg(node,"text",{x:left-8,y:q+4,"text-anchor":"end",class:"chart-label"},label);
+  }
+  const marks = ymin ? [1995,2000,2005,2010] : W<400 ? [1961,1980,1995,2010] : [1961,1970,1980,1990,2000,2010];
+  for(const year of marks) svg(node,"text",{x:X(year-1961),y:bottom+20,"text-anchor":"middle",class:"chart-label"},year);
+  const points={};
+  for(const k of [...models,"ref"]){
+    if(!curves[k]||hidden.has(k)) continue;
+    const [,col,dash]=styles[k];
+    const line=curves[k][j].slice(ymin).map((v,i)=>(i?"L":"M")+X(i+ymin)+","+Y(v)).join(" ");
+    svg(node,"path",{d:line,stroke:col,fill:"none","stroke-width":k==="ref"?2.6:dash?1.8:2.3,"stroke-linejoin":"round","stroke-dasharray":dash||"none"});
+  }
+  const guide=svg(node,"line",{y1:top,y2:bottom,stroke:"#60788a","stroke-dasharray":"3 3"});
+  for(const k in curves) if(!hidden.has(k)) points[k]=svg(node,"circle",{r:3.6,fill:styles[k][1],stroke:"#fff","stroke-width":1.1});
+  node.onpointermove=node.onclick=ev=>{
+    const x=ev.clientX-node.getBoundingClientRect().left;
+    el("year").value=years[Math.round(Math.max(ymin,Math.min(49,ymin+(x-left)/(right-left)*(49-ymin))))];
+    cursor();
+  };
+  return i=>{
+    const x=X(i); guide.setAttribute("x1",x);guide.setAttribute("x2",x);
+    for(const [k,c] of Object.entries(points)){c.setAttribute("cx",x);c.setAttribute("cy",Y(curves[k][j][i]));}
+  };
+}
+function cursor() {
+  const year=+el("year").value, i=year-1961;
+  el("yearLabel").textContent=year+" 年";
+  const delta=el("view").value==="growth";
+  el("snapshot").textContent=year+" "+(el("view").value==="actual" ? "库存" :
+    (delta?"净增":"库存")+(groupView?"绝差":"偏差"));
+  for(const f of panels) f(i);
+  for(const [k,cell] of Object.entries(reading)) cell.textContent=curves[k]?fmt(curves[k].map(y=>y[i])):"—";
+}
+function plot(){
+  if(el("plot").hidden) return;
+  legend();
+  panels=axes.map(chart);cursor();
+}
+function reset() {
+  const data=evidence.data[el("group").value].strict;
+  options(el("site"),[["","组平均"],...Object.keys(data.sites).map(s=>[s,s+(data.sites[s].physical_failure?"  未配对":"")])],"");
+  update();
+}
+options(el("group"),Object.entries(groups).filter(([id])=>id in evidence.data).map(([k,[label]])=>[k,label]),"long");
+el("group").onchange=reset;
+for (const field of ["site","mode","view"]) el(field).onchange=update;
+el("prev").onclick=()=>{el("site").selectedIndex--;update();};
+el("next").onclick=()=>{el("site").selectedIndex++;update();};
+el("year").oninput=cursor;
+el("fingerprint").textContent="评分收据 "+evidence.review.slice(0,12)+"　逐日复核 "+evidence.audit.slice(0,12);
+if(evidence.phase!=="complete") el("brand").textContent="D3　已完成的旧权重界面核对";
+reset();
+let frame;
+window.addEventListener("resize",()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(plot);});
+window.addEventListener("beforeprint",plot);
+window.addEventListener("afterprint",plot);
+</script>
+</body>
+</html>
