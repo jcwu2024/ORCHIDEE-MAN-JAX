@@ -22,7 +22,7 @@ from .delivery_capture import verify
 from .native_carbon_inputs import validate_deck
 
 
-def admit(ctx, h, payload, entry):
+def admit(ctx, h, payload, entry, *, admitted_textures=(2,)):
     """Same warm single-tile scope as compact_prepare, with the *cold* root branch."""
     v = ctx.run_def_values
     verify(all(v[k] == "NONE" for k in NATIVE) and float(v["TIME_SKIP"]) == 0, "cold deck")
@@ -53,7 +53,11 @@ def admit(ctx, h, payload, entry):
     verify(not flag(v.get("READ_LAI", "FALSE")) and flag(v["IMPOSE_VEG"]), "prescribed stand")
     np.testing.assert_array_equal(ctx.first_step_bundle.vegetation.soiltile, [[0, 0, 0, 1, 0, 0]])
     np.testing.assert_array_equal(ctx.first_step_bundle.vegetation.veget_max, [[0] * 13 + [1]])
-    np.testing.assert_array_equal(payload.njsc, 2)
+    code = cp.w._texture(payload.njsc)
+    verify(int(code[0]) in admitted_textures, "cold USDA mineral texture outside experiment")
+    source = ctx.first_step_bundle.static_trace_fields.njsc
+    if source is not None:
+        np.testing.assert_array_equal(code, source)
     for key in ("water2infilt", "profil_froz_hydro_ns", "snow", "snow_nobio", "wt_ab", "wt_ab_tide", "us", "qsintveg"):
         np.testing.assert_array_equal(getattr(h, key), 0, err_msg=key)
     for key, x in (("snowdz", 0), ("snowtemp", 273.15), ("snowrho", 50.0)):
@@ -191,7 +195,7 @@ def roots(ctx, altmax):
     )[0, 13]
 
 
-def initialize(ctx, proof):
+def initialize(ctx, proof, *, admitted_textures=(2,)):
     """No application of a driver step. The returned column has clock=0 and zero carbon."""
     config, v, sc, grid = ctx.config_path, ctx.run_def_values, ctx.run_scalars, ctx.cwrr_grid
     params = validate_deck(v, proof)
@@ -254,7 +258,7 @@ def initialize(ctx, proof):
         sla=vector("SLA"),
         thawed_humidity_input=d.readstart_thawed_humidity_controls(v)[1],
     )
-    admit(ctx, h, a, entry)
+    admit(ctx, h, a, entry, admitted_textures=admitted_textures)
     seed = seed_carbon(ctx, entry, veg.veget_max)
     snow = {k: getattr(h.explicit_snow, k) for k in ("snowdz", "snowtemp", "snowrho")}
     heat, temp = thermal(ctx, grid, step.domain, a, veg.veget_max, h, ground, snow)
@@ -294,6 +298,7 @@ def initialize(ctx, proof):
         ctx.hydrol_dz_mm,
         ctx.hydrol_zz_mm,
         ctx.hydrol_dh_mm,
+        njsc=a.njsc,
         throughfall=ctx.hydrol_throughfall_by_pft[13] / 100.0,
         interception_capacity=ctx.sechiba_qsint,
     )

@@ -28,87 +28,23 @@ from .compact_prepare import Column, Fast, Site, moisture
 from .delivery_capture import SLOW, verify
 from .native_carbon_inputs import validate_deck
 
+# Retain the original warm restart study's four-class admission.
 TEXTURES = (1, 2, 3, 4)
+_threshold = w._threshold
+moisture_diagnostics = w.moisture_diagnostics
+_litter = w._litter
 
 
 def _texture(njsc):
-    value = np.asarray(njsc)
-    if value.shape != (1,) or value.dtype.kind not in "iu" or value.item() not in TEXTURES:
+    value = w._texture(njsc)
+    if int(value[0]) not in TEXTURES:
         raise ValueError("expected one admitted USDA mineral texture code in 1–4")
-    return jnp.asarray(value, dtype=jnp.int32)
-
-
-def _threshold(table, njsc, dtype):
-    return jnp.asarray(table, dtype=dtype)[njsc[0] - 1]
+    return value
 
 
 def build_config(njsc, dz_mm, zz_mm, dh_mm=None, *, throughfall=0.3, interception_capacity=0.1):
-    """Paper grid and the PFT14 mineral conductivity, once outside the scan."""
-    dz, zz = (jnp.asarray(v, dtype=jnp.float64) for v in (dz_mm, zz_mm))
-    if dz.shape != (11,) or zz.shape != (11,) or not np.isclose(float(dz.sum()), 2000.0):
-        raise ValueError("Expected the paper's 11-node, 2 m HYDROL grid")
-    dh = w.weights(dz) if dh_mm is None else jnp.asarray(dh_mm, dtype=dz.dtype)
-    if dh.shape != dz.shape:
-        raise ValueError("Hydrology layer thickness must match the nodal grid")
-    njsc = _texture(njsc)
-    one = jnp.ones(1, dtype=dz.dtype)
-    tables = hy.build_mineral_cwrr_tables(njsc, one * _threshold(hy.USDA_MCS, njsc, dz.dtype), zz / 1000.0)
-    root_k = hy._hydrol_vegupd_kfact_root_jit(
-        veget=jnp.array([[0.0, 1.0]]),
-        veget_max=jnp.array([[0.0, 1.0]]),
-        soiltile=one[:, None],
-        vegtot=one,
-        humcste=jnp.array([0.0, 0.8]),
-        zz_mm=zz,
-        njsc=njsc,
-        pref_indices=(0, 0),
-        peat_hydro=False,
-    )[-1][:, :, 0]
-    return w.WaterConfig(dz, zz, dh, tables, root_k, throughfall, interception_capacity)
-
-
-def moisture_diagnostics(config, mc, last_roots, under, njsc):
-    """Post-solve thermal and stomatal moisture, with liquid reconstruction."""
-    mcl = hy.hydrol_mc_to_mcl(mc, jnp.zeros_like(mc), _threshold(hy.USDA_MCR, njsc, mc.dtype))[0]
-    layer = hy.hydrol_soil_layer_diagnostics(mc=mc, mcl=mcl, dz_mm=config.dz, njsc=njsc)
-    roots = jnp.stack((jnp.zeros_like(last_roots), last_roots))[None]
-    stress = hy.hydrol_water_stress_diagnostics(
-        layer=layer,
-        nroot=roots,
-        vegetmax_soil_tile=jnp.array([[0.0, 1.0]], dtype=mc.dtype),
-        is_under_mcr=jnp.atleast_1d(under),
-        njsc=njsc,
-        soil_tile_index=4,
-        dyn_nroot_larix=True,
-        is_tree=jnp.array([False, True]),
-        znt=config.zz / 1000.0,
-    )
-    one = jnp.ones((1, 1), dtype=mc.dtype)
-    aggregate = hy.hydrol_soilmoist_aggregates(
-        mc=mc[None, :, None], mcl=mcl[None, :, None], soiltile=one, vegtot=one[:, 0], dz_mm=config.dz
-    )
-    shum = hy.hydrol_shumdiag(
-        mc=mc[None, :, None],
-        soil_wet_ns=stress.soil_wet_ns[..., None],
-        soilmoist=aggregate.soilmoist,
-        soiltile=one,
-        dh_mm=config.dh,
-        dz_mm=config.dz,
-        njsc=njsc,
-    )
-    new = Soil(mc, stress.nroot[0, 1], stress.us[0, 1])
-    return new, stress.humrelv[0, 1], stress.vegstressv[0, 1], aggregate, shum
-
-
-def _litter(config, mc, njsc):
-    return tuple(
-        hy._hydrol_top_partial_moisture(profile, config.dz, 4)[0]
-        for profile in (
-            mc,
-            jnp.full_like(mc, _threshold(hy.USDA_MCW, njsc, mc.dtype)),
-            jnp.full_like(mc, _threshold(hy.USDA_MCR, njsc, mc.dtype)),
-            jnp.full_like(mc, _threshold(hy.USDA_MCF, njsc, mc.dtype)),
-        )
+    return w.build_config(
+        dz_mm, zz_mm, dh_mm, njsc=_texture(njsc), throughfall=throughfall, interception_capacity=interception_capacity
     )
 
 

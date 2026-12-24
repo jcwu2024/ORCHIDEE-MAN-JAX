@@ -222,7 +222,7 @@ def reset(site, state, pb):
     water = fast.soil._replace(soil=soil)
     # Rebuild only the two non-persisted thermal diagnostics and the initial
     # temperature. The saved linear-system coefficients stay intact.
-    _, _, _, agg, sh = w.moisture_diagnostics(site.water, soil.mc, soil.roots, jnp.asarray(False))
+    _, _, _, agg, sh = w.moisture_diagnostics(site.water, soil.mc, soil.roots, jnp.asarray(False), site.heat.njsc)
     water_to_heat = moisture(sh.shumdiag_perma[0], agg.mc_layh[0], agg.mcl_layh[0], agg.soilmoist[0])
     static = site.heat
     thermal = fast.thermal
