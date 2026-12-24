@@ -1,0 +1,70 @@
+{
+  "registry": "8136b2efe7f4e730b00f79f3664bbba19138b497ab5d01c6eeee4bc94cf1e73a",
+  "table": "9fe665f9f839321a3e2a10d8669380a7785a86bcfc1d61ae7f61ad42306105ca",
+  "local_resume": "port/local-resume",
+  "probes": {
+    "resume": {
+      "checkout": "f0e7e89f3a866866a1c7f4315eb5500c88e3a2fc",
+      "plan": "6b095e9fb6fcc6ea4d6cc3596609a326f48fd7af1d888320f27a2b937d93eec1",
+      "output": "ca4e83ca2616c6ef3120dd3603ee74d2e2eda62e848406ea00277096696f4ac1",
+      "return_s": 5.4034719
+    },
+    "solo": {
+      "checkout": "f0e7e89f3a866866a1c7f4315eb5500c88e3a2fc",
+      "plan": "ec35ab1ebd0082127970e4fd2214135602f69b5a59c2c9d83205bc58ec64fe2f",
+      "output": "50c75068e48e982a5c06152266aa821f751c35110c4aac0bf5e2bf588bbb20b5",
+      "return_s": 2.6424103
+    },
+    "pair": {
+      "checkout": "f0e7e89f3a866866a1c7f4315eb5500c88e3a2fc",
+      "plan": "28908d97c220e38e580448cd99cfa348e113b5518ba7e65c30c5646f62580987",
+      "output": "1a26fa8370ac9421718fe21d2297ab5c195e98306fd10c8910941145282602f1",
+      "return_s": 8.1792383
+    },
+    "four": {
+      "checkout": "f0e7e89f3a866866a1c7f4315eb5500c88e3a2fc",
+      "plan": "faf257c104ec6fb8cea72edbc47c47729b874852a04452e10c82bfdd10b28449",
+      "output": "cf6421449ae66c076e71171d2b28336897bd47e69c1d74ce51b43c2ffa2dd640",
+      "return_s": 4.3418847
+    },
+    "cuda": {
+      "checkout": "f0e7e89f3a866866a1c7f4315eb5500c88e3a2fc",
+      "plan": "9d68a785848f5d6ac6cbc94e8699dbab171d964303abc9d3269b4d0401d5e2c3",
+      "output": "0862676d6b77e8a9f56c9e509a071410a3460b88084c912934ebb4e94a799af0",
+      "return_s": 2.6943847
+    },
+    "final-gpu": {
+      "checkout": "3537f9ec4ee3db91e640311dd6dd2c6a8b327d10",
+      "plan": "8d869f78cad844ad991928db2bed957be505d0b3f7f5066a30faf92158886251",
+      "output": "713edbf55616fe3c4b4c491ef3ff69b569cea5970c141f74db76f257ce14e04b",
+      "return_s": 1.8806583
+    }
+  },
+  "two_step_concurrent_s": 103.391643,
+  "serial_s": 101.168897,
+  "two_job_throughput_ratio": 1.957003372119737,
+  "capacity": {
+    "nominal_years": 2614,
+    "configuration_years": 15522,
+    "mean_bytes_estimate": 29007415318.485714,
+    "alternate_bytes_estimates": [
+      25792983848.285713,
+      32221846788.685715
+    ],
+    "full_teacher_files_estimate": 158,
+    "measured_transfer": {
+      "bytes": 201474363.0,
+      "files": 11,
+      "utc": "2026-12-24T04:30:30.9398066Z",
+      "wall_s": 105.9169011,
+      "exit": 0,
+      "dest": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/transfer/hybrid-growth-a9103e80/inputs"
+    },
+    "transfer_hours_at_probe_rate": 4.235961524536605,
+    "transfer_hours_at_historical_rate": 0.4532712169201856
+  },
+  "cuda_device_peak_sample_mib": 6709,
+  "cuda_samples": 51,
+  "script_sha256": "8872551223e44f480c754e0054e0e67ff945c2ed5f31dbd3d1468d2c9bf2f8e4",
+  "paid_jobs": 0
+}
