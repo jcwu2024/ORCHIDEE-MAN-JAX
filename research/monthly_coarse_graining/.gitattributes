@@ -1,3 +1,5 @@
 # Keep archived table hashes stable when checked out on Windows.
 *.tsv text eol=lf
 *.csv text eol=lf
+# The offline viewer records the SHA-256 of its HTML template.
+growth_viewer.html text eol=lf
