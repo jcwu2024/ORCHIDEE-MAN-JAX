@@ -1,0 +1,189 @@
+{
+  "contract": {
+    "protocol": "ca3458194c610bde267d5e19129905a6f8ccc99c33e1c6d116ee0d5bcf075052",
+    "partition": "9a10065cc71f78500422e11572a108bab9a6dfd1382f4b4b0d724045e89b3ef1",
+    "training_release": "8cdb9e43258d914e7afc9df420ffb1f7e1f19a0c5f6e75c1f8599f9bf823fa09"
+  },
+  "order": [
+    "163.0-101.0",
+    "259.0-097.0",
+    "229.0-117.0",
+    "339.0-097.0",
+    "261.0-095.0",
+    "321.0-075.0",
+    "237.0-069.0",
+    "003.0-077.0"
+  ],
+  "sites": {
+    "163.0-101.0": {
+      "status": "failed",
+      "phase": "physical",
+      "report": "ada3a4bc52134ff3d0d3bb1a04c381ef6fbe94e06b2278c1e887649fecedb875",
+      "last_integrated_clock": 438000,
+      "reason": "unsupported daily plant transition (`check` failed)",
+      "git": "1004244a2aeb044e0ff323bb135385f073399985",
+      "peak_mib": 4033.875,
+      "cpu_s": 626.65625,
+      "wall_s": 730.0574679001002
+    },
+    "259.0-097.0": {
+      "status": "ok",
+      "phase": "complete",
+      "report": "e63f2a2e79eceec7c619423e85fc1d5f41f61d46d0066dcf2827ef930e687501",
+      "last_integrated_clock": 876000,
+      "reason": null,
+      "git": "549a8a2a7619f78f7b518e043c376b1e2ec92aca",
+      "peak_mib": 4054.61328125,
+      "cpu_s": 811.96875,
+      "wall_s": 945.8072800999507,
+      "AGB": 147.6345185747015,
+      "BGB": 53.57449107206711,
+      "biomass": 10064.074084321268,
+      "closure": {
+        "npp_gC": 1.3322676295501878e-15,
+        "live_gC": 6.247002914960831e-12,
+        "soil": 1.489369005997206e-10,
+        "canopy": 1.7763568394002505e-15,
+        "evaporation": 2.208505658653974e-16,
+        "energy": 5.797783558271115e-12
+      },
+      "day_one_max_abs": 1.3877787807814457e-17,
+      "day_one_beyond": 0
+    },
+    "229.0-117.0": {
+      "status": "failed",
+      "phase": "weather",
+      "report": "ca0d8efb2b49f5afb347215c030a497c934818247478005d981afcdeea9e9b3d",
+      "last_integrated_clock": null,
+      "reason": "warm no-snow forcing",
+      "git": "549a8a2a7619f78f7b518e043c376b1e2ec92aca",
+      "peak_mib": 3232.23828125,
+      "cpu_s": 403.78125,
+      "wall_s": 492.4652601000853
+    },
+    "339.0-097.0": {
+      "status": "ok",
+      "phase": "complete",
+      "report": "77dc84c33b78d58fa6b16f8154ba92487fa3de7f1d2933ec9a9e53e23eb66ac4",
+      "last_integrated_clock": 876000,
+      "reason": null,
+      "git": "ed0ad3a40d0244481f16222e50d9243cce56c42c",
+      "peak_mib": 4096.18359375,
+      "cpu_s": 917.9375,
+      "wall_s": 1154.7575361999916,
+      "AGB": 51.910643583010604,
+      "BGB": 18.004072856718302,
+      "biomass": 3499.3102597740426,
+      "closure": {
+        "npp_gC": 6.661338147750939e-16,
+        "live_gC": 1.9546586571550506e-12,
+        "soil": 3.6137759451548845e-13,
+        "canopy": 8.881784197001252e-16,
+        "evaporation": 1.6630511186637349e-16,
+        "energy": 4.395937583955614e-12
+      },
+      "day_one_max_abs": 1.734723475976807e-18,
+      "day_one_beyond": 0
+    },
+    "261.0-095.0": {
+      "status": "ok",
+      "phase": "complete",
+      "report": "3642f951f6295d430addbdcfaddd7be6d4416c145a48442b5bcd0d32212152b9",
+      "last_integrated_clock": 876000,
+      "reason": null,
+      "git": "f0e7e89f3a866866a1c7f4315eb5500c88e3a2fc",
+      "peak_mib": 4081.59375,
+      "cpu_s": 926.953125,
+      "wall_s": 1167.7697584000416,
+      "AGB": 40.71341329555738,
+      "BGB": 13.415145918259311,
+      "biomass": 2710.1167210102576,
+      "closure": {
+        "npp_gC": 6.661338147750939e-16,
+        "live_gC": 1.4841461393189093e-12,
+        "soil": 3.097522238704187e-13,
+        "canopy": 1.7763568394002505e-15,
+        "evaporation": 2.0129318023978885e-16,
+        "energy": 4.810646441101307e-12
+      },
+      "day_one_max_abs": 0.0,
+      "day_one_beyond": 0
+    },
+    "321.0-075.0": {
+      "status": "ok",
+      "phase": "complete",
+      "report": "f85cc11554272261d17ceff45dd87534c236fae9ec4bfe92e83c9c6f341c5af1",
+      "last_integrated_clock": 876000,
+      "reason": null,
+      "git": "3537f9ec4ee3db91e640311dd6dd2c6a8b327d10",
+      "peak_mib": 4034.34765625,
+      "cpu_s": 779.734375,
+      "wall_s": 893.8743568999926,
+      "AGB": 87.0178303535646,
+      "BGB": 31.282253040690154,
+      "biomass": 5917.386118743115,
+      "closure": {
+        "npp_gC": 1.3322676295501878e-15,
+        "live_gC": 3.873346088312246e-12,
+        "soil": 1.6788341163513004e-10,
+        "canopy": 8.881784197001252e-16,
+        "evaporation": 2.469373750096315e-16,
+        "energy": 7.609445256945273e-12
+      },
+      "day_one_max_abs": 0.0,
+      "day_one_beyond": 0
+    },
+    "237.0-069.0": {
+      "status": "ok",
+      "phase": "complete",
+      "report": "f256cd2217388e7e94242be09acaa282ebcb7912ce71f92dd13e6a247a65f53d",
+      "last_integrated_clock": 876000,
+      "reason": null,
+      "git": "3537f9ec4ee3db91e640311dd6dd2c6a8b327d10",
+      "peak_mib": 4048.19140625,
+      "cpu_s": 884.515625,
+      "wall_s": 1043.6330235999776,
+      "AGB": 99.39212438743697,
+      "BGB": 36.70833119664892,
+      "biomass": 6808.248861142823,
+      "closure": {
+        "npp_gC": 1.3322676295501878e-15,
+        "live_gC": 3.466782416694514e-12,
+        "soil": 1.8101103949064168e-11,
+        "canopy": 8.881784197001252e-16,
+        "evaporation": 1.8354763602902175e-16,
+        "energy": 4.568886264996633e-12
+      },
+      "day_one_max_abs": 1.3877787807814457e-17,
+      "day_one_beyond": 0
+    },
+    "003.0-077.0": {
+      "status": "ok",
+      "phase": "complete",
+      "report": "51405a80479d9161302a85282f9ad87ee93d92df4aa68e6b12449b99084268dd",
+      "last_integrated_clock": 876000,
+      "reason": null,
+      "git": "91347c60b033b98e9f672d85e1dcda9545d19bef",
+      "peak_mib": 4058.86328125,
+      "cpu_s": 710.875,
+      "wall_s": 819.0336921999697,
+      "AGB": 117.50886333390046,
+      "BGB": 43.01777168561477,
+      "biomass": 8030.04691867173,
+      "closure": {
+        "npp_gC": 8.881784197001252e-16,
+        "live_gC": 3.767208767158081e-12,
+        "soil": 3.430034034579421e-13,
+        "canopy": 8.881784197001252e-16,
+        "evaporation": 1.7823390451162147e-16,
+        "energy": 4.735747355235444e-12
+      },
+      "day_one_max_abs": 1.734723475976807e-18,
+      "day_one_beyond": 0
+    }
+  },
+  "files": 107,
+  "bytes": 241782350,
+  "cpu_s": 6062.421875,
+  "max_peak_mib": 4096.18359375
+}
