@@ -2,8 +2,8 @@
 
 import argparse
 import csv
-import subprocess
 import os
+import subprocess
 from functools import partial
 from pathlib import Path
 from time import perf_counter, process_time
@@ -11,9 +11,18 @@ from time import perf_counter, process_time
 import jax
 import numpy as np
 
-from . import compact_run, growth_plan
+from . import (
+    compact_run,
+    growth_plan,
+    large_data,
+    large_eval,
+    large_eval_core,
+    large_fit,
+    large_reference,
+    large_run,
+    large_speed,
+)
 from . import growth_swap as swap
-from . import large_data, large_eval, large_eval_core, large_fit, large_reference, large_run, large_speed
 from . import teacher50_store as store
 from .daily_boundary import Fields
 from .delivery_capture import sha, verify

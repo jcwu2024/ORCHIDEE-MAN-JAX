@@ -45,3 +45,5 @@
 重新从逐日数组计算并复核配对指标。与原冻结逐日自主预报相比，零替换最大绝对差为 4.77e−13。联合替换与逐日物理六项碳输出的最大绝对差为 3.78e−10。独立碳账残差最大为 2.40e−11。运行使用研究分支提交 `549a8a2a7619f78f7b518e043c376b1e2ec92aca`、本机 ORCJAX/JAX 双精度、单逻辑 CPU 12 和 P3-M96 冻结步 702。墙钟 2605.15 s，CPU 2366.67 s（0.657 核时），峰值驻留 1269.70 MiB。输出 129 个文件，共 1,131,444,078 字节。
 
 入口为 `conda run -n ORCJAX --no-capture-output python -m research.monthly_coarse_graining.growth_swap_panel`。命令、环境、冻结四模型回执、名单和分站回执详见 `outputs/research/monthly_coarse_graining/growth_a9103e80/swap/panel-01/run.json`。同目录的 `summary.json` 提供早期、后期和全程的各项配对指标与逐一剔除统计。各站 `daily.npz` 可复算混合模型与物理参照的逐日对照，两个失败臂的时间与原因见相应分站回执。全程回执 SHA-256 为 `001c073a6a47349f88828c24145e823c1b5a8dc3026992151dbdd1f49f011cc2`。[补充面板协议](GROWTH_SWAP_PANEL_PROTOCOL.md)
+
+复现原替换计算时，三站用提交 `3c6c534d834f73541ae137d97d6afca258eab201`，补充 63 站用上述 `549a8a2a`。计算结束后按项目 Ruff 规则整理了两个入口文件的导入次序。已从 Git 按实跑提交取回源字节，核对两份原收据中的全部脚本摘要，并核实导入名、别名、除导入外的语法树均未变动。过程计算模块 `growth_swap.py` 字节未变。原模拟、摘要和旧结果目录保持原样，读取这些结果请使用[收支复核入口](GROWTH_BUDGET.md)。

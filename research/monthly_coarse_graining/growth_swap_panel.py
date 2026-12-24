@@ -11,9 +11,18 @@ from time import perf_counter, process_time
 import jax
 import numpy as np
 
-from . import compact_run, growth_plan, growth_swap
+from . import (
+    compact_run,
+    growth_plan,
+    growth_swap,
+    large_data,
+    large_eval,
+    large_eval_core,
+    large_fit,
+    large_reference,
+    large_run,
+)
 from . import growth_swap_run as three
-from . import large_data, large_eval, large_eval_core, large_fit, large_reference, large_run
 from . import teacher50_store as store
 from .delivery_capture import sha, verify
 from .fit_horizon import write
