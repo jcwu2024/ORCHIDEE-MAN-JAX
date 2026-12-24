@@ -10,6 +10,8 @@ def summaries():
         dict(
             site=s,
             paired="fail" if i == 0 else "pass",
+            daily10="pass",
+            states="fail" if i == 0 else "pass",
             d2_values=30372884 if i == 3 else "",
             jvp28="pass",
             jvp364="untested",
@@ -25,6 +27,8 @@ def test_population_evidence_excludes_every_nonpilot_site_and_preserves_old_resu
     assert len(table) == 669
     assert sum(r["d5_compact5_50"] == "pass" for r in table) == 6
     assert sum(r["d5_paired_base50"] == "pass" for r in table) == 5
+    assert sum(r["d5_daily10_base50"] == "pass" for r in table) == 6
+    assert sum(r["d5_state_base50"] == "pass" for r in table) == 5
     assert sum(r["historical_full50"] == "pass" for r in table) == 78
     assert sum(r["historical_base"] == "pass" for r in table) == 84
     for row, old in zip(table, proposal, strict=True):
@@ -61,7 +65,7 @@ def test_configuration_and_cold_origin_are_both_required():
 
 
 def test_signed_yearly_differences_and_a_failure_without_a_daily_mismatch():
-    state = dict(beyond=0, worst="x", max_scaled=0.0, absolute={"x": 0.0})
+    state = dict(beyond=0, worst="x", max_scaled=0.0, absolute={"x": 0.0}, failed={})
     record = dict(
         pin="test",
         native=[1, 2],
@@ -70,7 +74,7 @@ def test_signed_yearly_differences_and_a_failure_without_a_daily_mismatch():
         gpp_npp_native=[100, 98],
         gpp_npp_compact=[120, 108],
         january=state,
-        state={**state, "beyond": 1, "max_scaled": 1.01},
+        state={**state, "beyond": 1, "max_scaled": 1.01, "absolute": {"x": 1.01e-8}, "failed": {"x": {}}},
         passed=False,
         daily=dict(
             days=365,
@@ -84,6 +88,8 @@ def test_signed_yearly_differences_and_a_failure_without_a_daily_mismatch():
     row = results.annual_record(ds.SITES[0], 2000, record)
     assert row["delta_BGB"] == -0.25 and row["delta_GPP"] == 20
     assert row["year_gate"] == "fail" and row["first_daily_miss"] is None
+    assert row["dec31_missed_fields"] == "x" and row["dec31_worst_abs"] == 1.01e-8
+    assert row["jan1_missed_fields"] == ""
     record["passed"] = True
     with pytest.raises(ValueError):
         results.annual_record(ds.SITES[0], 2000, record)

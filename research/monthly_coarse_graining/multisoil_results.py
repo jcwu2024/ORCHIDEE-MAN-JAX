@@ -22,6 +22,8 @@ CODES = {
     "compact5_50",
     "native_base50",
     "paired_base50",
+    "daily10_base50",
+    "state_base50",
     "d2_bitwise",
     "jvp28",
     "jvp364",
@@ -44,6 +46,8 @@ def stages_evidence(summary):
         compact5_50="pass",
         native_base50="pass",
         paired_base50=summary["paired"],
+        daily10_base50=summary["daily10"],
+        state_base50=summary["states"],
         d2_bitwise="pass" if summary["d2_values"] else "not_applicable",
         jvp28=summary["jvp28"],
         jvp364=summary["jvp364"],
@@ -107,6 +111,9 @@ def annual_record(site, year, v):
         dec31_beyond=v["state"]["beyond"],
         jan1_worst=v["january"]["worst"],
         dec31_worst=v["state"]["worst"],
+        dec31_worst_abs=v["state"]["absolute"][v["state"]["worst"]],
+        dec31_missed_fields="|".join(sorted(v["state"]["failed"])),
+        jan1_missed_fields="|".join(sorted(v["january"]["failed"])),
         jan1_max_scaled=v["january"]["max_scaled"],
         dec31_max_scaled=v["state"]["max_scaled"],
         **{"day_max_abs_" + k: x for k, x in daily["by_field"].items()},
@@ -142,8 +149,12 @@ def compare_years(site, q, native, recovered):
         verify(max(r["day_max_abs_" + k] for r in rows) == v, "daily maximum")
     origin = [q["origin"][k]["beyond"] for k in ("step1", "day1")]
     verify(q["passed"] == q["native_match"] == (not bad and not any(origin) and first is None), "frozen gate")
+    states_ok = not (any(origin) or q["january"]["beyond"] or q["december"]["beyond"])
+    verify(q["passed"] == (daily["passed"] and states_ok), "independent components of paired gate")
     fields = dict(
         paired=flag(q["passed"]),
+        daily10=flag(daily["passed"]),
+        states=flag(states_ok),
         first_bad_year=bad[0] if bad else "",
         failed_years=len(bad),
         step1_beyond=origin[0],
