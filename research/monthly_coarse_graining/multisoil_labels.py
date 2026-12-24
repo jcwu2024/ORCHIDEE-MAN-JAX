@@ -81,7 +81,7 @@ def run(args, report):
     report.update(
         inputs=digest, arms={}, resumed_from=args.resume, **physical.check_origin(args.root, args.site, folder, digest)
     )
-    invoke = blocks.Kernels(report)
+    invoke = physical.Kernels(report)
     init, met = jax.block_until_ready(jax.device_put((start, days)))
     for arm in args.arms:
         output = args.output / arm

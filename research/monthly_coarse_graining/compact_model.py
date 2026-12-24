@@ -139,7 +139,10 @@ def proposal(site, column, flux, p, norm, row):
 
 def half_hour(site, plant, old, air, inundation, p, norm, row, *, trace=False):
     """DIFFUCO -> ENERBIL -> HYDROL -> CONDVEG -> THERMOSOIL."""
-    if p is None:
+    if isinstance(site.water, water.StaticUSDA2):
+        if p is not None:
+            raise ValueError("static water control is restricted to the physical column")
+    elif p is None:
         checkify.check(water.texture_matches(site.water, site.heat.njsc), "unsupported or mismatched USDA texture")
     else:
         checkify.check(jnp.all(site.heat.njsc == 2), "legacy water decoder requires USDA2")
@@ -147,7 +150,9 @@ def half_hour(site, plant, old, air, inundation, p, norm, row, *, trace=False):
     flux = water.WaterExchange(
         air.precip_rain, e.wet, e.bare, e.transpir, e.evapot, e.evapot_penm, plant.veget, plant.lai
     )
-    column, w = water.step(site.water, old.soil, flux, proposal(site, old.soil, flux, p, norm, row), njsc=site.heat.njsc)
+    column, w = water.step(
+        site.water, old.soil, flux, proposal(site, old.soil, flux, p, norm, row), njsc=site.heat.njsc
+    )
 
     def pft(v):
         return jnp.stack((jnp.zeros_like(v), v))[None]

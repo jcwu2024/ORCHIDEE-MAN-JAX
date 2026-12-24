@@ -165,7 +165,9 @@ def check(args, report):
     report.update(area=area, trace=dict(detail=controls, **summary(controls)))
     if legacy:
         report["legacy"] = dict(detail=previous, **summary(previous))
-    report["passed"] = bool(report["trace"]["passed"] and (not legacy or report["legacy"]["passed"]))
+    report["passed"] = bool(
+        report["trace"]["bits_different"] == 0 and (not legacy or report["legacy"]["bits_different"] == 0)
+    )
     print(site, "readout", summary(controls), "D2", summary(previous) if legacy else None, flush=True)
 
 

@@ -127,6 +127,32 @@ def native_year(folder, year, weather, expected, previous, previous_stock):
     return row, daily, first, end
 
 
+# Complete sorted manifests of the first Windows pilot (ecd47e8e). The first
+# inputs were reused unchanged, including for the corrected USDA 2 regression.
+V1 = {
+    "input": "af5ee6e64c07d28dfbeda34c5d89fcab8e6bfaf9263710e97231745091aa5a77",
+    "physical": "39741ee391fbc645b5b1b030c20c90a174b42cff27fd2fe2d71bf85d826f6d21",
+    "labels": "ff471dab4cfdda37734cfb8b26bba8eff306321953330a83f7d7c6d8cd560980",
+    "control": "ff03bc9c3fd29cef3e501664201c1d7861b72a8971f2429a35e3636f21d018ac",
+}
+
+
+def check_sources(weather, compact, teacher, ctrl):
+    """Accept the complete first or current triplet, never a mixture."""
+
+    def pinned(stage, report):
+        return sha(json.dumps(report["source"], sort_keys=True).encode()) == V1[stage]
+
+    verify(pinned("input", weather) or weather["source"] == scripts(control.inputs.SOURCES), "input source")
+    stages = (("physical", compact, physical), ("labels", teacher, labels), ("control", ctrl, control))
+    if all(pinned(key, r) for key, r, _ in stages):
+        return "ecd47e8e"
+    verify(all(r["source"] == scripts(mod.SOURCES) for _, r, mod in stages), "compact sources")
+    expected = "legacy2" if weather["njsc"] == 2 else "indexed"
+    verify(teacher["water_thresholds"] == compact["water_thresholds"] == expected, "physical binding")
+    return "host_checked"
+
+
 def evidence(parent, args, report):
     site = args.site
     path = parent / args.native
@@ -135,13 +161,7 @@ def evidence(parent, args, report):
     compact, ctl, daily, snapshots = physical.load(parent / args.physical, site, pin, pin=ctrl["physical"])
     teacher, lab = common.verified(parent / args.labels, site, "labels", ctrl["labels"])
     verify(ctrl["inputs"] == teacher["inputs"] == pin and ctrl["trace"]["passed"], "instrumented control")
-    verify(
-        ctrl["source"] == scripts(control.SOURCES)
-        and compact["source"] == scripts(physical.SOURCES)
-        and teacher["source"] == scripts(labels.SOURCES)
-        and weather["source"] == scripts(control.inputs.SOURCES),
-        "compact sources",
-    )
+    report["compact_version"] = check_sources(weather, compact, teacher, ctrl)
     if args.through == 2010:
         full, ref = common.verified(path, site, "native")
         verify(full["last_clock"] == 876000 and len(full["years"]) == 50, "native release")

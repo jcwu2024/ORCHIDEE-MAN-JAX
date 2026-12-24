@@ -64,6 +64,12 @@ class WaterOutput(NamedTuple):
     canopy_balance: object
 
 
+class StaticUSDA2(WaterConfig):
+    """Water thresholds compiled as in D2. Only created by a verified CPU binder."""
+
+    __slots__ = ()
+
+
 TEXTURES = (1, 2, 3, 4, 5, 7)
 
 
@@ -75,6 +81,8 @@ def _texture(njsc):
 
 
 def _threshold(table, njsc, dtype):
+    if njsc is None:
+        return table[1]
     return jnp.asarray(table, dtype=dtype)[njsc[0] - 1]
 
 
@@ -147,7 +155,12 @@ def split_evaporation(state, bare, frac_bare):
 
 def moisture_diagnostics(config, mc, last_roots, under, njsc=(2,)):
     """Post-solve thermal and stomatal moisture, with liquid reconstruction."""
-    mcl = hy.hydrol_mc_to_mcl(mc, jnp.zeros_like(mc), _threshold(hy.USDA_MCR, njsc, mc.dtype))[0]
+    if isinstance(config, StaticUSDA2):
+        njsc = jnp.array([2])
+        mcr = hy.USDA_MCR[1]
+    else:
+        mcr = _threshold(hy.USDA_MCR, njsc, mc.dtype)
+    mcl = hy.hydrol_mc_to_mcl(mc, jnp.zeros_like(mc), mcr)[0]
     layer = hy.hydrol_soil_layer_diagnostics(mc=mc, mcl=mcl, dz_mm=config.dz, njsc=njsc)
     roots = jnp.stack((jnp.zeros_like(last_roots), last_roots))[None]
     stress = hy.hydrol_water_stress_diagnostics(
@@ -242,7 +255,7 @@ def _physical(config, state, exchange, ae, ground, sink, frac_bare, njsc):
         ks=hy.USDA_KS,
         kfact=config.tables.kfact.T,
         kfact_layout="point",
-        njsc=njsc,
+        njsc=jnp.array([2]) if njsc is None else njsc,
         mineral_tables=config.tables,
         reinf_slope=zero,
         soil_tile_index=4,
@@ -295,10 +308,14 @@ def step(config, state, exchange, proposal=None, *, njsc=(2,)):
     store, intercepted, ground = interception(config, state, exchange)
     frac_bare = 1.0 - exchange.veget
     ae = split_evaporation(state, exchange.bare, frac_bare)
+    if isinstance(config, StaticUSDA2):
+        njsc = None
     sink = uptake(state.soil.us, exchange.transpir)
     net = ground - ae
     if proposal is None:
-        mc, runoff, drain, under, tmc, dummy, bottom = _physical(config, state, exchange, ae, ground, sink, frac_bare, njsc)
+        mc, runoff, drain, under, tmc, dummy, bottom = _physical(
+            config, state, exchange, ae, ground, sink, frac_bare, njsc
+        )
         feasible = jnp.all(jnp.isfinite(mc) & (mc > 0.0))
     else:
         out = settle(

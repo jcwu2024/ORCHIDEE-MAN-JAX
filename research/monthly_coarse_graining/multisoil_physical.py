@@ -31,6 +31,43 @@ SOURCES = tuple(
 )
 
 
+def check_texture(site, cls):
+    """Validate every incoming site on the host, before choosing a compiled kernel."""
+    from . import compact_water as water
+
+    verify(type(site.water) is water.WaterConfig, "unbound physical packet required")
+    index = np.asarray(site.heat.njsc)
+    verify(
+        index.shape == (1,)
+        and index.dtype.kind in "iu"
+        and int(index[0]) == cls
+        and cls in common.CLASSES
+        and bool(water.texture_matches(site.water, site.heat.njsc)),
+        "unsupported or mismatched physical packet",
+    )
+
+
+def bind2(fn):
+    """Keep the historical scalar water constants *inside* the traced physical function."""
+    from . import compact_water as water
+
+    def apply(site, *args):
+        return fn(site._replace(water=water.StaticUSDA2(*site.water)), *args)
+
+    return apply
+
+
+class Kernels(blocks.Kernels):
+    def __init__(self, report):
+        super().__init__(report)
+        self.cls = report["njsc"]
+        report["water_thresholds"] = "legacy2" if self.cls == 2 else "indexed"
+
+    def __call__(self, key, fn, args):
+        check_texture(args[0], self.cls)
+        return super().__call__(key, bind2(fn) if self.cls == 2 else fn, args)
+
+
 def check_origin(root, site, folder, digest):
     from .multisoil_physics import audit_deck
 
@@ -54,7 +91,7 @@ def run(args, report):
     amount = float(start["seed"][:12].sum())
     verify(int(state.clock) == 0 and len(days.end_clock) == 18250, "origin and length")
     report.update(load=store.elapsed(before))
-    call = blocks.Kernels(report)
+    call = Kernels(report)
 
     def save(name, fields):
         report["files"][name] = store.saved(args.output / (name + ".npz"), fields)
