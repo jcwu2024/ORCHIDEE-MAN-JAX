@@ -1,0 +1,71 @@
+{
+  "base": "a9103e80ffaab7035f6280ddcf2b526ad0829810",
+  "release": {
+    "protocol": "8c00256f819c19fc9082a504498f1496ffd945c17bab959ccb5bc525f6358d76",
+    "d3": "a37c63d5ca4b648da468eb88832564bed205af522152beaa0f1255b5f9eef84c"
+  },
+  "training_git": {
+    "m96-18": "7c6bf44593312f3e056fd064180ef447d5995f92",
+    "lstm-18": "7c6bf44593312f3e056fd064180ef447d5995f92"
+  },
+  "review_git": "d131fd1fac9e12385bab46b4bd1819912992b412",
+  "local_root": "outputs/research/monthly_coarse_graining/growth_a9103e80",
+  "receipts": {
+    "review-01/run.json": "1d83469da7965a27d7fcfb0a95cc4064d99149f5bacaf629cc7681d532609a3c",
+    "readback-01/audit.json": "9df3188d0d73fa600b68ad1eca71ed90e4bb72952abee3e0c4c6a6c21fc2ffb3",
+    "GROWTH_EVAL_PINS.json": "3666531de0969ad2b982e5a57b70c87fa6a8918d7b1ecd1e19e3595fd9d8487e",
+    "GROWTH_RUNTIME_MANIFEST.json": "9cd25e2f9af60dcf49ed50ac63d19d7eab75a0f0818c531ae558942f1d5ddc0e",
+    "GROWTH_PAIRED_TIME.tsv": "77c638f8eeb1e65eaafa5ae860c2b30f53d7ec0f9b751fdae886a85c52201e41",
+    "budget-01/run.json": "cde3cca6116f73526d9d120f96706da82f65c3b7bad1909e935445a05a058dac",
+    "exposure-01/run.json": "88e3e5f3b591fb39e3d600980cdb995897799e9df9e21492dde7d698c81e9d5b",
+    "training-01/run.json": "da7b8d0cb427562490431f06a7ac4823ce2c2a95779c5e9a10372cf0e44fd5bf",
+    "margin-01/run.json": "220404ecc10c21ee3adef906f704d88fd98850799ca410bb7fb31f86297e2bd0",
+    "accumulation-01/run.json": "b2e2287206f5bd41b9d510a2fc1fdfd88308902fd76cf48993bd14985816490c",
+    "objective-01/run.json": "aa2d5068e231f77ce0c6aa7bdb986dc76569a7693935237dbed4bc9ec429550b",
+    "tables-01/index.json": "5646345200a146b10a47af64963b8abc0bb65740998e8c6ad3c4cedc48d31578",
+    "viewer-02/run.json": "abe65c63ea90c11bbd62b053bb90b319a3d25caa05986c9efd3ebdac90247a50",
+    "figure-mechanism-01/mechanism.json": "ba392ad4b8c29dcb5fbc0f1b104a6bdb99a086b2a7bd2b0e95cd04f2fd99cc2c",
+    "figure-mechanism-01/mechanism.font.json": "22394a3a5fc36fdff02b7114aae1d12ff6a2683ab77a972db0889c2073dc1c54",
+    "figure-mechanism-01/mechanism.alignment.json": "9b3c166f1f5ef918bbd0f8576cb27b5e5e5cd9abbf487e34efb5fe75168f8242",
+    "figure-mechanism-01/mechanism.collision.json": "43494d6a619570d884b63de66c69beff468b2c585b6d58d6ceb9d1e69770cc6b",
+    "figure-comparison-01/comparison.json": "8ebbcc343ec71b2888f8f9519903e8fecdc04a4a6fa643f42d1185d49f0005b3",
+    "figure-comparison-01/comparison.font.json": "4daeb497fbfe9a624d3e465bd2a523817ea623b9121c2cf6e95173064e112683",
+    "figure-comparison-01/comparison.alignment.json": "05c0c63bf2057f2ef406768c56d1d96c2e732f489f33074d68eea66e3d7fab9a",
+    "figure-comparison-01/comparison.collision.json": "9c5c83e72c414399616b50f3779458836c737e5b403f4e7c805d5c21a9d557ce",
+    "figure-development-01/development.json": "d5ac962031322b5a877599f3b052dc4660ae7ecf35fb76d2a0ed3c49b04e8bf4",
+    "figure-development-01/development.font.json": "08221f991ba02476ced88cc0d5b6a0e9df60aa3c9c4b060d31235ebbe54991dd",
+    "figure-development-01/development.alignment.json": "58f2bf51fcfb010c85aa99d17da44edbc000bd600c8133f7cb042a5b852bdb1d",
+    "figure-development-01/development.collision.json": "eb8494d3c769c76e7190a5278e86d26e6c5026c931b4adf50a590c41b643e288",
+    "climate/recheck-01/run.json": "24f2a5caefd5d7189ab7d284ef785dda0b044c83f7fcc10ee213564d2923b683",
+    "swap/panel-01/run.json": "001c073a6a47349f88828c24145e823c1b5a8dc3026992151dbdd1f49f011cc2",
+    "swap/three-sites-01/run.json": "21e1f4c8cdf9510533d9c2fe5e496e386e7a625a8d7cc4c1f8972a5c3f6c4d75"
+  },
+  "portable": {
+    "GROWTH_DEV_MANIFEST.json": "b822d74815a0d3a4c1d9cb9bf869b1e9d207cd754f566f34ea26fa0f2a80819c",
+    "GROWTH_DEV_ENV.tsv": "4969a6c819ca0b89890fc8154062bdecf600c933fc8a13ef135f3a0976513b17",
+    "GROWTH_CLUSTER_MANIFEST.json": "45be2e038aff2ac6f31cd6d377dd1103924275700c16613ed04740aa35c5ea16",
+    "GROWTH_CLUSTER.tsv": "9fe665f9f839321a3e2a10d8669380a7785a86bcfc1d61ae7f61ad42306105ca",
+    "GROWTH_PROTOCOL.md": "8c00256f819c19fc9082a504498f1496ffd945c17bab959ccb5bc525f6358d76",
+    "LARGE_MANIFEST.json": "a37c63d5ca4b648da468eb88832564bed205af522152beaa0f1255b5f9eef84c",
+    "GROWTH_METRICS.tsv": "5509c8b6d3e5bb5787b35be9cb347256d230ecd2d2b54b3f3491fbad55fe7ca1",
+    "GROWTH_MATCHED.tsv": "4643646043e0880fa8a3b4f13781a893213584dff17acd44b75147ad83c5f9ed",
+    "GROWTH_FAILURES.tsv": "1c5f13fe56b8e96605aaa04729eb7d661f06aad8a12f8d9e918ff8a2e554dc3c",
+    "GROWTH_DEVELOPMENT.tsv": "e17136c811f4ec4e17d6aa7c0afccca3a9aefd27917f3bd360a6f27cbb631e5a",
+    "GROWTH_RESPONSE.tsv": "542000bbc6361849d7fb90a90ae29d1410419be3ffab884280ed83a0c2891b92",
+    "GROWTH_EVAL_PINS.json": "3666531de0969ad2b982e5a57b70c87fa6a8918d7b1ecd1e19e3595fd9d8487e",
+    "GROWTH_RUNTIME_MANIFEST.json": "9cd25e2f9af60dcf49ed50ac63d19d7eab75a0f0818c531ae558942f1d5ddc0e",
+    "GROWTH_PAIRED_TIME.tsv": "77c638f8eeb1e65eaafa5ae860c2b30f53d7ec0f9b751fdae886a85c52201e41"
+  },
+  "counts": {
+    "registrations": 860,
+    "sites": 86,
+    "status": {
+      "ok": 821,
+      "failed": 19,
+      "reference_failed": 20
+    },
+    "year_ends": 41050,
+    "site_windows": 3284,
+    "comparisons": 1152
+  }
+}

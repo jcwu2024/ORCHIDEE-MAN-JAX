@@ -1,0 +1,40 @@
+group	mode	model	site	status	phase	last_physical_clock	first_failure_clock	first_invalid_carbon_clock	first_invalid_carbon_gpp	reason
+long	strict	m48	331.0-067.0	failed	checked		840720	840720	-0.001457449672672906	unsupported plant transition at 840720 gpp=-0.001457449672672906 (`check` failed)
+long	strict	m48	295.0-083.0	failed	checked		817920	817920	-0.00016661841093157118	unsupported plant transition at 817920 gpp=-0.00016661841093157118 (`check` failed)
+long	strict	m48	255.0-101.0	failed	checked		58416	58416	-0.0011674183737127746	unsupported plant transition at 58416 gpp=-0.0011674183737127746 (`check` failed)
+long	strict	m48	311.0-077.0	failed	checked		382752	382752	-0.0024411706800759234	unsupported plant transition at 382752 gpp=-0.0024411706800759234 (`check` failed)
+long	strict	m48	317.0-077.0	failed	checked		241536	241536	-0.0029176732031247193	unsupported plant transition at 241536 gpp=-0.0029176732031247193 (`check` failed)
+long	strict	m48	249.0-111.0	failed	checked		160848	160848	-8.35079296028169e-05	unsupported plant transition at 160848 gpp=-8.35079296028169e-05 (`check` failed)
+long	strict	m96	219.0-081.0	failed	checked		679776	679776	-0.0001782138867286463	unsupported plant transition at 679776 gpp=-0.0001782138867286463 (`check` failed)
+long	strict	m96	315.0-079.0	failed	checked		644016	644016	-0.0002494574245919686	unsupported plant transition at 644016 gpp=-0.0002494574245919686 (`check` failed)
+long	strict	lstm	255.0-101.0	failed	checked		373776	373776	-0.00022641663324616976	unsupported plant transition at 373776 gpp=-0.00022641663324616976 (`check` failed)
+long	strict	m96-18	115.0-123.0	failed	checked		255504	255504	-0.0003286903333218724	unsupported plant transition at 255504 gpp=-0.0003286903333218724 (`check` failed)
+long	strict	m96-18	219.0-081.0	failed	checked		363744	363744	-0.000507041839740663	unsupported plant transition at 363744 gpp=-0.000507041839740663 (`check` failed)
+long	strict	m96-18	315.0-079.0	failed	checked		168672	168672	-2.4609318270274767e-05	unsupported plant transition at 168672 gpp=-2.4609318270274767e-05 (`check` failed)
+long	strict	lstm-18	255.0-101.0	failed	checked		633984	633984	-0.0007360795241430431	unsupported plant transition at 633984 gpp=-0.0007360795241430431 (`check` failed)
+long	strict	lstm-18	223.0-089.0	failed	checked		827424	827424	-0.00020664022975272513	unsupported plant transition at 827424 gpp=-0.00020664022975272513 (`check` failed)
+long	strict	lstm-18	311.0-077.0	failed	checked		362784	362784	-0.001395084435395795	unsupported plant transition at 362784 gpp=-0.001395084435395795 (`check` failed)
+long	strict	lstm-18	319.0-073.0	failed	checked		446016	446016	-0.00018439801988824156	unsupported plant transition at 446016 gpp=-0.00018439801988824156 (`check` failed)
+long	strict	lstm-18	301.0-081.0	failed	checked		731328	731328	-0.004810725241278807	unsupported plant transition at 731328 gpp=-0.004810725241278807 (`check` failed)
+short	strict	lstm	253.0-105.0	failed	checked		356640	356640	-0.00028639807323958713	unsupported plant transition at 356640 gpp=-0.00028639807323958713 (`check` failed)
+short	strict	lstm-18	253.0-105.0	failed	checked		636960	636960	-0.0005237921433024215	unsupported plant transition at 636960 gpp=-0.0005237921433024215 (`check` failed)
+dev	strict	m48	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	strict	m48	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	strict	m96	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	strict	m96	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	strict	lstm	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	strict	lstm	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	strict	m96-18	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	strict	m96-18	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	strict	lstm-18	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	strict	lstm-18	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	signed	m48	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	signed	m48	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	signed	m96	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	signed	m96	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	signed	lstm	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	signed	lstm	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	signed	m96-18	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	signed	m96-18	229.0-117.0	reference_failed	weather					warm no-snow forcing
+dev	signed	lstm-18	163.0-101.0	reference_failed	physical	438000				unsupported daily plant transition (`check` failed)
+dev	signed	lstm-18	229.0-117.0	reference_failed	weather					warm no-snow forcing

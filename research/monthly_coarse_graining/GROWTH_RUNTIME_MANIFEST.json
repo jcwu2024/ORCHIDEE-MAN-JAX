@@ -1,0 +1,138 @@
+[
+  {
+    "model": "m96-18",
+    "package": "1e23928ab60962e59e6b761f33f82e22be319684d2ca0109c24855d1f144e5ed",
+    "bytes": 586378,
+    "input": "ffcaf3e4c3302830793954b04a8dceb62443ef08f94758d43349f0261d7f65ca",
+    "fit": "f7c3edc31008ec7b9fd66f3372fb4af64412d99c5d6ef41723b8486fe4ce9f0c",
+    "speed": "f0a7d8faa24532ee8d1c0a103f442eb79998b3cb887eb3416aaca32051983612",
+    "evaluation": "76dbd16579d1d5e2b610c1c707faf0328787b3ec2e5dce98c506ead853fec850",
+    "report": "6076ddfd6f2230315e51c8e22eafe7fdc1d297ddc4d5c1f875d826285ab6eaa7",
+    "audit": "0b257c07904f37fbf262b2599c05ff7d9a5cfcb90b3da8514d3bba6aca58d987",
+    "metrics": {
+      "signed_status": "ok",
+      "strict_status": "ok",
+      "signed_forward_s": 3.9286105999490246,
+      "strict_forward_s": 3.693133700056933,
+      "reverse_s": 16.173114400007762,
+      "jvp_s": 6.556896800058894,
+      "negative_days": 0,
+      "closure": {
+        "live_gC": 4.897526828528953e-12,
+        "npp_gC": 1.7763568394002505e-15,
+        "reported_live_gC": 4.897526828528953e-12
+      },
+      "strict_negative_days": 0,
+      "strict_minus_signed_terminal": {
+        "AGB": 2.1316282072803006e-13,
+        "BGB": -1.9184653865522705e-13
+      },
+      "strict_error": null,
+      "duality": {
+        "passed": true,
+        "forward_value": 4.332087998421077,
+        "reverse_value": 4.332087998421077,
+        "tangent_value": 4.332087998421077,
+        "value_errors": [
+          0.0,
+          0.0
+        ],
+        "value_limit": 5.332087998421077e-08,
+        "reverse_dot": -0.638144805354268,
+        "tangent": -0.6381448053542665,
+        "error": 1.4432899320127035e-15,
+        "limit": 1.638144805354268e-08,
+        "multiplier_gradient": [
+          2.429627402254311,
+          -0.013730804889137627,
+          0.09821937867359104,
+          1.9300557417089013
+        ],
+        "physical_gradient": [
+          0.036712311620195316,
+          -10.851817663113591,
+          0.2801897002778267,
+          0.1360268221435757
+        ]
+      }
+    },
+    "zero_gpp_mismatches": 0,
+    "daily_max_abs": 4.263256414560601e-14,
+    "projection_and_grad_abs": [
+      0.0,
+      4.440892098500626e-15,
+      8.673617379884035e-18,
+      8.326672684688674e-17,
+      4.440892098500626e-15
+    ],
+    "passed": true
+  },
+  {
+    "model": "lstm-18",
+    "package": "c2012020c85d8eabeba399c81117acf04797a868df7e0e84825054bb491cfe38",
+    "bytes": 2640726,
+    "input": "ffcaf3e4c3302830793954b04a8dceb62443ef08f94758d43349f0261d7f65ca",
+    "fit": "5065999c058752147b0382f3b37129f094f5996eff1b5b39ead0423765f7fde8",
+    "speed": "e39913f82fca370b24537251193e0fb99d448b1f30da794e0f3b14873a3ea630",
+    "evaluation": "1c70d2a1149e87cda10c8fb5b27bb7ecbd81518e5282b0114c0d7fdaa96f7070",
+    "report": "46d1a5f925d8c0710a762c28a0d2564d5b4c79ba353973482fa08ff850142e4d",
+    "audit": "ed0f4e5fbbea9274579c06ef60a126c5626a6b0b529ef69743a7f271c8d628ce",
+    "metrics": {
+      "signed_status": "ok",
+      "strict_status": "ok",
+      "signed_forward_s": 8.066061799996532,
+      "strict_forward_s": 8.256262200069614,
+      "reverse_s": 30.204111899947748,
+      "jvp_s": 16.50670250004623,
+      "negative_days": 0,
+      "closure": {
+        "live_gC": 5.4007909255915365e-12,
+        "npp_gC": 1.7763568394002505e-15,
+        "reported_live_gC": 5.4007909255915365e-12
+      },
+      "strict_negative_days": 0,
+      "strict_minus_signed_terminal": {
+        "AGB": 1.2789769243681803e-13,
+        "BGB": -1.4210854715202004e-13
+      },
+      "strict_error": null,
+      "duality": {
+        "passed": true,
+        "forward_value": 4.641785878611163,
+        "reverse_value": 4.641785878611162,
+        "tangent_value": 4.641785878611162,
+        "value_errors": [
+          8.881784197001252e-16,
+          8.881784197001252e-16
+        ],
+        "value_limit": 5.641785878611163e-08,
+        "reverse_dot": -0.6742986337423724,
+        "tangent": -0.6742986337423706,
+        "error": 1.7763568394002505e-15,
+        "limit": 1.6742986337423726e-08,
+        "multiplier_gradient": [
+          2.6291831344512677,
+          -0.012753530444412476,
+          0.0983228551587412,
+          2.0658207249481655
+        ],
+        "physical_gradient": [
+          0.03972765142876571,
+          -10.07945186470598,
+          0.2804848868871452,
+          0.14559529150397943
+        ]
+      }
+    },
+    "zero_gpp_mismatches": 0,
+    "daily_max_abs": 3.694822225952521e-13,
+    "projection_and_grad_abs": [
+      8.881784197001252e-16,
+      5.329070518200751e-15,
+      1.734723475976807e-16,
+      6.245004513516506e-16,
+      1.4210854715202004e-14
+    ],
+    "passed": true
+  }
+]
