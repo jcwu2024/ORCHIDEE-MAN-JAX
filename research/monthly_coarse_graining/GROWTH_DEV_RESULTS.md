@@ -18,3 +18,11 @@
 6 站经 [growth_dev.load](growth_dev.py) 重读。均从时钟零连续运行到 876000，逐站 18,250 天、6 个日碳目标。完整驱动与紧凑列的首日十项碳量最大绝差 1.39×10⁻¹⁷，44 个携带字段均在原门限内。该完整驱动对照只做首日。原物理列逐日活体碳、土壤水和能量账检查的残差最大值分别为 6.25×10⁻¹²、1.68×10⁻¹⁰、7.61×10⁻¹²，均在原阈值内。
 
 本机 ORCJAX，CPU 双精度，两个单核队列，总计 6,062.42 CPU 秒（1.68 核时），并行历时约 78 分钟，单站峰值 4,096.18 MiB。数据及日志共 107 个文件，241,782,350 字节。不同站在同一研究分支的不同提交启动，受核查的物理与生成代码相同。每站命令、提交、气象和物理来源见 [运行目录](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/growth_a9103e80/dev) 中各站的 `attempt-01/run.json` 或 `failure.json`，其摘要与顺序见[登记表](GROWTH_DEV_MANIFEST.json)。
+
+## 开发站有没有重复训练网格
+
+按逐站原气象输入收据的二维网格索引核对，78 个训练站和 8 个开发站共 86 个不同的强迫网格。包括两个未通过的开发站。研发期间多次使用这一组，站间也可能共享相似的气候，不能据此宣称独立空间验证。
+
+6 个可计分站中，321 的年雨量最低，约 1,206 mm。其平均水汽压亏缺为 1.38 kPa，高于 74 个长训练站中的 73 个。339 的年雨量最高，约 3,925 mm，高于 73 个长训练站。六站各自的 7 项气候统计量、盐度和 5 个原参数单独看均落在长训练站的范围内。这些统计量使用两组全体 50 年气象与原参数，描述站点差异。它们不能证明前 35 年的训练样本已覆盖新站的天气与参数组合。
+
+[开发站气象和原参数](GROWTH_DEV_ENV.tsv) · [核验代码](growth_transfer.py) · [气候定义](GROWTH_CLIMATE_RESULTS.md)。全表 SHA-256 为 `4969a6c819ca0b89890fc8154062bdecf600c933fc8a13ef135f3a0976513b17`。复算用 `conda run -n ORCJAX python -B -m research.monthly_coarse_graining.growth_transfer --root E:/ORCHIDEE-MAN-JAX --cpu 18 --output tmp/growth_a9103e80/dev-context.tsv`，需使用新输出路径。
