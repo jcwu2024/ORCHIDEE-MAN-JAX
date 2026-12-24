@@ -38,6 +38,22 @@ change the scientific result. A separate strict-mode rerun can help isolate
 a difference between execution modes. See the [criteria](source_audits/paper_scientific_acceptance_policy.md)
 and [validation commands](running.md#validate-landpoints).
 
+### Long-term biomass
+
+Across the 33,450 site-years, the mean absolute difference in annual
+biomass was **0.0310 Mg dry matter ha⁻¹ for AGB** and **0.0113 Mg dry
+matter ha⁻¹ for BGB**. The same six sites accounted for 75.6% of the
+squared AGB differences and 67.6% of the squared BGB differences. Each
+site-year carries equal weight in these statistics. Local differences can
+be much larger than the mean.
+
+At all six sites, heartwood was the largest contributor at the peak
+annual biomass discrepancy. A [separate stock balance](source_audits/pft14_biomass_balance.md)
+checks whether sapwood conversion, mortality and year-to-year carry
+account for the reported heartwood stocks. It closes within the numerical
+precision of the archived data. The supply of carbon to sapwood can still
+differ between the simulations.
+
 ## Derivative checks
 
 The derivative experiments used a later revision,
