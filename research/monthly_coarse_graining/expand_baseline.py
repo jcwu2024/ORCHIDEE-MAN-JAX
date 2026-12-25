@@ -308,6 +308,7 @@ def summarize(rows, registered, modes):
 
 
 def run(args):
+    from . import expand_direct
     from . import multisoil_common as common
     from . import teacher50_store as store
     from .expand_plan import NAME, SITES
@@ -317,7 +318,9 @@ def run(args):
     sites = selection(args.site, args.pairs_02, common.scope)
     verify(set(sites) <= set(SITES) and common.CAMPAIGN == NAME, "D6 only")
     verify(args.output.resolve().parent == (args.root / common.OUT).resolve(), "campaign directory")
-    verify(re.fullmatch("baseline-[0-9]{2}", args.output.name), "new baseline directory required")
+    prefix = "direct" if args.direct else "baseline"
+    reader = expand_direct.reference if args.direct else reference
+    verify(re.fullmatch(prefix + "-[0-9]{2}", args.output.name), "separate comparison directory required")
     args.output.mkdir(exist_ok=False)
     start = perf_counter(), process_time()
     proc, runtime = common.runtime(args)
@@ -332,12 +335,17 @@ def run(args):
         "multisoil_net",
         "multisoil_cache",
         "multisoil_pairs",
+        "expand_direct",
+        "bridge_origin_data",
+        "multisoil_input",
+        "multisoil_native",
     )
     record = dict(
         **common.identity(args),
         runtime=runtime,
         weights=weights,
         plan=common.PLAN,
+        supplement=expand_direct.PROTOCOL if args.direct else None,
         annual_columns=CARBON,
         daily_columns=common.compact_run.OBS,
         years=store.YEARS,
@@ -352,7 +360,7 @@ def run(args):
     rows = {}
     for site, pair in sites.items():
         before = perf_counter(), process_time()
-        case, obs, native, row = reference(args.root, site, pair)
+        case, obs, native, row = reader(args.root, site, pair)
         folder = args.output / site
         folder.mkdir()
         row.update(site=site, reading=store.elapsed(before))
@@ -378,4 +386,5 @@ if __name__ == "__main__":
     parser.add_argument("--cpu", type=int, required=True)
     parser.add_argument("--site", nargs="+", required=True)
     parser.add_argument("--pairs-02", nargs="+", default=[])
+    parser.add_argument("--direct", action="store_true", help="separate full JAX diagnostic, no compact labels")
     run(parser.parse_args())
