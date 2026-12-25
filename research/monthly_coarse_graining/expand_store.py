@@ -43,7 +43,12 @@ def targets(args, root):
         len(tags) == len(names) and all(v in [k + f"-{i:02}" for i in range(1, 5)] for k, v in tags.items()),
         "one numbered attempt per stage",
     )
-    allowed = ({"input", "physical", "labels", "control", "cache", "ledger"}, {"native", "pairs"}, {"native"})
+    allowed = (
+        {"input", "physical", "labels", "control", "cache", "ledger"},
+        {"native", "pairs"},
+        {"native"},
+        {"input", "cold"},
+    )
     verify(set(tags) in allowed, "only station evidence or references")
     result, pins = {}, {}
     for stage, tag in tags.items():
@@ -57,6 +62,21 @@ def targets(args, root):
         verify(result["native"]["last_clock"] == 876000, "incomplete reference")
         if "pairs" in tags:
             verify(result["pairs"]["native"] == pins["native"] and result["pairs"]["full"], "native pair")
+    if "cold" in tags:
+        from . import expand_cold
+
+        row = result["cold"]
+        verify(
+            site == expand_cold.SITE
+            and row["diagnostic_only"]
+            and not row["training_usable"]
+            and row["inputs"] == pins["input"]
+            and set(row["files"]) == {"failure.json", "inputs.json", "1961.npz", "day1.npz", "step1.npz"}
+            and row["failure"] == row["files"]["failure.json"] == expand_cold.FAILURE,
+            "rejected warm column evidence",
+        )
+        for f, token in row["files"].items():
+            verify(sha((root / "sites" / site / tags["cold"] / "rejected" / f).read_bytes()) == token, "rejected file")
     return tags, pins, result
 
 
@@ -97,7 +117,7 @@ def worker(args):
     verify(archive.name == NEW, "D6 archive name")
     root = tree.checked(args.root / common.OUT)
     tags, pins, reports = targets(args, root)
-    area = "data" if "cache" in tags else "reference"
+    area = "evidence" if "cold" in tags else ("data" if "cache" in tags else "reference")
     name = f"{area}-{args.site}-{args.batch:02}"
     receipt = root / "storage" / (name + ".json")
     batch = tree.checked(archive / name)
