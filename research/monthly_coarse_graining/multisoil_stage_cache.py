@@ -65,8 +65,16 @@ def copy_view(batch, entries, key, names, output, reserve):
 def stage(batch, index, site, receipt, arms, last, output, reserve):
     common.scope(site)
     names = selection(arms, last)
-    key = site + "/" + ds.stages(site)["cache"]
     entries = bundle.inspect(batch, index)
+    if common.CAMPAIGN:
+        candidates = [
+            f"{site}/cache-{i:02}" for i in range(1, 5)
+            if entries.get(f"{site}/cache-{i:02}", {}).get("files", {}).get("run.json", {}).get("sha256") == receipt
+        ]
+        verify(len(candidates) == 1, "one matching D6 training cache required")
+        key = candidates[0]
+    else:
+        key = site + "/" + ds.stages(site)["cache"]
     verify(key in entries and entries[key]["files"]["run.json"]["sha256"] == receipt, "cache receipt")
     size = copy_view(batch, entries, key, names, output, reserve)
     record, _ = common.verified(output / "metadata", site, "cache", receipt)
@@ -92,7 +100,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--batch", required=True, type=Path)
     p.add_argument("--index", required=True)
-    p.add_argument("--site", required=True, choices=ds.SITES)
+    p.add_argument("--site", required=True, choices=common.expand_plan.SITES if common.CAMPAIGN else ds.SITES)
     p.add_argument("--receipt", required=True)
     p.add_argument("--arms", required=True, nargs="+", choices=list(labels.ARMS))
     p.add_argument("--last", required=True, type=int, choices=[1995, 2010])
