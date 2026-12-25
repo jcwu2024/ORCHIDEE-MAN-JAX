@@ -176,6 +176,48 @@ Similar opening totals can also conceal differences in
 individual carbon pools, soil moisture, root distribution or temperature.
 The calculation cannot establish the origin of those differences.
 
+### Testing a root distribution change at 277.0-105.0
+
+Compare the 1995 trajectories of two simulations initialized in 1961
+with the site's calibrated PFT14 parameters and CRUNCEP forcing. Use
+the prescribed annual CO₂ series (359.52 ppm in 1995) and 48 steps per
+day. The Fortran reconstruction reproduced all four archived annual
+means through 1995. Its restart files give the 1994 and 1995 closing
+stocks independently of the flux calculation. The JAX comparison used
+the full CPU model at `44701c19`, double precision and seven-day blocks.
+
+At each step, compare the incoming and outgoing root fractions and the
+water stress factor read by photosynthesis at the next step. For days
+2–85, we also recorded layer water and wilting thresholds inside the
+compiled JAX blocks. At step 597667 (day 42), water in layer 8 was exactly
+at the wilting point in Fortran and 9.85 × 10⁻¹¹ mm above it in JAX.
+The tree root update excludes layers with zero previous root fraction.
+When no eligible layer has available water, it retains the previous
+distribution. At step 599709 (day 84), both trajectories had water above
+the wilting point in layer 8 and none above it in layers 9–11. Only JAX
+retained roots in layer 8.
+Replaying the root update on identical inputs reproduced the same sets
+of active layers in both implementations.
+
+Start two JAX runs from the same state at the end of day 1. In one,
+replace the incoming PFT14 root fractions at step 597668 once with the
+vector read by Fortran. Allow all subsequent steps to evolve freely.
+The unchanged control reproduced all 24 daily fields and 52 block
+boundary states of the original JAX run. The substitution eliminated
+all 26 disagreements about whether daily GPP was positive and brought
+all four annual means within their original tolerances.
+
+| Stock in Mg dry matter ha⁻¹ | Fortran reconstruction | JAX control | JAX with one substitution |
+| --- | ---: | ---: | ---: |
+| Closing AGB | 41.239523 | 39.075185 | 41.239522 |
+| AGB change since 1994 year end | 3.434713 | 1.270376 | 3.434713 |
+| Closing BGB | 26.342592 | 25.300190 | 26.342592 |
+| BGB change since 1994 year end | 1.332543 | 0.290142 | 1.332543 |
+
+The intervention isolates a mechanism that explains the 1995 discrepancy.
+It leaves the origin of the earlier soil moisture difference unresolved.
+Only unmodified trajectories count toward benchmark acceptance.
+
 ## Standing biomass and productivity
 
 Compare the annual GPP values with zero in each archive, using the stored
@@ -295,6 +337,8 @@ Paths are relative to the [external ORCHIDEE source tree](../data-layout.md).
 
 | Calculation | Routine | Lines |
 | --- | --- | --- |
+| Layer water, dynamic root fractions and water stress | `src_sechiba/hydrol.f90`, `hydrol_soil` | 6473–6521, 6584–6712 |
+| Water availability for photosynthesis | `src_sechiba/diffuco.f90`, `diffuco_trans_co2` | 2358–2365 |
 | Initialize empty pools | `src_parameters/pft_parameters.f90`, `pft_parameters_init` | 519–521 |
 | Sapling mass and maximum diameter | `src_stomate/stomate_data.f90`, `data` | 254–291, 334–347, 381–402 |
 | Initial plant density and stock | `src_stomate/stomate_prescribe.f90`, `prescribe` | 139–285 |
