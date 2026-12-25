@@ -43,6 +43,9 @@ def capacity():
 
 def enough(ram, commit):
     # 6.4 GiB observed native peak and extra headroom for the shared host.
+    if common.CAMPAIGN:
+        # D5 peaked at 8.2 GiB. Keep headroom for parallel physical audits.
+        return ram >= 16 and commit >= 18
     return ram >= 12 and commit >= 13
 
 

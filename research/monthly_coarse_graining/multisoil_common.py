@@ -33,13 +33,26 @@ SITES = {
 CLASSES = tuple(sorted(SITES.values()))
 BACKUP = {"287.0-087.0": 1, "301.0-089.0": 3, "283.0-089.0": 4, "101.0-093.0": 5, "297.0-089.0": 7}
 
+# Default stays D5. Child processes inherit the explicit D6 selector, never an
+# arbitrary path or a replacement roster. Both campaigns reject each other's receipts.
+CAMPAIGN = os.environ.get("ORCHIDEE_HYBRID_CAMPAIGN", "")
+if CAMPAIGN:
+    from . import expand_plan
+
+    verify(CAMPAIGN == expand_plan.NAME, "unknown hybrid campaign")
+    OUT = roster.BASE / expand_plan.NAME
+    PLAN = expand_plan.PROTOCOL
+
 
 def scope(site):
     """No site package lookup until the campaign and pure historical train block are verified."""
-    verify(sha((HERE / "MULTISOIL_PROTOCOL.md").read_bytes()) == PLAN, "study preregistration")
+    if not CAMPAIGN:
+        verify(sha((HERE / "MULTISOIL_PROTOCOL.md").read_bytes()) == PLAN, "study preregistration")
     raw = roster.TABLE.read_bytes()
     verify(sha(raw) == roster.TABLE_SHA256, "frozen D2 roster")
     entries = list(csv.DictReader(raw.decode("utf8").splitlines(), delimiter="\t"))
+    if CAMPAIGN:
+        return expand_plan.check(site, entries)
     verify(site in SITES or site in BACKUP, "outside D5 pilot")
     cls = (SITES | BACKUP)[site]
     candidates = [r for r in entries if r["block_roles"] == "train" and r["reference_njsc"] == str(cls)]
@@ -96,7 +109,7 @@ def parser(doc):
     p = argparse.ArgumentParser(description=doc)
     for name in ("root", "cache", "output"):
         p.add_argument("--" + name, required=True, type=Path)
-    p.add_argument("--site", required=True, choices=tuple(SITES | BACKUP))
+    p.add_argument("--site", required=True, choices=tuple(expand_plan.SITES if CAMPAIGN else SITES | BACKUP))
     p.add_argument("--cpu", required=True, type=int)
     return p
 
@@ -106,13 +119,24 @@ def station(root, site):
     return root / OUT / "sites" / site
 
 
+def _campaign_id():
+    return dict(
+        name=CAMPAIGN, code=scripts(["expand_plan"]), static=expand_plan.ROSTER, parameter_plan=expand_plan.CORE
+    )
+
+
 def job(args, stage, sources, work):
     started = perf_counter(), process_time()
     cls = scope(args.site)
     verify(args.output.resolve().parent == station(args.root, args.site).resolve(), "output directory")
     verify(args.output.name.startswith(stage + "-"), "output stage")
+    if CAMPAIGN and stage == "labels":
+        planned = expand_plan.arms(args.root, args.site)
+        verify(tuple(args.arms) == tuple(a for a in planned if a in args.arms) and args.arms, "unplanned arms")
     args.output.mkdir(parents=True, exist_ok=False)
     record = dict(site=args.site, njsc=cls, stage=stage, plan=PLAN, roster=roster.TABLE_SHA256)
+    if CAMPAIGN:
+        record["campaign"] = _campaign_id()
     proc = None
     try:
         proc, ident = runtime(args)
@@ -147,4 +171,6 @@ def verified(folder, site, stage, digest=None):
     verify(r["njsc"] == scope(site) and r["stage"] == stage and r["site"] == site, "wrong run")
     verify(r["physics"] == native.PHYSICS and r["runtime"]["source_sha256"] == store.PACKAGE, "physics")
     verify(r["plan"] == PLAN and r["roster"] == roster.TABLE_SHA256, "study scope")
+    if CAMPAIGN:
+        verify(r["campaign"] == _campaign_id(), "campaign identity")
     return r, actual
