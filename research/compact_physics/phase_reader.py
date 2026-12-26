@@ -55,6 +55,13 @@ def example(case, folder, pin, *, last):
         "label identity",
     )
     start, days, _, _ = inputs.load(case.paths["input"], case.site, last=last, digest=case.pins["input"])
+    return _read_targets(base, source, start, days, start["params"], last)
+
+
+def _read_targets(base, source, start, days, params, last):
+    """Internal reader for prevalidated, uninterrupted labels from a single arm."""
+    cache.periods(last)
+    verify(not source["control"]["bits_different"], "changed observation path")
     row = source["runs"]["labels"]
     parts = []
     for y in store.ENDS:
@@ -70,7 +77,21 @@ def example(case, folder, pin, *, last):
         np.testing.assert_array_equal(fields[k][0, 0], getattr(start["column"].fast, k))
         np.testing.assert_array_equal(fields[k][1:, 0], fields["next_" + k][:-1])
     verify(len(fields["obs"]) == len(days.end_clock) and int(start["column"].clock) == 0, "cold interval")
-    return cache.example(start, days, fields, start["params"]), fields
+    return cache.example(start, days, fields, params), fields
+
+
+def check_example(direct, fields):
+    """Verify the two cold batch shapes and the exact D5 cache round-trip."""
+    initial = direct.case
+    packed = codec.unpack(codec.pack(fields))
+    verify(control.delta(fields, packed)["bits_different"] == 0, "target encoding")
+    restored = cache.example(
+        dict(site=initial.site, column=initial.column, params=initial.params, seed=initial.seed),
+        initial.days,
+        packed,
+        direct.params,
+    )
+    return cache.compare_batch(restored, direct)
 
 
 def run(args, record):
@@ -93,16 +114,7 @@ def run(args, record):
     # Each cutoff is read separately. Never open the later target block from the prefix reader.
     for y in (1995, 2010):
         direct, fields = example(case, folder, pin, last=y)
-        initial = direct.case
-        packed = codec.unpack(codec.pack(fields))
-        verify(control.delta(fields, packed)["bits_different"] == 0, "target encoding")
-        restored = cache.example(
-            dict(site=initial.site, column=initial.column, params=initial.params, seed=initial.seed),
-            initial.days,
-            packed,
-            initial.params,
-        )
-        checks = cache.compare_batch(restored, direct)
+        checks = check_example(direct, fields)
         if y == 2010:
             selected = pkg.read_npz(folder / "selected.npz", report["selection"])["days"]
             np.testing.assert_array_equal(fields["obs"], selected[:, :6])

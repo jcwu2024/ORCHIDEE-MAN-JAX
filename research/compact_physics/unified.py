@@ -123,8 +123,8 @@ def run(args, record):
         record.update(reader_passed=False)
 
 
-def selected(folder, pin):
-    """Read only the complete selected ten-column product from an authenticated station receipt."""
+def _selection(folder, pin):
+    verify(isinstance(pin, str) and len(pin) == 64, "pinned station report required")
     r, _ = store.sealed(folder, pin)
     source = folder
     if "pair" in r:
@@ -132,6 +132,17 @@ def selected(folder, pin):
         verify(name == "pair", "pair folder")
         source = folder / name
         pair, _ = store.sealed(source, digest)
+        verify(
+            r["physical"] == [pair["candidate"], pair["candidate_sha"]] and pair["candidate"] == "physical",
+            "station physical link",
+        )
+        physical, _ = store.sealed(folder / "physical", pair["candidate_sha"])
+        verify(
+            physical["identity"] == r["identity"]
+            and physical["site"] == r["site"]
+            and physical["arm"] == r["arm"] == "base",
+            "station identity",
+        )
         for k in ("site", "identity", "inputs", "reference", "selected", "selection", "events"):
             verify(pair[k] == r[k], "inconsistent station selection: " + k)
         if r["selected"] == "compact":
@@ -139,7 +150,11 @@ def selected(folder, pin):
             verify(r["reader_passed"] and r["reader"][0] == "reader", "missing labels")
             reader, _ = store.sealed(folder / "reader", r["reader"][1])
             verify(
-                reader["pair"] == r["pair"] and reader["reader_passed"] and reader["identity"] == r["identity"],
+                reader["pair"] == r["pair"]
+                and reader["reader_passed"]
+                and reader["identity"] == r["identity"]
+                and reader["site"] == r["site"]
+                and reader["inputs"] == r["inputs"],
                 "wrong label identity",
             )
     verify(
@@ -149,11 +164,25 @@ def selected(folder, pin):
         and ("pair" in r or not r["passed"]),
         "wrong routing",
     )
+    return source, r
+
+
+def selected(folder, pin):
+    """Read only the complete selected ten-column product from an authenticated station receipt."""
+    source, r = _selection(folder, pin)
     days = pkg.read_npz(source / "selected.npz", r["selection"])["days"]
     result = domain.Series(r["selected"], r["identity"], r["first_clock"], r["last_clock"], days)
     result.check(r["selected"], r["identity"])
     return result
 
 
+def example(root, folder, pin, *, last):
+    """Cold research Example for exactly the requested prefix. Never read process targets from fallback."""
+    source, r = _selection(folder, pin)
+    verify(r["selected"] == "compact", "full-JAX station has no released process labels")
+    case = Frozen(root, r["site"])
+    return phase_reader.example(case, source, r["pair"][1], last=last)[0]
+
+
 def main():
-    experiment.execute(run, cases=tuple(SITES))
+    experiment.execute(run, cases=(*scope.D5, *scope.D6))

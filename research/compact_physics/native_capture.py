@@ -180,8 +180,11 @@ def hook(original, captured):
             # The first interval is outside the inner scan (orchestration
             # 12180–12192). Use the driver's exact binding for the other 47.
             controls = d._compiled_diffuco_day_inputs(kwargs["diffuco_day_static_cache"])
+        # January's first interval may use a prebuilt input, in which
+        # case the driver resolves its clock internally (7203–7207).
+        source = kwargs.get("source_clock")
         row = dict(
-            clock=kwargs["source_clock"].istp,
+            clock=result.next_state.source_clock_runtime.last_applied_istp if source is None else source.istp,
             humrel=dif["humrel"][0, 13],
             qsurf=dif["qsurf"][0],
             lai=plant["lai"][0, 13],
@@ -228,14 +231,17 @@ def restart(bundle, folder, tag, log):
     return jax.device_put(restored)
 
 
-def integrate(folder, cfg, ctx, first, year, row, days, log, *, observe):
-    """Two identical 14-day calls per arm. Only the observed arm reloads the middle payload."""
+def after_first(cfg, ctx, first, year, row, days, log, *, observe, count, block, reload_at=None):
+    """Use the native day-one packet and the original contiguous compiled blocks."""
+    verify(0 < block <= count <= 364 and count % block == 0, "native block schedule")
     source = (year - 1961) * 365 + 1
-    data, options = hybrid_block.admit(cfg, ctx, first, year, 28)
+    data, options = hybrid_block.admit(cfg, ctx, first, year, count)
     hybrid_run.check_year(data.forcing, year, row["co2"])
     for k in days.air._fields:
         np.testing.assert_array_equal(
-            np.asarray(getattr(data.forcing, k)).reshape(28, 48), getattr(days.air, k)[source : source + 28], err_msg=k
+            np.asarray(getattr(data.forcing, k)).reshape(count, 48),
+            getattr(days.air, k)[source : source + count],
+            err_msg=k,
         )
     np.testing.assert_array_equal(data.forcing.precip_snow, 0)
     received = []
@@ -246,26 +252,45 @@ def integrate(folder, cfg, ctx, first, year, row, days, log, *, observe):
     carry = data.state
     out = []
     log["calls"] = []
-    for offset in (0, 14):
-        args = jax.block_until_ready((None, np.ones(4), None, hybrid_run.section(data, carry, offset, 14)))
+    for offset in range(0, count, block):
+        args = jax.block_until_ready((None, np.ones(4), None, hybrid_run.section(data, carry, offset, block)))
         if not offset:
             with patch.dict(d._COMPILED_SECHIBA_SCAN_CACHE, {}, clear=True), manager:
                 execute, log["build"] = hybrid_check.build(fn, args)
         (carry, daily), timing = hybrid_run.measured(execute, *args)
         jax.effects_barrier()
-        clock = (source + offset + 14) * 48
+        end = offset + block
+        clock = (source + end) * 48
         verify(
-            int(carry.source_clock_runtime.last_applied_istp) == clock and int(carry.tstep) == (offset + 15) * 48 - 1,
+            int(carry.source_clock_runtime.last_applied_istp) == clock and int(carry.tstep) == (end + 1) * 48 - 1,
             "end clock",
         )
-        verify(len(received) == (offset + 14) * 48 if observe else not received, "callback count")
+        verify(len(received) == end * 48 if observe else not received, "callback count")
         log["calls"].append(dict(clock=clock, **timing))
         out.append(np.asarray(daily))
         print("observed" if observe else "plain", clock, len(received), flush=True)
-        if observe and not offset:
-            carry = restart(carry, folder, "restart", log)
+        if reload_at is not None and not offset:
+            carry = restart(carry, reload_at, "restart", log)
         log[str(clock)] = digest_state(d.previous_packet_from_fast_state(carry))
-    return np.concatenate(out), received
+    return np.concatenate(out), received, carry
+
+
+def integrate(folder, cfg, ctx, first, year, row, days, log, *, observe):
+    """The original two 14-day calls per arm and one mid-window reload."""
+    data, captured, _ = after_first(
+        cfg,
+        ctx,
+        first,
+        year,
+        row,
+        days,
+        log,
+        observe=observe,
+        count=28,
+        block=14,
+        reload_at=folder if observe else None,
+    )
+    return data, captured
 
 
 def run(args, record):

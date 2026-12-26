@@ -7,11 +7,11 @@ from jax.experimental import checkify
 from research.monthly_coarse_graining import compact_model, compact_run
 from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining import multisoil_control as control
-from research.monthly_coarse_graining import multisoil_input as inputs
 from research.monthly_coarse_graining import multisoil_pairs as pairs
+from research.monthly_coarse_graining import multisoil_physical as physical
 from research.monthly_coarse_graining.delivery_capture import verify
 
-from . import experiment, phase_long, phase_scan, phase_window, transition
+from . import experiment, phase_long, phase_scan, phase_window, scope, transition
 
 
 def cold(args, record):
@@ -84,26 +84,61 @@ def timed(site, state, params, days):
     return col.column, daily
 
 
-def warm(args, record):
-    case, start, state, _ = phase_window.january(args.root, phase_window.WARM, record)
-    _, met, _, _ = inputs.load(case.paths["input"], case.site, last=1965, digest=case.pins["input"])
+def warm_input(root, site, record):
+    """One common 1961 warm restart, never used for cold admission."""
+    case, start, met = phase_window.prepare(root, site, record)
+    events, record["weather"] = case.forcing()
+    verify(not events and not case.rejection_pin(), "requires an uninterrupted historical warm station")
+    ref = case.read("physical")
+    token = ref["files"]["1961"]
+    col = pkg.rebuild(pkg.read_npz(case.paths["physical"] / "1961.npz", token))["column"]
+    verify(int(col.clock) == 17520 and np.min(col.fast.thermal.ptn) > 274.15, "warm annual inlet")
     block = compact_run.interval(met, 17520, 365, 365)
-    record.update(last_clock=35040, days=365, through=1962)
+    record.update(
+        restart=token,
+        restart_source=case.pins["physical"],
+        diagnostic=True,
+        first_clock=17521,
+        last_clock=35040,
+        days=365,
+        through=1962,
+        njsc=case.weather["njsc"],
+    )
+    return case, start, transition.warm_origin(col), block
+
+
+def benchmark_reference(case):
     ref = case.records["physical"]
     old = pkg.read_npz(case.paths["physical"] / "daily.npz", ref["files"]["daily"])
     year = pkg.read_npz(case.paths["physical"] / "1962.npz", ref["files"]["1962"])
-    reference = {**{k: v[365:730] for k, v in old.items()}, **year}
+    return {**{k: v[365:730] for k, v in old.items()}, **year}
+
+
+def warm(args, record):
+    pilot = phase_window.WARM if args.case == "timing" else args.case
+    (case, start, state, block), record["load"] = compact_run.measured(warm_input, args.root, pilot, record)
+    reference, record["reference_load"] = compact_run.measured(benchmark_reference, case)
     samples = record["samples"] = {}
     execute, values, results = {}, {}, {}
     for name, model, init in (("legacy", compact_model.integrate, state.column), ("phase", timed, state)):
-        values[name] = jax.block_until_ready(jax.device_put((start["site"], init, start["params"], block)))
+        physical.check_texture(start["site"], record["njsc"])
+        if record["njsc"] == 2:
+            model = physical.bind2(model)
+        values[name], transfer = compact_run.measured(
+            lambda x: jax.block_until_ready(jax.device_put(x)), (start["site"], init, start["params"], block)
+        )
         exe, build = compact_run.compile_checked(model, *values[name])
         execute[name] = exe
         (col, daily), first = compact_run.execute(exe, *values[name])
         check = compact_run.audit(pkg.flatten(daily), state.column, jax.device_get(col), 0, 1962)
         results[name] = {**pkg.flatten(daily), **pkg.flatten(dict(column=col))}
         samples[name] = dict(
-            build=build, warmup=first, audit=check, vs_original=control.delta(reference, results[name]), repeats=[]
+            transfer=transfer,
+            build=build,
+            warmup=first,
+            audit=check,
+            vs_original=control.delta(reference, results[name]),
+            repeats=[],
         )
     record["sequence"] = ["legacy", "phase", "phase", "legacy"] * 2
     for name in record["sequence"]:
@@ -118,6 +153,7 @@ def warm(args, record):
         for name in ("wall_s", "cpu_s"):
             group["median_" + name] = float(np.median([c[name] for c in group["repeats"]]))
     record["ratio"] = samples["phase"]["median_wall_s"] / samples["legacy"]["median_wall_s"]
+    record["cpu_ratio"] = samples["phase"]["median_cpu_s"] / samples["legacy"]["median_cpu_s"]
     record["difference"] = control.delta(results["legacy"], results["phase"])
     for group in ("daily", "state"):
         parts = [
@@ -134,4 +170,4 @@ def run(args, record):
 
 
 if __name__ == "__main__":
-    experiment.execute(run, cases=("midnight", "timing"))
+    experiment.execute(run, cases=("midnight", "timing", *[s for s in scope.PANEL if s != phase_window.COLD]))
