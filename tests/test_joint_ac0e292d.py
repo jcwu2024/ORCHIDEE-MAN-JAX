@@ -75,3 +75,26 @@ def test_update_pool_and_equal_budget():
         fit.pools("C", dict(all_rows, **{plan.HARD: sample(plan.HARD)}))
     all_rows[plan.EXTRA[0]].update(train=False, supervision=False)
     assert plan.EXTRA[0] not in fit.pools("C", all_rows)[1]
+
+
+def test_legacy_exposure_and_process_time_alignment():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from research.monthly_coarse_graining import joint_eval as ev
+
+    assert set(ev.exposure()) == {"021.0-111.0", "319.0-073.0", "101.0-117.0"}
+    assert set(ev.PANELS["prior"]).isdisjoint(ev.PANELS["new"])
+    assert set(ev.PANELS["prior"] + ev.PANELS["new"]) == set(ev.jc.SITES)
+    data = np.arange(18250 * 2).reshape(-1, 2)
+    data2 = data.copy()
+    data2[365:730] -= 2
+
+    def field(x):
+        return SimpleNamespace(**dict.fromkeys(ev.PROCESS, x))
+
+    result = ev.process(field(data2), field(data))
+    np.testing.assert_array_equal(result[0], 0)
+    np.testing.assert_array_equal(result[1], [[2, -2]] * 4)
+    np.testing.assert_array_equal(result[2:], 0)
