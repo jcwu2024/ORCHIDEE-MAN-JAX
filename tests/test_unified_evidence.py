@@ -173,6 +173,20 @@ def test_phase_diagnostics_start_on_day_two():
     assert phase_grad.compare_events(a, b) == dict(thermal=[], hydro=[386], surface=[])
 
 
+def test_archive_peak_keeps_true_clock_and_daily_label_phase():
+    from research.compact_physics import legacy_labels
+
+    origin = dict(clock=np.array([17520, 17568]), gsmean=np.zeros((2, 48)), roots=np.zeros((2, 11)))
+    observed = {k: v.copy() for k, v in origin.items()}
+    observed["gsmean"][0, 47] = 1e-8
+    observed["gsmean"][1, 0] = -2e-8
+    observed["roots"][0, 1] = 3e-8
+    peaks = legacy_labels.locate(origin, observed)
+    assert peaks["gsmean"]["above_absolute"] == 1 and peaks["gsmean"]["clock"] == 17521
+    assert peaks["roots"]["day"] == 365 and peaks["roots"]["clock"] is None
+    assert legacy_labels.locate(origin, origin) == {}
+
+
 def test_only_pinned_research_pairs_can_supply_examples(tmp_path):
     with pytest.raises(ValueError, match="pinned"):
         unified.selected(tmp_path, None)
