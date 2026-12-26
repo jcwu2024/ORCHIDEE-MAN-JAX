@@ -150,3 +150,40 @@ def test_warm_origin_cannot_substitute_total_water_for_an_icy_boundary():
     fast.thermal.ptn[0, 0, 0] = 274.15
     with pytest.raises(ValueError, match="source liquid"):
         tr.warm_origin(col)
+
+
+def test_restart_preserves_separate_liquid_and_ice_and_rejects_bad_inputs():
+    from research.compact_physics.phase_long import restore
+    from research.monthly_coarse_graining import compact_package as pkg
+
+    # Build only the shape of the public typed packet. No scientific forcing is loaded.
+    classes = pkg.classes()
+
+    def sample(name):
+        if name in classes:
+            return classes[name](*(sample(f"{name}.{k}") for k in classes[name]._fields))
+        if name == "column.clock":
+            return np.asarray(18528)
+        if name == "column.fast.soil.soil.mc":
+            return np.full(11, 0.3)
+        return np.asarray(0.0)
+
+    origin = tr.Phase(sample("column"), np.full(11, 0.297), np.full(11, 0.012))
+    fields = pkg.flatten(origin)
+    recovered = restore(fields, 18528)
+    np.testing.assert_array_equal(recovered.frozen, origin.frozen)
+    np.testing.assert_array_equal(recovered.liquid, origin.liquid)
+    for other in (0, 18527, 18576):
+        with pytest.raises(ValueError):
+            restore(fields, other)
+    for name, value in (
+        ("liquid", np.full(11, 0.31)),
+        ("liquid", np.zeros(11)),
+        ("frozen", np.full(11, 1.01)),
+        ("frozen", np.zeros(10)),
+        ("frozen", np.zeros(11, dtype=np.float32)),
+    ):
+        with pytest.raises(ValueError):
+            restore({**fields, name: value}, 18528)
+    with pytest.raises((TypeError, ValueError)):
+        restore({k: v for k, v in fields.items() if k != "liquid"}, 18528)
