@@ -30,6 +30,11 @@ from .evidence import audit
 PILOTS = (phase_window.COLD, phase_window.WARM)
 
 
+def previous_clock(year):
+    verify(1962 <= year <= 2010, "restart year outside the paper trajectory")
+    return (year - 1961) * 17520
+
+
 def initialize(root, case, year, previous, folder, log, *, observe):
     """Do not bypass the first 48 intervals of either executable year."""
     source = case.paths["native"] / str(year)
@@ -57,7 +62,9 @@ def initialize(root, case, year, previous, folder, log, *, observe):
         else:
             verify(not d.driver_year_handoff_state_gaps(previous), "native restart fields")
             verify(
-                int(previous.source_clock_runtime.last_applied_istp) == 17520 and int(previous.tstep) == 17519,
+                int(previous.source_clock_runtime.last_applied_istp) == previous_clock(year)
+                and row["initial_clock"] == previous_clock(year)
+                and int(previous.tstep) == 17519,
                 "year clock",
             )
             log["from_state"] = digest_state(previous)

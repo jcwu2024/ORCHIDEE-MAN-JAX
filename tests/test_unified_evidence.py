@@ -275,6 +275,36 @@ def test_only_pinned_research_pairs_can_supply_examples(tmp_path):
         unified.example(tmp_path, tmp_path, pin, last=1995)
 
 
+def test_year_boundary_diagnostic_excludes_ice_and_forbids_a_released_trajectory():
+    from research.compact_physics import response_boundary
+
+    event = dict(stage="runtime", reason="icy_year_boundary", clock=525600, details=dict(year=1990, max_ice=0.0))
+    rejected = dict(
+        selected="full_jax",
+        trajectory_passed=False,
+        full=False,
+        training_ready=False,
+        events=[event],
+        runs=dict(plain=dict(active=1990)),
+    )
+    assert response_boundary.rejected_year(rejected) == 1990
+    for key in ("trajectory_passed", "training_ready", "full", "response", "batch"):
+        with pytest.raises(ValueError, match="stopped"):
+            response_boundary.rejected_year(dict(rejected, **{key: True}))
+    event["details"]["max_ice"] = 1e-14
+    with pytest.raises(ValueError, match="hydrological ice"):
+        response_boundary.rejected_year(rejected)
+
+
+def test_annual_clock_uses_the_actual_previous_december():
+    assert native_cycle.previous_clock(1962) == 17520
+    assert native_cycle.previous_clock(1991) == 525600
+    with pytest.raises(ValueError):
+        native_cycle.previous_clock(1961)
+    with pytest.raises(ValueError):
+        native_cycle.previous_clock(2011)
+
+
 def test_corrupt_station_link_refuses_to_read_a_prefix(tmp_path):
     folder = tmp_path / "pair"
     folder.mkdir()
