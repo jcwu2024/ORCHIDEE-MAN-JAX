@@ -50,3 +50,28 @@ def test_use_budget_prevents_cancellation_and_ignores_no_years():
     b[100, 1] = np.nan
     with pytest.raises(ValueError):
         budget(b)
+
+
+def test_update_pool_and_equal_budget():
+    from research.monthly_coarse_graining import joint_common as jc
+    from research.monthly_coarse_graining import joint_fit as fit
+
+    def sample(s):
+        return dict(site=s, group=jc.group(s), train=True, supervision=True, strict=s in plan.OLD[:6])
+
+    old = {s: sample(s) for s in plan.OLD}
+    all_rows = {s: sample(s) for s in plan.OLD + plan.EXTRA}
+    assert fit.pools("S", old) == (plan.OLD[:6], plan.OLD[:6])
+    assert fit.pools("A", old) == fit.pools("B", old) == (plan.OLD, plan.OLD)
+    first, second = fit.pools("C", all_rows)
+    x = fit.draw(first, 0)
+    y = fit.draw(second, 1)
+    assert x == fit.draw(plan.OLD, 0) and len(x) == len(y) == 140
+    assert {s for _, _, s in y} == set(plan.OLD + plan.EXTRA)
+    assert [sum(k[-1] == s for k in y) for s in second] == [10] * 14
+    with pytest.raises(ValueError):
+        fit.draw(plan.UNSEEN, 1)
+    with pytest.raises(ValueError):
+        fit.pools("C", dict(all_rows, **{plan.HARD: sample(plan.HARD)}))
+    all_rows[plan.EXTRA[0]].update(train=False, supervision=False)
+    assert plan.EXTRA[0] not in fit.pools("C", all_rows)[1]
