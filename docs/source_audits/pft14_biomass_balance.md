@@ -220,9 +220,10 @@ Only unmodified trajectories count toward benchmark acceptance.
 
 ### Rounding at the wilting point (319.0-073.0)
 
-Both site checks used the full CPU model at `539c8051`, JAX 0.10.1
-in double precision and the calibrated PFT14 inputs. Start in 1961
-and carry each simulation's own state across years. For `319.0-073.0`,
+The checks at 319 and 255 used the same full model source at
+`539c8051` and `be2f2a26`, JAX 0.10.1 on CPU in double precision
+and the calibrated PFT14 inputs. Both natural runs started in 1961
+and carried their own state across years. For `319.0-073.0`,
 we took the 1966 closing state from a JAX run that used the same model
 source with 28-day blocks. Using seven-day blocks for 1967 reproduced
 the six shared daily series and all 369 closing state arrays exactly.
@@ -257,7 +258,38 @@ and advance to year end. The control reproduced all 24 daily fields and
 difference in cumulative NPP from 0.02042 to below 3.4 × 10⁻⁸ g C m⁻²
 and both closing biomass differences to below 10⁻⁹ Mg dry matter ha⁻¹.
 All four unmodified 1967 annual means already met their tolerances.
-The tests ended in 1967, before the first annual exceedance in 1968.
+
+To test persistence, restore the three closing states separately. Check
+the clock at step 122640, the values and types of all 369 arrays and
+the incoming soil water and carbon pools. Use the usual annual root
+initialization, which gave the same starting root fractions in all
+three runs. Advance each run on its own through 1971 without further
+substitutions. Each year the unchanged run exactly reproduced the
+six daily series and 369 closing arrays of the earlier 28-day-block run.
+
+The control met 6 of the 16 annual tolerances and 12 of the 112
+tighter diagnostic tolerances. Each intervention met all 16 and
+all 112, respectively. The control first exceeded the flux tolerances
+in 1968 and the biomass tolerances in 1971. Its annual means differed
+from the earlier C108 benchmark by at most 7.50 × 10⁻¹² in the
+respective units. The table gives signed differences from the archived
+Fortran means. Both interventions give the same results at the
+precision shown.
+
+| Annual mean | Control minus Fortran | Intervention minus Fortran |
+| --- | ---: | ---: |
+| 1968 GPP (g C m⁻² d⁻¹) | −0.00155657 | +4.48 × 10⁻⁸ |
+| 1968 NPP (g C m⁻² d⁻¹) | −0.00084649 | +1.37 × 10⁻⁸ |
+| 1971 AGB (Mg dry matter ha⁻¹) | +0.047486 | −7.44 × 10⁻⁷ |
+| 1971 BGB (Mg dry matter ha⁻¹) | +0.049373 | +6.38 × 10⁻⁷ |
+
+Relative to the control, each intervention reduced 1971 AGB and BGB
+growth by 0.3850 and 0.3895 Mg dry matter ha⁻¹. Days 274–365 accounted
+for 38.48 of the 39.70 g C m⁻² reduction in cumulative NPP. These are
+comparisons between JAX trajectories. The Fortran reference for
+1968–1971 provides annual means only. The result links the rounding
+event to those first exceedances, with no change to the unmodified
+50-year benchmark.
 
 ### Comparing annual means and growth at 255.0-101.0
 
@@ -268,10 +300,11 @@ and −0.01709 Mg dry matter ha⁻¹, respectively.
 Both met the annual tolerances, but cumulative NPP was higher by
 49.14 g C m⁻² that year.
 
-The archive lacks direct 1989 and 1990 closing stocks. To bound AGB
-under the fixed-cover assumptions above, use a lower bound on annual
-growth. Let `litter` sum the seven aboveground biomass litter fluxes
-listed [below](#checking-inventories-against-fluxes), excluding fruit.
+The original annual archive lacks direct 1989 and 1990 closing
+stocks. Under the fixed-cover assumptions above, calculate a lower
+bound on annual AGB growth. Let `litter` sum the seven aboveground
+biomass litter fluxes [listed below](#checking-inventories-against-fluxes),
+excluding fruit.
 At this site reserve allocation is zero. Use the annual means per day
 and convert the result to Mg dry matter ha⁻¹.
 
@@ -295,6 +328,115 @@ in JAX. The range is conditional on the carbon balance. For 2010, both
 endpoints are available directly. AGB growth was 7.761 in Fortran and
 7.759 in JAX, yet closing JAX AGB was still 1.169 Mg dry matter ha⁻¹
 higher. Growth and standing stock therefore need separate checks.
+
+### Testing the 1990 discrepancy at 255.0-101.0
+
+An independent Fortran reconstruction reproduced all 120 archived
+annual values for 1961–1990. The uninstrumented and observed 1990 runs
+both started from the reconstructed 1989 restart files. All 45,069
+defined output values and the masks agreed across five files. The
+following endpoints come from that reconstruction. The mean rows use
+the original paper archive. All entries are Mg dry matter ha⁻¹.
+
+| Quantity | Fortran | Continuous JAX | JAX minus Fortran |
+| --- | ---: | ---: | ---: |
+| Mean AGB | 81.691910 | 81.703330 | +0.011420 |
+| Closing AGB | 84.639404 | 85.448710 | +0.809306 |
+| AGB growth | 4.697450 | 5.506734 | +0.809284 |
+| Mean BGB | 46.690979 | 46.673887 | −0.017092 |
+| Closing BGB | 47.585681 | 47.730878 | +0.145196 |
+| BGB growth | 1.500245 | 1.645437 | +0.145192 |
+
+Daily stock differences partly cancelled. JAX AGB was 0.1611 lower
+on day 246 and moved above the reconstruction on day 279. December
+alone accounted for 0.6262 of the growth difference. The cumulative
+NPP difference of +49.135 g C m⁻² comprised +65.876 from GPP, +2.097
+from lower maintenance respiration and −18.838 from higher growth
+respiration. December accounted for +40.015 g C m⁻².
+
+**Opening state.** Use the same JAX file entry, forcing, parameters
+and half-hour clock (508081–525600) for both restart sources. With
+the three reconstructed files, JAX met 4/4 annual and 28/28 diagnostic
+tolerances. With its own 1989 state written to the same file layout,
+it reproduced the two flux exceedances. Exchanging the active soil
+water profile with its matching totals, or the leaf carbon pool with
+its derived area and cover, left the four annual decisions unchanged
+in either direction.
+
+Exchange the four PFT14 leaf ages, their four fractions and the
+corresponding stored photosynthetic capacity as one coherent state.
+The age-weighted Fortran equation recovers the stored capacity
+of each distribution (Fortran 44.36587679, JAX 44.36584514). Their
+absolute difference rose from 5.67 × 10⁻¹⁰ at the end of 1988 to
+3.17 × 10⁻⁵ at the end of 1989. This exchange preserves leaf mass,
+area and soil water. In the JAX background the
+AGB growth error fell to −0.000004 and the four annual means passed.
+In the reconstructed background the reverse exchange produced an
+AGB growth error of +0.809060 and both fluxes exceeded tolerance.
+This test identifies a sufficient carry-over mechanism. It does not
+isolate an individual age class or date the original perturbation.
+
+**Within-year amplification.** To locate sustained differences,
+find the first seven consecutive days with absolute daily differences
+above 10⁻⁵ g C m⁻² d⁻¹. This interval started on day 121 for NPP and
+day 123 for GPP. We used this criterion only to locate the window.
+The half-hour records from days 2–155 revealed an earlier change
+in the set of layers with positive root fractions.
+
+At step 511315 on day 68, filling
+shallower water deficits left node 9 above the residual threshold by
+1.66 × 10⁻¹¹ m³ m⁻³ in Fortran and below it by 9.09 × 10⁻¹² before
+clipping in JAX. Exact rational replay on the two incoming profiles
+preserved the opposite signs. The resulting layer 8 root fraction
+was 0.09513 in Fortran and zero in JAX. The latter stayed zero on
+rewetting. The two age exchanges reversed this decision at the
+same half-hour. The layer 8 fractions were 0.07014 in the JAX
+background with Fortran leaf ages and zero in the reverse case.
+The next step read each of these values. For each exchange the
+observed run matched its uninstrumented counterpart at the end of day 1
+and the next ten seven-day blocks. All 24 daily fields matched on days 2–71.
+
+On 30 matched input combinations the two root calculations selected
+the same active layers. In a separate full-year replay, feeding
+JIT-computed layer water to the root calculation left eight root
+fractions outside the component tolerance at two steps. The maximum
+absolute difference was 1.27 × 10⁻⁸. Active layers and water
+availability decisions still agreed. Unlike the case at 319, the
+profiles here already implied different decisions before rounding
+in the redistribution calculation.
+
+Restart the comparison from the saved day 64 state. The unchanged
+instrumented run reproduced all 24 daily fields through day 365
+and all 369 closing arrays. In separate trials, substitute either
+the observed node 9 value after redistribution at step 511315 or
+the observed root fractions at the next read, once. Each trial
+recovered all four annual means and reduced the absolute AGB and
+BGB growth errors below 0.000055 and 0.000007, respectively. Each
+met 14/28 tighter diagnostics. These tests establish the response
+to the threshold crossing. They leave the origin of the earlier
+leaf-age differences open.
+
+### Reusing the checks
+
+1. Screen existing annual records for the first failed metric, signed
+   persistence and absolute size. Compare consecutive closing stocks
+   separately from annual means. Label flux-based growth intervals
+   as conditional whenever direct endpoints are missing.
+2. Match forcing, effective configuration, precision, site, PFT and
+   source clock. Compare a model's own restart written to files with
+   its in-memory continuation before interpreting a restart swap.
+   Locate sustained daily differences and align half-hour writes
+   with their first consumers. Avoid using a small denominator or a
+   nearby site's result as evidence of cause.
+3. Replay the source calculation and the port on identical operands.
+   At a threshold, check the signed margin before clipping and use
+   higher precision to distinguish local rounding from an incoming
+   state difference. Track the active root layers as well as weights.
+4. Require a zero-change run to recover the saved trajectory. Change
+   one observed quantity or a physically linked group, then advance
+   freely. Report both the treatment effect and the remaining error
+   against Fortran. Keep the unmodified benchmark and its thresholds
+   intact. Bound the conclusion by the measured sites and years.
 
 ## Standing biomass and productivity
 
@@ -415,9 +557,13 @@ Paths are relative to the [external ORCHIDEE source tree](../data-layout.md).
 
 | Calculation | Routine | Lines |
 | --- | --- | --- |
+| Initial root fractions and water stores | `src_sechiba/hydrol.f90`, `hydrol_var_init`, `hydrol_alma` | 4097–4143, 9506–9575 |
 | Residual water redistribution | `src_sechiba/hydrol.f90`, `hydrol_soil_smooth_under_mcr` | 7666–7755 |
 | Layer water, dynamic root fractions and water stress | `src_sechiba/hydrol.f90`, `hydrol_soil` | 6473–6546, 6584–6727 |
 | Water availability for photosynthesis | `src_sechiba/diffuco.f90`, `diffuco_trans_co2` | 2358–2365 |
+| Leaf area and cover | `src_stomate/stomate_lai.f90`, `setlai` and `src_sechiba/slowproc.f90`, `slowproc_veget` | 80–86, 2895 |
+| Leaf-age weighting of photosynthetic capacity | `src_stomate/stomate_vmax.f90`, `vmax` | 317–363 |
+| Read and update photosynthetic capacity | `src_stomate/stomate_io.f90`, `readstart` and `src_stomate/stomate.f90`, `stomate_main` | 1737–1743, 4567–4570 |
 | Initialize empty pools | `src_parameters/pft_parameters.f90`, `pft_parameters_init` | 519–521 |
 | Sapling mass and maximum diameter | `src_stomate/stomate_data.f90`, `data` | 254–291, 334–347, 381–402 |
 | Initial plant density and stock | `src_stomate/stomate_prescribe.f90`, `prescribe` | 139–285 |
