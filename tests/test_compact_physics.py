@@ -291,3 +291,30 @@ def test_success_and_unclassified_failures():
     assert result.engine == "full_jax" and events[0].reason == "unverified"
     assert domain.pair_events(None)[0].reason == "unverified"
     assert domain.pair_events({"full": False})[0].reason == "unverified"
+
+
+def test_phase_reader_rejects_native_partial_or_replaced_receipts(tmp_path):
+    from research.compact_physics import phase_reader
+    from research.monthly_coarse_graining import teacher50_store as store
+
+    base = dict(matched(), site="pilot", identity="same-input", selected="compact", phase_beyond=0, events=[])
+    pin = store.seal(tmp_path, base)
+    assert phase_reader.admitted(tmp_path, pin, "pilot") == base
+    for wrong_pin, site in (("0" * 64, "pilot"), (pin, "other")):
+        with pytest.raises(ValueError):
+            phase_reader.admitted(tmp_path, wrong_pin, site)
+    for i, change in enumerate(
+        (
+            dict(selected="full_jax"),
+            dict(phase_beyond=1),
+            dict(events=[{"reason": "snowfall"}]),
+            dict(identity="other-input"),
+            dict(through=1995),
+            dict(trace_and_regression=False, passed=False),
+        )
+    ):
+        folder = tmp_path / str(i)
+        folder.mkdir()
+        rejected = store.seal(folder, {**base, **change})
+        with pytest.raises(ValueError):
+            phase_reader.admitted(folder, rejected, "pilot")

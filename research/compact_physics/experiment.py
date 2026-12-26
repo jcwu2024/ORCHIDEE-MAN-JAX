@@ -26,7 +26,7 @@ def write(folder, data):
     (folder / "complete.json").write_text(json.dumps(dict(report=sha(raw))), encoding="utf8")
 
 
-def execute(work, *, sites=None, cases=None, traces=False, candidate=False):
+def execute(work, *, sites=None, cases=None, traces=False, candidate=False, comparisons=False):
     parser = argparse.ArgumentParser(description=work.__doc__)
     for name in ("root", "output", "cache"):
         parser.add_argument("--" + name, type=Path, required=True)
@@ -37,6 +37,9 @@ def execute(work, *, sites=None, cases=None, traces=False, candidate=False):
         parser.add_argument("--case", choices=cases, required=True)
     if candidate:
         parser.add_argument("--candidate", nargs=2, required=True, metavar=("NAME", "REPORT_SHA256"))
+    if comparisons:
+        for label in ("pair", "window"):
+            parser.add_argument("--" + label, nargs=2, required=True, metavar=("NAME", "REPORT_SHA256"))
     if traces:
         parser.add_argument("--traces", nargs=4, required=True, metavar=("COMPACT", "FIRST", "LATER", "SLOPE"))
     args = parser.parse_args()
