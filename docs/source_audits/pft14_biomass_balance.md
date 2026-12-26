@@ -218,6 +218,84 @@ The intervention isolates a mechanism that explains the 1995 discrepancy.
 It leaves the origin of the earlier soil moisture difference unresolved.
 Only unmodified trajectories count toward benchmark acceptance.
 
+### Rounding at the wilting point (319.0-073.0)
+
+Both site checks used the full CPU model at `539c8051`, JAX 0.10.1
+in double precision and the calibrated PFT14 inputs. Start in 1961
+and carry each simulation's own state across years. For `319.0-073.0`,
+we took the 1966 closing state from a JAX run that used the same model
+source with 28-day blocks. Using seven-day blocks for 1967 reproduced
+the six shared daily series and all 369 closing state arrays exactly.
+
+A new Fortran run reproduced all 28 archived annual values through
+1967. Adding observations in 1966 and 1967 preserved the daily output,
+annual history and three restart files at the precision of their
+defined values.
+
+Inspect soil tile 4 at half-hour 109679 (day 95 of 1967, step 47).
+After residual water redistribution, the volumetric water content at
+node 3 was `0.05700000000000001` in Fortran and `0.057` in JAX. Layer 3
+was one double-precision spacing (5.55 × 10⁻¹⁷ mm) above the wilting
+point in Fortran and exactly on it in JAX. Replaying the redistribution
+in rational arithmetic on **each run's own incoming profile** placed
+both on the threshold. Before redistribution, water content at node 3
+already differed by 1.32 × 10⁻¹¹ m³ m⁻³. The test does not identify
+which earlier calculation created that difference.
+
+The Fortran root fraction in that layer fell to 3.32 × 10⁻¹⁵. After
+rewetting it reached 14.0% at the first step of day 96. In JAX it fell
+to zero and the update excluded the layer when water returned. The sets
+of layers with positive root fractions differed for 94 consecutive steps.
+
+From the same JAX state after day 1, run an unchanged control and two
+independent tests. In one, replace node 3 water immediately after
+redistribution at step 109679 with the Fortran value. In the other,
+replace the incoming root fractions at step 109680 with the vector
+Fortran recorded at the preceding step. Make each substitution once
+and advance to year end. The control reproduced all 24 daily fields and
+52 block boundary states. Each substitution reduced the absolute
+difference in cumulative NPP from 0.02042 to below 3.4 × 10⁻⁸ g C m⁻²
+and both closing biomass differences to below 10⁻⁹ Mg dry matter ha⁻¹.
+All four unmodified 1967 annual means already met their tolerances.
+The tests ended in 1967, before the first annual exceedance in 1968.
+
+### Comparing annual means and growth at 255.0-101.0
+
+For each stock, calculate annual growth from consecutive year-end
+values. In a continuous 1961–2010 JAX run with seven-day blocks,
+the 1990 mean AGB and BGB differed from the archive by +0.01142
+and −0.01709 Mg dry matter ha⁻¹, respectively.
+Both met the annual tolerances, but cumulative NPP was higher by
+49.14 g C m⁻² that year.
+
+The archive lacks direct 1989 and 1990 closing stocks. To bound AGB
+under the fixed-cover assumptions above, use a lower bound on annual
+growth. Let `litter` sum the seven aboveground biomass litter fluxes
+listed [below](#checking-inventories-against-fluxes), excluding fruit.
+At this site reserve allocation is zero. Use the annual means per day
+and convert the result to Mg dry matter ha⁻¹.
+
+```text
+L = 7.3 × (NPP_ABOVE − BM_ALLOC_FRUIT − litter − LEAF_TURN − SAP_AB_TURN)
+    − rounding allowance
+```
+
+The expression can overcharge the seven pools for maintenance paid
+from fruit and reserves. Transfers from reserves and corrections to
+negative stocks can also increase the closing stock. For the allowance,
+sum half a single-precision spacing for each stored mean, multiply by
+7.3 and add 10⁻⁸ Mg dry matter ha⁻¹. Accumulate `L` forward from the
+initial AGB of 3.969633066261022 to bound each closing stock from below.
+Subtract subsequent bounds through 2009 from the measured 2009 closing
+AGB of 161.63109084340238 to bound it from above.
+
+Subtracting opposite ends of the 1989 and 1990 stock intervals gives
+a conservative 1990 growth range of 4.689–4.706, compared with 5.507
+in JAX. The range is conditional on the carbon balance. For 2010, both
+endpoints are available directly. AGB growth was 7.761 in Fortran and
+7.759 in JAX, yet closing JAX AGB was still 1.169 Mg dry matter ha⁻¹
+higher. Growth and standing stock therefore need separate checks.
+
 ## Standing biomass and productivity
 
 Compare the annual GPP values with zero in each archive, using the stored
@@ -337,7 +415,8 @@ Paths are relative to the [external ORCHIDEE source tree](../data-layout.md).
 
 | Calculation | Routine | Lines |
 | --- | --- | --- |
-| Layer water, dynamic root fractions and water stress | `src_sechiba/hydrol.f90`, `hydrol_soil` | 6473–6521, 6584–6712 |
+| Residual water redistribution | `src_sechiba/hydrol.f90`, `hydrol_soil_smooth_under_mcr` | 7666–7755 |
+| Layer water, dynamic root fractions and water stress | `src_sechiba/hydrol.f90`, `hydrol_soil` | 6473–6546, 6584–6727 |
 | Water availability for photosynthesis | `src_sechiba/diffuco.f90`, `diffuco_trans_co2` | 2358–2365 |
 | Initialize empty pools | `src_parameters/pft_parameters.f90`, `pft_parameters_init` | 519–521 |
 | Sapling mass and maximum diameter | `src_stomate/stomate_data.f90`, `data` | 254–291, 334–347, 381–402 |
