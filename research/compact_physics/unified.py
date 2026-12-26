@@ -58,7 +58,11 @@ def subrun(args, base, name, fn, *inputs):
 
 
 def run(args, record):
-    """Generate, independently pair and read one nominal 1961–2010 station."""
+    """Decide eligibility for the nominal daily live-carbon product only.
+
+    The separate subdaily, derivative and parameter experiments are never
+    promoted by the station's daily/state pass or by a successful reader.
+    """
     verify(args.case in SITES, "campaign mismatch")
     case, record["open"] = timed(Frozen, args.root, args.case)
     verify(case.ref["runtime"] == record["runtime"] and case.ref["physics"] == record["physics"], "reference runtime")
@@ -75,6 +79,10 @@ def run(args, record):
         last_clock=876000,
         registered=False,
         training_ready=False,
+        product="nominal_daily_live_carbon",
+        subdaily_processes_qualified=False,
+        derivatives_qualified=False,
+        legacy_teacher_replacement_qualified=False,
         fields=list(hybrid_run.FIELDS),
     )
     (events, record["weather"]), record["screen"] = timed(preflight, case)
@@ -168,7 +176,7 @@ def _selection(folder, pin):
 
 
 def selected(folder, pin):
-    """Read only the complete selected ten-column product from an authenticated station receipt."""
+    """Read the complete daily series only. Do not infer subdaily or gradient qualification."""
     source, r = _selection(folder, pin)
     days = pkg.read_npz(source / "selected.npz", r["selection"])["days"]
     result = domain.Series(r["selected"], r["identity"], r["first_clock"], r["last_clock"], days)

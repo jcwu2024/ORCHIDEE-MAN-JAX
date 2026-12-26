@@ -1,14 +1,6 @@
-"""Validate the single Compact station path before making it a public default."""
+"""Compatibility for the original candidate command. The station entry is shared."""
 
-from . import scope
-
-
-def main():
-    scope.select()
-    from . import unified
-
-    unified.main()
-
+from .__main__ import main
 
 if __name__ == "__main__":
     main()
