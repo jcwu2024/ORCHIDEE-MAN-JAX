@@ -191,3 +191,15 @@ def test_study_archive_extra_member_and_digest(tmp_path):
         z.writestr("foreign", b"")
     with pytest.raises(ValueError):
         archive.verify_zip(file, index)
+
+
+def test_canopy_trace_counts_inclusive_edges_only_when_foliage_exists():
+    import numpy as np
+
+    from research.monthly_coarse_graining import joint_canopy as canopy
+
+    lai = np.zeros(18250)
+    lai[0:3] = [2.99, 3, 3.01]
+    rows = list(canopy.years("A", lai, np.arange(20), np.zeros((50, 6))))
+    assert rows[0]["reach3"] == 3 and rows[0]["reach4"] == 2
+    assert len(rows) == 50 and rows[1]["mean_layers"] == 0

@@ -23,7 +23,8 @@ def inventory(root):
     items = {}
     home = tree.checked(root / jc.OUT)
     # Never add a live campaign, a scratch folder or any old training data by glob.
-    required = {"logs", "storage", "eval", "use", "fit", "report-01", "figure-01"}
+    required = {"logs", "storage", "eval", "use", "fit", "report-01", "figure-01", "canopy-01"}
+    required.update(p.name for p in home.glob("canopy-0[2-9]") if p.is_dir())
     dirs = {entry.name for entry in home.iterdir()}
     verify(dirs == required | {"sites"}, "review extra or missing output before packaging")
     for directory in (root / BASELINE, *(home / k for k in sorted(required))):
