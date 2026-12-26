@@ -1,0 +1,159 @@
+{
+  "protocol": "3a5264a8d856126ee7c53444241ab7f5e8e87da8b9ef081d96f8abeb7b56b800",
+  "physics": "6219279e75803ed1d36847771e56e18689a55001",
+  "git": "1c0b57ba08099201cda0cce2a224377a84e90dcb",
+  "runtime": {
+    "source_sha256": "b3cd41866f31d9fd569d08232f307b14ae1034cafe765f7c0d6c4fb021998361",
+    "python": "3.11.15",
+    "platform": [
+      "Windows",
+      "AMD64"
+    ],
+    "packages": {
+      "jax": "0.10.1",
+      "jaxlib": "0.10.1",
+      "numpy": "2.4.6",
+      "netCDF4": "1.7.4",
+      "xarray": "2026.4.0",
+      "PyYAML": "6.0.3"
+    },
+    "backend": "cpu",
+    "x64": true,
+    "disable_jit": false,
+    "matmul_precision": null,
+    "xla_flags": null
+  },
+  "tables": {
+    "USE": {
+      "sha256": "d415d5496391079c7f08468ba40c016aafae4401c993ce1b308db2ce85bcba66",
+      "rows": 19,
+      "bytes": 23645
+    },
+    "FITS": {
+      "sha256": "06733ef5b3f2499ac5e5097de6b377dd29779cb2a39d258735a9f3f127bc70f7",
+      "rows": 4,
+      "bytes": 1596
+    },
+    "STORAGE": {
+      "sha256": "2bb8255f9db12f1aa7ecadd1b9306d595fd2ada5144ef79bf4c1925df03f84bb",
+      "rows": 16,
+      "bytes": 6643
+    },
+    "RUNS": {
+      "sha256": "221b1d78e4a3b481e79511c0549e15a28776850e015fb736c8bf1e5e7354fa10",
+      "rows": 105,
+      "bytes": 22714
+    },
+    "SCORES": {
+      "sha256": "907a315b82a8be9be7b5547bf6276b6e93d265f2f063d65a2099ce94a5542c14",
+      "rows": 190,
+      "bytes": 253497
+    },
+    "GROUPS": {
+      "sha256": "b3d3932ec0148dd0c12485540408c07132c55c0bece5b3b665ac9114b861920b",
+      "rows": 80,
+      "bytes": 107540
+    },
+    "CHANGES": {
+      "sha256": "2c06aef6a918d6b5b12e0749c701799c3e44b08d478061fd5b92a3a1dd0b9a46",
+      "rows": 1152,
+      "bytes": 133343
+    },
+    "ANNUAL": {
+      "sha256": "c3159c026872c4e5c350ae549e5b6e2ec444efc0b2ec2e47fe323e8946e8af8b",
+      "rows": 9450,
+      "bytes": 5320322
+    }
+  },
+  "native_hours": 15.091184895833333,
+  "training_hours": 4.532682291666666,
+  "total_hours": 21.409496527777776,
+  "path": "joint_ac0e292d",
+  "summary": "197390e3aebf470322a2e4b6e57655388fabe62eea3d8baa3d2e03db49aacef7",
+  "baseline": "1e23928ab60962e59e6b761f33f82e22be319684d2ca0109c24855d1f144e5ed",
+  "archive": {
+    "batch": "hybrid-joint-ac0e292d",
+    "study": "study-01",
+    "complete": "3d87827d39e0b9599910ef8462ff94480572c7b63b18c695a17175ca8a23405d",
+    "digest": "12c4276994eaffb953bcf6cc08f59044997443a7fc4685936fbba322040e63e4",
+    "files": 744,
+    "bytes": 287232250,
+    "payload": 287045268,
+    "members": "6197920899ee1eda517483b5276ed39388626d4c09bfc1b1bebe98ae1d3c713e",
+    "git": "1c0b57ba08099201cda0cce2a224377a84e90dcb"
+  },
+  "figures": {
+    "source": "510605615894c8f4ebbffb25e6072b0f2d26ceed144ace87759fcd77122c98f2",
+    "source_checks": {
+      "ready": true,
+      "strict": true,
+      "counts": {
+        "PASS": 21,
+        "WARN": 0,
+        "FAIL": 0
+      }
+    },
+    "unseen": {
+      "pdf": "c37fa433320e31e6d5dd6e8cdb75c235e6713a32b870d547fc31223ee03ed883",
+      "minimum_pt": 6.6,
+      "alignment": {
+        "fail": 0,
+        "warn": 0,
+        "comparisons": 7,
+        "exemptions": 0
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      }
+    },
+    "canopy": {
+      "pdf": "22e5dc402b7b45580a1c3852da60921bc8f4fe0e51515b6c10e1bcb41017971e",
+      "minimum_pt": 6.6,
+      "alignment": {
+        "fail": 0,
+        "warn": 0,
+        "comparisons": 4,
+        "exemptions": 0
+      },
+      "collision": {
+        "fail": 0,
+        "warn": 0,
+        "contained_fill_overlays": 0,
+        "contained_image_overlays": 0
+      }
+    }
+  },
+  "canopy": {
+    "canopy-01": "db31793772ace6d11ac9fc8e9b4695304d844631a8b5c07502c281816e850a1b",
+    "canopy-02": "800c4c1a2a7f1c1582ed20d1ff8895f29457309ce8f85883f0691f6073b17f76"
+  },
+  "code": {
+    "joint_archive": "0e0e7630b9b27a1e0c4e7a32d2fc663101f8b0119c7637f2ef267de0c805f1b0",
+    "joint_bundle": "ed26dc2e30250d9564eec65c28b435f2e1e9dd41e5690c5c785cf040953d8513",
+    "joint_canopy": "354478ce869aae6d2c7817e8e60d7c125045bd402fb2fe85e1ed86180f81b7c3",
+    "joint_common": "7a505ef505ccca4291801429845e26f8bc91bcbc99af2cfa83a411c90002c5da",
+    "joint_draw": "510605615894c8f4ebbffb25e6072b0f2d26ceed144ace87759fcd77122c98f2",
+    "joint_eval": "ed236e4aa02f41fe00d686d18b090f08c6f8cb8090115f6d11a7b941e7783926",
+    "joint_fit": "8d160f85bf1218ca0a7925e73dbaf6b3f7e247f53beddbaaeb3e7d01e9e209b6",
+    "joint_plan": "5ed95a74e0824b3f7e03fbebc73edc3f8124b8339d9d0130c2609a73de572392",
+    "joint_results": "dfa67358943475787e1d10fa2d9ed99203c8c511cbaa8a8b3c93a364e6befbb8",
+    "joint_scores": "b875071c2a2f6c3e546af500cb356ad0248183df14fc5c55bff6c027dccbae02",
+    "joint_use": "dbd726011d66d33c362b8d92781908aa256f4c8af19038214caf0b9558f5de6f"
+  },
+  "tests": {
+    "log": "af25427e2a0e3f509ae751401988898c880d7801630d41e12b192038a3804504",
+    "result": "113 passed in 291.25s (0:04:51)"
+  },
+  "git_tables": [
+    "USE",
+    "FITS",
+    "STORAGE",
+    "RUNS",
+    "SCORES",
+    "GROUPS",
+    "CHANGES"
+  ]
+}
