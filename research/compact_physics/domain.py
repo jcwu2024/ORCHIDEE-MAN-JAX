@@ -198,6 +198,43 @@ def profile_event(profile, prior_clock, *, phase="exit"):
     )
 
 
+def phase_extent(heat_min, last_temperature, last_ice, year):
+    """No release for a frozen core or an icy December handoff.
+
+    The source phase laws still run at their original thresholds. The
+    observational envelope is assessed on the simulated profiles, not air.
+    """
+    from jax_orchidee.sechiba import thermosoil as th
+
+    low, profile, ice = map(np.asarray, (heat_min, last_temperature, last_ice))
+    verify(
+        low.shape == (365,)
+        and profile.shape == (1, 32, 2)
+        and ice.shape == (11,)
+        and np.isfinite(low).all()
+        and np.isfinite(profile).all()
+        and (low > 0).all()
+        and (profile > 0).all()
+        and ((ice >= 0) & (ice <= 1)).all(),
+        "invalid annual phase observations",
+    )
+    cold = np.flatnonzero(low <= th.ZERO_CELSIUS)
+    if len(cold):
+        d = int(cold[0])
+        raise OutOfDomain(
+            Event("runtime", "soil_at_or_below_zero", details=dict(year=year, day=d + 1, minimum_K=float(low[d])))
+        )
+    if profile.min() <= th.ZERO_CELSIUS + th.FR_DT / 2 or ice.max() > 0:
+        raise OutOfDomain(
+            Event(
+                "runtime",
+                "icy_year_boundary",
+                (year - 1960) * 17520,
+                dict(year=year, minimum_K=float(profile.min()), max_ice=float(ice.max())),
+            )
+        )
+
+
 def pair_events(pair):
     """Called only after receipt, identity, closure and gate recomputation."""
     if pair is None or not pair["full"] or pair["through"] != 2010:

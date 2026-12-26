@@ -18,7 +18,7 @@ from research.monthly_coarse_graining import teacher50_run as blocks
 from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import verify
 
-from . import experiment, phase_scan, phase_window, transition
+from . import domain, experiment, phase_scan, phase_window, scope, transition
 
 
 def restore(fields, clock):
@@ -95,6 +95,7 @@ def simulate(folder, start, days, row, *, labels):
         fields = pkg.flatten(daily)
         verify(len(fields) == 33 and len(fields["clock"]) == 365, "daily schema")
         np.testing.assert_array_equal(fields["clock"], 17520 * i + 48 * np.arange(1, 366))
+        domain.phase_extent(fields["ledger.heat_min"], end.column.fast.thermal.ptn, end.frozen, year)
         history.append(fields)
         # Save before comparing any native data. Test a disk restart at every
         # year in the observed run against a continuous, in-memory control.
@@ -178,18 +179,23 @@ def control_checks(folder, runs):
     return dict(detail=checks, **control.summary(checks))
 
 
-def run(args, record):
-    """Run the two original Compact control/label integrations from the same clock-zero input."""
-    case, start, days = phase_window.prepare(args.root, args.case, record, last=2010)
-    events, record["weather"] = case.forcing()
-    verify(not events and record["first_clock"] == 1, "snow or cold forcing: requires whole-site native")
+def produce(folder, record, case, start, days):
+    """Same physical scan from clock zero with and without observing labels."""
+    verify(record["first_clock"] == 1, "cold origin")
     record["runs"] = {}
     for mode in ("plain", "labels"):
         row = record["runs"][mode] = dict(njsc=case.weather["njsc"], amount=case.weather["seed_gC"])
-        simulate(args.output / mode, start, days, row, labels=mode == "labels")
-    record["control"] = control_checks(args.output, record["runs"])
+        simulate(folder / mode, start, days, row, labels=mode == "labels")
+    record["control"] = control_checks(folder, record["runs"])
     print("readout control", record["control"]["bits_different"], record["control"]["max_abs"], flush=True)
 
 
+def run(args, record):
+    case, start, days = phase_window.prepare(args.root, args.case, record, last=2010)
+    events, record["weather"] = case.forcing()
+    verify(not events, "snow or cold forcing: requires whole-site native")
+    produce(args.output, record, case, start, days)
+
+
 if __name__ == "__main__":
-    experiment.execute(run, cases=(phase_window.COLD, phase_window.WARM))
+    experiment.execute(run, cases=scope.PANEL)

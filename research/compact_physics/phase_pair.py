@@ -1,4 +1,4 @@
-"""Audited comparison of a sealed phase run with the original D6 full-JAX station.
+"""Audited comparison of a sealed phase run with the original D5 or D6 full-JAX station.
 
 The independent producer never opens the reference packets. Reuse the
 original clocks, mixed-unit state tolerances, tile-to-grid AE projection,
@@ -12,14 +12,14 @@ import numpy as np
 
 from research.monthly_coarse_graining import bridge_cold_run as cold
 from research.monthly_coarse_graining import compact_package as pkg
-from research.monthly_coarse_graining import hybrid_run
+from research.monthly_coarse_graining import expand_results, hybrid_run
 from research.monthly_coarse_graining import multisoil_control as control
 from research.monthly_coarse_graining import multisoil_pairs as pairs
 from research.monthly_coarse_graining import teacher50_run as blocks
 from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import verify
 
-from . import domain, experiment, phase_long, phase_window
+from . import domain, experiment, phase_long, phase_window, scope
 from .evidence import audit
 
 
@@ -44,7 +44,7 @@ def station_run(args, record):
         "last_clock",
     ):
         verify(report[k] == record[k], "source binding: " + k)
-    for f in ("phase_window.py", "phase_scan.py", "phase_long.py", "transition.py"):
+    for f in ("phase_window.py", "phase_scan.py", "phase_long.py", "transition.py", "domain.py", "scope.py"):
         verify(report["sources"][f] == record["sources"][f], "candidate implementation: " + f)
     verify(report["control"] == phase_long.control_checks(folder, report["runs"]), "readout control")
     for label, mode in enumerate(("plain", "labels")):
@@ -102,6 +102,18 @@ def recheck_blocks(folder, report, start):
     return first_days, area
 
 
+def growth(reference, candidate):
+    """D6 year-end windows and direct year-on-year differences from each trajectory's own opening stocks."""
+    ref, trial = (a[364::365, 2:4] for a in (reference, candidate))
+    windows = expand_results.windows(ref, trial)
+    increments = np.diff(trial, axis=0, prepend=np.zeros((1, 2))) - np.diff(ref, axis=0, prepend=np.zeros((1, 2)))
+    return dict(
+        windows={span: {key: v.tolist() for key, v in values.items()} for span, values in windows.items()},
+        max_abs_increment=np.abs(increments).max(0).tolist(),
+        increment_delta=increments.tolist(),
+    )
+
+
 def compare(folder, report, case, start, record):
     """No alignment, tolerance adjustment, checkpoint substitution or day filtering."""
     handoff, area = recheck_blocks(folder, report, start)
@@ -141,6 +153,9 @@ def compare(folder, report, case, start, record):
 
         fields = load(key)
         phase_long.restore(fields, 17520 * (i + 1))
+        domain.phase_extent(
+            daily["ledger.heat_min"][365 * i : 365 * (i + 1)], fields["column.fast.thermal.ptn"], fields["frozen"], year
+        )
         dawn = load("jan-" + key)
         extra["jan-" + key] = pairs.state_score(profile("day1", info["first_sha"], 48), phase_only(dawn))
         extra[key] = pairs.state_score(profile("final", info["final"], 17520), phase_only(fields))
@@ -172,6 +187,7 @@ def compare(folder, report, case, start, record):
     )
     record.update(
         daily=score,
+        growth=growth(series, candidate),
         invalid_years=invalid,
         native_match=matched,
         passed=matched and record["trace_and_regression"],
@@ -182,13 +198,16 @@ def compare(folder, report, case, start, record):
         phase_beyond=sum(s["beyond"] for s in extra.values()),
         phase_max_abs={k: max(s["absolute"][k] for s in extra.values()) for k in ("liquid", "frozen")},
     )
-    if case.site == phase_window.WARM:
+    if not case.rejection_pin():
         legacy = case.read("physical")
         old = pkg.read_npz(case.paths["physical"] / "daily.npz", legacy["files"]["daily"])
+        baseline = cold.ledger(old, row["amount"])
         record["legacy"] = dict(
             pin=case.pins["physical"],
             delta=control.delta(old, daily),
-            ten=audit.ten(cold.ledger(old, row["amount"]), candidate),
+            ten=audit.ten(baseline, candidate),
+            reference=audit.ten(series, baseline),
+            growth=growth(baseline, candidate),
         )
     return domain.Series("compact", case.identity, 1, 876000, candidate), series
 
@@ -214,4 +233,4 @@ def run(args, record):
 
 
 if __name__ == "__main__":
-    experiment.execute(run, cases=(phase_window.COLD, phase_window.WARM), candidate=True)
+    experiment.execute(run, cases=scope.PANEL, candidate=True)

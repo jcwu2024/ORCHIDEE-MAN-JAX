@@ -14,8 +14,8 @@ from research.monthly_coarse_graining import multisoil_physics as physics
 from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import verify
 
-from . import experiment, phase_scan, transition
-from .evidence import D6, Frozen, audit
+from . import experiment, phase_scan, scope, transition
+from .evidence import SITES, Frozen, audit
 
 COLD = "249.0-113.0"
 WARM = "141.0-075.0"
@@ -31,7 +31,7 @@ def original(root, name):
 
 
 def prepare(root, site, record, last=1965):
-    verify(D6 and site in (COLD, WARM), "registered D6 physical pair only")
+    verify(site in scope.PANEL and site in SITES, "unregistered or mismatched station")
     case = Frozen(root, site)
     verify(case.ref["runtime"] == record["runtime"] and case.ref["physics"] == record["physics"], "runtime")
     record.update(
@@ -48,7 +48,7 @@ def prepare(root, site, record, last=1965):
     )
     start, days, _, _ = inputs.load(case.paths["input"], site, last=last, digest=case.pins["input"])
     physical.check_texture(start["site"], case.weather["njsc"])
-    verify(case.weather["njsc"] in (3, 5), "D6 texture")
+    verify(case.weather["njsc"] == SITES[site], "registered soil texture")
     # DAYS can be used only after raw input verification (including snowfall).
     for name, amount in (("snowdz", 0.0), ("snowtemp", 273.15), ("snowrho", 50.0)):
         np.testing.assert_array_equal(start["site"].snow[name], amount)

@@ -16,7 +16,7 @@ from research.monthly_coarse_graining import multisoil_input as inputs
 from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import verify
 
-from . import domain, experiment, phase_window
+from . import domain, experiment, scope
 from .evidence import Frozen
 
 
@@ -35,7 +35,7 @@ def admitted(folder, pin, site):
 
 
 def example(case, folder, pin, *, last):
-    """Read only the requested target prefix. The pair pins a specific D6 source run."""
+    """Read only the requested target prefix from a paired D5/D6 station."""
     cache.periods(last)
     report = admitted(folder, pin, case.site)
     for key, expected in (
@@ -112,4 +112,4 @@ def run(args, record):
 
 
 if __name__ == "__main__":
-    experiment.execute(run, cases=(phase_window.COLD, phase_window.WARM), candidate=True)
+    experiment.execute(run, cases=scope.PANEL, candidate=True)
