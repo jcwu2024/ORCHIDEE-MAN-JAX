@@ -112,3 +112,82 @@ def test_bundle_validation_does_not_erase_scientific_failure():
     with pytest.raises(ValueError):
         archive.check_site(site, "reference", sample, {"native": "x", "pairs": "p"})
     assert not sample["pairs"]["passed"]
+
+
+def test_nominal_scores_split_old_stock_from_late_growth():
+    import numpy as np
+
+    from research.monthly_coarse_graining import joint_scores as scores
+
+    ref = np.zeros((50, 6))
+    ref[:, 0] = np.arange(1, 51)
+    pred = ref.copy()
+    pred[:, 0] += 2
+    pred[35:, 0] -= np.arange(1, 16)
+    values = scores.metrics(ref, pred)
+    assert values["late_net_true_AGB"] == 15
+    assert values["opening_bias_AGB"] == 2
+    assert values["late_net_pred_AGB"] == 0
+    assert values["late_net_abs_AGB"] == values["late_net1_mae_AGB"] * 15 == 15
+    assert values["end_bias_AGB"] == -13
+    assert values["late_net5_mae_AGB"] == 5
+    assert values["net1_mae_AGB"] == 17 / 50
+    assert values["net5_mae_AGB"] == (2 + 1 + 2 + 3 + 4 + 5 * 11) / 46
+    assert values["mae_BGB"] == 0
+    with pytest.raises(ValueError):
+        scores.metrics(ref[1:], pred)
+
+
+def test_common_support_keeps_failures_in_denominator():
+    from research.monthly_coarse_graining import joint_scores as scores
+
+    sites, models = plan.EXTRA, ("M96", "C")
+    proof = {
+        (s, m, "strict"): dict(use=s, metrics=None if (s, m) == (sites[0], "C") else {}) for s in sites for m in models
+    }
+    shared, counts = scores.comparison(proof, sites, models, "strict")
+    assert shared == list(sites[1:])
+    assert counts == {"M96": 4, "C": 3}
+    proof[sites[2], "C", "strict"]["use"] = "changed"
+    with pytest.raises(ValueError):
+        scores.comparison(proof, sites, models, "strict")
+
+
+def test_annual_rows_start_from_zero_and_keep_a_physical_reference():
+    import numpy as np
+
+    from research.monthly_coarse_graining import joint_results as results
+
+    truth = np.broadcast_to(np.arange(1, 51)[:, None], (50, 6))
+    record = dict(metrics={}, physical=truth, annual=truth * 2, process=np.zeros((50, 4, 2)))
+    rows = list(results.annual_rows({(plan.HARD, "A", "strict"): record}))
+    assert len(rows) == 50
+    assert rows[0]["network_net1_AGB"] == 2 and "network_net5_AGB" not in rows[0]
+    assert rows[4]["network_net5_AGB"] == 10 and rows[4]["jax_net5_AGB"] == 5
+    assert rows[-1]["network_net5_AGB"] == 10
+    assert len(results.tsv(rows).splitlines()) == 51
+    with pytest.raises(ValueError):
+        results.tsv([dict(stocks=np.nan)])
+
+
+def test_study_archive_extra_member_and_digest(tmp_path):
+    import zipfile
+
+    from research.monthly_coarse_graining import joint_bundle as archive
+    from research.monthly_coarse_graining.delivery_capture import sha
+
+    key = archive.jc.OUT.as_posix() + "/fit/A-01/example"
+    index = {key: dict(size=1, sha256=sha(b"x"))}
+    file = tmp_path / "study.zip"
+    with zipfile.ZipFile(file, "x") as z:
+        z.writestr(key, b"x")
+    archive.verify_zip(file, index, tmp_path / "restored")
+    assert (tmp_path / "restored" / key).read_bytes() == b"x"
+    with pytest.raises(ValueError):
+        archive.verify_zip(file, {key: dict(size=1, sha256=sha(b"z"))})
+    with pytest.raises(ValueError):
+        archive.member_ok(archive.jc.OUT.as_posix() + "/../../other")
+    with zipfile.ZipFile(file, "a") as z:
+        z.writestr("foreign", b"")
+    with pytest.raises(ValueError):
+        archive.verify_zip(file, index)
