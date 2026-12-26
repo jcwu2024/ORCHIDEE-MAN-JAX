@@ -1,0 +1,62 @@
+{
+  "protocol": "2f72e40e09733100cbcf9a51c95edb84576cb8d219f98d31bd55b1d448f83e25",
+  "physics": "6219279e75803ed1d36847771e56e18689a55001",
+  "baseline": [
+    "direct-01",
+    "baseline-01",
+    "direct-02",
+    "direct-03",
+    "direct-04",
+    "baseline-02"
+  ],
+  "supplement": "cd42cb1d095522b8de3b6b03a5f061fa96e29cff5d684c68860fabbaadb0ab0c",
+  "code": {
+    "expand_results": "aae9c4a477acea72b7f8d8c92bd5cac95d6e00e451a6fb4f704cef0856cc5926",
+    "expand_plan": "89e117ca51d1cc86a5e108ee81142b74fd7666a3170aa8c76ef1e5c015009126",
+    "expand_baseline": "d97314b8ee144d697f58dc0c1024d0f5b80285ae724e5168504dd3803645e6a9",
+    "expand_direct": "747f3529307315a76ce585bb07c4ecda92616184bf1cc5604b87a462d97f7c36",
+    "expand_store": "712b1c8d5a81026336f46e7366d7f64b09d50bf5c7b1c1d4b7087ce1b34ae7b5"
+  },
+  "tables": {
+    "SITES": {
+      "sha256": "3970150d6cd830bbf07b73381923efa5a8113e395228a5b95df85cd17b4cf0e9",
+      "rows": 8
+    },
+    "ARMS": {
+      "sha256": "6d51b7a5e696c920022c4155cf6fe67c0f838105e3601c54b378f7be33ee423a",
+      "rows": 40
+    },
+    "SCORES": {
+      "sha256": "9c831aa706132a14202aab4d219c799f47fc937a6be51496d1e71c7ecad129c3",
+      "rows": 48
+    },
+    "DIRECT": {
+      "sha256": "32f1dcd0a78fd47a122d70da6ef12e2a0e4438df891c450b76f2e3354ef2c09a",
+      "rows": 48
+    },
+    "ANNUAL": {
+      "sha256": "8e634b7a11baed9e52c3f76851fcdcbf56afa5d23b2ef5bda598f1a08a43bf3d",
+      "rows": 400
+    },
+    "RUNS": {
+      "sha256": "d8d74e2cbd31597ad056122f37fb86625b9c2478cd2076da3cb52faf2ace8253",
+      "rows": 67
+    },
+    "STORAGE": {
+      "sha256": "57db5f3fcb432e9974aa395eeac1ee022f29c2c6133cb804b743e729b6990b44",
+      "rows": 16
+    },
+    "READY": {
+      "sha256": "e08a6c9bbf829a7795bfe63ef71ba06073054f13e8617ce57992c21b87d1a84a",
+      "rows": 2
+    },
+    "GROUPS": {
+      "sha256": "ece31855bb44ebee59bbdb297bcfacd51f33359ab0417e5a2aa51ddb173494c3",
+      "rows": 12
+    },
+    "DIRECT_GROUPS": {
+      "sha256": "03baaf301b85b9ebd7c630f8f50410db42c4da18d654974e7abb090c86ee8fcb",
+      "rows": 12
+    }
+  }
+}
