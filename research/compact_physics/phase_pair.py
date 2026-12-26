@@ -114,8 +114,14 @@ def growth(reference, candidate):
     )
 
 
-def compare(folder, report, case, start, record):
+def compare(folder, report, case, start, record, *, intervention_folders=None):
     """No alignment, tolerance adjustment, checkpoint substitution or day filtering."""
+    if intervention_folders is not None:
+        verify(
+            record["arm"] != "base" and record["diagnostic"] and not record["training_ready"],
+            "interventions cannot issue nominal products",
+        )
+        verify(set(intervention_folders) == set(map(str, store.YEARS)), "complete intervention")
     handoff, area = recheck_blocks(folder, report, start)
     row = report["runs"]["plain"]
 
@@ -134,7 +140,7 @@ def compare(folder, report, case, start, record):
     previous, stock, chunks = "-", 0.0, []
     for i, year in enumerate(store.YEARS):
         key = str(year)
-        ref = case.paths["native"] / key
+        ref = case.paths["native"] / key if intervention_folders is None else intervention_folders[key]
         pin = case.ref["years"][key]
         info, days, jan, dec = pairs.native_year(ref, year, case.weather, pin, previous, stock)
         previous, stock = pin, days[-1, 6]
@@ -198,7 +204,7 @@ def compare(folder, report, case, start, record):
         phase_beyond=sum(s["beyond"] for s in extra.values()),
         phase_max_abs={k: max(s["absolute"][k] for s in extra.values()) for k in ("liquid", "frozen")},
     )
-    if not case.rejection_pin():
+    if intervention_folders is None and not case.rejection_pin():
         legacy = case.read("physical")
         old = pkg.read_npz(case.paths["physical"] / "daily.npz", legacy["files"]["daily"])
         baseline = cold.ledger(old, row["amount"])

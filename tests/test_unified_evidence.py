@@ -1,0 +1,191 @@
+"""Lightweight checks for the annual observer, paired arm and diagnostic attribution."""
+
+from types import SimpleNamespace as NS
+
+import numpy as np
+import pytest
+
+from research.compact_physics import heat_audit, native_cycle, native_response, phase_grad, response, unified
+from research.monthly_coarse_graining import teacher50_store as store
+
+
+def pilot():
+    return NS(
+        identity="base",
+        deck=b"ARJV__00014 = 2.70\nVCMAX25__00014 = 55.0\nVCMAX25__00013 = 70.0\n",
+        weather=dict(
+            paper=dict(parameter_readback=[55.0, 0.03, 0.1, 66.0], arjv=2.7), effective={"VCMAX25": 55.0, "ARJV": 2.7}
+        ),
+    )
+
+
+def test_only_one_parameter_moves_and_no_mutation():
+    case = pilot()
+    keys = {case.identity}
+    for name, scale in (("vcmax25_plus", 1.1), ("vcmax25_minus", 0.9)):
+        meta, deck, key = native_response.scenario(case, name)
+        keys.add(key)
+        assert meta["paper"]["parameter_readback"] == [55.0 * scale, 0.03, 0.1, 66.0]
+        assert meta["effective"] == {"ARJV": 2.7, "VCMAX25": 55.0 * scale}
+        assert deck.splitlines()[::2] == case.deck.splitlines()[::2]
+        assert float(deck.splitlines()[1].split(b"=")[1]) == 55.0 * scale
+        assert case.deck == pilot().deck and case.weather == pilot().weather
+    assert len(keys) == 3
+    with pytest.raises(ValueError):
+        native_response.scenario(case, "base")
+    case.deck *= 2
+    with pytest.raises(ValueError):
+        native_response.scenario(case, "vcmax25_plus")
+
+
+def segment():
+    info = dict.fromkeys(
+        (
+            "runtime",
+            "physics",
+            "site",
+            "identity",
+            "base_identity",
+            "arm",
+            "inputs",
+            "reference",
+            "campaign_table",
+            "deck",
+            "parameters",
+            "arjv",
+        ),
+        "x",
+    )
+    info.update(
+        stage="matched_native",
+        sources={"native_response.py": "a"},
+        previous=["x", "pin"],
+        station=["x", "pin"],
+        first_clock=1,
+        last_clock=87600,
+        years=dict.fromkeys(map(str, range(1961, 1966))),
+        through=1965,
+    )
+    return info
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("identity", "y"),
+        ("arm", "other"),
+        ("arjv", 2),
+        ("first_clock", 0),
+        ("first_clock", 2),
+        ("last_clock", 87599),
+        ("years", {}),
+        ("through", 1970),
+        ("previous", ["y", "pin"]),
+    ],
+)
+def test_native_arm_rejects_an_unpaired_restart(key, value):
+    row = segment()
+    native_response.check_segment(row, segment())
+    row[key] = value
+    with pytest.raises(ValueError):
+        native_response.check_segment(row, segment())
+
+
+def test_segment_start_is_the_first_source_step_after_the_prior_year():
+    row = dict(
+        segment(),
+        first_clock=87601,
+        last_clock=175200,
+        through=1970,
+        years=dict.fromkeys(map(str, range(1966, 1971))),
+        previous=["earlier", "pin"],
+    )
+    native_response.check_segment(row, segment())
+    row["first_clock"] -= 1
+    with pytest.raises(ValueError, match="clocks"):
+        native_response.check_segment(row, segment())
+
+
+def rollovers(tmp_path, *, damaged=False):
+    r = dict(restart=dict(clock=17520, state="dec"))
+    for mode in ("observe", "plain", "reload"):
+        years = (1962,) if mode == "reload" else (1961, 1962)
+        r[mode] = {}
+        for year in years:
+            clocks = [str((year - 1961) * 17520 + (n * 28 + 1) * 48) for n in range(1, 14)]
+            arrays = dict(days=np.ones((365, 10)))
+            if mode != "plain":
+                arrays.update(qsurf=np.ones(17520))
+            if damaged and mode == "reload":
+                arrays["qsurf"][0] = 0.0
+            r[mode][str(year)] = dict(
+                day1="jan",
+                final="dec",
+                matches=True,
+                from_state="dec",
+                file=store.saved(tmp_path / f"{mode}-{year}.npz", arrays),
+                **dict.fromkeys(clocks, "payload"),
+            )
+    return r
+
+
+def test_native_disk_restart_checks_labels_and_every_block(tmp_path):
+    record = rollovers(tmp_path)
+    assert all(q["passed"] for q in native_cycle.controls(tmp_path, record).values())
+    record["plain"]["1961"]["1392"] = "bad"
+    assert not native_cycle.controls(tmp_path, record)["plain-1961"]["passed"]
+    record["reload"]["1962"]["from_state"] = "other"
+    with pytest.raises(ValueError):
+        native_cycle.controls(tmp_path, record)
+
+
+def test_equal_carbon_does_not_validate_changed_process_labels(tmp_path):
+    checks = native_cycle.controls(tmp_path, rollovers(tmp_path, damaged=True))
+    assert checks["plain-1962"]["passed"] and not checks["reload-1962"]["passed"]
+
+
+def test_flux_uses_source_clocks_and_reference_scaled_gate():
+    ref = {"soilflx": np.array([100.0, 0.0, 0.0, 0.0])}
+    a = heat_audit.compare(ref, {"soilflx": ref["soilflx"] + [1.5e-8, 2e-8, 2e-8, 0.0]}, 18790)
+    b = heat_audit.compare(ref, {"soilflx": ref["soilflx"] + [1.5e-8, 0.0, 2e-8, 2e-8]}, 18790)
+    assert heat_audit.attribution(a, b) == dict(shared=[18792], only_legacy=[18791], only_unified=[18793])
+    with pytest.raises(ValueError):
+        heat_audit.attribution(a, dict(b, first=1))
+
+
+def test_displacement_uses_each_engines_own_nominal():
+    base = np.zeros((18250, 10))
+    full = base.copy()
+    full[-1, 2:4] = [2.0, -1.0]
+    compact = base + 0.25
+    perturb = full + 0.25
+    metrics = response.contrast(base, full, compact, perturb)
+    assert metrics["native_end"] == metrics["unified_end"] == [2.0, -1.0]
+    assert not any(metrics["max_abs_difference"])
+    perturb[-1, 3] += 0.125
+    assert response.contrast(base, full, compact, perturb)["end_delta"] == [0.0, 0.125]
+
+
+def test_phase_diagnostics_start_on_day_two():
+    a = np.zeros((729, 3), dtype=int)
+    b = a.copy()
+    b[384, 1] = 1
+    assert phase_grad.compare_events(a, b) == dict(thermal=[], hydro=[386], surface=[])
+
+
+def test_only_pinned_research_pairs_can_supply_examples(tmp_path):
+    with pytest.raises(ValueError, match="pinned"):
+        unified.selected(tmp_path, None)
+    record = dict(selected="full_jax", passed=False, events=[{"reason": "snowfall"}])
+    pin = store.seal(tmp_path, record)
+    with pytest.raises(ValueError, match="no released"):
+        unified.example(tmp_path, tmp_path, pin, last=1995)
+
+
+def test_corrupt_station_link_refuses_to_read_a_prefix(tmp_path):
+    folder = tmp_path / "pair"
+    folder.mkdir()
+    pair = store.seal(folder, dict(candidate="physical", candidate_sha="1" * 64))
+    token = store.seal(tmp_path, dict(physical=["physical", "2" * 64], pair=["pair", pair]))
+    with pytest.raises(ValueError, match="physical link"):
+        unified.example(tmp_path, tmp_path, token, last=2010)
