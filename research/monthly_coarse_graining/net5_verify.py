@@ -7,6 +7,7 @@ from collections import Counter
 import numpy as np
 
 from . import joint_common as jc
+from . import net5_canopy
 from . import net5_common as study
 from . import net5_scores as scores
 from .delivery_capture import sha, verify
@@ -106,6 +107,7 @@ def audit(root, report_pin, attempt=1):
     verify(max(errors_max) < 1e-10, "paired errors")
     return dict(
         report=token,
+        canopy=net5_canopy.audit(root, r["forecast"]),
         tables={k: sha(v) for k, v in tables.items()},
         forecast=r["forecast"],
         checkpoint=r["model"]["checkpoint"],

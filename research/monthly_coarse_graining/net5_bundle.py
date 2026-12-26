@@ -15,7 +15,7 @@ from .delivery_capture import sha, verify
 
 BATCH = "hybrid-net5-a57d8bd6"
 ARCHIVE = "study.zip"
-STAGES = {"logs", "fit-01", "forecast-01", "report-01", "supply-01", "figure-01", "NET5_ROUTES.tsv"}
+STAGES = {"logs", "fit-01", "forecast-01", "report-01", "canopy-01", "supply-01", "figure-01", "NET5_ROUTES.tsv"}
 
 
 def inventory(root):
