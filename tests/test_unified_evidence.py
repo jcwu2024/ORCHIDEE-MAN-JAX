@@ -5,7 +5,7 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 
-from research.compact_physics import heat_audit, native_cycle, native_response, phase_grad, response, unified
+from research.compact_physics import domain, heat_audit, native_cycle, native_response, phase_grad, response, unified
 from research.monthly_coarse_graining import teacher50_store as store
 
 
@@ -164,6 +164,72 @@ def test_displacement_uses_each_engines_own_nominal():
     assert not any(metrics["max_abs_difference"])
     perturb[-1, 3] += 0.125
     assert response.contrast(base, full, compact, perturb)["end_delta"] == [0.0, 0.125]
+
+
+def test_crossing_phase_band_at_year_end_is_not_proof_of_hydrologic_ice():
+    t = np.full((1, 32, 2), 280.0)
+    t[0, 0, :] = 274.14474556617404
+    low = np.full(365, 278.0)
+    low[-1] = t.min()
+    with pytest.raises(domain.OutOfDomain) as exc:
+        domain.phase_extent(low, t, np.zeros(11), 1990)
+    event = exc.value.event
+    assert (event.reason, event.clock) == ("icy_year_boundary", 525600)
+    assert event.details["max_ice"] == 0.0 and event.details["minimum_K"] == t.min()
+
+
+def test_perturbed_fallback_reads_all_native_years_and_exposes_no_labels(tmp_path, monkeypatch):
+    keys = [str(y) for y in store.YEARS]
+    paired = NS(identity="perturbed", ref=dict(years={k: "pin" + k for k in keys}), weather={"seed_gC": 3.0})
+    record = dict(
+        identity="perturbed",
+        base_identity="nominal",
+        site="site",
+        arm="vcmax25_plus",
+        diagnostic=True,
+        training_ready=False,
+        first_clock=1,
+        last_clock=876000,
+        full=False,
+    )
+    events = [domain.Event("runtime", "icy_year_boundary", 525600)]
+    calls = []
+
+    def annual(folder, year, weather, expected, previous, stock):
+        assert folder == tmp_path / str(year) and weather is paired.weather
+        assert expected == "pin" + str(year)
+        assert previous == ("-" if year == 1961 else "pin" + str(year - 1))
+        assert stock == (0.0 if year == 1961 else 3.0)
+        calls.append(year)
+        q = np.zeros((365, 10))
+        q[:, 6] = 3.0
+        q[:, 2] = year
+        if year == 1961:
+            q[0, 7] = 3.0
+        return (
+            dict(
+                cold=dict(mode="cold_start_no_restart", first_istp=1, initial_carbon=0, first_half_hour_sha="first"),
+                initial=stock,
+            ),
+            q,
+            None,
+            None,
+        )
+
+    monkeypatch.setattr(response.pairs, "native_year", annual)
+    monkeypatch.setattr(response.audit, "checked", lambda path, pin: None)
+    sources = {k: tmp_path / k for k in keys}
+    with pytest.raises(ValueError, match="matched intervention"):
+        response.fallback(tmp_path, dict(record, identity="nominal"), paired, sources, events)
+    assert not calls
+    response.fallback(tmp_path, record, paired, sources, events)
+    assert calls == list(store.YEARS) and not record["trajectory_passed"] and "batch" not in record
+    token = store.seal(tmp_path, record)
+    chosen = unified.selected(tmp_path, token)
+    assert chosen.engine == "full_jax" and chosen.identity == "perturbed"
+    np.testing.assert_array_equal(chosen.days[:, 2], np.repeat(store.YEARS, 365))
+    with pytest.raises(ValueError, match="no released"):
+        unified.example(tmp_path, tmp_path, token, last=2010)
 
 
 def test_phase_diagnostics_start_on_day_two():
