@@ -1,0 +1,220 @@
+site	usda	default	lon	lat	block	air_C	rain_mm	tmin_K	alert35	alert15	history	old_last	prior	strict	method	role	note	years_ready	years_review	years_new
+009.0-087.0	2	1	-171	-3	-18/-1	27.8419	1124.98	298.924133	0	0	train_core	1995	pass			legacy_review		0	50	0
+021.0-111.0	2	1	-159	21	-16/2	23.6354	1454.962	289.260132	0	0	train_core	1995	pass	1	1	ready_strict		50	0	0
+023.0-111.0	2	1	-157	21	-16/2	23.0021	1707.708	289.815643	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+025.0-109.0	2	1	-155	19	-16/1	20.7415	2097.008	289.251038	0	0	train_core	1995	pass			legacy_review		0	50	0
+081.0-113.0	5	0	-99	23	-10/2	22.536	765.078	273.27179	1	1	unselected_training_block		untested			forcing_alert	static_domain	0	0	0
+083.0-111.0	3	0	-97	21	-10/2	23.8228	1613.497	280.636658	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+083.0-113.0	2	1	-97	23	-10/2	24.1048	948.755	275.649261	1	0	train_core		failed			forcing_alert	input_NA	0	0	0
+083.0-115.0	5	0	-97	25	-10/2	23.6023	682.059	268.798462	1	0	unselected_training_block		untested			forcing_alert	static_domain	0	0	0
+083.0-117.0	1	0	-97	27	-10/2	22.6409	721.694	263.840729	1	1	unselected_training_block		untested			forcing_alert	static_domain	0	0	0
+089.0-111.0	1	0	-91	21	-10/2	26.2298	928.381	287.683197	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+089.0-119.0	7	0	-91	29	-10/2	20.4317	1571.819	266.333496	1	1	unselected_training_block		untested			forcing_alert	static_domain	0	0	0
+101.0-091.0	5	0	-79	1	-8/0	23.0855	2519.739	290.767578	0	0	unselected_training_block		untested	1	1	ready_strict	static_domain	50	0	0
+101.0-093.0	5	0	-79	3	-8/0	25.8426	3561.885	294.380768	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+101.0-097.0	2	1	-79	7	-8/0	26.036	3879.156	295.164307	0	0	train_core	1995	pass			legacy_review		0	50	0
+101.0-099.0	5	0	-79	9	-8/0	25.9715	2453.288	295.215149	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+101.0-111.0	5	0	-79	21	-8/2	25.5291	1345.584	287.885895	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+101.0-113.0	5	0	-79	23	-8/2	25.132	1308.122	286.166199	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+101.0-115.0	2	1	-79	25	-8/2	24.7292	1293.741	284.290741	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+101.0-117.0	2	1	-79	27	-8/2	23.5446	1271.635	280.873108	0	0	unused_training_candidate	1995	pass	1	1	ready_strict		50	0	0
+103.0-093.0	5	0	-77	3	-8/0	20.7663	2758.752	288.941071	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+103.0-095.0	5	0	-77	5	-8/0	24.0349	5146.044	292.842377	0	0	unselected_training_block		untested	1	1	ready_strict	static_domain	50	0	0
+103.0-097.0	5	0	-77	7	-8/0	24.4288	3759.846	293.204254	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+103.0-099.0	5	0	-77	9	-8/0	26.2721	1879.155	295.281281	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+103.0-111.0	5	0	-77	21	-8/2	25.8269	1212.496	290.110168	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+103.0-113.0	2	1	-77	23	-8/2	24.8681	1257.635	286.920197	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+103.0-115.0	2	1	-77	25	-8/2	24.5143	1268.191	284.419891	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+103.0-117.0	2	1	-77	27	-8/2	23.6726	1273.324	282.032715	0	0	train_core	1995	pass			legacy_review		0	50	0
+105.0-099.0	5	0	-75	9	-8/0	27.4993	1721.604	295.58667	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+105.0-111.0	3	0	-75	21	-8/2	25.2536	1287.869	290.795776	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+105.0-113.0	2	1	-75	23	-8/2	25.4127	1274.395	288.032532	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+105.0-115.0	2	1	-75	25	-8/2	24.9619	1276.245	286.565887	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+107.0-099.0	5	0	-73	9	-8/0	26.4216	1856.162	292.407135	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+107.0-111.0	2	1	-73	21	-8/2	25.7919	1336.487	291.400513	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+107.0-113.0	2	1	-73	23	-8/2	25.8608	1323.282	290.111542	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+109.0-099.0	1	0	-71	9	-8/0	23.4966	1295.849	288.859894	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+109.0-111.0	2	1	-71	21	-8/2	25.8816	1379.416	291.230133	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+115.0-123.0	2	1	-65	33	-7/3	21.507	1500.421	283.734619	0	0	train_core	1995	pass			legacy_review		0	50	0
+141.0-071.0	3	0	-39	-19	-4/-2	24.4953	1234.862	290.298126	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+141.0-073.0	3	0	-39	-17	-4/-2	24.3646	1391.018	289.7883	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+141.0-075.0	5	0	-39	-15	-4/-2	24.2702	1592.337	289.346069	0	0	unselected_training_block		untested	1	1	ready_strict	static_domain	50	0	0
+141.0-077.0	5	0	-39	-13	-4/-2	24.5455	1266.463	289.699188	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+143.0-077.0	2	1	-37	-13	-4/-2	25.1636	1760.295	291.553375	0	0	train_core	1995	pass			legacy_review		0	50	0
+143.0-079.0	5	0	-37	-11	-4/-2	25.3891	1225.192	292.059631	0	0	unselected_training_block		untested	1	1	diagnostic_only	static_domain	0	0	0
+167.0-097.0	3	0	-13	7	-2/0	26.524	2923.708	291.533356	0	0	unselected_training_block		untested	0	1	ready_method	static_domain	50	0	0
+167.0-099.0	3	0	-13	9	-2/0	26.3923	2560.289	289.35849	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+169.0-095.0	2	1	-11	5	-2/0	26.1072	2696.369	291.619049	0	0	train_core	1995	pass			legacy_review		0	50	0
+169.0-097.0	3	0	-11	7	-2/0	25.7307	2789.017	289.862457	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+171.0-095.0	3	0	-9	5	-1/0	25.5639	2456.463	291.447693	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+173.0-095.0	2	0	-7	5	-1/0	25.6066	1848.151	291.247345	0	0	train_core	1995	pass			legacy_review		0	50	0
+175.0-095.0	2	0	-5	5	-1/0	26.5684	1465.991	291.477783	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+177.0-095.0	3	0	-3	5	-1/0	26.7009	1497.452	292.434265	0	0	unselected_training_block		untested	0	1	ready_method	static_domain	50	0	0
+179.0-095.0	3	0	-1	5	-1/0	26.7849	1246.36	292.139496	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+193.0-079.0	2	1	13	-11	1/-2	24.2853	553.392	285.534973	0	0	train_core	1995	pass			legacy_review		0	50	0
+217.0-109.0	1	0	37	19	3/1	26.9585	82.723	283.491852	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+219.0-081.0	2	0	39	-9	3/-1	25.246	1567.317	290.582001	0	0	train_core	1995	pass			legacy_review		0	50	0
+219.0-083.0	3	0	39	-7	3/-1	25.898	1239.119	292.641876	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+219.0-085.0	3	0	39	-5	3/-1	25.0701	1044.536	291.840851	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+219.0-087.0	3	0	39	-3	3/-1	25.4455	726.42	291.851501	0	0	unselected_training_block		untested	0	1	diagnostic_only	static_domain	0	0	0
+219.0-105.0	3	0	39	15	3/1	22.8988	391.28	283.153809	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+219.0-107.0	3	0	39	17	3/1	26.3012	210.431	284.862183	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+219.0-109.0	2	1	39	19	3/1	29.6023	113.421	287.115997	0	0	train_core_failed		untested			c108_retry_pending	leaf_floor	0	0	0
+221.0-087.0	1	0	41	-3	4/-1	26.8944	901.659	294.542419	0	0	unselected_training_block		untested			failed_pair	sand_divergence	0	0	0
+221.0-089.0	3	0	41	-1	4/-1	27.6995	569.169	294.563324	0	0	unselected_training_block		untested	1	1	ready_strict	static_domain	50	0	0
+221.0-105.0	3	0	41	15	4/1	29.1396	134.838	287.780518	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+221.0-107.0	2	1	41	17	4/1	28.9778	55.623	285.560669	0	0	train_core_failed		untested			c108_retry_pending	leaf_floor	0	0	0
+221.0-109.0	1	0	41	19	4/1	27.283	86.684	282.768524	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+223.0-089.0	2	1	43	-1	4/-1	27.5008	528.602	294.771576	0	0	train_core	1995	pass			legacy_review		0	50	0
+223.0-101.0	5	0	43	11	4/1	27.1947	279.45	286.137238	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+223.0-103.0	5	0	43	13	4/1	28.4698	127.861	287.942535	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+223.0-105.0	1	0	43	15	4/1	25.8192	150.316	284.268341	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+223.0-107.0	1	0	43	17	4/1	22.4103	212.356	278.441956	1	1	unselected_training_block		untested			forcing_alert	static_domain	0	0	0
+225.0-101.0	3	0	45	11	4/1	28.252	109.48	288.262634	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+227.0-081.0	2	1	47	-9	4/-1	26.9498	1134.778	296.52829	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+231.0-075.0	2	1	51	-15	5/-2	24.0962	2438.955	292.119324	0	0	train_core	1995	pass			legacy_review		0	50	0
+241.0-115.0	5	0	61	25	6/2	26.1368	93.702	276.574432	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+243.0-115.0	1	0	63	25	6/2	25.2661	100.559	275.351379	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+245.0-115.0	1	0	65	25	6/2	24.7378	135.993	274.599396	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+247.0-113.0	2	1	67	23	6/2	26.8217	310.94	279.379456	0	0	train_expansion_failed		untested			c108_retry_pending	warm_soil	0	0	0
+247.0-115.0	4	0	67	25	6/2	25.9234	182.918	276.464844	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+249.0-111.0	2	1	69	21	6/2	26.5483	628.545	281.963745	0	0	train_core	1995	pass			legacy_review	warm_soil	0	50	0
+249.0-113.0	3	0	69	23	6/2	26.5589	354.444	278.586487	0	0	unselected_training_block		untested			freeze_pending	static_domain	0	0	0
+249.0-115.0	3	0	69	25	6/2	26.6815	195.95	274.537567	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+253.0-105.0	2	1	73	15	7/1	27.586	2422.48	289.610291	0	0	train_expansion	1966	pass			legacy_review		0	50	0
+253.0-107.0	3	0	73	17	7/1	26.3672	1925.341	286.764832	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+253.0-109.0	3	0	73	19	7/1	26.1714	1505.203	282.286255	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+255.0-101.0	2	1	75	11	7/1	27.0425	2220.105	292.032135	0	0	train_core	1995	pass			late_divergence	post1995_compact	0	0	0
+255.0-103.0	4	0	75	13	7/1	25.4424	2231.821	289.112518	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+255.0-105.0	3	0	75	15	7/1	25.6399	1404.663	286.527985	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+257.0-101.0	3	0	77	11	7/1	25.7607	1455.67	289.907562	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+259.0-101.0	3	0	79	11	7/1	28.0418	1068.844	291.764984	0	0	unselected_training_block		untested	1	1	ready_strict	static_domain	50	0	0
+273.0-101.0	2	1	93	11	9/1	26.9302	2915.585	295.175232	0	0	train_expansion		failed			cold_start_failed	physical_1971	0	0	0
+273.0-103.0	2	1	93	13	9/1	26.6337	3176.135	294.519196	0	0	unused_training_candidate		failed			cold_start_failed	physical_1979	0	0	0
+273.0-109.0	2	1	93	19	9/1	26.2283	3595.618	284.136108	0	0	train_core	1995	pass			legacy_review		0	50	0
+275.0-105.0	2	1	95	15	9/1	26.8191	3660.215	289.869751	0	0	unused_training_candidate		failed			cold_start_failed	physical_2000	0	0	0
+275.0-107.0	4	0	95	17	9/1	27.0337	3007.766	288.885712	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+275.0-109.0	3	0	95	19	9/1	25.851	2805.937	283.224701	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+277.0-105.0	2	1	97	15	9/1	26.5082	3186.609	286.781128	0	0	train_expansion	1995	pass			late_divergence	2004_compact	0	0	0
+277.0-107.0	4	0	97	17	9/1	26.884	2206.682	285.551575	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+279.0-101.0	4	0	99	11	9/1	26.5895	2434.577	291.69931	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+279.0-103.0	4	0	99	13	9/1	26.2991	2607.902	289.1297	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+279.0-105.0	4	0	99	15	9/1	25.9428	2237.975	285.155609	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+281.0-087.0	3	0	101	-3	10/-1	26.2956	3429.046	296.480957	0	0	unselected_training_block		untested	0	1	ready_method	static_domain	50	0	0
+281.0-089.0	4	0	101	-1	10/-1	25.7655	2996.332	295.130646	0	0	unselected_training_block		untested			failed_pair	state_rstruct	0	0	0
+281.0-103.0	2	0	101	13	10/1	27.9349	1729.052	288.440094	0	0	train_core	1995	pass			legacy_review		0	50	0
+283.0-085.0	4	0	103	-5	10/-1	25.5828	3082.396	296.087006	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+283.0-089.0	4	0	103	-1	10/-1	27.105	2458.455	297.082397	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+283.0-101.0	5	0	103	11	10/1	26.6621	2612.825	289.832855	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+283.0-103.0	5	0	103	13	10/1	27.1346	2060.972	287.181366	0	0	unselected_training_block		untested	0	1	ready_method	static_domain	50	0	0
+285.0-083.0	2	1	105	-7	10/-1	26.6354	3067.744	297.031799	0	0	train_expansion	1966	pass			legacy_review		0	50	0
+285.0-085.0	3	0	105	-5	10/-1	26.2831	2568.877	296.676727	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+285.0-087.0	4	0	105	-3	10/-1	27.0101	2453.99	297.136963	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+285.0-089.0	7	0	105	-1	10/-1	27.0854	2509.076	297.215729	0	0	unselected_training_block		untested	1	1	ready_strict	static_domain	50	0	0
+285.0-101.0	3	0	105	11	10/1	27.4434	1903.815	290.452118	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+285.0-109.0	4	0	105	19	10/1	23.7125	2029.135	279.370605	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+287.0-083.0	4	0	107	-7	10/-1	25.7576	2656.187	296.260651	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+287.0-085.0	2	1	107	-5	10/-1	26.6394	3010.757	296.796478	0	0	train_core	1995	pass			legacy_review		0	50	0
+287.0-087.0	1	0	107	-3	10/-1	26.91	2644.026	297.239868	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+287.0-101.0	5	0	107	11	10/1	26.672	1870.063	289.803253	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+287.0-107.0	4	0	107	17	10/1	24.429	2282.617	283.427948	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+287.0-109.0	2	1	107	19	10/1	25.3853	1932.803	283.111938	0	0	train_expansion	1966	pass			legacy_review		0	50	0
+289.0-083.0	4	0	109	-7	10/-1	26.4748	2971.392	297.040924	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+289.0-087.0	2	1	109	-3	10/-1	27.06	2866.05	297.366394	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+289.0-089.0	4	0	109	-1	10/-1	27.1035	3082.155	297.289703	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+289.0-101.0	4	0	109	11	10/1	24.9184	1932.364	288.870728	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+289.0-103.0	4	0	109	13	10/1	24.4644	1780.307	284.629303	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+289.0-105.0	4	0	109	15	10/1	24.3451	2027.85	284.812225	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+289.0-109.0	5	0	109	19	10/1	24.4079	1951.159	282.995941	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+291.0-083.0	5	0	111	-7	11/-1	26.7071	2168.039	297.15329	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+291.0-087.0	1	0	111	-3	11/-1	27.0339	2868.087	297.341644	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+291.0-089.0	4	0	111	-1	11/-1	26.3521	3211.34	296.532043	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+293.0-081.0	1	0	113	-9	11/-1	26.0361	2318.678	296.025757	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+293.0-083.0	4	0	113	-7	11/-1	26.8993	2021.682	297.271454	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+293.0-085.0	2	1	113	-5	11/-1	27.443	2516.469	297.39563	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+293.0-087.0	1	0	113	-3	11/-1	26.9564	2538.924	296.994446	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+295.0-081.0	3	0	115	-9	11/-1	25.8216	1969.543	295.423859	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+295.0-083.0	2	1	115	-7	11/-1	27.0822	1711.537	297.374786	0	0	train_core	1995	pass			legacy_review		0	50	0
+295.0-085.0	2	1	115	-5	11/-1	27.248	2604.614	297.460693	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+295.0-087.0	4	0	115	-3	11/-1	26.4817	2341.31	296.606964	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+297.0-081.0	3	0	117	-9	11/-1	25.1229	1955.222	294.385254	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+297.0-085.0	2	1	117	-5	11/-1	27.1882	2529.114	297.35672	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+297.0-087.0	4	0	117	-3	11/-1	26.9659	2431.116	297.227966	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+297.0-089.0	7	0	117	-1	11/-1	27.1482	2325.83	297.14093	0	0	unselected_training_block		untested	0	1	ready_method	static_domain	50	0	0
+299.0-081.0	5	0	119	-9	11/-1	25.6666	1933.466	295.028473	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+299.0-085.0	4	0	119	-5	11/-1	25.7625	2575.017	295.744934	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+299.0-087.0	3	0	119	-3	11/-1	24.409	2725.418	294.437653	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+299.0-089.0	4	0	119	-1	11/-1	25.5405	1849.161	295.946198	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+301.0-081.0	2	1	121	-9	12/-1	25.2226	2015.729	294.433807	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+301.0-083.0	2	1	121	-7	12/-1	26.4333	2514.708	296.049927	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+301.0-085.0	2	1	121	-5	12/-1	26.2262	2335.727	296.211182	0	0	train_core	1995	pass			legacy_review		0	50	0
+301.0-087.0	4	0	121	-3	12/-1	24.4259	2816.185	294.452667	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+301.0-089.0	3	0	121	-1	12/-1	24.1287	2515.078	294.568512	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+301.0-091.0	3	0	121	1	12/0	24.1959	1957.088	295.031769	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+301.0-095.0	2	1	121	5	12/0	26.7555	1976.61	296.896759	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+301.0-097.0	2	1	121	7	12/0	26.7232	1942.648	296.742188	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+303.0-081.0	2	1	123	-9	12/-1	25.3599	1779.66	294.00647	0	0	unused_training_candidate		failed			cold_start_failed	physical_2007	0	0	0
+303.0-085.0	5	0	123	-5	12/-1	26.0159	2067.813	296.058533	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+303.0-087.0	2	1	123	-3	12/-1	25.4105	2333.271	295.557556	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+303.0-089.0	2	1	123	-1	12/-1	24.7003	2032.161	295.386963	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+303.0-091.0	3	0	123	1	12/0	23.9702	2191.879	294.606689	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+303.0-097.0	2	1	123	7	12/0	26.6326	1766.152	296.712311	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+303.0-099.0	4	0	123	9	12/0	26.6237	1917.508	296.110992	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+305.0-081.0	4	0	125	-9	12/-1	25.2736	1340.19	293.588562	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+305.0-083.0	2	1	125	-7	12/-1	27.2743	1781.089	296.179932	0	0	train_expansion	1966	pass			legacy_review		0	50	0
+305.0-087.0	2	1	125	-3	12/-1	26.2893	2127.638	296.999878	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+305.0-089.0	2	1	125	-1	12/-1	25.6246	2068.049	296.444427	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+305.0-091.0	3	0	125	1	12/0	24.0693	2362.571	295.050934	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+305.0-093.0	2	1	125	3	12/0	26.3314	2398.699	297.322174	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+305.0-097.0	4	0	125	7	12/0	24.8225	1802.794	295.401276	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+305.0-099.0	4	0	125	9	12/0	25.47	2290.836	294.870514	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+307.0-081.0	5	0	127	-9	12/-1	25.6043	1678.882	293.611786	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+307.0-087.0	3	0	127	-3	12/-1	25.1548	2287.248	295.607941	0	0	unselected_training_block		untested	0	1	diagnostic_only	static_domain	0	0	0
+307.0-089.0	2	1	127	-1	12/-1	25.3931	2229.654	296.219116	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+307.0-091.0	3	0	127	1	12/0	25.4124	2358.241	296.534424	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+307.0-093.0	2	1	127	3	12/0	24.5177	2439.602	295.493958	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+307.0-095.0	2	1	127	5	12/0	26.1627	2342.528	297.199188	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+307.0-097.0	2	1	127	7	12/0	24.8067	2163.813	295.526978	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+307.0-099.0	2	1	127	9	12/0	26.5515	2486.782	296.021698	0	0	train_core	1995	pass			legacy_review		0	50	0
+309.0-083.0	2	1	129	-7	12/-1	26.2285	2030.778	294.790039	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+309.0-087.0	4	0	129	-3	12/-1	26.2796	2724.573	296.54184	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+309.0-089.0	2	1	129	-1	12/-1	26.6399	2583.929	297.171906	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+309.0-091.0	3	0	129	1	12/0	25.6325	2328.652	296.662506	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+309.0-093.0	2	1	129	3	12/0	25.1028	2452.701	296.203796	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+311.0-077.0	2	0	131	-13	13/-2	27.0646	1406.986	286.965302	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+311.0-079.0	2	0	131	-11	13/-2	27.2261	1603.353	290.737915	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+313.0-077.0	1	0	133	-13	13/-2	26.636	1312.256	286.195618	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+313.0-079.0	2	0	133	-11	13/-2	27.0829	1462.025	290.392761	0	0	train_core	1995	pass			legacy_review		0	50	0
+315.0-075.0	1	0	135	-15	13/-2	27.1048	1000.618	283.825012	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+315.0-077.0	1	0	135	-13	13/-2	26.7424	1270.292	288.207397	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+315.0-079.0	2	1	135	-11	13/-2	26.9361	1461.183	289.968658	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+315.0-097.0	2	1	135	7	13/0	27.6037	3217.787	298.33313	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+317.0-073.0	1	0	137	-17	13/-2	26.2868	818.444	281.926208	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+317.0-075.0	1	0	137	-15	13/-2	26.8199	1088.377	285.882965	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+317.0-077.0	2	1	137	-13	13/-2	26.8762	1372.624	289.927765	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+317.0-079.0	2	1	137	-11	13/-2	26.788	1616.032	291.084351	0	0	unused_training_candidate		failed			cold_start_failed	physical_1999	0	0	0
+319.0-073.0	2	0	139	-17	13/-2	26.7328	890.361	284.01944	0	0	unused_training_candidate	1995	pass	0	1	ready_method	main_319	50	0	0
+319.0-099.0	2	1	139	9	13/0	27.3472	3452.665	298.220978	0	0	train_core	1995	pass			legacy_review		0	50	0
+321.0-081.0	3	0	141	-9	14/-1	27.0551	1864.259	293.753265	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+321.0-083.0	5	0	141	-7	14/-1	27.0872	2892.298	294.415924	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+321.0-087.0	5	0	141	-3	14/-1	26.6961	2619.206	296.191772	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+323.0-081.0	3	0	143	-9	14/-1	27.0122	2240.788	294.207489	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+323.0-083.0	5	0	143	-7	14/-1	25.724	3646.042	293.560913	0	0	unselected_training_block		untested	0	1	diagnostic_only	static_domain	0	0	0
+323.0-087.0	3	0	143	-3	14/-1	26.6753	2178.251	296.613007	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+325.0-081.0	2	1	145	-9	14/-1	26.4652	2510.687	294.396759	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+325.0-083.0	5	0	145	-7	14/-1	24.1478	2977.641	292.609131	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+325.0-085.0	3	0	145	-5	14/-1	25.0651	2921.024	294.722137	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+325.0-087.0	2	1	145	-3	14/-1	27.1753	2781.609	297.414581	0	0	train_core	1995	pass			legacy_review		0	50	0
+327.0-081.0	3	0	147	-9	14/-1	24.5941	2475.788	292.340515	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+327.0-083.0	3	0	147	-7	14/-1	23.7845	2638.254	292.752258	0	0	unselected_training_block		untested			new_pair	static_domain	0	0	50
+327.0-085.0	2	1	147	-5	14/-1	25.2024	2985.487	295.275269	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+327.0-087.0	2	1	147	-3	14/-1	26.2675	3364.403	297.198853	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+329.0-081.0	3	0	149	-9	14/-1	25.4442	2422.799	293.468475	0	0	early_pilot_other		untested			static_pending	historical_screen_scope	0	0	0
+329.0-083.0	2	1	149	-7	14/-1	26.6303	3862.751	296.509094	0	0	unused_training_candidate	1995	pass			legacy_review		0	50	0
+329.0-085.0	5	0	149	-5	14/-1	26.1179	3603.311	296.40863	0	0	unselected_training_block		untested	0	1	diagnostic_only	static_domain	0	0	0
+329.0-089.0	2	1	149	-1	14/-1	25.7667	3779.383	296.972809	0	0	train_expansion	1995	pass			legacy_review		0	50	0
+331.0-065.0	2	0	151	-25	15/-3	20.33	765.655	278.975464	0	0	train_expansion_failed		untested			c108_retry_pending	warm_soil	0	0	0
+331.0-067.0	2	0	151	-23	15/-3	22.2804	958.19	283.24173	0	0	train_core	1995	pass			legacy_review		0	50	0
+333.0-061.0	4	0	153	-29	15/-3	18.0782	1281.275	279.020599	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+333.0-063.0	4	0	153	-27	15/-3	19.6818	1167.708	280.57959	0	0	unselected_training_block		untested			texture_pending	static_domain	0	0	0
+333.0-065.0	2	0	153	-25	15/-3	21.7465	1164.495	283.702637	0	0	train_expansion	1995	pass			legacy_review		0	50	0
