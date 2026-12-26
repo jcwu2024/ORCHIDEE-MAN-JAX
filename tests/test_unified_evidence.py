@@ -266,6 +266,26 @@ def test_archive_peak_keeps_true_clock_and_daily_label_phase():
     assert legacy_labels.locate(origin, origin) == {}
 
 
+def test_native_profile_windows_do_not_reset_layer_or_source_time():
+    from research.compact_physics import native_profiles
+
+    year = 1970
+    origin = (year - 1961) * 17520
+    v = np.zeros((1825, 48, 11))
+    v[4 * 365 + 1, 0, 2] = 2e-8
+    v[-1, 47, 3] = -2e-8
+    fields = dict(shumdiag=v, stempdiag=np.zeros_like(v), clock=87600 + 48 * np.arange(1, 1826))
+    old = native_profiles.extract(fields, year)
+    now = {k: np.zeros_like(x) for k, x in old.items()}
+    ref = {k: x.copy() for k, x in now.items()}
+    ref["shumdiag"][-1, 3] = -2e-8
+    a, b = native_profiles.positions(old, now, ref, origin)
+    assert (a["day"], a["clock"], a["layer"]) == (2, origin + 49, 3)
+    assert (b["day"], b["clock"], b["layer"]) == (365, origin + 17520, 4)
+    assert a["legacy_excess"] and not a["unified_excess"]
+    assert b["unified_excess"] and not b["legacy_excess"]
+
+
 def test_only_pinned_research_pairs_can_supply_examples(tmp_path):
     with pytest.raises(ValueError, match="pinned"):
         unified.selected(tmp_path, None)
@@ -303,6 +323,28 @@ def test_annual_clock_uses_the_actual_previous_december():
         native_cycle.previous_clock(1961)
     with pytest.raises(ValueError):
         native_cycle.previous_clock(2011)
+
+
+def test_capacity_readback_is_restricted_to_the_unfrozen_branch():
+    from research.compact_physics import response_capacity as cap
+
+    def profile(moisture):
+        water = np.full(32, 0.2)
+        water[11:] = moisture
+        return dict(
+            mc=np.r_[np.full(10, 0.2), moisture],
+            layer=water,
+            temperature=np.full((32, 2), 281.0),
+            capacity=np.full((32, 2), 500000.0) + cap.th.WATER_CAPA * water[:, None],
+        )
+
+    a, b = profile(0.2), profile(0.2 + 1.5e-10)
+    result = cap.water_term(a, b)
+    assert {row["level"] for row in result["excess"]} == set(range(12, 33))
+    assert len(result["excess"]) == 42 and result["residual"] < 1e-9
+    b["temperature"][0, 1] = cap.BAND
+    with pytest.raises(ValueError, match="warm finite"):
+        cap.water_term(a, b)
 
 
 def test_corrupt_station_link_refuses_to_read_a_prefix(tmp_path):
