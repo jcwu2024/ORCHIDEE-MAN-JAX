@@ -173,6 +173,19 @@ def test_phase_diagnostics_start_on_day_two():
     assert phase_grad.compare_events(a, b) == dict(thermal=[], hydro=[386], surface=[])
 
 
+def test_legacy_derivative_summary_stops_before_the_first_phase_event():
+    from research.compact_physics import legacy_grad
+
+    data = np.zeros((4, 7, 6))
+    data[0, 2, 1] = 0.01
+    data[2, 4, 0] = 1.0
+    prefix = legacy_grad.first_year(data, phase_grad.PREFIXES)
+    result = legacy_grad.breakdown(prefix, np.zeros_like(prefix))
+    assert result["misses"][0] == [0, 0, 1] and result["gap"]["misses"] == 1
+    with pytest.raises(ValueError, match="D5 checkpoints"):
+        legacy_grad.first_year(data, [7, 28, 367])
+
+
 def test_archive_peak_keeps_true_clock_and_daily_label_phase():
     from research.compact_physics import legacy_labels
 
