@@ -98,3 +98,17 @@ def test_legacy_exposure_and_process_time_alignment():
     np.testing.assert_array_equal(result[0], 0)
     np.testing.assert_array_equal(result[1], [[2, -2]] * 4)
     np.testing.assert_array_equal(result[2:], 0)
+
+
+def test_bundle_validation_does_not_erase_scientific_failure():
+    from research.monthly_coarse_graining import joint_archive as archive
+
+    site = plan.EXTRA[0]
+    sample = {
+        "native": {"last_clock": 876000},
+        "pairs": {"full": True, "native": "n", "through": 2010, "passed": False},
+    }
+    archive.check_site(site, "reference", sample, {"native": "n", "pairs": "p"})
+    with pytest.raises(ValueError):
+        archive.check_site(site, "reference", sample, {"native": "x", "pairs": "p"})
+    assert not sample["pairs"]["passed"]
