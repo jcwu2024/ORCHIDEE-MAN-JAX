@@ -145,6 +145,13 @@ def read_panel(root, panel, model, proof, *, attempt=1):
             saved = store.pkg.read_npz(file, item["digest"])
             obs, annual, process = (saved[k] for k in ("obs", "annual", "process"))
             large_eval_report.observations(obs, call)
+            gpp = obs[:, 0]
+            negative = np.flatnonzero(gpp < 0)
+            row.update(
+                minimum_gpp=float(gpp.min()),
+                negative_sum=float(gpp[negative].sum()),
+                first_negative_clock=int((negative[0] + 1) * 48) if negative.size else None,
+            )
             np.testing.assert_array_equal(annual, ev.core.annual(obs))
             verify(process.shape == (50, 4, 2) and np.isfinite(process).all(), "process years")
             verify(item["error"] == expand_baseline.errors(annual[:, :2], physical[:, :2]), "stock score replay")

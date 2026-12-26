@@ -22,11 +22,11 @@ def tsv(rows):
     verify(rows, "empty table")
     fields = list(dict.fromkeys(key for row in rows for key in row))
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=fields, delimiter="\t", lineterminator="\n")
+    writer = csv.DictWriter(buf, fieldnames=fields, delimiter="\t", lineterminator="\n", restval="NA")
     writer.writeheader()
     for row in rows:
         verify(all(np.isfinite(x) for x in row.values() if isinstance(x, float)), "nonfinite table")
-        writer.writerow(row)
+        writer.writerow({k: "NA" if v is None or v == "" else v for k, v in row.items()})
     return buf.getvalue().encode("utf8")
 
 
