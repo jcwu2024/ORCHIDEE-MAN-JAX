@@ -33,11 +33,13 @@ SITES = {
 CLASSES = tuple(sorted(SITES.values()))
 BACKUP = {"287.0-087.0": 1, "301.0-089.0": 3, "283.0-089.0": 4, "101.0-093.0": 5, "297.0-089.0": 7}
 
-# Default stays D5. Child processes inherit the explicit D6 selector, never an
-# arbitrary path or a replacement roster. Both campaigns reject each other's receipts.
+# Default stays D5. Explicit campaigns have separate rosters and receipt identities.
 CAMPAIGN = os.environ.get("ORCHIDEE_HYBRID_CAMPAIGN", "")
 if CAMPAIGN:
-    from . import expand_plan
+    if CAMPAIGN == "joint_ac0e292d":
+        from . import joint_plan as expand_plan
+    else:
+        from . import expand_plan
 
     verify(CAMPAIGN == expand_plan.NAME, "unknown hybrid campaign")
     OUT = roster.BASE / expand_plan.NAME
@@ -120,8 +122,11 @@ def station(root, site):
 
 
 def _campaign_id():
+    modules = ["expand_plan"]
+    if expand_plan.__name__.endswith(".joint_plan"):
+        modules.append("joint_plan")
     return dict(
-        name=CAMPAIGN, code=scripts(["expand_plan"]), static=expand_plan.ROSTER, parameter_plan=expand_plan.CORE
+        name=CAMPAIGN, code=scripts(modules), static=expand_plan.ROSTER, parameter_plan=expand_plan.CORE
     )
 
 

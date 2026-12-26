@@ -1,4 +1,4 @@
-"""One bounded D6 production lane. No overwrite, implicit recovery or group changes."""
+"""One bounded D6 or D7 lane. No overwrite, implicit recovery or group changes."""
 
 import argparse
 import json
@@ -9,11 +9,12 @@ from datetime import datetime
 from pathlib import Path
 from time import perf_counter, sleep
 
-from . import expand_plan as plan
+from . import expand_plan
 from . import multisoil_common as common
 from . import multisoil_restart as restart
 from .delivery_capture import verify
 
+plan = common.expand_plan if common.CAMPAIGN else expand_plan
 PHASES = {
     "compact": ("input", "physical", "labels", "control", "cache"),
     "native": ("native",),
