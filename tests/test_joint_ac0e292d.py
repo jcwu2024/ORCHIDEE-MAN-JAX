@@ -21,6 +21,20 @@ def test_d7_scope():
         plan.check(plan.EXTRA[1], rows)
 
 
+def test_internal_diagnostics_are_unseen_sites_but_not_unseen_blocks():
+    from research.monthly_coarse_graining import joint_results as results
+
+    rows = {s: dict(site=s, fit_allowed=s not in plan.UNSEEN) for s in results.jc.SITES}
+    results.block_exposure(rows.values())
+    unseen = [rows[s] for s in plan.UNSEEN]
+    assert [r["same_block_other_d4"] for r in unseen] == [6, 11, 6, 1, 1]
+    assert [r["same_block_other_expanded"] for r in unseen] == [0, 0, 0, 0, 1]
+    assert [r["same_block_other_unseen"] for r in unseen] == [1, 0, 1, 0, 0]
+    rows[plan.HARD]["fit_allowed"] = True
+    with pytest.raises(ValueError, match="internal diagnostic"):
+        results.block_exposure(rows.values())
+
+
 def test_use_budget_prevents_cancellation_and_ignores_no_years():
     import numpy as np
 

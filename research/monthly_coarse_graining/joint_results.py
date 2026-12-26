@@ -30,6 +30,32 @@ def tsv(rows):
     return buf.getvalue().encode("utf8")
 
 
+def block_exposure(rows):
+    """Other training sites in the same historical block, independent of forecast success."""
+    roster = {r["site"]: r for r in plan._rows(plan.HERE / "MULTISOIL_ROSTER.tsv", plan.ROSTER)}
+    d4 = {r["site"] for r in ev.table("TEACHER_BULK_SITES.tsv", ev.ORIGINAL) if r["reason"] == "OK"}
+    accepted = {r["site"] for r in rows if r["fit_allowed"]}
+    verify(len(roster) == 669 and len(d4) == 78 and len(rows) == len(jc.SITES), "roster length")
+    verify({r["site"] for r in rows} == set(jc.SITES), "missing station in exposure table")
+    verify((accepted | d4).isdisjoint(plan.UNSEEN), "internal diagnostic station used for training")
+
+    def block(s):
+        return tuple(int(roster[s][k]) for k in ("block_lon_index", "block_lat_index"))
+
+    for row in rows:
+        site = row["site"]
+        verify(roster[site]["block_roles"] == "train", "unexpected block")
+        lon, lat = block(site)
+        row.update(block_lon_index=lon, block_lat_index=lat)
+        for k, group in (
+            ("d4", d4),
+            ("old", accepted.intersection(plan.OLD)),
+            ("expanded", accepted),
+            ("unseen", set(plan.UNSEEN)),
+        ):
+            row["same_block_other_" + k] = sum(block(v) == (lon, lat) for v in group if v != site)
+
+
 def uses(root):
     result = []
     for site in jc.SITES:
@@ -74,6 +100,7 @@ def uses(root):
                 batch=r["batch"],
             )
         )
+    block_exposure(result)
     return result
 
 
