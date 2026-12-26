@@ -1,0 +1,69 @@
+# Compact 物理适用范围与整站回退
+
+本目录服务于论文原参下活体 AGB、BGB 的长期正向计算。基线为 D6 `ac0e292d41ab4c4c5424bfd4c186a03def877c90`。从 D5 `837c9fb5bfc92a37c9be872335cc1dad9e52e53b` 到 D6，已有模块只改了批次选择与凭据、内存余量、缓存定位。D6 新增扩样驱动和审计。两版的 Compact 数值实现未变，与核查时 main `539c8051` 共用 `jax_orchidee` 树 `6219279e75803ed1d36847771e56e18689a55001`。
+
+## 给扩样调用方
+
+判定单位是站点、参数组、驱动及区间、物理代码版本的组合。通过一个站不代表该土类已通过，原参结果不授予扰动、梯度、同化或时间外推资格。新站先核准实验范围和输入来源。只在符合原研究协议时使用完整时段配对信息。
+
+1. [domain.py](domain.py) 的 `context_events` 检查实际生效的开关和初始水文状态。静态候选为满覆盖 PFT14、土块 4、2 m 矿质土、USDA 1/2/3/4/5/7、自由排水、无强制水位、无活动泥炭水文或潮汐水文。读潮位和盐度仍影响通气和光合。必须继续执行 `bridge_cold_column.admit`、`multisoil_physics.audit_deck`、`multisoil_physical.check_texture` 等原检验。USDA 2 保留原标量绑定。
+2. 在转换成 `Days` 前，用 `forcing_events(istp, temp_air, precip_snow)` 检查完整申请时段的原半小时数组。气温 ≤273.15 K 或非零降雪超出支持范围。气象筛查不能判定土壤冻结。积雪、地表温度 ≤273.15 K、新旧 32 层任一保留槽温度 ≤274.15 K、非零雪或洪水蒸发均不可沿暖区路径继续。温度阈值沿用 `compact_driver.validate`、`compact_heat.compact_heat_step`、`compact_model.half_hour`。
+3. 原计算保留全部 checkify 检查。[probe.py](probe.py) 的 `checked_block` 用于从已验证的本版边界复查可疑短段。只有已知的检查错误和对应状态证据吻合才抛出 `OutOfDomain`。诊断不返回可接续的状态。非有限值、损坏、错站、时钟错误、守恒失败和未识别异常直接报错。
+4. 用 `domain.route(identity, compact, native, preflight)` 选择完整轨迹。两个无参回调各自绑定同一原始申请。`compact()` 返回候选 `Series` 和核验过的完整配对报告，后者补入已核对的 `input_identity`，缺配对传 `None`。构造方式见 [evidence.py](evidence.py) 的 `Frozen.paired`。十项日量绝差 ≤1e−8，GPP 零值日一致。首步、首日、每年首日末和年末连续量须通过 1e−8 + 1e−10 × |参照|，离散量相同，带标签与无标签对照通过。原报告提供状态超限明细，回读复算日量、碳账和组合判定。
+5. 有超域事件、缺配对或配对未通过时，`native()` 提供从源步 1 开始、同站同参的完整 JAX `Series`。只接受独立的原生年度接续。无合格完整 JAX 结果时停止出数，后续由有权限的生产端按 `multisoil_native.simulate` 从冷启动补算。若完整 JAX 自身不支持该条件，则保留未决。禁止越过异常、拼接前缀、混用两版标签或替换参数组。
+
+本轮 [replay.py](replay.py) 是 D5/D6 冻结证据的本机读取器，只认原登记的训练试点。它复用已完成的独立全模型，核实每年驱动、参数、时钟、快照散列、前后链接和碳收支。它不会替扩样端提交新模拟或改变准入清单。D6 的 249 中断和 141 暖区对照另复放 1962 年前 21 天。后续批次应接入同一分流接口和各自的证据读取器，不能借用本轮名单。
+
+## 产物和训练边界
+
+每批的 `routes.tsv` 连到站点的 `run.json`、`complete.json`、`days.npy`。整体回读以批次完成标志和站级摘要为准。每日 10 列按 `hybrid_run.FIELDS` 排列，前 6 列组成 `obs`。AGB/BGB 是日末 Mg 干物质/ha，其余为 GPP、NPP、维持与生长呼吸、总活碳、建群碳、死亡转入凋落物及周转，碳量以 g C/m² 计，通量按日累计。
+
+所有导出的十列产品均为 `training_ready=false`。原配对通过站的完整 Compact 缓存仍按各自协议管理。完整 JAX 的年度快照与日量缺少以下连续标签，见 `multisoil_cache.TARGETS` 和 `daily_labels.simulate`。
+
+| 相位 | 缺少的标签 |
+|---|---|
+| 半小时入口 | humrel、qsurf |
+| 半小时过程或出口 | growth、shumdiag、stempdiag |
+| 日初及年度初始化后 | lai、veget、vcmax、temp_growth、inundation |
+| 日末 | next_humrel、next_qsurf、moisture、roots |
+
+完整 JAX 需在同一轨迹内采集上述量，先过无观测对照、相位和重启检查，再核验缓存消费者。分层凋落物、SOC、DOC、异养呼吸、水位和泥炭过程的研究继续以经审核的完整实现为基础。Compact 的活体碳输出不能替代这些状态。
+
+## 本机复算
+
+在独立工作树根运行。复用 ORCJAX 和本机可信 D5/D6 年包，保留原 `native-01` 与 `native-02` 绝对路径及年链。先核查主机负载、CPU 编号与可提交内存。命令按次串行运行，重放完整 JAX 时预留至少 16 GiB 物理内存和 18 GiB 可提交额度。只向空的新实验目录写结果。首次 JIT 编译可花数分钟。
+
+```powershell
+$root = 'E:/ORCHIDEE-MAN-JAX'
+Set-Location -LiteralPath "$root/runtime/worktrees/compact-physics"
+$m = 'research.compact_physics'
+$id = [guid]::NewGuid().ToString('N')
+$dest = "$root/outputs/research/compact-physics/replay-$id"
+$scratch = "$env:TEMP/compact-$id"
+New-Item -ItemType Directory -Path $scratch
+$env:ORCHIDEE_REPO_ROOT = $root
+$env:ORCHIDEE_DATA_ROOT = "$root/data"
+$env:ORCHIDEE_OUTPUT_ROOT = "$scratch/outputs"
+$env:JAX_COMPILATION_CACHE_DIR = "$scratch/compile"
+$env:JAX_PLATFORMS = 'cpu'
+$env:JAX_ENABLE_X64 = '1'
+$env:PJRT_NPROC = '1'
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:MKL_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '1'
+$cfg = @('--root', $root, '--cache', "$scratch/compile", '--cpu', '20')
+conda run -n ORCJAX python -B -c "import sys,jax_orchidee;print(sys.executable,jax_orchidee.__file__)"
+$env:ORCHIDEE_HYBRID_CAMPAIGN = 'expand_837c9fb5'
+conda run -n ORCJAX python -B -u -m "$m.replay" @cfg --output "$dest/d6" --sites 249.0-113.0 141.0-075.0 101.0-117.0 297.0-089.0 177.0-095.0 281.0-087.0 323.0-083.0 319.0-073.0
+conda run -n ORCJAX python -B -u -m "$m.cold_native" @cfg --output "$dest/cold-native"
+$env:ORCHIDEE_HYBRID_CAMPAIGN = ''
+conda run -n ORCJAX python -B -u -m "$m.replay" @cfg --output "$dest/d5" --sites 221.0-087.0 021.0-111.0 221.0-089.0 281.0-089.0 101.0-091.0 285.0-089.0
+foreach ($case in 'compact','1961','1974') {
+    conda run -n ORCJAX python -B -u -m "$m.sand" @cfg --case $case --output "$dest/sand-$case"
+}
+conda run -n ORCJAX python -B -u -m "$m.sensitivity" @cfg --output "$dest/sand-slope"
+conda run -n ORCJAX python -B -u -m "$m.sand_review" @cfg --output "$dest/sand-review" --traces sand-compact sand-1961 sand-1974 sand-slope
+conda run -n ORCJAX python -B -m pytest -q -o "cache_dir=$scratch/pytest" tests/test_compact_physics.py
+```
+
+独立进程内的观测只在 JAX 跟踪时安装，原模型保持不变。调试回调用完即撤销，不能把这些进程用于训练或并发驱动。复查时以原日量及原相位标签作零改动对照。读取时先核对完成标志与 SHA-256，数组使用 `allow_pickle=False`。原生恢复只允许可信本机、逐件散列核实过的快照。结束后按本机约定清理本次专用临时目录。
