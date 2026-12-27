@@ -1,0 +1,192 @@
+{
+  "version": "ecograd-1",
+  "compact": "80a1e43aadaf0ec2dcae00e0846072ab2aefc2b9",
+  "physics": "6219279e75803ed1d36847771e56e18689a55001",
+  "frozen_code": "d8a361c6e6312a3d1969b7e26029bf5f86263a8a",
+  "runtime": {
+    "source_sha256": "b3cd41866f31d9fd569d08232f307b14ae1034cafe765f7c0d6c4fb021998361",
+    "python": "3.11.15",
+    "platform": [
+      "Windows",
+      "AMD64"
+    ],
+    "packages": {
+      "jax": "0.10.1",
+      "jaxlib": "0.10.1",
+      "numpy": "2.4.6",
+      "netCDF4": "1.7.4",
+      "xarray": "2026.4.0",
+      "PyYAML": "6.0.3"
+    },
+    "backend": "cpu",
+    "x64": true,
+    "disable_jit": false,
+    "matmul_precision": null,
+    "xla_flags": null
+  },
+  "campaign": "expand_837c9fb5",
+  "year": 1961,
+  "days_per_year": 365,
+  "steps_per_day": 48,
+  "dt_s": 1800,
+  "initial_clock": 0,
+  "cold": "pre-establishment, vary p from clock 0, include day 1",
+  "local": "hold own nominal day-1 end, vary p at clock 48, first step 49, report day2..N separately",
+  "prefix_days": [
+    7,
+    28,
+    365,
+    367,
+    386,
+    394,
+    730
+  ],
+  "params": [
+    "VCMAX25",
+    "MAINT_RESP_SLOPE_C",
+    "ALLOC_MIN",
+    "RESIDENCE_TIME"
+  ],
+  "units": [
+    "umol CO2 m-2 s-1",
+    "K-1",
+    "1",
+    "year"
+  ],
+  "direction": "PFT14 p=p0*q, q=1 +/- h*e_i, ARJV independent",
+  "scores": [
+    "mean_GPP",
+    "mean_NPP",
+    "final_AGB",
+    "final_BGB",
+    "mean_resp_maint",
+    "mean_resp_growth"
+  ],
+  "flux_units": "gC m-2 day-1 (window mean)",
+  "stock_units": "Mg dry matter ha-1 (window end)",
+  "original_h": [
+    1e-05,
+    1e-06
+  ],
+  "extra_h": [
+    0.001,
+    0.0001,
+    1e-07,
+    1e-08
+  ],
+  "gate": "one original h must pass all axes and scores at all prefixes: abs(JVP-FD) <= 1e-6+1e-4*max(abs(JVP),abs(FD)); no acceptance by diagnostics",
+  "cases": [
+    {
+      "site": "141.0-075.0",
+      "usda": 5,
+      "identity": "8627a5d6a7a6ed7ddc2778101b32e2427f5e49295d1e4969aa908a6773cd0e79",
+      "params": [
+        65.811563,
+        0.0069761,
+        0.3901937,
+        6.0595813
+      ],
+      "fixed_arjv": 2.39448981974,
+      "focus": [
+        "ALLOC_MIN",
+        "RESIDENCE_TIME",
+        "MAINT_RESP_SLOPE_C"
+      ],
+      "seed_gC": 366.4086546092327,
+      "date0": 715765.0,
+      "files": {
+        "input": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/141.0-075.0/input-01/run.json",
+          "sha256": "37f702802530710f2596fddd0a8fb34258e972bda68494cc9088a6851d564b2b"
+        },
+        "native": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/141.0-075.0/native-01/run.json",
+          "sha256": "6e7ccb78e01558fd06d41494190eb1cc89279f1249de1944a17e7d8bed679119"
+        },
+        "initial": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/141.0-075.0/input-01/initial.npz",
+          "sha256": "27651ef6d21bba67ca576b622d8cbee1274f370d9beb1a1671ae06d11815fe58"
+        },
+        "half": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/141.0-075.0/input-01/half-1965.npz",
+          "sha256": "7d137ff9d20378431eb0a015c8b86fa56f69ad5207d51b344709983ead379e3d"
+        },
+        "raw": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/141.0-075.0/input-01/raw-1965.npz",
+          "sha256": "f8a318da8328a2aeb00da082c5a28355393d19f13ef9d4a004b19b2c3117d5f0"
+        },
+        "native_day1": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/141.0-075.0/native-01/1961/day1.pkl",
+          "sha256": "78619d566d08f02010c34779cea9f5d0d4d872badbab8f49b572fa886da708dc"
+        },
+        "compact_day1": {
+          "path": "outputs/research/compact-physics/20261226-unified/station-141.0-075.0-01/physical/plain/day1.npz",
+          "sha256": "9e5c36945b50a19b9435d4604646bb0e503b0d1b032f71938ad86e24646f8767"
+        },
+        "station": {
+          "path": "outputs/research/compact-physics/20261226-unified/station-141.0-075.0-01/run.json",
+          "sha256": "5ebd9eddd7f154d1d6ae05c712fefba9a3c019c0802427916d93b938ed7f9f36"
+        },
+        "frozen": {
+          "path": "outputs/research/compact-physics/20261226-unified/grad-141.0-075.0-01/run.json",
+          "sha256": "f63cdb47cd7e7df4264806b9ce5e22799dc6244512050f5acc6b9a7649446aec"
+        }
+      }
+    },
+    {
+      "site": "249.0-113.0",
+      "usda": 3,
+      "identity": "118ced5d4befe8801b79635c3ad17857a67ae92cb76cb7ecad5643ff6b8e96fc",
+      "params": [
+        55.9375,
+        0.03125,
+        0.1096285,
+        66.3541667
+      ],
+      "fixed_arjv": 2.66270949721,
+      "focus": [
+        "VCMAX25"
+      ],
+      "seed_gC": 366.4086546092327,
+      "date0": 715765.0,
+      "files": {
+        "input": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/249.0-113.0/input-01/run.json",
+          "sha256": "61bb5e9ec4afed2ab04521bcc4613afb935521333031a0ad7aa676ccbbae1d0b"
+        },
+        "native": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/249.0-113.0/native-01/run.json",
+          "sha256": "f55339cc1067aa92344a4444401708350af72c75f6ba42ffd75bda7219adff19"
+        },
+        "initial": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/249.0-113.0/input-01/initial.npz",
+          "sha256": "a515897fdd29480dcddf4698f2d2de270335fa94e3f98d85a4e1d45241a3f6bc"
+        },
+        "half": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/249.0-113.0/input-01/half-1965.npz",
+          "sha256": "e9d7b65809972d621eaad0fa7e93b3723ba67294215c4bb4d91f08c4330fb981"
+        },
+        "raw": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/249.0-113.0/input-01/raw-1965.npz",
+          "sha256": "fa7a7ff5d9627f9d974ea42cab8c54b3266f2f26475978f76f0ead09a82540a5"
+        },
+        "native_day1": {
+          "path": "outputs/research/monthly_coarse_graining/expand_837c9fb5/sites/249.0-113.0/native-01/1961/day1.pkl",
+          "sha256": "e3fbb7ba972f88cc1d37a5334241466ada129cd73cec8a1bee5d7612850cc129"
+        },
+        "compact_day1": {
+          "path": "outputs/research/compact-physics/20261226-unified/station-249.0-113.0-01/physical/plain/day1.npz",
+          "sha256": "daddc9d4fce2dd877587312adad4b04bee9cd65f1edd544be999dc606bc9f5ef"
+        },
+        "station": {
+          "path": "outputs/research/compact-physics/20261226-unified/station-249.0-113.0-01/run.json",
+          "sha256": "7d42c1fa61a91e48a80cda630f478518f9c26feba2c64a04c8abeff1d91beeb5"
+        },
+        "frozen": {
+          "path": "outputs/research/compact-physics/20261226-unified/grad-249.0-113.0-01/run.json",
+          "sha256": "75da30a61c41d1bd1f051c6bb2ef82d919ca0ae44a1e8f6846451b3dbbc37dd4"
+        }
+      }
+    }
+  ]
+}
