@@ -413,8 +413,141 @@ the observed root fractions at the next read, once. Each trial
 recovered all four annual means and reduced the absolute AGB and
 BGB growth errors below 0.000055 and 0.000007, respectively. Each
 met 14/28 tighter diagnostics. These tests establish the response
-to the threshold crossing. They leave the origin of the earlier
-leaf-age differences open.
+to the 1990 threshold crossing. The preceding growing season
+provides a way to trace the age differences further upstream.
+
+### How the 1989 leaf-age difference developed at 255.0-101.0
+
+Compare the four leaf ages, their fractions and the resulting
+photosynthetic capacity (`VCMAX`) at each December boundary.
+The largest absolute capacity difference in 1961–1988 was
+2.32 × 10⁻⁹. By the end of 1989 it was 3.17 × 10⁻⁵.
+The active soil column already differed by 8.40 × 10⁻⁹ mm
+at the end of 1988.
+
+Start the uninstrumented and instrumented Fortran reconstructions
+from the same 1988 files. All 45,069 defined values and the masks
+matched across five files. Compare the continuous JAX run with the
+instrumented reconstruction from day 2, the first day with half-hour
+data on both sides. The instrumented JAX replay matched the saved
+JAX trajectory for all 24 daily fields and the 369 state arrays at
+each of 52 seven-day boundaries.
+
+**Soil water.** On day 67, step 493741, redistribution after
+rewetting concentrated 7.15 × 10⁻⁹ mm of excess column water
+almost entirely in node 2. Repeating redistribution with exact
+rational arithmetic on the two incoming profiles reproduced the
+node difference of 2.44 × 10⁻⁹ m³ m⁻³ within 1.50 × 10⁻¹⁵.
+At the next step, JAX read a water availability factor higher by
+1.63 × 10⁻⁷ and transpired 4.11 × 10⁻⁸ mm more.
+The sign of the column difference reversed. Over the 17,472 paired
+steps, layer wetness differed in sign at 12 steps. Both models
+still selected the same set of layers with positive root fractions
+and agreed on when water supply and photosynthesis were positive.
+
+**Maintenance and leaf age.** On day 105, GPP was 0.164902 in
+Fortran and 0.167368 in JAX (g C m⁻² d⁻¹). Replaying the canopy
+calculation on the Fortran inputs and replacing only water
+availability with its JAX value explained 99.73% of this gap.
+The active rule allows up to 80% of GPP to pay for maintenance.
+Higher GPP reduced the
+withdrawal from existing leaves by 0.001065 g C m⁻² of PFT area.
+If the remaining leaf carbon is `L`, its youngest fraction is `f`
+and new leaf carbon is `N`, the youngest class now holds
+`Y = fL + N`. For positive `N` and `Y`, its mean age before
+turnover becomes `age × (Y − N) / Y`. This is how withdrawal
+from existing leaves affects age even with fixed new allocation.
+
+Replay allocation to the youngest class, turnover and transfer
+between classes in source order. On 729 observed inputs, the
+Fortran slices and both eager and compiled JAX agreed to within
+2.28 × 10⁻¹³ across 22 outputs per input. Starting on day 2 with
+JAX ages and fractions but Fortran daily leaf mass changed closing
+capacity by only 4.06 × 10⁻¹¹. The converse exchange reproduced
+the JAX capacity within 4.07 × 10⁻¹¹. Exchanging the leaf carbon
+inputs one day at a time gave the largest closing effect on day
+105 in both directions. These calculations hold subsequent
+carbon flows fixed.
+
+**Coupled test.** At the end of day 64 (step 493632), replace the
+total and liquid water at the 11 ice-free nodes on tile 4 in the
+continuous JAX run with their observed Fortran counterparts. The
+largest change was 3.57 × 10⁻¹² m³ m⁻³. This reduced the absolute
+closing capacity difference by 99.86%. Exchanging only the previous root
+fractions left all daily values and closing arrays unchanged.
+For a reverse test start JAX from the three Fortran files for the
+end of 1988. Introducing the continuous JAX water profile on day 64
+recovered 99.98% of the original signed capacity difference.
+Both interventions used JAX as the receiving model.
+
+**Growth in 1990.** Continue the control and the forward water
+exchange from their respective 1989 closing states. The control
+reproduced all 8,760 daily outputs and 369 closing arrays of the
+continuous run. With the single water exchange
+on day 64 of 1989, the 1990 annual means passed 4/4 tolerances
+and the diagnostics passed 28/28, up from 2/4 and 2/28. Against
+the daily Fortran reconstruction, the largest absolute GPP and NPP
+differences were 1.82 × 10⁻⁸ and 1.27 × 10⁻⁸ g C m⁻² d⁻¹.
+
+| 1990 quantity | Fortran | Control error | Error after water exchange |
+| --- | ---: | ---: | ---: |
+| Mean AGB | 81.691910 | +0.011420 | −3.36 × 10⁻⁶ |
+| Mean BGB | 46.690979 | −0.017092 | +1.86 × 10⁻⁶ |
+| Closing AGB | 84.639404 | +0.809306 | +1.91 × 10⁻⁸ |
+| Closing BGB | 47.585681 | +0.145196 | −1.63 × 10⁻⁹ |
+| AGB increment | 4.697450 | +0.809284 | −1.48 × 10⁻⁸ |
+| BGB increment | 1.500245 | +0.145192 | −8.36 × 10⁻⁹ |
+
+All entries are in Mg dry matter ha⁻¹. Use the archived annual
+means for the first two rows and the reconstructed restart stocks
+for the rest. Compute each increment from its own two endpoints.
+The water exchange changed 121 of the 369 arrays entering 1990.
+The separate leaf-age exchanges establish a sufficient route for
+amplification. Other changes may contribute. The first operation
+that generated the small water difference remains unidentified.
+
+### Screening annual archives for growth risk
+
+Of the 69 unresolved sites at revision `6a006d79`, set aside
+`255.0-101.0` and `319.0-073.0` as examples. For the other 67,
+find the first year outside any of the four annual tolerances.
+Two sites first exceeded in 1961. Of the 65 with a preceding year,
+25 exceeded the tighter annual diagnostic tolerances for both
+`LEAF_M` and `VCMAX` in that year. Another seven exceeded for
+`LEAF_M` alone among these two variables. In 48 matched pairs
+with a preceding year, the joint signal occurred in 20 cases and
+none of the comparison sites in the corresponding year. Three
+of the 50 comparison sites showed it in other years. Among 25 sites
+with peak annual biomass discrepancies over 1 Mg dry matter ha⁻¹,
+11 passed all diagnostics in the year before first exceedance.
+Use both absolute stock differences and the preceding diagnostic
+signals to select cases. Neither establishes the cause.
+
+Six sites shared a more specific sequence with `255.0-101.0` and
+`319.0-073.0`. Two years before the first exceedance, leaf carbon,
+photosynthetic capacity, leaf area index, maintenance respiration,
+GPP and NPP all met the diagnostic tolerances. The next year both
+leaf carbon and capacity exceeded them. In the first year outside
+the annual tolerances, only GPP and NPP exceeded them.
+
+Let the Fortran closing stock at each boundary lie in [L, U].
+Subtract the previous upper bound from the current lower bound
+for the smallest possible increment, and the previous lower
+bound from the current upper bound for the largest. Compare JAX
+growth with this interval, using the direct stock where available.
+Use 0.1 Mg dry matter ha⁻¹ only to rank discrepancies.
+
+Across 3,283 site-years with consecutive endpoints or bounds,
+484 had a growth discrepancy above 0.1 even at the nearest end
+of the interval. Of 2,056 site-years meeting both mean biomass
+tolerances, seven at six sites still had a growth discrepancy
+above that threshold. All seven exceeded
+both productivity tolerances. Only `313.0-077.0` showed this
+pattern in its first exceedance year. In 1996 its AGB and BGB
+growth differences were between −0.321 and −0.260 and between
+−0.212 and −0.210 Mg dry matter ha⁻¹, respectively. These bounds
+depend on the carbon balance assumptions. The comparisons do
+not change the site classifications.
 
 ### Reusing the checks
 
@@ -560,17 +693,17 @@ Paths are relative to the [external ORCHIDEE source tree](../data-layout.md).
 | Initial root fractions and water stores | `src_sechiba/hydrol.f90`, `hydrol_var_init`, `hydrol_alma` | 4097–4143, 9506–9575 |
 | Residual water redistribution | `src_sechiba/hydrol.f90`, `hydrol_soil_smooth_under_mcr` | 7666–7755 |
 | Layer water, dynamic root fractions and water stress | `src_sechiba/hydrol.f90`, `hydrol_soil` | 6473–6546, 6584–6727 |
-| Water availability for photosynthesis | `src_sechiba/diffuco.f90`, `diffuco_trans_co2` | 2358–2365 |
+| Initial salinity and flooding response, water availability for photosynthesis | `src_sechiba/diffuco.f90`, `diffuco_main`, `diffuco_trans_co2` | 445–623, 2358–2400, 2897 |
 | Leaf area and cover | `src_stomate/stomate_lai.f90`, `setlai` and `src_sechiba/slowproc.f90`, `slowproc_veget` | 80–86, 2895 |
-| Leaf-age weighting of photosynthetic capacity | `src_stomate/stomate_vmax.f90`, `vmax` | 317–363 |
+| Leaf-age transfer and weighting of photosynthetic capacity | `src_stomate/stomate_vmax.f90`, `vmax` | 186–363 |
 | Read and update photosynthetic capacity | `src_stomate/stomate_io.f90`, `readstart` and `src_stomate/stomate.f90`, `stomate_main` | 1737–1743, 4567–4570 |
 | Initialize empty pools | `src_parameters/pft_parameters.f90`, `pft_parameters_init` | 519–521 |
 | Sapling mass and maximum diameter | `src_stomate/stomate_data.f90`, `data` | 254–291, 334–347, 381–402 |
 | Initial plant density and stock | `src_stomate/stomate_prescribe.f90`, `prescribe` | 139–285 |
 | Constant mortality | `src_stomate/lpj_gap.f90`, `gap` | 177–238, 277–285 |
 | Live pools, litter and annual-history inputs | `src_stomate/stomate_lpj.f90`, `StomateLpj` | 1616–1635, 1677, 1701–1711 |
-| Resource and leaf limits, residual root allocation | `src_stomate/stomate_alloc.f90`, `alloc` | 654–750, 800–816 |
-| Maintenance, allocation and correction of negative pools | `src_stomate/stomate_npp.f90`, `npp_calc` | 280–294, 343–386, 448–530 |
+| Leaf fractions, resource and leaf limits, residual root allocation | `src_stomate/stomate_alloc.f90`, `alloc` | 563–600, 654–750, 800–816 |
+| Maintenance, allocation, correction of negative pools and new leaf fractions | `src_stomate/stomate_npp.f90`, `npp_calc` | 280–294, 314–387, 447–530, 545–592 |
 | Allocation and NPP partition outputs | `src_stomate/stomate_npp.f90`, `npp_calc` | 681–695 |
-| Leaf, root and fruit losses | `src_stomate/stomate_turnover.f90`, `turn` | 480–543, 600–627, 712–720 |
+| Leaf, root and fruit losses | `src_stomate/stomate_turnover.f90`, `turn` | 480–543, 569–665, 712–720 |
 | Sapwood conversion | `src_stomate/stomate_turnover.f90`, `turn` | 841–925 |
