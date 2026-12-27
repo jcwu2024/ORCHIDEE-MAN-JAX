@@ -1,0 +1,452 @@
+site	soil	batch	provider	evidence	paired_strict	audit	made_input	made_physical	made_labels	made_control	made_cache	made_index	in_last	attempts	updates	last_update	specific_reason	failure_year	failure_doy	negative_gpp	negative_root	train_batch_hash	reason
+005.0-069.0	2	t01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	1979	3e8d5f2ec124e26eb3d8249f92c0dc4399795499e2759f673ed208f169612cb2	included
+009.0-087.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	60	32e3cbd7714292260bef7df808ca44ba852b09e991c0ed182deccb7c2f3f13ad	included
+021.0-071.0	2	t01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	5462	705cc892bfec7888218c75f2e0122fe48303753a4180fa2b25c0462cdbda7188	included
+021.0-111.0	2	prior	multisoil_631620da	strict	True		0	0	0	0	0	1	1	7	7	1				0	5981	43d46a547b96e544f1b6d9921b2400e135370cbdb5beaf2698f68ff7b9643ada	included
+023.0-111.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	9634	0d25f33527a090c60aa7a0252255c036b13d648fd4343b2095d7be2b1649919b	included
+025.0-109.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	927	87e51367d8be21501d930553f44aac8746b53cfa499b030a5712260fff2536b4	included
+029.0-073.0	2	t01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	1039	00fee937f8cd95bed94aeac8d8a7f133376c4f355c120a028a0b4733ce2c22e2	included
+031.0-073.0	2	t01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	8748	38f7dfbc3b064e89958572a6d423c7910bc798a907c08a7d2d0bc22d9b73b35a	included
+067.0-115.0	2	t02					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+067.0-117.0	3	t02					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+067.0-119.0	2	t17					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+069.0-115.0	3	t02					1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1968	118				unsupported daily plant transition
+069.0-117.0	3	t02					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+069.0-119.0	3	t17					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+071.0-115.0	3	t02					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+071.0-117.0	3	t17					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+073.0-113.0	5	t02					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+073.0-115.0	3	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+075.0-111.0	3	t02					1	0	0	0	0	0	0	0	0	0		1997					new heat profile is outside warm branch
+075.0-113.0	1	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+081.0-113.0	5	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+083.0-111.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	1568	2c07af74e30dd924e3f118f62a225c3bcee03e7ed961be781903612a8b2dbd67	included
+083.0-113.0	2	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+083.0-115.0	5	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+083.0-117.0	1	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+089.0-089.0	2	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	406	89cbe989599d273bb708cd26672e99e591ee707267c7355ef8b3de88b13b1304	included
+089.0-111.0	1	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	6bc0a087046126e5814e03d2ab917d54408817d5a527dd57776dbedff5361aca	included
+089.0-119.0	7	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+091.0-103.0	3	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	448	7456383601a32272a2fd0fef434d28b6b9b3b0c9c15756f6fedb6a188fdb539c	included
+091.0-105.0	3	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	3707	dbf19d552590c03ff06c9421a9fd803810a343a2f4316a104b5e2f5a29a6c233	included
+091.0-107.0	5	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	2734	03d994a4fb0f460f953a7b13486b9597ee4d0bcee05fd492e6a33dc81ff1af8e	included
+091.0-109.0	5	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	de32f73c59dea0dafd4a07920f4ccf01f6f6294a3becfa510250ee47a433e037	included
+093.0-101.0	2	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	127	03532bc5ec16ce257dcd0be9e74846854b871fc0076ef6d652f12c97f5853065	included
+093.0-103.0	3	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	98	900432f9f6e2b6bfc66b6bf873ec964fd3862020885fb82df59c8b1aeb469f0c	included
+093.0-105.0	3	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	9205	79e4c1448de272450e2f16cfbd9bed1dab16c67c1edba1748d448128b7deaf7b	included
+093.0-109.0	3	t02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	2085	00c7aab2749f43e728f74962f8690cb7fb0f0db4bc40286343b283697acfb282	included
+095.0-099.0	2	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	1586	1b5b7bb6b6b47a0476976dff0fb760357b7251100d72dfd48bd820f43e304560	included
+095.0-101.0	5	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	4473681ead144e3c52a69df0a3e25b5b480280d51f3a6e56b979949201f610d4	included
+095.0-105.0	3	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	3293	444608e7f4436903fd966ac2dfd72fdf538e256ddd30760fe696f333ce7a00cf	included
+095.0-107.0	2	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	185	582bebc160117ee3669cb80594a075f066a3a47e2af384a9c4cdb80192a8a1ff	included
+097.0-099.0	5	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	209	8b54f98ba09ccd578a4a5441cd59b3fd5874000717bc4219236fa2429cd11478	included
+097.0-101.0	5	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	886	1c474655a8b3a827a82ca82feaaa11a9ac98b479227e3811af1d283eef97601f	included
+097.0-103.0	3	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	862	8ebf7465e3a346b9c18c6d5d2c62f32b17250ec9e844b44a32cd2ed36ceaa8fb	included
+097.0-105.0	5	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	637	308218bd20caa6968eec75896cc52d20ce1c964a41784bba3c56fdfedfe45d66	included
+099.0-091.0	2	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	1165	fdca721584b63ce60e543e241030a0bc7978aada06a7d507c794f097ad0bfdec	included
+099.0-097.0	2	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	177	fda4a4b83809e7bc2c71ee47ee8d04cc4650f0dfdaa2d3977a544293c849d1b2	included
+099.0-099.0	3	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	5030	bd0f3908549d4bae494ab7bc9dfae0b6923d786abe79fb49892075bfb4bc8eb6	included
+099.0-103.0	2	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	139	782298fe324d90c74ac14e03f380a9f3568bd3393bc7d0ad6ac0f62ba69fb85d	included
+099.0-109.0	2	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	8027c850efb64f49c6e8475cd76492b5fcb0a790fb4f0509d2b6b8c811cba68a	included
+101.0-091.0	5	prior	multisoil_631620da	strict	True		0	0	0	0	0	1	1	7	7	1				0	17445	2dd4e348a5ce259c208e2899323270375d43c63bb00dd58c7afb20c9c1daec41	included
+101.0-093.0	5	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	3171	64a01bf3e9078cecbe566a23e66f473277358530a5c80bc61231cbe5f47619a2	included
+101.0-097.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	28613f21f707b547cbc2e59e61679464d29253dde779d47fa9d6f03fd57c214b	included
+101.0-099.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	bbaa3b00d3689a04db57df082e4e2fe514e251f31049bcb38c6e8563e255d181	included
+101.0-109.0	2	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	272	afb0522722764cb75110b3b3e6b528482907cc3bd9412b86e0012e3f72d2ec0c	included
+101.0-111.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	1044a251553a073a31b5f3f9c5ef0c55a87ed8c57976c29809e943b9eb2fb3d1	included
+101.0-113.0	5	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	274	9a3a159913e2634fb4092405705a3dc39a4e0cdb3d8117a7af8ecf8da1dd19a5	included
+101.0-115.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	66bbb313b67f7baa80c3735fc477c4184738a1257eb7ae14ce74c7d8c0aacbeb	included
+101.0-117.0	2	prior	expand_837c9fb5	strict	True		0	0	0	0	0	1	1	7	7	1				0	0	e43632552662b5dddf5bacf29a363c86b5b799b1ad56c37d6dc6ff6bb5c497a9	included
+103.0-093.0	5	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	17796	3bfca6ad1c03133f8c12f822d3ecc80797989ecd123d0b4a4ebfee9ec6c9a5a8	included
+103.0-095.0	5	prior	joint_ac0e292d	strict	True		0	0	0	0	0	1	1	7	7	1				0	17875	eaf8ed5fac3c0bfdf8b1b1fe27a0f1fb6d8ccc54564e3b57821726253436d490	included
+103.0-097.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	247	dade31f5edac1cc503a58ee65f983d01e8c770114836f002672906f414557bdb	included
+103.0-099.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	244	df2e84d5fb5001bed38faafbab3da3b0b97846ed4db223325098c17c13c4fdd2	included
+103.0-107.0	2	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	547	ce12c71635a67992af17de647384bfbc5ea4d2fe9dc4028347860972398a6fd1	included
+103.0-109.0	5	t01	atlas_f5e254c1	new_exploratory		six daily fields within budget	1	1	1	1	1	1	1	1	1	1				0	570	de86437e39add1e4de0cb83f930f87c49c55b931b6cf648ab13e75735e6ffd96	included
+103.0-111.0	5	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	169	f4c668d062dd49bc84fc93f1ecb2535c6ece830e3e2b2eeb4d67020b746f9054	included
+103.0-113.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	0e2a53e1bd9d2719cf24e72eb53de966e3961e5a1bd51aa5a1d8b8a344d1f204	included
+103.0-115.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	7a26ac6a257a5e1d9912b3d8a9078e2b75004a1a865bc04fe16bf525003c96d1	included
+103.0-117.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	8a8a9b1d5660594f8b4ddc74d8ea4f4608d5a4bc6043a71db4e09cf839ff7f2e	included
+105.0-099.0	5	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	d36b5e1a22ed26982289bedcb0d7c8ffe47674a0136f9633eb61f747a8183404	included
+105.0-101.0	5	t03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	2311d8696cf86205418a7c1b41852416a30a5d1d3e4e77d2244a6735fb34aa2e	included
+105.0-109.0	2	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	217	5eb3c0458c2b7cce5a43839cbbda09ba7d361a294e6dbba6ab65dbf2ad866a22	included
+105.0-111.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	1549	938a139daca91f11fdf4d3c04c20fdaba3d854f7d33aef15a2e0a8287ecc6a35	included
+105.0-113.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	f1242b7eb7d1a5d9e10b04a1db0cfb2bddefe7214536d4c5016c3bed6e0fba1f	included
+105.0-115.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	313ef893ee7f35e0eef4a341d0aaac8bbffecbce34aea3f3f1cbf4ed7f4b9a76	included
+107.0-099.0	5	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	2300	9a93aebe867f336bb5f85871c883f8c9734fd6d0108c07791bff666b6a5f93db	included
+107.0-101.0	3	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	679	581cc24452e20148733c63d8419bd104f9bed6d9b31085d87357473011893b95	included
+107.0-109.0	5	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	1121	1ec2512fd6c0a717a02e710eb8e99f2c486c93de38b42b62e78cdcf5f2bd4f2b	included
+107.0-111.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	974936bc4c5e52ca0c41de597764a4817173f2b70655e619739724cbf95b2280	included
+107.0-113.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	a52ba2c1beb9ea33ca751750b257416b6a7823519e6ccf37fc4487b58ffff16e	included
+109.0-099.0	1	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	316	110ad61f1a0b5bfa5e566878cf54dc5927f04ec8c5518189ce25f68f0bc8aaec	included
+109.0-101.0	5	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	99c149722b84bab278899059ba127910eeb80ad9e8a4ba14bb3dc8476fa43ca2	included
+109.0-103.0	2	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	a020611396c1f6cf6e7faf98ffb40647f2fd250ce6d2d9d53d615592ee636cbd	included
+109.0-107.0	2	prior	teacher_bulk_f660541f	legacy_exploratory		six daily fields within budget	0	0	0	0	0	1	1	7	7	1				0	449	81f2ae747152044b4792df91987770b4175b9ade140df9f770777806bcdfe25d	included
+109.0-109.0	5	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	2803	e4fcaf5ddd350ad44fc1cec1a7e7502d803863cc84b1db54881a60a406be53ef	included
+109.0-111.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	d67302431110f1c1c9d3a9eff6ba8ef839e1ca2478ff71f24f2511adcf4fcb2c	included
+115.0-123.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	7113	7337303ab9adc96bf804c30160dd6c11e9eded34d340e51af23dc6fa48526ed9	included
+117.0-099.0	5	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	2363	afec6f673695047b377dadfd0db9f9d45275851a7f50cc0fb6d06d4cc449ed71	included
+119.0-099.0	5	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	4254	4c10e471fc1857eb05da449c292087ee38db51dd027c17e14cceed94957377bd	included
+121.0-103.0	2	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	3959	d4a093383bd54299238747e0a3996f1dee8ece015bf76fc1bf46b30cd48d4ac6	included
+129.0-089.0	5	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	fa458788a50ad7fd254d8a846453d31f9636d556def2c3b718f32e9dfcda4f38	included
+131.0-089.0	3	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	3960	7a5f412160ee1d06507ce9b7d91f303c4ca221f66dc78465fd7371439d80322d	included
+131.0-091.0	2	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	5523	fb9027ffaafba696da9fa734e38b07593499b4526e6123e9cb61f871b99537ed	included
+133.0-089.0	3	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	cc2ca51fa1819d8aa2a957f052d58e5fb69dcc36ebc8a44f159509e47be0228e	included
+135.0-087.0	3	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	588	9fc54f280a44559382781cff653c983f9c63782608e3ba678a82032e8cc29e7f	included
+135.0-089.0	5	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	612	ba56e48faa551ca8581d85bc2db8c67f2c387babaa5bdf6721b043bc6363f32f	included
+137.0-087.0	3	t04	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	1236	ac0f52ecc58e01868505960785922bf5ab0dfa8365f24a9bfcb134eb5ed4d3af	included
+139.0-071.0	3	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	3049	51bbd6d5688646008092e654a74fe4e06511ef51323bba85a155b4c0342393fb	included
+139.0-087.0	1	t12					1	0	0	0	0	0	0	0	0	0	negative_gpp	1986	247				unsupported daily plant transition
+141.0-071.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	8106	c4aae8270fafa2810dfe1e9a2803d8ddb709b72b42af58ceaaa5ceb2b1fca462	included
+141.0-073.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	12028	5f34c539d7644f7c2802fedf496c02acdb04e4bdb46aff8c16a780e48239c7f4	included
+141.0-075.0	5	prior	expand_837c9fb5	strict	True	platform control only	0	0	0	0	0	1	1	7	7	1				0	16008	a38dfe597a5700456fb7dec64869d1f548f31f77a7af2581d0f92a1e0ab2df93	included
+141.0-077.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	9098	a5975da5d7f046570d8e1bcd1eefc06ac2ffa825c8166ad10640de10dfd75588	included
+143.0-077.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	9186	8411e1a9104444d70497cc7108da0af37ffccba4f83714f587c9c78e00affe10	included
+143.0-079.0	5	prior	joint_ac0e292d	strict	True		0	0	0	0	0	1	1	7	7	1				0	2638	e718070ef2ecd266ecb1a2a7f1dfaa8a056aa46266be485387bf65802626d2e4	included
+167.0-097.0	3	prior	joint_ac0e292d	method	False		0	0	0	0	0	1	1	7	7	1				0	0	7455054fceff316b0fad71a9d56169ed6e261a6a4e818c2de716b36451385b61	included
+167.0-099.0	3	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	0991db721ae2b2570f198648a227fbcd37812e794ff66815bef7cb502f8b58fd	included
+169.0-095.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	104	7f21a722e62d06c69df8619a2d1fcecfe8380604586e2e4767eb7a7d3befb397	included
+169.0-097.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	2e4da18c79626e6b495384e1d2b6ee6f45dd0f40f3693230db8d43a89c67286a	included
+171.0-095.0	3	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	5537df00c0b4e02628fd442d6ee4ce823428311ae4cff4f14a0cdbb7e5936ee8	included
+173.0-095.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	219	23dd32a58686e4a1f8b68143fe98ee510e3eadab8681f230a5e7f03b1128d552	included
+175.0-095.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	574	19820c6a4eb00dc98b826520195b64516b77f2128eb51db2c0741cf245165ce4	included
+177.0-095.0	3	prior	expand_837c9fb5	method	False		0	0	0	0	0	1	1	7	7	1				0	672	138410dd1594f6cd231e4cef2c6fb87f2bc1d17d74748251003d99c68db98f08	included
+179.0-095.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	011af23beb9b0b4257554441364617ad9722863a7ee8e01f2471814773c39c47	included
+181.0-095.0	2	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	250	fa3ce74740bd14a637d51765020deaab7b576083dbc0c0cd114ad55f6d93e819	included
+181.0-097.0	1	t12					1	0	0	0	0	0	0	0	0	0		1974					water or energy imbalance
+183.0-097.0	1	t12					1	0	0	0	0	0	0	0	0	0		1987					water or energy imbalance
+185.0-095.0	2	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	8c3d39b80df2b0973b3098ca890bf7046c0e3c0878c713a413305119536b320d	included
+185.0-097.0	1	t13					1	0	0	0	0	0	0	0	0	0		1973					water or energy imbalance
+187.0-091.0	2	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	435	88b6c088fa9a523e6b9d455a0c78583bd043523743365ea8511e9260d7620838	included
+187.0-095.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	b035248cda3a21f5a999a4e286c2d7a90c1698fc9c419196e9d20291c72eaf90	included
+189.0-087.0	2	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	486	f507299a0641c67e74fdf4094d77dec9b257b95e7cc38fadc189e3234681c9a3	included
+189.0-089.0	3	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	eeaa7061cd35e075c7398ab68d69ab29b2db6932a5c35da85f0bf267ef71efa5	included
+189.0-091.0	3	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	85248381369e8b32114ca1c08549efd767c2fa80baf7bf39b842e9d0fb3dcb2b	included
+189.0-093.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	f01628b253d213ce325d20466bd3dd5b9c81cfe3b432c5f0c9845ef85acf894d	included
+189.0-095.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	168	4bdcb44f5263ec458113548965b3e228bf202d7a5d621f58679b6612be966a2b	included
+191.0-085.0	2	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	99	63d6d4f9068e1853b3b373f28d63783d17454bda9d97cc8fff0e08aeac9a5240	included
+191.0-087.0	3	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	413	3a7f3ce0450fa9296c53fe25f11d49b2f3b7fda7d1323a147067a4ccd9fce48c	included
+193.0-079.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	99343362b8031efe97b17f7314da48437eced5e43fd5eb6f030dab162052d85a	included
+193.0-081.0	2	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	53	e5c322d31031dc74abe409e671d9069fb7a5b18a2a724ea458701df2530ca2f1	included
+193.0-083.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	153	a6a9f51ab58e2fd134ef48d4957e7cf3af17daa4f928f92ff383ba346d1bf95e	included
+193.0-085.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	1954	c357fc5efc15a4638e9961ace3c576e6eca242389bed1ad9d9b4fcdc8609d59f	included
+211.0-061.0	4	t13					1	0	0	0	0	0	0	0	0	0		1964					new heat profile is outside warm branch
+213.0-061.0	2	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	3082	7f1d9604fa2affe1b389a5450ff56a8778432be6c05c378b62cc08f41d183901	included
+213.0-063.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	149	4ba31b9aebb8c2cbf19563651a45996007f2ab7ef05b096d8b771fe2764f27aa	included
+213.0-065.0	3	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	1ada6d7aab67382a9e87b711d959a0f3498fe56e08be34c433bb59fcb90d6d84	included
+215.0-067.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	110	41194b17e0a3d9d8cf0feffb924ec9e017a9262f3644e65ec4c4b0ee0c28045d	included
+215.0-069.0	3	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	1507	f7c7c18ae2013e4dd489dea16b087371adc85100e48c1ab0a58564b077cff26c	included
+215.0-071.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	766	87c65d51ff274351cb945debb478819400a620e229f536446d82ec2c89430450	included
+217.0-071.0	5	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	11337	fb06c0e622095a3651f32a352f21d5bc18e6bed506fcac877c6c4e1da2544f28	included
+217.0-073.0	4	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	2671	85c1bc997f2750dd4a3bb7a2f0f306219d753e8455293e359a7fdfc643199cc5	included
+217.0-109.0	1	t13					1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1969	81				unsupported daily plant transition
+219.0-073.0	4	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	2866	70338e6c5ccbb8aabbae2c5bbcaec2852139de9e4fb4d8d6c574f7efd234e02c	included
+219.0-079.0	2	t05	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	4343	34d1b2c7350ff348780dfa156a7e1bfec22f2434bc129d142b4b70b67cd6b5e0	included
+219.0-081.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	3885	59ba9805c6caa7f39695a7b0a044608267e3bc1db9ea27b51fa44933f4b77628	included
+219.0-083.0	3	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	6754	e194589f962ca4aed6e922d18514215438184c9d3b0a1462a339ee6f2974d8c2	included
+219.0-085.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	46	04319b3252e67d337b096a306de968cc1a46f69648a12b9aa6627528d2466818	included
+219.0-087.0	3	prior	joint_ac0e292d	method	False		0	0	0	0	0	1	1	7	7	1				0	0	394d20a1a71db5ac717cf43febbcede651194aa5b8bccfaffda27da13696e42b	included
+219.0-105.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	3019cf31b146cc7e0a4b043a37325bbf9f7cfdf39cb52be0c4024c818a449454	included
+219.0-107.0	3	b01					1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1971	160				unsupported daily plant transition
+219.0-109.0	2	t05					1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1968	30				unsupported daily plant transition
+221.0-067.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	7bd9a29eb26a79d51d6868d089332c0d0709e8654196eae51631e01659916623	included
+221.0-073.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	da5c4116d277e637751eea3e1895103aa1fc8fbe12b8c5144851e104408e1deb	included
+221.0-075.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	a5cb0ef428b2bb5d45035a03d05c5d7236f3cce9fa440afffdce82ba56cc4207	included
+221.0-077.0	5	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	130	65882907c5b3b1751ffbbd7949dd7f61aacc12e99806fbfcd1bdc1ba9c0eeb9f	included
+221.0-079.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	6a9738d7a6a794db30129e33da6baa03e33bd80eadfc92974337ea5a2525132b	included
+221.0-087.0	1	prior					0	0	0	0	0	0	0	0	0	0							known quarantined
+221.0-089.0	3	prior	multisoil_631620da	strict	True		0	0	0	0	0	1	1	7	7	1				0	0	2c000a90ede6333a384dafb51c7aa89308bee463a8af1c8256d2f0afe9471f16	included
+221.0-105.0	3	b02					1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1975	7				unsupported daily plant transition
+221.0-107.0	2	t01				no compact	1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1968	309				unsupported daily plant transition
+221.0-109.0	1	t13					1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1968	278				unsupported daily plant transition
+223.0-067.0	1	t13	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	0d4cc3444401180b4089676cf0b793821799e69ad275f013f8c80ff8546b5976	included
+223.0-069.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	564ee171bfa6f7d8f91f994663dde331cdf394d94461bd545a623d520ddbf15c	included
+223.0-073.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	3c9326638b3b9fdcc2b1680f1d98fe26e3497147e6a5dc788d267cd603b15afe	included
+223.0-077.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	5858	338a6228a9a5fe705a181e8e05742eb7dd35bbb8add7e464729d0a7c1ce12e83	included
+223.0-079.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	7919	190f79bf993d8123e0a33d8cc7b9d992369095c8ec0cea5b8b4a330e2801a359	included
+223.0-089.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	f32d7e7a8cca6c5900449dff88d73c31bf07043976f3301106614cd2a8636ca9	included
+223.0-101.0	5	b01					1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1969	183				unsupported daily plant transition
+223.0-103.0	5	b01				not verified	1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1967	232				unsupported daily plant transition
+223.0-105.0	1	t14					1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1979	7				unsupported daily plant transition
+223.0-107.0	1	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+225.0-065.0	1	t14	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	32	3b932c173620ea0da8c60a224d4b607e454125cbead3a8603b1bc1b9ec177b3c	included
+225.0-069.0	1	t14	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	3	500c5ce1eb5a276d70fa374074f886b02e29f5c3e790a3dd6b23190145f1fa93	included
+225.0-071.0	3	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	1295	2d27189d5ca455fe09263fa7df45193a682051029ef56bac6c84fa447c9c5d85	included
+225.0-073.0	3	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	1855	434d68d0e282a7783a06077ffbe7120f9b5250e6726c32e7579e1d2397bbdf16	included
+225.0-075.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	121	83978ffcc172109a3d7499fe40de71ee6b1bece1db59d52b3b9bb8a2918f3250	included
+225.0-077.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	5641	5ff6352c40b1b328a454c080ee976efba67787c59fc2ae0b1be46ba1c5eaa229	included
+225.0-101.0	3	b01				no compact	1	0	0	0	0	0	0	0	0	0	exit_stock|leaf_floor	1966	7				unsupported daily plant transition
+227.0-073.0	3	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	467	625bdb313aa2c8f5f8dba11b82a9b80ddb6d64f52ef1f6699aa3723511059698	included
+227.0-075.0	1	t14	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	430e05ee5cbf317e1de36761676b909db2d593fe474e6691444d6044ac97ba43	included
+227.0-077.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	958	ea2dea95e4fed25fa4ab87eb744102c49d2e95bd210ddd1b5fb996792f9b7608	included
+227.0-081.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	3572ff32e5e520843ff559a5a2a0d39abecdb503dcb8d355f62cc78388bba33a	included
+229.0-073.0	3	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	12728	22a4e9556726c059571ce9bcb3cc42242971ed750079a67eca7afa029282dc66	included
+229.0-075.0	3	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	7981	1e5dabfc64a6d31d460f19ca345043455169cf2ea2edfc9c2a665e4a7cfb68c2	included
+229.0-077.0	3	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	6051	f408510e3b6e8d509761354a33656283346f59060394d0fd6cd76bee5c53f08b	included
+229.0-079.0	2	t06	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	a29659f1cb3304263f8820b8bdbc037ac63b46b38bfa29b161213948ff8f8b13	included
+231.0-075.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	15575	98fa95d4b5a3cf55e0b8c5dac7e3a21c7f3b068910558b373feb6434e88254ce	included
+231.0-115.0	1	t01				no compact	1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+231.0-117.0	2	t07					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+233.0-115.0	2	t07					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+235.0-115.0	1	t14					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+235.0-117.0	5	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+237.0-115.0	1	t14					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+237.0-117.0	1	t19					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+239.0-113.0	1	t14					1	0	0	0	0	0	0	0	0	0		1973					new heat profile is outside warm branch
+239.0-115.0	5	t01				no compact	1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+241.0-115.0	5	b01					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+243.0-115.0	1	t14					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+245.0-115.0	1	t14					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+247.0-113.0	2	t07					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+247.0-115.0	4	t01				no compact	1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+249.0-111.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	06a6cb248e658aa21c8aa200c267929b74919abe8028d09b55dcc5553afb52f6	included
+249.0-113.0	3	prior					0	0	0	0	0	0	0	0	0	0							known quarantined
+249.0-115.0	3	b01				not verified	1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+251.0-111.0	4	t14					1	0	0	0	0	0	0	0	0	0		1974					new heat profile is outside warm branch
+251.0-113.0	4	t14					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+253.0-089.0	2	t07	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	422b9e84e283057c9adbab95e4c99a9e819cf8d1e1c6280e92e1ca372c4ceedb	included
+253.0-105.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	459cb9a1a7e90c2a3ad1254c358da2901c170eaf3b79291dc53e9ba1995b2b7d	included
+253.0-107.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	93e908ce2765c9a6aa216511a89098b26497da3d70508a5b7db6c4c7d2aa1791	included
+253.0-109.0	3	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	582676cfdb7da8c60cc808a63d7335c3c8fe006ec7cd57e3009ce2e040ee2993	included
+253.0-111.0	3	t07					1	0	0	0	0	0	0	0	0	0		1973					new heat profile is outside warm branch
+253.0-113.0	3	t07					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+255.0-101.0	2	prior	teacher_bulk_f660541f	legacy_exploratory		alert	0	0	0	0	0	1	0	0	0	0				0	1093	824dce528c1e45ece33a6502f58a449c9ace3a510c46c5ac1aa4f498c1a1d4e8	known quarantined
+255.0-103.0	4	t14	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	5aaef47135835e1119706b3aa6387ff46a209b8b18c69b4f27f19ed689c81251	included
+255.0-105.0	3	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	fa3e5e9698570a68530035e28cae6aa8e5782320eec535bb334b9ed228538897	included
+257.0-101.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	55	f067f307fb4d3d1be7293b68718e81345adcf929636aa13d0a55af527023e687	included
+259.0-101.0	3	prior	joint_ac0e292d	strict	True		0	0	0	0	0	1	1	7	7	1				0	345	babe947f6630b865d853f0798a2f26f4d9e4fbf6628d61cbab0c69ee6961b29c	included
+261.0-105.0	2	t07					1	0	0	0	0	0	0	0	0	0	negative_gpp	1979	96				unsupported daily plant transition
+261.0-107.0	3	t07	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	247	c3cf4ad2da4e2b537572e2a80e8365512e722e61a77c22a0ca8398a581f6abca	included
+263.0-107.0	1	t14	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	244607a1d2757d4874522383b26a4338137a9814dd70c98b24f8b55133ca368d	included
+267.0-109.0	2	t07					1	0	0	0	0	0	0	0	0	0	negative_gpp	1985	129				unsupported daily plant transition
+267.0-111.0	4	t14	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	1153	3f0c36b2b0ee46ae00cffaa331bd4c5c658719b40c3caa59ba14f0affa92c276	included
+267.0-113.0	3	t07					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+269.0-111.0	2	t07	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	439	1ddcb7abb929ebd5f13706f8027b32cafe378b72293475fa55e1f5af0b54de01	included
+269.0-113.0	5	t07					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+273.0-097.0	2	t07	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	1963	8f0b85ed44702f92e3057d18ee9baf9eee3b74cd9b0af350d67b70f1f44583ee	included
+273.0-101.0	2	t07					1	0	0	0	0	0	0	0	0	0	negative_gpp	1971	99				unsupported daily plant transition
+273.0-103.0	2	t07					1	0	0	0	0	0	0	0	0	0	negative_gpp	1979	99				unsupported daily plant transition
+273.0-109.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	fecf2df3fe39a5419a7efb6c4f4369967499f5cac1422e35bdb37d9d917ec53e	included
+275.0-093.0	2	t07	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	3946	c22acd050fb7d22bbb8c9cc6f00ed603a737222287809e2c33284c833e149299	included
+275.0-105.0	2	t08					1	0	0	0	0	0	0	0	0	0	negative_gpp	2000	88				unsupported daily plant transition
+275.0-107.0	4	t14	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	e88b73daaa23000048fbd23e8250cf8e5c155a5dacca258c58452ba0d480e547	included
+275.0-109.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	868d1a2b34936b64e05c249688d82ff09560785fa7345af2dc48c59d4a8f0ce1	included
+277.0-091.0	2	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	3725	58c602e1cd4de0904b11762494dfa08947fc413135d8f1e8c0790ac7a594aadb	included
+277.0-093.0	4	t14	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	b1ed9e1f2e7ed9b2353a49709c211902a0ccb839317daf6fb77fe9f4af9f23ef	included
+277.0-095.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	3226a74c3b56233ab7ff1266488d63681911d0c2fc4ecb755c062214e5428aed	included
+277.0-105.0	2	prior	teacher_bulk_f660541f	legacy_exploratory		alert	0	0	0	0	0	1	0	0	0	0				0	1472	2a72413bc932a3ab59f2f9e0a729ecfcaa806bef3c2ba747ebe48d5bb7aa5de9	known quarantined
+277.0-107.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	2308	70b2f4970d5b656f6e3e077ef7f14107584846c1cfa133c5ec874abfe8e71dcf	included
+279.0-091.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	569	e02faefcfd3f9673fb68667804c45c321188c4a38ac47a8ec488c77d35e6f6da	included
+279.0-093.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	fd9ba48b9ee530c5a717b0cc0e2eab68531e67e62c457d1e25a61a5982b4f664	included
+279.0-095.0	2	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	eeff22661eb7d549e47448e924846eae3d1c42b8dfbc2a9d95013b3afccab567	included
+279.0-097.0	3	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	29acbb9213012a14a675314071dff84dff159b465a5654a1c157b15da00d3853	included
+279.0-099.0	3	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	8535	b51524024d1c00877107b59f0e54ed625f4c0ed4bcea4033994c679eef1502eb	included
+279.0-101.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	09c0fa4e0e58ace3ef18885a0353bfca3168cc9fb1c6e5d6670723fb562de5a1	included
+279.0-103.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	6b1c14d3a29559369bb5be358f2b36650d6aadb941f96fe09b25d92553c546c3	included
+279.0-105.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	244	f1f4c93822e931dd8f1c510bd1ff666fb89cafb8587c8c060efa750810343bd9	included
+281.0-087.0	3	prior	expand_837c9fb5	method	False		0	0	0	0	0	1	1	7	7	1				0	0	0c30dcca934c3a63f08811f85f15e28565f214a32fdca3c412db2a07ae125b42	included
+281.0-089.0	4	prior					0	0	0	0	0	0	0	0	0	0							known quarantined
+281.0-091.0	7	t01	atlas_f5e254c1	new_exploratory		six daily fields within budget	1	1	1	1	1	1	1	1	1	1				0	1573	9c6253c8a52bfdc1e136efc56b18690e0efd1dd1a6f3cb64c1b538b9dca85f35	included
+281.0-093.0	3	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	382	d1b627dd28402f12f37a1ec89012f1ac9861d7e4e1628f50781a759837625be2	included
+281.0-095.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	17924	c5d794e7a63c9ef7a405ce3daa6157196f4faaaa7453f7fce9fbe683f346ebbd	included
+281.0-097.0	3	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	dc14d7d11bd54b1734d5a7d7354a0f14cb6d1dba1d77052d8910bf1f512829cd	included
+281.0-099.0	2	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	419c6351761e600ec0a4cefc16b7cd12390e5dc45a60f8cae772114bd6e26db5	included
+281.0-103.0	2	prior	teacher50_e5c0e4eb	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	7db8ff01784d5cd65d1423950fdeb2cc4f5d96748ddfc84a691b91bc9b4b6e78	included
+283.0-085.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	280efd5c594b0f3ec9f4c8c4e30c899b0f08f1264875647a34b42f40b6ed99ed	included
+283.0-089.0	4	pilot	atlas_f5e254c1	strict	True		1	1	1	1	1	1	1	2	2	1				0	4145	971de18387497721141041b2cab44ecbeb1dbb25862990e5eb032986bdc6d07d	included
+283.0-091.0	7	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	6286	65ba0855bee93e281205a7b20c0166b37ff8a7528173a7defd41e682c16a0a9c	included
+283.0-093.0	2	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	aa835b200f35f036424199ecc5489273d2fbb952134dde043ece82c7748a3c9f	included
+283.0-095.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	3783	c0663c6b03bc9474c1e262ad2b5902225c4c8917401e5cb893ae1a42d02e1df0	included
+283.0-097.0	2	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	1604	aaeb816a5ee6a0e7853d01e012060f0adae4fe6c400d4dc071b5d4aebfe7ffc3	included
+283.0-101.0	5	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	0	94824cfcfeae2ef5abffc3106fc42f7719449d1c5be456833e84ddb7b21adbc6	included
+283.0-103.0	5	prior	joint_ac0e292d	method	False		0	0	0	0	0	1	1	7	7	1				0	2833	4b8c93bd10d877a0f9a53d4055dbf362431cd64df09fb3502f4008f2b4094861	included
+285.0-083.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	422	53416bbd1257b82bda9aec5ae0a5ddd7e09e94ad9df39a9de337e938e501e519	included
+285.0-085.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	1657	f3531b844540c8f506b9e33edc56e6c7071f5f49f57ac7fa596c0c6400cfe4e9	included
+285.0-087.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	15544	e3e71ebffce79b9fca7c05271e52bdbb3504d102f0a9928a889188af05adc9b2	included
+285.0-089.0	7	prior	multisoil_631620da	strict	True		0	0	0	0	0	1	1	7	7	1				0	6667	f48abba60faf8180d64929d35c0bf3b4194f3fd6f9bd41ca440f34f2dc9a492a	included
+285.0-091.0	2	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	0	26d81e1fce3f2e7d3b0e3e837303d822d775640a0cd25ba1710ffde1c6fd561b	included
+285.0-099.0	5	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	15741	cd80091a4959ad8c9b4559191a056c63bcc3c319c6fb6b92d7cb9ab32a9d7803	included
+285.0-101.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	150	fbe312f9515544a360a62f7f1eadf603125149f018ec597bb204f18c7f4601ee	included
+285.0-109.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	a5259e1e76d1de79877acfe117f46d7c0f9c9367845ec7069daa6a38453e1413	included
+287.0-083.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	4161e97ebd66ab33fa8f4d819e14031f6995ec2e93473e13eff69804f73aa00f	included
+287.0-085.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	6177	7b39c715eeecdd5c1ce6cbc258a6b951e711108d6c6f3f169ac3d38140b197b6	included
+287.0-087.0	1	pilot	atlas_f5e254c1	method	False		1	1	1	1	1	1	1	3	3	1				0	0	a169291f5704dc80f78398cd267e56b9a824b253bea2cad733b3a19afc5d8b24	included
+287.0-093.0	2	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	3328	d94dc26edb12c01faf23086e6b61abb512aed68c581815db64cca29ecc72ae4a	included
+287.0-099.0	2	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	11838	4e32f998a6545addaf41fe5a8af5ba2e2336f57b6eb1e6ea9dafe361c8d65f35	included
+287.0-101.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	4396	63b154f7cdcf6c85b2daa80c0493bd313562a9fd7c65948063ebc4911f55d87e	included
+287.0-107.0	4	t01	atlas_f5e254c1	new_exploratory		six daily fields within budget	1	1	1	1	1	1	1	1	1	1				0	1510	256fa2efa5762803908eb49a255dfa8cc05f1d51ec607c208576d4b9efa7a49c	included
+287.0-109.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	539	1f3c13f5b6c91af4e138ef9d9b0f6ef36946dbe807703dcfc8f48c56e7b68037	included
+287.0-111.0	3	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+289.0-083.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	1493	541a10ed1b5486fb3a9ca187a40bdd4db73e92f1a969387494deca7e00d8dd79	included
+289.0-087.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	565d534fc46f145f2265e4eede7cdef0e696b7f42453473557d2043d69eaf6cf	included
+289.0-089.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	000b13cc2f979789d46f36c708795659fa99678667f7aeee76e055be85b02531	included
+289.0-091.0	3	t08	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	522	a01e8b270991d4e1634857b8a355a46856e6bfd97bca3cc2c277d6d926079abb	included
+289.0-093.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	0	55975fee6079753a2b1503e72930e015c2f990584938eec17c63c67b09b93a6a	included
+289.0-095.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	0	6fb2169e09696028abcb25a920a0e79b25940a10b71cdcd5c18d2e9575d75b3a	included
+289.0-101.0	4	t15	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	2798	f55b7b2e6570eb769942f2bb8f1fe419e58fb0529229eb368938fd0001f21bfe	included
+289.0-103.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	6f1a4192140b982126b874112502220144af4a59c812ee11b64db1d59e7e23c0	included
+289.0-105.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	9064	224890e1e8950a94d57de513fe71ee62ad1569c2a39bc32445cbef31a17cf8af	included
+289.0-109.0	5	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	5762	a319f1b8a24774f1b0c8d4b64cc879b59e76b66076282dfd03dc382d164cf13e	included
+289.0-111.0	5	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+291.0-083.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	3827	197917cdeb8ff1d672dd069fb4db4de1aa4a9dca22b1b6b632708ec6f7481339	included
+291.0-087.0	1	t01	atlas_f5e254c1	new_exploratory		six daily fields within budget	1	1	1	1	1	1	1	2	2	1				0	7642	8dbfca848fc48ab380d2563595c7c326828089cb64d505eabf59d1eccc523697	included
+291.0-089.0	4	t01	atlas_f5e254c1	new_exploratory		six daily fields within budget	1	1	1	1	1	1	1	1	1	1				0	0	842a25c6308af852a34a2caee1f7aa014fee4ddfb7d07ffd6a2419afa5759c1a	included
+291.0-109.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	14862	95589feb51854ba1e016328a7ade32d844789dc907e6975dc4430c1c2300ddff	included
+293.0-081.0	1	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	8403	6f305227f5db209e515db7af9cc6c7dd8c616e34adba73fb93bb3c785182e473	included
+293.0-083.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	3003	6ec7ba79f32153ead0fe2320305e0ff5a53ac1674d862560a9f5cbc60511701b	included
+293.0-085.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	259	82396a1f4b9995890289b6bf217f985a33c317ad05deedc65de8d066c73152b2	included
+293.0-087.0	1	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	295	a5c5aa910a0bbc14bf9ee1099396619e59b3cd00c50eba73b694b3e782c3ee3e	included
+295.0-081.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	11374	89f6080a976c5310cbf986851b794b46d0f86b7e9025f0a067ba46d24e7ec941	included
+295.0-083.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	1237	bcd267d0764a8a717fbba6b7d893882894d57f2d5c49a9347f6ec5e14d8f0bff	included
+295.0-085.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	d9c96c2e3b90baa06f9633eed025d51a59bdc7313f5628ce8276695fa2d87d58	included
+295.0-087.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	2a58bbebfc602d4051354eda5c1397c4b6f566f2c81d2c968564096654ffbdf7	included
+297.0-081.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	befe4ff4a1006f615c770aa6aedab7edd4e0810c7947523740ff997f6dabc296	included
+297.0-085.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	db99f799390ab0d5ab0ec7a5216b94bed40db0c82b141a7db9ed9e6800a48d23	included
+297.0-087.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	5357	1b03a4d34982a040aa3582a29b38e7fcd2138b7cf22d03c5b4f96b9f77d4a5fc	included
+297.0-089.0	7	prior	expand_837c9fb5	method	False		0	0	0	0	0	1	1	7	7	1				0	4111	2d914fbddb2d2febec5db22340d346f03d642052b3e1a5961901cff638acd1d8	included
+299.0-071.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	0	edd2d01bc56b98c435c13e2a3c960a8161d5c9fad110d049fafd1fba39d04018	included
+299.0-081.0	5	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	729	f31be671702df8e55772ede7e03537c61222a012e29ee1ad8bbbc62e5d8c6643	included
+299.0-085.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	437	e671c62a7d234252663b24420bee1ed9158cbe307b437077719cf8a9158e6e55	included
+299.0-087.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	1520	d4da5bbf688dde234dc4da40cde72c6f88fd55a821b1ded287989103c6f8ab66	included
+299.0-089.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	2461	916d2580c93d63e60261da4552439de81fabc575da51475522dec3530994d79f	included
+299.0-101.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	12495	57c789bc3a12c73dea72cc67e9cb4b852e875f9752c0e289a127e809c38661e2	included
+299.0-103.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	5938	e85823de06f5bfb7f091b2e345921f27a2042f4ef8b1c126d0e06bbbe419d716	included
+299.0-105.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	3020	e4e4d6533ab63c765a0b82aa34fbec9367b728a31dde976aa5fbe7f393ba3d15	included
+299.0-107.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	8981	a4bf2935c8a7ad5d75715a5381983dc528c2cd2dd08d591ba1256d683720d73f	included
+301.0-071.0	3	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	0	4909d064ddeac25aa69fed11ec3bbad4f67b998cbe9af105efecf2c0cc266d3e	included
+301.0-079.0	2	t09					1	0	0	0	0	0	0	0	0	0	negative_gpp	1972	164				unsupported daily plant transition
+301.0-081.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	629	b013ff2a929ceeedb993ad22df1d97fada4dd90fce996dcec418aa2f821351f4	included
+301.0-083.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	87953d273e51224f805b16ac9671ec6dc3a32f7a9785a361c3c292b55dc88404	included
+301.0-085.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	450	da55f48a0659a234e6203d6c5c57f76f618026dfde193d59447060dd7630213a	included
+301.0-087.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	747	68463ae06f595618251073b244a3ad5d5fb86c913f935ffe3977a1e41fa6b96e	included
+301.0-089.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	5186	cca505b1dee64916087c6eca1a5c059fd1c0ee9f38e7ba84be338e6ecb0f302d	included
+301.0-091.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	3822	b83f0775e95273e95d11523f3c0a8111162904d2558953a61f8cc23794820a11	included
+301.0-095.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	1dbbe7700077e13362e02ba4beed8c9a1e8995d9aa31e713d5ec785ce45f03f0	included
+301.0-097.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	188	851316cf400b028953d4b7e35b89f5f7d81ee3ef975c0eea66be8efa3e0dc619	included
+303.0-071.0	1	t16					1	0	0	0	0	0	0	0	0	0		1986					new heat profile is outside warm branch
+303.0-073.0	1	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	ab946c339721c0506a274cb4b16a893d2b5ec924b4ef2012fd91ae498f4dfd69	included
+303.0-079.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	202	a64e134e3ffd68978182506f1da3fba1d86129695f999ef5c261d1958159b087	included
+303.0-081.0	2	t09					1	0	0	0	0	0	0	0	0	0	negative_gpp	2007	258				unsupported daily plant transition
+303.0-085.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	5036	6ee2a64ec81fef7d23321db34581ed1b0067c33dd1980d96e6686547ba9bc30b	included
+303.0-087.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	b42500f09318af27eb81bdc8ed0525b9df69c149c10d58720dd6ea06fc52c659	included
+303.0-089.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	6c86b731cf8464c4251ee25dfccc1ea5b98f93c1dd5b4f4126bd6fff05c8d21e	included
+303.0-091.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	274	c91cb92bd15f2157e37d5f93ea20f4e3736213597fcb6c2aa7d97af6f52e6534	included
+303.0-097.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	c8b07814fbbf5ea5be6ef0e09837cc618d8d77150960896b571a3bf0ea55de9b	included
+303.0-099.0	4	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	661	e65b762c8bb5b8769a86ef2fb100aade64f78f0f02c205fad1ce2a49d64adf11	included
+305.0-073.0	1	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	9bcf881e1c4852ed636e4482625f4342f43a203361a512d6d38b47d8e2f3ecdd	included
+305.0-075.0	1	t16	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	4404b6b3729ff5b26563f258bc33d0de321d3f04c51ccebbf507e331b0a08611	included
+305.0-079.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	6019	e6e7814f5c0a3ce62e5866ce3843cd3f9c449e63fad6fc7ece27e94ceedba378	included
+305.0-081.0	4	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	3270	ccbdac11012a6d26216c8921ab059b10a3344c9014c8e04afc57842b31728341	included
+305.0-083.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	2107	df4ce4b309fa58a9a3ea734140eb796673082342e7153f4a0926da84c0d9a91e	included
+305.0-087.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	d3a54c204489b57325038b1ca671a0729b85816f329c6878f902fabd391e0c40	included
+305.0-089.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	233f8dc0269954c4906cbca1712b54cf74f085db094fe83c66a167e42353a750	included
+305.0-091.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	12541	fdd465e0333c807d7ab68fcfbb62ed98efd2aa727b561e0bcac2a08d7bea0d7f	included
+305.0-093.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	363	6b21f8ba8baf4dd0a58d036bcdbf8b0d25ef7ce3e2b29698df510d90c399382c	included
+305.0-097.0	4	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	1079	0e5c68586f37c91b6b449bb0c649f8f7a8769efc9bdb8bcc02d8a0a9e94a7861	included
+305.0-099.0	4	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	0ddc2f5447837c7ab327b51fe3fc9527798e57c2ed6f1592cdd17f185e6aa14c	included
+307.0-075.0	1	t01	atlas_f5e254c1	new_exploratory		six daily fields within budget	1	1	1	1	1	1	1	2	2	1				0	0	2eae92d12f6d278a4a42f8d755f7cd8b8c007ce90c38af9a6483081129877e99	included
+307.0-077.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	0	772ec14da66663a8c95e5c33e7123dc4d678f53cd5ff7b0b14b0d65e42ee4955	included
+307.0-081.0	5	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	2382	64a54d1e8a67df75c4fab7413a09c848c9b95046744ecdcebf4f62c4e020a678	included
+307.0-087.0	3	prior	joint_ac0e292d	method	False		0	0	0	0	0	1	1	7	7	1				0	0	fa49c25bf541382bf1b4507f9d7e91e19ef8bb0a81c10f7cf636192dcd2e20c2	included
+307.0-089.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	54	4efad582b9d524756aa748157b0079498b8a8adb17dc97ec5731165f98e1b0be	included
+307.0-091.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	6725	f44241a036802366c4555d9ca74375e6700f83b658f8000c6a26881c12e7ab1e	included
+307.0-093.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	ee0e532445463997dad22d0c30e2d56e55c1a3d8f93c9ab3408bc8ec2aee3410	included
+307.0-095.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	1331383ac95f350799db779b369edd45d303cf760a1756dc5f52d8264e78246c	included
+307.0-097.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	5465	a6243f2131eb24d133db01ae44574f225c4592b4902b48f1bdabbffcb8d50bdb	included
+307.0-099.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	8130	ea858d1416d4b57fb4e401df76a0af41427290b523cc416edbb62b44d80804b9	included
+309.0-075.0	1	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	0	7d43589bdcf248337260fa4dd295e283079d2d55ecf45010f20c3e7fd01bdfc8	included
+309.0-077.0	2	t09	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	0	2caba68df5197d40a93ba4ddac17ea2325f38bc3ec43c2cbb87f6a45adb069a6	included
+309.0-083.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	472	ebb4e98dc2e0e0065b1221f208d067f9c0d474f02fa415e72f71a5b2356e42f5	included
+309.0-087.0	4	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	0	8ec57b0161d6e524c149e589678b4545a5b3461185d548eac51fc8a0b61b39cd	included
+309.0-089.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	5718	c7a94b0b44d8449a0c616e283ae8260e0c274ef61e9183acd3d6cef466a92a3e	included
+309.0-091.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	8751	150422fc0cdcc6ff3f59b658ff76004c1dece945131d7bd2799ea16159151e42	included
+309.0-093.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	3289	01d754d177122656bdd32c1433ac363408ae28c64144b1ff363771dd85667e52	included
+311.0-077.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	b34eeff27c8ba387d8eb0b72e33c3ead500707484b81a0db01f0774a32934319	included
+311.0-079.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	0ad73aa6f668de296d6c030b0d9e594ab2ab690ead054b1c33db8248832f86f0	included
+313.0-057.0	2	t09					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+313.0-077.0	1	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	1317	272d141938a8856a4f6bb83b31ad4e356a022a74fa474f2f7e051393c276f244	included
+313.0-079.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	332	5b6ad1ed221aff363ecabb31f6a5c1a42d260025229981a01d9caaabf974d2b5	included
+315.0-057.0	1	t19					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+315.0-075.0	1	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	755	d1f2ec8cb9503be5baab9cd316d73c97a16c7ea42b50ae943f626747e8d2250e	included
+315.0-077.0	1	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	216	cd7ab87295c0f780d942492c9bf6fb207a1b4d7766263166217852257184314b	included
+315.0-079.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	265	dc92c519d423d03ee359b3056c0aefc2a4af096f6f5678ebccdada2963f4c6c1	included
+315.0-097.0	2	prior	teacher_bulk_f660541f	legacy_exploratory		six daily fields within budget	0	0	0	0	0	1	1	7	7	1				0	9909	2e0a4ab87ca4dd99cb0abdad667283e98eff7aea86f657b001cfb9892146749f	included
+317.0-055.0	3	t09					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+317.0-057.0	2	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+317.0-073.0	1	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	420	8aff86afb5aa3d482723e81bbb21460fec64443947591d4d56e53aa516caf164	included
+317.0-075.0	1	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	161	7ac1e1855f3de9d992fe936b46dc577fae1374f70fd8eddbe19a86daf1649949	included
+317.0-077.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	406	746b5b78c640fd9824c716075bb5799620b398a5e1913cc055636431b8bc9589	included
+317.0-079.0	2	t10					1	0	0	0	0	0	0	0	0	0	negative_gpp	1999	221				unsupported daily plant transition
+319.0-055.0	2	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+319.0-057.0	3	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+319.0-073.0	2	prior	expand_837c9fb5	method	False		0	0	0	0	0	1	1	7	7	1				0	213	96ab905a751c1a3e803c1eaac3fa070d3eb7ed93b60799de398dc9d928b8e240	included
+319.0-099.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	17073	a2414ad7c47107623c591a09d17b2c863d160db118f288db06a42eab592c310a	included
+321.0-081.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	175	f8955a1d32af9b7d70ff744789cbc6970c611cdf48961f81e1d6afa8774e889b	included
+321.0-083.0	5	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	e24f3395a5a361cbf39641a59ea66eeea01507b6cc2e0662767d128ae76d4e06	included
+321.0-087.0	5	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	4517	08f044b058ddc3a68262e0456c90ae8fcd7e4ddc2fee156307fc187c8a94f0d3	included
+323.0-081.0	3	b01	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	edb96fab83a716f2e63085dcca390ba1a7a50da2bebdef4e073d749760697d9c	included
+323.0-083.0	5	prior	expand_837c9fb5	method	False		0	0	0	0	0	1	1	7	7	1				0	743	063130611e6a8a61c1fbc6d3e6b676a14fefd7cecc4f32a89446743a0f5efede	included
+323.0-087.0	3	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	720	70d3c9c26c26729437066801ad33880ca86fa95b61f5eca71471e9ddea6221f8	included
+325.0-051.0	2	t10					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+325.0-081.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	1756	23c014e77de2417a092e7a8f30f063fc3e09ccd0d5881f8e0cac65449ec0a140	included
+325.0-083.0	5	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	0	31b05e94d667d9c668f8097f141800869d6c68f3acfadc1ab21b85b3acfe35db	included
+325.0-085.0	3	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	7403	9f70b6d33f9eb837b07f2b25fc4996ae95eeaa237feebd6b366b3a39b5d59ca2	included
+325.0-087.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	106	554280879b9f27df76ba771746c09e0b024f8ee67d67992a8640a13d3ebc9d53	included
+325.0-103.0	2	t01	atlas_f5e254c1	new_exploratory		six daily fields within budget	1	1	1	1	1	1	1	2	2	1				0	289	fdf9a32fb08952e15ab62dfc47dc9650484a3d702540b6b9e33b16a0c7d5aa0f	included
+327.0-051.0	2	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+327.0-081.0	3	b02	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	5	5	1				0	4418	4d33dc7e183625255ae87ff3a535c573a7ae7325c94f1564b6f02045f968894f	included
+327.0-083.0	3	b03	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	6	6	1				0	5830	21be080edfaa754fa40258fffd22e073e3604ccc533db613d5400c39f1c1abb4	included
+327.0-085.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	4292	b0affea2aabd33e3698d30137e92a55ce4d0e71d49517bcd23b19b0d1c86bbfe	included
+327.0-087.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	6622	77b47d93cc73c32e236ac562db36d44dbc68d18e7484213d96e7ae5295323cee	included
+329.0-053.0	3	t18					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+329.0-067.0	2	t10					1	0	0	0	0	0	0	0	0	0		1965					new heat profile is outside warm branch
+329.0-069.0	2	t10	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	269	8d8bf647e252b2bb79fd737f8e5d92b9dd4411d1d1e69a2129ad9019647c620c	included
+329.0-081.0	3	t10	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	4	4	1				0	4021	c20bbacea56cc7404d9f9915186d053ba0c4c2360c4cd88eb74ca65e2a1ec279	included
+329.0-083.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	1113	c692ae48a69d58be1f124691e2ab0a6025376be1727e9bb40cbc1a51d9a4abbc	included
+329.0-085.0	5	prior	joint_ac0e292d	method	False		0	0	0	0	0	1	1	7	7	1				0	324	cc02da8827bd9c4962f92dd13a96411ea514a9db88f6768b66e2e280577c0ef7	included
+329.0-089.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	4253	aa46497d920f4c1f55954704fc0029da3df299db848f07516324318d42129453	included
+331.0-053.0	2	t10					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+331.0-055.0	2	t10					1	0	0	0	0	0	0	0	0	0		1962					new heat profile is outside warm branch
+331.0-057.0	1	t17					1	0	0	0	0	0	0	0	0	0		1961					new heat profile is outside warm branch
+331.0-065.0	2	t10					1	0	0	0	0	0	0	0	0	0		1963					new heat profile is outside warm branch
+331.0-067.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	0	fc7afd96966d0d73a8a006f034f64151ece9a8dcadeb35cff1e5bdcc63ee1086	included
+331.0-079.0	2	t10	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	1478	9d003353685f4ae6c296e8640b342695d2b22db85ba655af88c6f12b8d922950	included
+331.0-081.0	2	t10	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	169	de4f848d154fa64e5d995d912bf63ce61081c4dc47ced36c1c97035b285ea92e	included
+331.0-083.0	2	t10	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	5355	551da73d12ffdf5c5c6ae6a21d2632a8c5e2477b2cbda74557575014fe0d92ee	included
+331.0-085.0	3	t01	atlas_f5e254c1	new_exploratory		six daily fields within budget	1	1	1	1	1	1	1	2	2	1				0	4457	4d533f46aded8606369480785f682b179a68e75b19c89f4adcdcf8ebe09a8625	included
+331.0-087.0	2	t10	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	725	7bed9f59888bfef14e696adafa81a4e2c57d9801a096bcdc8726a81bc85aff67	included
+333.0-057.0	2	t10					1	0	0	0	0	0	0	0	0	0		1970					new heat profile is outside warm branch
+333.0-059.0	3	t10					1	0	0	0	0	0	0	0	0	0		1970					new heat profile is outside warm branch
+333.0-061.0	4	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	1946	3bb8c2c5b8355a44955032b286b04c0f6a789ae079234655abb3e146601a7f36	included
+333.0-063.0	4	t17	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	2	2	1				0	609	9618f484b4b5c998ed2b6b7c4ad81d3a4aee9a54a810d3ec674316cb5b857b2f	included
+333.0-065.0	2	prior	teacher_bulk_f660541f	legacy_exploratory			0	0	0	0	0	1	1	7	7	1				0	265	176f2ac0effb905996b045eec794b5246c74f88a28c56e506407006ce971a919	included
+333.0-079.0	2	t10	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	1471	fee872d403085bdbba0937a44064229839b89a8094845a8e5ae1886e88876015	included
+333.0-081.0	2	t10	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	0	10bc66db81ec07b7633d9e5c83971e82cd1fd813ec7a8b0e3978cd9385de3e74	included
+333.0-085.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	2603	0e421714fa2a7054977e741012434fe82df84e600e6642bdfbb1eff73a8bbe65	included
+333.0-087.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	5921	92da45d9ea31dca2b875d598b25d2d7612302b9e0f5d60594d42fecd6515b5dc	included
+335.0-079.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	1745	1254e266882c1431d98c4facfb3b7ac6e9c8073af4c9164c656b2e3eeb313c35	included
+335.0-083.0	3	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	527	3f58eff20c49d97bee78938d3e4f1522063e883df4eb9e36da8817311c4330e2	included
+335.0-085.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	7941	3f1c2c966246f8235ba28b3eb7478f636e4834a7792ff0396ebafdc1b0dbbdac	included
+337.0-081.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	8448	c1876659ce1b35f250e378254824ad66af33ef6f3fa162a7a7cc97a58adc134c	included
+337.0-083.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	5486	2841315b2eb9bdf2fe16defc36f6132387fbb000dbb1b09092556c4f201e1997	included
+339.0-081.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	7433	dde7d658c56a39e4de671141da49592db4f8f51ca7de44febf60708b1bfc8fb4	included
+339.0-083.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	4779	b2a95ef379021f2d096c1f79ce1fa01e5bc13b90137d97283bcaeb75f6e3943f	included
+341.0-079.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	943	a232def99dfacaef13fadb0dc4ff95d003a0f86b4e35756c756510a59e3d9d92	included
+341.0-081.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	5516	484e3d8f7a3e0ffa7abacea5a4c5b46428c4c7466bafec0f1bb5ad3f6a7c9770	included
+343.0-079.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	6569	67d1d12d00edaf41b04bdfd563dbfb68e39b08f424beefc7af12aca8b2f9ff95	included
+345.0-069.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	5219	a9d7a5eedb1cc7bf6093ae7360bfbae3fe986d5f28000ccc6f0a57bf7cf7cfda	included
+345.0-079.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	10988	5fe7a6f68f1f4293c08d95e889437a9e0cc3c2619fc44b15a1fe44f54b442661	included
+347.0-067.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	2002	a127b3e4df2fe5f297c081e900a38023d9e4b767b661d679f30ff565bca02fe1	included
+347.0-069.0	2	t11	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	4985	c37ef1763b31f21cacf7346e1cf789886f83fe470a52dafd763993628a7905d3	included
+347.0-073.0	2	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	4042	b0c1e84e3404e058a76db404645f9c79c4a48b4baab847ce3691dbe7de0e7c22	included
+347.0-079.0	2	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	9569	26c7a9f9043e281391d8ea0c7e4cbf29a2e04a45fbd0f0d7726d017bcd5fe71c	included
+349.0-073.0	2	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	15140	567114645708b4077c7d8bb7db039b98315b5e3c8f693e3d298446ec98c9c815	included
+353.0-055.0	5	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	1775	0732493175354b274297c1f967e658d1b4cbb9d3def17ac03d1aab5f3cb6e955	included
+355.0-053.0	5	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	1141	4543a33afb77270226a705039e4071802a05d6d0846bb577219082deecb0431f	included
+355.0-055.0	2	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	56	4af781725e9f471e79ef677ff34eb4f192462a730eb52a223ec26a1b02272220	included
+357.0-051.0	1	t19					0	0	0	0	0	0	0	0	0	0							warm no-snow forcing
+357.0-053.0	2	t12					1	0	0	0	0	0	0	0	0	0		1989					new heat profile is outside warm branch
+357.0-071.0	2	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	13928	45abc647b12c83a98754a55bf047efd01453c3de2d724011e531a2ba1b5b02a2	included
+357.0-073.0	2	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	1046	c517fabd7e68d0035408e2b803dad8d6b2fcd6d20cba16d20653a41cc893d910	included
+359.0-071.0	2	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	15136	fb533913894fd88c28b6e8a6b4f883afe69872442c7fbc7e3ba95b00f282b44d	included
+359.0-073.0	2	t12	atlas_f5e254c1	new_exploratory			1	1	1	1	1	1	1	3	3	1				0	1738	8424132841a315deefbf5e82847f431331edea5a5a79689fb8dc6d00f463d295	included

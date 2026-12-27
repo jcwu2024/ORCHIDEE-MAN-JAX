@@ -1,0 +1,325 @@
+{
+  "protocol": "17bee0108068922a633d9348016f9b93cdccac4f3a9474a59f73e85c52229761",
+  "split": "ae7700a79342ed311a32c71c27fafbcc5fd15dbc2e5b863c5ddac68636160aed",
+  "physics": "6219279e75803ed1d36847771e56e18689a55001",
+  "campaign": "atlas_f5e254c1",
+  "sources": {
+    "atlas_archive.py": "66773aae6e559764943d2a8a8bccb3b65f5d3b6064141116ca710e305428cb58",
+    "atlas_assess.py": "ef981325c43ce87ba97bdce39dc9e402619f0ecf5e709ffe8ea0ad9412b628c9",
+    "atlas_audit.py": "c527d6cfb9b44ab4d1d98860d78171a66926de4b00d1c1d2f0b9cf0d3076cb68",
+    "atlas_balance.py": "662c3ffe34a326abfd1850a657c24f82b58adc143033cac39f6b9815effdeef1",
+    "atlas_batches.py": "7ed18e77a0cdd8ea3c3022813c9499d11024666df9544ca5c5e8c956d6fb691f",
+    "atlas_collect.py": "0ab2da024f1a806ff4b857d48606917fc3e5d5b9a3bd796dc6ffd6dbf0e233dd",
+    "atlas_consumption.py": "a31c998d96d8eb621c70768653aad4e02f63b5ed2f241a885a5dff6f326475dc",
+    "atlas_data.py": "8b50b7d2be1f74fc648ea9ce8e0f8d2800314b8fc54df6c8f73b02f5c9e8843f",
+    "atlas_dataset.py": "87abcfad06b81727784876b165668127fb00993c23dc3e1e67202b9120aa8a33",
+    "atlas_domain.py": "12bd70e4c68090dd830968c563460f2fbe97e1cc85992ad963f6c01d671e9155",
+    "atlas_eco.py": "fc1d0a7bb5c858bd89050272c4d5248eafe31e04ef749e14782d156116ae74b9",
+    "atlas_eval.py": "91ce8d2c94f22376c4a2c382ecb5eedfc169b32625326c1b180fad34c40d4f15",
+    "atlas_exceptions.py": "b7d9c9c29726328c88555bd74b2fcd22a14658bd0df62b21f3d3931885fd0a1c",
+    "atlas_figure.py": "79ae1318e9723de87d8e1acc4f24a76ddb93695d0a19ba27f4f7b5339f4ba672",
+    "atlas_fit.py": "17f3b3a35665827cca74ba8299fc95928bfd54f8548b4311be498c4993c5556b",
+    "atlas_fleet.py": "74faf4e33fbe028c38638ff93c35809e53e074a5ebc8806ad77df87435264453",
+    "atlas_inventory.py": "fd754c110f7e6b2795e4f92d403051ef00c7f7732fd520a380fe677418332c50",
+    "atlas_ledger.py": "b568fd9101bb2b4267078304444615c8522754080bdc0bc0cd5e0075f351bf93",
+    "atlas_panel.py": "259c202a55295a36894503044f69b864b979021c4d9be55665b9cf482ab97406",
+    "atlas_plan.py": "fd0c3b4394df6f5c29a234a238eb9c3832c86e6f8f8978f2d0d7dfa8432dd60d",
+    "atlas_prefix.py": "faaa8ac70548d82b8947db89be6aa20dc08f9e520d299ae649a4243c29e06aa7",
+    "atlas_publish.py": "1e6515395f827bed6c8a7e0234930445a8f43f3a43b497f14eb66d9eb6ddae7d",
+    "atlas_release.py": "5552c4cbddac759b08bc9e81223b3e34d74c5c0714b9d962612453b8c7da68f8",
+    "atlas_remote.py": "da3f8edd78437cd347e1c931ee80525cf759541b37c5163f32232f4225d30a75",
+    "atlas_response.py": "092da5acd92d25adee8ee591c60de847485793fd6b2fa459f5cb127112f6f09b",
+    "atlas_return.py": "a287908db4ca47f31fd720dab249cdd432e609ea5c52cabf51d038e6fa91b4a6",
+    "atlas_score.py": "3c0317c3665178f65e54cafda336f5f22077026c7d3b6bc8247da2b55da7f141",
+    "atlas_sensitivity.py": "e071de20f950140aa8a3829c2e491930c1df9d1cdce1007360c8538f6d80202c",
+    "atlas_solar.py": "8299dd08c926b2e3168f4c960580ad559ea38c9245b1817f3384262ef33be870",
+    "atlas_strata.py": "a96f23334ece9f9714aadf01de0d89bed92df6222c2e07450629f3b40dd511f1",
+    "atlas_switch.py": "a55e17317a92e106dcff45d3f651635dd7dcca055218342193f6ee9d2d2d8506",
+    "atlas_unit.py": "e2d4732564da4bb846502f89d707a71b7fc1be0ebc5672b7ffdf1720ba3ad4db",
+    "atlas_weather.py": "c5c1782f24157149e0f2b3a9cc79ae91778e4b6a8f7b439ea689dbb89e16f5b2",
+    "atlas_weather_gaps.py": "b934fce3a8e03ba48be1975039a1ae90dc9251d68213ddaf121fba027197df56"
+  },
+  "pins": {
+    "ledger/final": "a7f8cd83a8e156f61d6193c6a96d5281aa359d6f2c764302d024fb5b45c6c9a5",
+    "scores/D9-007-01": "f05151660a2b594919408cf89da71d2a12c12c1ae637a1ff7669f21e56c7a19b",
+    "dataset/epoch-007-01": "f66953b89285e2603df7a84dff18b62b145843cf8e43a872773444f0a7db86d1",
+    "figures/D9-007-02": "133d5f42617da862b6d8fdae084f2acad263b1260f2b5eb216a0db08a96eafc0",
+    "strata/D9-007-01": "8d65ee7852580ac0a4fd95209a8368fac84002d628e33238092fe27fcd5a9570",
+    "sensitivity/D9-007-01": "61d8bdc922d7ac0ec936e3c934b14a23a9d1e04e27942d82eab6c6052d6dd77d",
+    "accounting/slurm-01": "9332da7492bc2f479c6ebb81eb3f1a2444243ed7fc0d9ad582b21e36df5e42d9"
+  },
+  "tables": {
+    "ATLAS_TRAINING.tsv": "80ef56e00c5960618f4ecdcae0f3463a8411fddb64803d8165efd19973071724",
+    "ATLAS_GROUPS.tsv": "2102cda68e37675e2cd16a9ef0848093669755e2abef2f8d5666c2a3946eb6d1"
+  },
+  "models": [
+    {
+      "name": "D4",
+      "release": {
+        "model": "M96",
+        "step": 1404,
+        "package": "1e23928ab60962e59e6b761f33f82e22be319684d2ca0109c24855d1f144e5ed"
+      }
+    },
+    {
+      "name": "D7C",
+      "release": {
+        "model": "C",
+        "step": 280,
+        "release": "0043e0a31b528b079b923674039fcc38d3191889bce62e329fb3a8e8ffd00704",
+        "checkpoint": "e5323ac43ebb35bcbf0b6876ec32979d6eb5f2ec5e86f460cf60dc0a8d0b1d62",
+        "network": "7bc9421d5d189b8f394a4a3790b261458bb92893ced6df98e6ddc43963342b3d"
+      }
+    },
+    {
+      "name": "D9-007",
+      "release": "8f2de461165f55fef64dd999e8f2e75cf193b44c6930e2d3fd7a99ae88aae09b",
+      "epoch": 7,
+      "attempt": 1,
+      "network": "656fedc2f8e9fac79a2646bf0e82a23bba03ab762f2b6dbed186223589357e82",
+      "updates": 1662
+    }
+  ],
+  "epochs": [
+    {
+      "epoch": 1,
+      "attempt": 1,
+      "final": "1ac6fe4fb84baf01e25f64cca08d86fbb7219acc593e0fcd11bc17d1016d32d2",
+      "start": "2026-12-27T11:19:17.741892+08:00",
+      "end": "2026-12-27T11:54:06.466474+08:00",
+      "completed": 92,
+      "updates": 92,
+      "total_updates": 92,
+      "failures": {},
+      "seed": 20261227,
+      "median_wall_s": 18.931809650035575,
+      "wall_s": 2088.7231086001266,
+      "cpu_s": 1936.0,
+      "peak_mib": 5080.2578125,
+      "parent": null,
+      "network": "dd0e5bec55f0c0ed55b2d5c5eee21dd5f6b04cb021bf5f76e110e9237e2c4e27",
+      "adam": "263194dc625aa490bd1e7f0d75b7536719db080222c01808d0d98785e9b0304c"
+    },
+    {
+      "epoch": 2,
+      "attempt": 1,
+      "final": "8fbf33f386ba127b9cc9645f62ef189ff4bc931a2fe6d9f39620456010d360e3",
+      "start": "2026-12-27T13:02:59.565459+08:00",
+      "end": "2026-12-27T13:55:05.877813+08:00",
+      "completed": 130,
+      "updates": 130,
+      "total_updates": 222,
+      "failures": {},
+      "seed": 20261228,
+      "median_wall_s": 19.31439269997645,
+      "wall_s": 3126.3112186000217,
+      "cpu_s": 2751.90625,
+      "peak_mib": 5006.85546875,
+      "parent": {
+        "epoch": 1,
+        "attempt": 1,
+        "pin": "1ac6fe4fb84baf01e25f64cca08d86fbb7219acc593e0fcd11bc17d1016d32d2",
+        "adam": "263194dc625aa490bd1e7f0d75b7536719db080222c01808d0d98785e9b0304c",
+        "network": "dd0e5bec55f0c0ed55b2d5c5eee21dd5f6b04cb021bf5f76e110e9237e2c4e27",
+        "total_updates": 92
+      },
+      "network": "2eea00e2ce786280ce828238901677fac89164e96a6a70cb6d71fd0cc0afd8b1",
+      "adam": "fdacf6f194ec49af03ff6e1ea5e1d6dfe8523b3bdb748f1564d53bbecec340d5"
+    },
+    {
+      "epoch": 3,
+      "attempt": 1,
+      "final": "32d5080fe9a31518d5cd0d7a60a7bbb24320db78e0a53bdba589754fbde8efc6",
+      "start": "2026-12-27T14:50:33.224768+08:00",
+      "end": "2026-12-27T15:54:03.834106+08:00",
+      "completed": 184,
+      "updates": 184,
+      "total_updates": 406,
+      "failures": {},
+      "seed": 20261229,
+      "median_wall_s": 18.081221799948253,
+      "wall_s": 3810.608711699955,
+      "cpu_s": 3584.875,
+      "peak_mib": 4932.52734375,
+      "parent": {
+        "epoch": 2,
+        "attempt": 1,
+        "pin": "8fbf33f386ba127b9cc9645f62ef189ff4bc931a2fe6d9f39620456010d360e3",
+        "adam": "fdacf6f194ec49af03ff6e1ea5e1d6dfe8523b3bdb748f1564d53bbecec340d5",
+        "network": "2eea00e2ce786280ce828238901677fac89164e96a6a70cb6d71fd0cc0afd8b1",
+        "total_updates": 222
+      },
+      "network": "1e7a0a994f1bdb4ec0b8069861136d6c87a1ca63844b6ca13780a2bff725d288",
+      "adam": "017948e5d9deb00d18d0a55887c477978cf33db77fae21aa053a0ac318a8feaf"
+    },
+    {
+      "epoch": 4,
+      "attempt": 1,
+      "final": "4739849b36a33df9f47985c1333629191cc28467577af38ea8f8b0d06b4e2a27",
+      "start": "2026-12-27T16:44:18.724329+08:00",
+      "end": "2026-12-27T18:06:06.326402+08:00",
+      "completed": 242,
+      "updates": 242,
+      "total_updates": 648,
+      "failures": {},
+      "seed": 20261230,
+      "median_wall_s": 16.17287170002237,
+      "wall_s": 4907.602621699916,
+      "cpu_s": 4197.6875,
+      "peak_mib": 4926.8984375,
+      "parent": {
+        "epoch": 3,
+        "attempt": 1,
+        "pin": "32d5080fe9a31518d5cd0d7a60a7bbb24320db78e0a53bdba589754fbde8efc6",
+        "adam": "017948e5d9deb00d18d0a55887c477978cf33db77fae21aa053a0ac318a8feaf",
+        "network": "1e7a0a994f1bdb4ec0b8069861136d6c87a1ca63844b6ca13780a2bff725d288",
+        "total_updates": 406
+      },
+      "network": "feb72377fbc98ac8397b1551b85fb0d96f6890b733e01dc8d76fe1a4697fcf8a",
+      "adam": "b48217ad74438657a740f9f669fd9e4dba5d73afdc3cf67a2f795c6fd8bddcdf"
+    },
+    {
+      "epoch": 5,
+      "attempt": 1,
+      "final": "3e40d5d334da55363d1e7dc788141c4f05deb2a545f4f17ed97767cf5fba00d4",
+      "start": "2026-12-27T19:31:23.751283+08:00",
+      "end": "2026-12-27T23:20:32.540886+08:00",
+      "completed": 292,
+      "updates": 292,
+      "total_updates": 940,
+      "failures": {},
+      "seed": 20261231,
+      "median_wall_s": 29.415198549977504,
+      "wall_s": 13748.789962099865,
+      "cpu_s": 9652.03125,
+      "peak_mib": 5092.02734375,
+      "parent": {
+        "epoch": 4,
+        "attempt": 1,
+        "pin": "4739849b36a33df9f47985c1333629191cc28467577af38ea8f8b0d06b4e2a27",
+        "adam": "b48217ad74438657a740f9f669fd9e4dba5d73afdc3cf67a2f795c6fd8bddcdf",
+        "network": "feb72377fbc98ac8397b1551b85fb0d96f6890b733e01dc8d76fe1a4697fcf8a",
+        "total_updates": 648
+      },
+      "network": "ddf96827550d9edbe2dfd5058515d348bc0ca1c265daa9a7572067033db60c9a",
+      "adam": "484ed64f9f64b5524546aa3fde95d5d5c74ddee070a6472a67ea64fc27e2e3ba"
+    },
+    {
+      "epoch": 6,
+      "attempt": 1,
+      "final": "c77d4e07e8d31149592266d728c15cd47d7ae20d382b6496a9cdffec26a837ed",
+      "start": "2026-12-28T00:59:00.691357+08:00",
+      "end": "2026-12-28T03:54:10.059455+08:00",
+      "completed": 359,
+      "updates": 359,
+      "total_updates": 1299,
+      "failures": {},
+      "seed": 20261232,
+      "median_wall_s": 25.17102720006369,
+      "wall_s": 10509.368167600129,
+      "cpu_s": 9941.390625,
+      "peak_mib": 5097.703125,
+      "parent": {
+        "epoch": 5,
+        "attempt": 1,
+        "pin": "3e40d5d334da55363d1e7dc788141c4f05deb2a545f4f17ed97767cf5fba00d4",
+        "adam": "484ed64f9f64b5524546aa3fde95d5d5c74ddee070a6472a67ea64fc27e2e3ba",
+        "network": "ddf96827550d9edbe2dfd5058515d348bc0ca1c265daa9a7572067033db60c9a",
+        "total_updates": 940
+      },
+      "network": "bba95e6394f41c0c575871cb9ca63a8f590468a78ac73898cea776922c1330dc",
+      "adam": "f74757d954fd9cdc6aca7496681d7ec1bc22ac738a3a1f21a39dd34435ae4a06"
+    },
+    {
+      "epoch": 7,
+      "attempt": 1,
+      "final": "8f2de461165f55fef64dd999e8f2e75cf193b44c6930e2d3fd7a99ae88aae09b",
+      "start": "2026-12-28T03:54:54.673478+08:00",
+      "end": "2026-12-28T06:44:41.123630+08:00",
+      "completed": 363,
+      "updates": 363,
+      "total_updates": 1662,
+      "failures": {},
+      "seed": 20261233,
+      "median_wall_s": 24.147281399928033,
+      "wall_s": 10186.450482300017,
+      "cpu_s": 9703.375,
+      "peak_mib": 5103.58984375,
+      "parent": {
+        "epoch": 6,
+        "attempt": 1,
+        "pin": "c77d4e07e8d31149592266d728c15cd47d7ae20d382b6496a9cdffec26a837ed",
+        "adam": "f74757d954fd9cdc6aca7496681d7ec1bc22ac738a3a1f21a39dd34435ae4a06",
+        "network": "bba95e6394f41c0c575871cb9ca63a8f590468a78ac73898cea776922c1330dc",
+        "total_updates": 1299
+      },
+      "network": "656fedc2f8e9fac79a2646bf0e82a23bba03ab762f2b6dbed186223589357e82",
+      "adam": "35f2fdfb08ca62729422899027633300b6353c3dc5b2a794da59b46d1d67e4f2"
+    }
+  ],
+  "supply": {
+    "assigned": 451,
+    "prior_readable": 94,
+    "prior_not_queued": 3,
+    "new_scheduled": 354,
+    "new_completed": {
+      "input": 332,
+      "physical": 271,
+      "labels": 271,
+      "control": 271,
+      "cache": 271,
+      "index": 271
+    },
+    "readable": 365,
+    "readable_but_excluded": {
+      "known quarantined": 2
+    },
+    "with_training_attempt": 363,
+    "ever_updated": 363,
+    "last_attempts": 363,
+    "last_success": 363,
+    "excluded": {
+      "new heat profile is outside warm branch": 38,
+      "warm no-snow forcing": 22,
+      "exit_stock|leaf_floor": 11,
+      "negative_gpp": 9,
+      "water or energy imbalance": 3,
+      "known quarantined": 5
+    }
+  },
+  "files": 4435,
+  "bytes": 34075942854,
+  "accounting": {
+    "tasks": 40,
+    "missing": [],
+    "states": {
+      "COMPLETED": 36,
+      "FAILED": 2,
+      "TIMEOUT": 2
+    },
+    "seconds": 408253,
+    "allocated_core_hours": 113.4036111111111,
+    "tariff_estimate_cny": 5.670180555555556,
+    "tariff_cny_per_core_hour": 0.05,
+    "worst_including_unreported_cny": 5.670180555555556,
+    "over_limit": false,
+    "estimate_only": true,
+    "total_wait_seconds": 368240,
+    "process_overruns": [
+      "17733188_17",
+      "17733188_33"
+    ],
+    "comparison_counts": {
+      "platform control": 1,
+      "within six-field budget": 23,
+      "no complete return": 4,
+      "no compact output": 9,
+      "compact alert": 3
+    },
+    "comparable_50y": {
+      "train": 17,
+      "dev": 18
+    },
+    "archive_bytes": 136706589
+  }
+}
