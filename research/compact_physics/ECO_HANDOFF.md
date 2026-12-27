@@ -25,7 +25,24 @@ assert use["batch"] == row["batch_sha"] and use["pins"]["cache"] == row["cache_s
 ex = jc.example(root, row["site"], use)  # 内部核验 joint 参数树指纹
 ```
 
-统一版生产提交 `e4d9a998`，常规入口 `d8a361c6`，验收 `80a1e43a`。按 [复现方法](UNIFIED_METHOD.md) 区分 D5、D6 输入来源并在独立进程导入 `research.compact_physics.unified`。用前批目录下的 `station-<site>-01` 和表中 `unified_sha` 调用 `unified.selected(folder, pin)`，检查 `.engine` 与 `.identity`。只有 `compact` 才允许 `unified.example(root, folder, pin, last=1995或2010)`。不得用回退十列日量补齐、拼接或推算其他目标。
+统一版生产提交 `e4d9a998`，常规入口 `d8a361c6`，验收 `80a1e43a`。按 [复现方法](UNIFIED_METHOD.md) 区分 D5、D6 输入来源并在独立进程导入 `research.compact_physics.unified`。从 `UNIFIED_STATIONS.tsv` 按站号和摘要取 `station_report`，对应前批 `20261226-unified` 下的 `station-<site>-01` 或 `fallback-<site>-01`。用该目录和表中 `unified_sha` 调用 `unified.selected(folder, pin)`，检查 `.engine` 与 `.identity`。只有 `compact` 才允许 `unified.example(root, folder, pin, last=1995或2010)`。不得用回退十列日量补齐、拼接或推算其他目标。
+
+## 本批补验
+
+[只读复核](eco_handoff.py) 只读 D7 允许的原参两块和相应参照。14/14 站的 18,250 日序列按原 `joint_common.fingerprint` 算法还原，每站 158 叶、43,475,274 个数值，14 个输入指纹逐一与 D7 一致。保留旧版生产提交、输入、原生、标签、缓存、D7 使用回执和批次指纹。原参前向可以继续用于这一研究范围，不因参数导数失败撤销。
+
+对其中 6 个统一 Compact 站，按年重读同参完整 JAX 年包。复用已验证年界状态差，按 D7 `joint_use.budget` 补验日量、GPP 符号、年末与 1/5/末 15 年增长、四项年内绝差和及年界。再由统一版 54 字段按 `expand_signed.audit` 逐个五年块重做带符号碳账。**6/6 通过这三项原参用途补验。** 四项通量每站每年累积日绝差最大 3.52e−9 g C/m²。固定 D7 冷起与驱动，仅将 15 项目标换为对应统一版，在内存重组联合批次，六站指纹均改变。未替换教师或做入训登记。
+
+| 站点 | 15 项中绝差 > 1e−8 的元素数 | 最大绝差所在字段 | 最大绝差 |
+|---|---:|---|---:|
+|021.0-111.0|0|humrel|4.07e−9|
+|221.0-089.0|244|stempdiag|1.48e−7 K|
+|101.0-091.0|15|stempdiag|3.15e−8 K|
+|285.0-089.0|0|stempdiag|7.58e−9 K|
+|141.0-075.0|23|stempdiag|4.06e−8 K|
+|101.0-117.0|251|stempdiag|3.00e−7 K|
+
+上表是两版标签之间的绝差统计，六站均无离散字段或零 GPP 日错位。阈值仅用于报告差异，独立于 D7 用途预算、与完整 JAX 的半小时检验及严格配对。四个回退站从各自原目录读回全长原生十列并核对选择，四个未登记站只核对 D7 原件。不得将 D7 的用途资格或六站补验外推到待扩站点。复算按 UNIFIED_METHOD 的本地单核环境，执行 `python -B -m research.compact_physics.eco_handoff --root <root> --cache <TEMP/compile> --output <新批次/空目录名> --cpu 20`。成功回执 `d7-02/run.json`，SHA256 为 `6fa7b5df8bf9cea24514b87e8c9adde70bbeff05fa9dfcbe9df83298354ecd4e`。第一次尝试误用 station 前缀查找回退文件，已改按表中目录与指纹读取，保留 `d7-01/failure.json`。
 
 ## 梯度对照协议
 
