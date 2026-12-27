@@ -39,3 +39,33 @@ def test_exposure_counts():
 def test_known_exclusions():
     assert len(ledger.QUARANTINE) == 5
     assert set(ledger.QUARANTINE) <= set(ledger.plan.TRAIN)
+
+
+def test_supply_does_not_count_a_readable_quarantine_or_failed_update_as_a_success():
+    def row(batch, n, attempt, ok, flag):
+        made = {"made_" + k: int(i < n) for i, k in enumerate(ledger.fleet.STAGES)}
+        return dict(
+            batch=batch,
+            index="digest" if n == len(made) else "",
+            attempts=attempt,
+            updates=ok,
+            last_update=ok,
+            in_last=attempt,
+            reason=flag,
+            specific_reason="",
+            **made,
+        )
+
+    rows = [
+        row("prior", 6, 1, 1, "included"),
+        row("prior", 0, 0, 0, "known"),
+        row("t02", 6, 0, 0, "alert"),
+        row("t03", 6, 1, 0, "included"),
+        row("t04", 1, 0, 0, "plant"),
+    ]
+    rows[-1]["specific_reason"] = "leaf_floor"
+    b = ledger.breakdown(rows)
+    assert b["assigned"] == 5 and b["prior_readable"] == b["prior_not_queued"] == 1
+    assert b["new_scheduled"] == 3 and b["new_completed"]["labels"] == 2
+    assert b["readable"] == 3 and b["readable_but_excluded"] == {"alert": 1}
+    assert b["last_attempts"] == 2 and b["last_success"] == 1 and b["excluded"]["leaf_floor"] == 1

@@ -17,6 +17,7 @@ from . import atlas_panel as panel
 from . import atlas_plan as plan
 from . import atlas_remote as remote
 from . import multisoil_common as common
+from . import multisoil_physical as physical
 from . import teacher50_store as store
 from .delivery_capture import sha, verify
 
@@ -142,6 +143,64 @@ def tally(rows):
             x: counts([r for r in missing if r["reason"] == x], "soil") for x in sorted({r["reason"] for r in missing})
         },
     )
+
+
+def breakdown(rows):
+    """Separate old evidence, production, actual tensor access, sampling decisions and accepted steps."""
+    old = [r for r in rows if r["batch"] == "prior" and r["index"]]
+    fresh = [r for r in rows if r["batch"] != "prior"]
+    counts = {stage: sum(r["made_" + stage] for r in fresh) for stage in fleet.STAGES}
+    verify(list(counts.values()) == sorted(counts.values(), reverse=True), "broken production chain")
+    readable = len(old) + counts["index"]
+    used = [r for r in rows if r["in_last"]]
+    verify(
+        readable == sum(bool(r["index"]) for r in rows)
+        and all(r["index"] and r["attempts"] for r in used)
+        and all(r["in_last"] or not r["last_update"] for r in rows),
+        "unaccounted training input",
+    )
+    return dict(
+        assigned=len(rows),
+        prior_readable=len(old),
+        prior_not_queued=len(rows) - len(old) - len(fresh),
+        new_scheduled=len(fresh),
+        new_completed=counts,
+        readable=readable,
+        readable_but_excluded=dict(Counter(r["reason"] for r in rows if r["index"] and not r["in_last"])),
+        with_training_attempt=sum(bool(r["attempts"]) for r in rows),
+        ever_updated=sum(bool(r["updates"]) for r in rows),
+        last_attempts=len(used),
+        last_success=sum(r["last_update"] for r in used),
+        excluded=dict(Counter(r["specific_reason"] or r["reason"] for r in rows if not r["in_last"])),
+    )
+
+
+def production(home, result, failure):
+    """Check sealed stages without rereading targets. Never infer a trigger from coordinates or climate."""
+    s = result["site"]
+    folder = home / "sites" / s
+    stages = {stage: int((folder / (stage + "-01/complete.json")).is_file()) for stage in fleet.STAGES}
+    if result["batch"] != "prior":
+        verify(list(stages.values()) == sorted(stages.values(), reverse=True), "partial new chain " + s)
+    result.update(**{"made_" + k: v for k, v in stages.items()}, specific_reason="", domain_pin="", failure_doy="")
+    if not (home / "domain" / s / "complete.json").is_file():
+        return
+    row, pin = store.sealed(home / "domain" / s)
+    verify(
+        failure
+        and failure.parent.name == "physical-01"
+        and row["failure"] == result["detail"]
+        and row["site"] == s
+        and row["njsc"] == result["soil"]
+        and row["protocol"] == plan.PROTOCOL
+        and row["sources"] == common.scripts((*physical.SOURCES, "atlas_domain"))
+        and row["year"] == int(result["failure_year"])
+        and row["clock"] == ((row["year"] - 1961) * 365 + row["doy"]) * 48
+        and not stages["index"]
+        and not result["attempts"],
+        "failure replay mismatch " + s,
+    )
+    result.update(specific_reason="|".join(row["reasons"]), domain_pin=pin, failure_doy=row["doy"])
 
 
 def local_cost(home):
@@ -274,6 +333,7 @@ def build(root, epoch, attempt, pin, closed):
                 )
             else:
                 result.update(audit="not verified")
+        production(home, result, ref)
         rows.append(result)
     summary = tally(rows)
     verify(
@@ -285,6 +345,7 @@ def build(root, epoch, attempt, pin, closed):
     return rows, dict(
         runs=runs,
         summary=summary,
+        supply=breakdown(rows),
         max_closure=dict(closure),
         available=len(current["sites"]),
         late_added=sorted(set(current["sites"]) - set(last)),
