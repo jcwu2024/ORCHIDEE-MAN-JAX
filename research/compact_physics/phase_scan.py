@@ -13,6 +13,7 @@ from research.monthly_coarse_graining import bridge_cold_model as cold
 from research.monthly_coarse_graining import bridge_origin_labels as origin
 from research.monthly_coarse_graining import compact_model as model
 from research.monthly_coarse_graining import compact_prepare as cp
+from research.monthly_coarse_graining import negative_gpp
 
 from . import transition as tr
 
@@ -135,7 +136,9 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False)
         plant, c, obs = cold.establish(col.plant, seed, forcing, params, site.geometry)
         initial = tuple(jax.tree.map(lambda v: v[0], history)) + (ice[0],)
     else:
-        plant, c = cp.c.carbon_step(col.plant, forcing, params, site.geometry)
+        # npp_calc 383–386, 499–530. Share Hybrid's signed reserve accounting.
+        # Nonnegative days use the original carbon step, including the occupied-stock domain.
+        plant, c = negative_gpp.carbon_step(col.plant, forcing, params, site.geometry)
         checkify.check(c.valid & (jnp.abs(c.balance) < 1e-8), "invalid carbon transition")
         obs = jnp.stack((c.gpp, c.npp, c.agb, c.bgb, c.resp_maint, c.resp_growth))
         initial = None
