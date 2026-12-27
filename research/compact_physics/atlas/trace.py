@@ -14,11 +14,12 @@ from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import SLOW, digest_state, prepare, verify
 
 from .. import experiment, native_capture, native_cycle, sand_native
-from . import binding, census, source
+from . import binding, census, inlet, source
 
 
 def read_day(result):
     s = result.day_end_state.fields_by_component[SLOW]
+    h = result.day_end_state.fields_by_component["hydrol_previous_step_state"]
     return jnp.concatenate(
         (
             hybrid_run.daily(result),
@@ -26,20 +27,27 @@ def read_day(result):
             s["age"][0, 13, None],
             s["leaf_age"][0, 13],
             s["leaf_frac"][0, 13],
+            h["nroot"][0, 13],
+            h["mc"][0, :, 3],
         )
     )
 
 
-def observe(original, start, stop, rows):
+def observe(original, start, stop, rows, *, inlets):
     def save(clock, row):
         rows.append(dict(clock=int(clock), **{k: np.array(v, copy=True) for k, v in row.items()}))
 
     def wrap(*args, **kw):
-        result = original(*args, **kw)
+        extra = {}
+        target = "_runtime_next_state_from_components"
+        tap = patch.object(d, target, inlet.monitored(getattr(d, target), extra, kw)) if inlets else nullcontext()
+        with tap:
+            result = original(*args, **kw)
         state = result.next_state
-        clock = kw["source_clock"].istp
+        clock = result.entry_payload["source_clock"].istp
         f = state.fields_by_component
         row = native_capture.exit_fields(state, result.entry_payload)
+        row.update(extra)
         hydro = f["hydrol_previous_step_state"]
         before = d._previous_state_component_fields(kw["previous_state"], "diffuco_previous_step_state")
         row.update(
@@ -50,6 +58,8 @@ def observe(original, start, stop, rows):
             exit_snowdz=hydro["snowdz"][0],
             density=hydro["snowrho"][0],
             melt=hydro["snowmelt"][0],
+            tile_liquid=hydro["mcl"][0],
+            tile_mc=hydro["mc"][0],
         )
 
         def collect():
@@ -61,7 +71,7 @@ def observe(original, start, stop, rows):
     return wrap
 
 
-def blocks(log, cfg, ctx, first, year, interval, *, expected=None):
+def blocks(log, cfg, ctx, first, year, interval, *, expected=None, inlets=False):
     """Read one block sequence without observations and again with the same physical return value."""
     start, stop = interval
     origin = (year - 1961) * 17520
@@ -85,7 +95,11 @@ def blocks(log, cfg, ctx, first, year, interval, *, expected=None):
     rows = []
     for trace in (False, True):
         fn = hybrid_block.evaluator(cfg, options, readout=read_day if trace else hybrid_run.daily)
-        manager = patch.object(d, name, observe(getattr(d, name), start, stop, rows)) if trace else nullcontext()
+        manager = (
+            patch.object(d, name, observe(getattr(d, name), start, stop, rows, inlets=inlets))
+            if trace
+            else nullcontext()
+        )
         carry = data.state
         mode = "observed" if trace else "plain"
         info = log[mode] = dict(calls=[], digests=[])
@@ -119,7 +133,10 @@ def blocks(log, cfg, ctx, first, year, interval, *, expected=None):
     daily_gpp = fields["gpp"].reshape(-1, 48).sum(axis=1)
     np.testing.assert_allclose(daily_gpp, baseline[j : j + len(daily_gpp), 0], atol=1e-13, rtol=1e-13)
     verify(all(np.isfinite(v).all() for v in fields.values()), "invalid half hour")
-    return dict(**fields, **met, days=baseline, stocks=watched[:, 10:])
+    verify(watched.shape[1] == 53, "10 daily values, 21 plant states and two 11-layer profiles")
+    return dict(
+        **fields, **met, days=baseline, stocks=watched[:, 10:31], end_roots=watched[:, 31:42], end_mc=watched[:, 42:]
+    )
 
 
 def run(args, record):
