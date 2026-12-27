@@ -26,7 +26,7 @@ def write(folder, data):
     (folder / "complete.json").write_text(json.dumps(dict(report=sha(raw))), encoding="utf8")
 
 
-def execute(work, *, sites=None, cases=None, traces=False, candidate=False, comparisons=False):
+def execute(work, *, sites=None, cases=None, traces=False, candidate=False, comparisons=False, restart_trace=False):
     parser = argparse.ArgumentParser(description=work.__doc__)
     for name in ("root", "output", "cache"):
         parser.add_argument("--" + name, type=Path, required=True)
@@ -37,6 +37,13 @@ def execute(work, *, sites=None, cases=None, traces=False, candidate=False, comp
         parser.add_argument("--case", choices=cases, required=True)
     if candidate:
         parser.add_argument("--candidate", nargs=2, required=True, metavar=("NAME", "REPORT_SHA256"))
+    if restart_trace:
+        parser.add_argument(
+            "--restart-trace",
+            nargs=2,
+            metavar=("NAME", "REPORT_SHA256"),
+            help="Match the 141 second-January window. Use each engine's own nominal day-366 end.",
+        )
     if comparisons:
         for label in ("pair", "window"):
             parser.add_argument("--" + label, nargs=2, required=True, metavar=("NAME", "REPORT_SHA256"))
