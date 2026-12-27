@@ -713,6 +713,243 @@ difference and the causes of later discrepancies remain open.
 No translation error was established. The original classifications
 stand.
 
+### Testing the daily screen on three additional site-years
+
+We fixed the rule above before reading the new daily comparisons.
+We chose the first year outside the paper tolerance at one site
+with a preceding leaf carbon warning, one with warnings for both
+leaf carbon and photosynthetic capacity, and one with neither.
+The sample tests the method across these settings. It cannot
+estimate the frequency of discrepancies across the 669 sites.
+
+For each site, the full CPU JAX model in double precision started
+from its archived Linux checkpoint at the preceding year-end.
+The Fortran reference followed its own annual restarts from 1961.
+Each instrumented Fortran year reproduced the uninstrumented
+daily and annual files and three closing restarts in all defined
+values and masks. We saved the selected blocks before examining
+any half-hourly events. We then replayed the remaining blocks
+from the same year's saved JAX states. The unchanged replay
+matched all 24 daily fields and 369 state arrays at block ends.
+
+| Site | Year | Selected blocks | Daily NPP difference covered | Largest ten days captured | Half-hour GPP switches captured |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `287.0-099.0` | 1983 | 4/52 | 63.6% | 7 | 16/37 |
+| `073.0-113.0` | 1967 | 3/52 | 80.2% | 6 | 16/57 |
+| `139.0-087.0` | 1986 | 6/52 | 83.7% | 9 | 65/127 |
+
+Coverage divides the sum of absolute daily NPP differences in
+selected blocks by the same sum over all 365 days. Each day
+contributing at least 5% was selected. At the same block counts,
+ranking blocks by this sum alone chose the same sets. The branch
+flags help interpret the peaks. They add no coverage over that
+ranking here. All three screens missed the first half-hour when
+only one model had positive GPP. In the observed interval from
+day 2 through day 365, these events occurred on days 72, 141 and
+283, respectively. On day 82 at `287.0-099.0`, the layer counts
+differed but no half-hour had positive GPP in both models.
+None of the three comparisons showed a disagreement about
+the maintenance cap when both daily GPP values were positive.
+
+On 31 selected and comparison days, 14 of 1,488 C3 replays
+on recorded Fortran inputs exceeded the original component
+tolerance. All 14 occurred at `287.0-099.0`. The largest absolute
+difference was 1.00 × 10⁻¹³ g C m⁻² per half-hour. None changed
+whether GPP was positive. At `139.0-087.0`, the archived Linux
+and current Windows runs from the same checkpoint gave different
+annual mean NPP errors (+0.004529 and +0.005022 g C m⁻² d⁻¹).
+Both exceeded the paper tolerance. The coverage figures refer
+only to the Windows replays.
+
+Once the observer was loaded, replaying the selected blocks took
+8–15 seconds per site. The remaining blocks took another 99–122
+seconds. Relative to the measured sum of generating the JAX
+daily table, preparing the observer and replaying all blocks,
+omitting the remaining blocks saved 9–14% on this Windows CPU.
+This comparison excludes deliberate waits for memory, Fortran
+reconstruction and subsequent causal tests.
+
+At `287.0-099.0` on day 81, Fortran had one positive half-hour of
+GPP and JAX had none. The preceding water supply differed while
+both models used root layer 2. JAX charged 3.339 g C m⁻² less
+maintenance respiration that day. Daily NPP differed by +3.223
+g C m⁻², exceeding the signed annual sum of +2.650. Swapping
+the daily GPP inputs between the two recorded NPP calculations
+reversed the maintenance decision. In a separate run, replacing
+only tile 4 total and liquid water with the measured Fortran
+profiles at the end of day 71 changed annual mean NPP error
+from +0.007259 to −0.0000035 g C m⁻² d⁻¹. The error in net
+aboveground biomass growth fell from +0.03550 to −0.000014
+Mg dry matter ha⁻¹. The same replacement on day 29 left the
+annual discrepancy essentially unchanged.
+
+We also started both models from the three Fortran restart
+files for the end of 1981. JAX met all four paper tolerances
+in 1982. The largest node difference in liquid water at year-end
+was 3.56 × 10⁻⁹ m³ m⁻³. We checked the water and leaf states at
+the handoff and let JAX continue with its own state. The day 81
+NPP discrepancy recurred in 1983 and the annual mean error
+was +0.007270 g C m⁻² d⁻¹. Starting JAX from the Fortran files
+for the end of 1982 instead gave +2.01 × 10⁻⁸ and all four
+annual values passed. A year of separate evolution sufficed
+to reproduce the failure.
+
+#### Distinguishing solar time rounding from a shift in forcing
+
+At the first half-hour of 1982, the two models read the same
+forcing interval. Fortran forms its midpoint on an absolute
+calendar and then subtracts the first day of the year. JAX uses
+the offset within the year directly. For a no-leap calendar,
+let `x` be the midpoint in days since January 1 and `D = 365 × year`.
+Evaluating `(D + x) − D` in binary64 instead of using `x` changed
+the first offset by about 3.35 microseconds. In a replay with the
+same math library, the reconstructed shortwave series matched the
+JAX series when both used the relative offset. Using the absolute
+date in JAX reduced the largest shortwave difference from the
+recorded Fortran inputs over 35,040 steps to 4.55 × 10⁻¹³ W m⁻².
+
+We varied only this calculation for all solar angles in 1982,
+recomputing shortwave from the original meteorology. Each run
+continued from its own state. Both used standard JAX forcing
+throughout 1983, with identical shortwave at all 17,520 steps.
+The control reproduced both uninstrumented years, including
+all 24 daily fields and 369 state arrays at each saved boundary.
+Starting from the same 1981 Fortran files, the largest difference
+in soil liquid water at the end of 1982 fell from 3.56 × 10⁻⁹ to
+4.42 × 10⁻¹¹ m³ m⁻³. The 1983 day 81 NPP difference fell from
++3.223 to +0.000012 g C m⁻². The annual mean NPP error changed
+from +0.007270 to −6.68 × 10⁻⁸ g C m⁻² d⁻¹, within the original
+limit of 0.002100. All four paper metrics and 28 numerical
+diagnostics passed for 1983. The error in net aboveground
+biomass growth fell from +0.03555 to −0.00000053 Mg dry matter
+ha⁻¹. The comparison identifies a source of roundoff that can
+change the following year's result without moving a forcing
+record or changing a physical threshold.
+
+We repeated the comparison starting from the archived full
+JAX state at the end of 1981. With no substitutions in 1983,
+the annual mean NPP error changed from +0.007259 to
++3.10 × 10⁻⁷ g C m⁻² d⁻¹. The errors in net growth above and
+below ground changed from +0.03550 and +0.003924 to +1.16 × 10⁻⁶
+and +7.25 × 10⁻⁸ Mg dry matter ha⁻¹. All four paper metrics
+passed, as did 26 of 28 numerical diagnostics. Using the mean
+of the original daily stocks before single-precision storage
+reduced the AGB discrepancy from 2.18 × 10⁻⁵ to 1.81 × 10⁻⁶
+Mg dry matter ha⁻¹. The leaf carbon discrepancy persisted at
+6.56 × 10⁻⁵ g C m⁻² of PFT area. We retained both diagnostic
+exceedances against the archived reference.
+
+To check the link to soil water, we replayed days 65–85 from
+the saved state of each of these four runs. The three blocks
+matched each run's original daily values and ending states.
+Each control differed from Fortran at 18 half-hours in dry
+soil status, 18 in water supply above the photosynthesis
+threshold and eight in whether GPP was positive. The two
+runs with the 1982 time change had no such branch disagreements
+in those 1,008 half-hours. All four runs used the same active
+root layers. At step 388741 the water content of the second
+root layer was below the wilting point in both controls and
+above it in Fortran. The first GPP switch followed at step
+388863. Water availability written at step 389280 determined
+whether the sole photosynthesis pulse on day 81 occurred.
+We excluded this targeted replay from the
+screening statistics and time savings.
+
+This intervention changes the arithmetic at every solar angle
+evaluation in one year. It cannot isolate a single causal
+half-hour or attribute all discrepancies in the original 50-year
+Linux trajectory. No additional site received a formal attribution.
+
+#### Does solar time rounding explain other first exceedances?
+
+We tested whether the effect at `287.0-099.0` also explained the
+first annual discrepancies at three other sites. Each pair used
+the same restart, entry point, meteorology, precision, effective
+configuration and model clock. We changed only the order of
+arithmetic for solar time in the indicated year. Each run
+continued from its own state. The controls below are Windows
+CPU replays in double precision with JAX 0.10.1 at commit
+`7ff5585e` (model tree `6219279e`). A JAX start uses a Linux
+checkpoint from `6a006d79`. A Fortran start uses three files
+from a reconstruction that reproduced the paper annual data.
+Changing the source of the restart changes both the state and
+the initialization path.
+
+| Site and first exceedance | Initial state at year-end | Year of time change | Control NPP error | Alternative NPP error | Original tolerance |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `139.0-087.0`, 1986 | JAX 1985 | 1986 | +0.005022 | +0.000222 | 0.000863 |
+| | Fortran 1985 | 1986 | +0.000337 | +0.001872 | 0.000863 |
+| | JAX 1984 | 1985 | +0.001536 | +0.001692 | 0.000863 |
+| `073.0-113.0`, 1967 | JAX 1966 | 1967 | −0.0006745 | −0.0006745 | 0.0001070 |
+| | JAX 1965 | 1966 | −0.0006745 | −0.0006745 | 0.0001070 |
+| | Fortran 1965 | 1966 | −2.70 × 10⁻⁹ | −2.62 × 10⁻⁹ | 0.0001070 |
+| `249.0-111.0`, 1967 | JAX 1966 | 1967 | +0.0002564 | +0.0002626 | 0.0000327 |
+
+Annual mean errors are JAX minus the paper reference in
+g C m⁻² d⁻¹. With the JAX 1985 checkpoint at `139.0-087.0`,
+the number of half-hours with positive GPP in only one model
+fell from 127 to 70 over days 2–365. Of the original disagreements,
+85 disappeared and 42 persisted. Another 28 appeared. All 113
+changed events followed a change in water supply across the
+photosynthesis threshold. Replaying the source with the measured
+soil water and dry flag reproduced these shifts. The annual sum
+of GPP rose by 0.071 g C m⁻² but maintenance respiration rose
+by 1.812 g C m⁻². The error in net aboveground biomass growth
+fell from +0.01928 to +0.00103 Mg dry matter ha⁻¹. With the
+Fortran 1985 files, the control met all four paper tolerances
+and the same change moved annual NPP outside tolerance.
+Changing only the previous year also failed to recover annual NPP when
+starting from the JAX checkpoint for the end of 1984.
+
+At `073.0-113.0`, the historical restart already differed in
+soil water, leaf carbon and photosynthetic capacity. At the first
+step of 1967, matching the shortwave input still left a GPP
+difference of −2.11 × 10⁻⁵ g C m⁻². All 57 half-hours with
+positive GPP in only one model persisted. Starting from the
+Fortran files for the end of 1965, both runs met all four paper
+tolerances in both years. This comparison does not isolate a
+single restart variable.
+
+On days 180 and 181 at `073.0-113.0`, the two models placed
+small positive GPP pulses on different days. Together the two
+days contributed 0.41533 g C m⁻² to the sum of absolute NPP
+differences, but just +0.00111 to the signed sum of −0.24619.
+Day 254 alone contributed −0.14959. Both models had full water
+supply throughout the day. Replacing only Fortran LAI (0.516995)
+with the JAX value (0.516517) in a canopy replay reduced the
+active layer count from five to four at all 24 positive steps.
+The daily GPP change of −0.20189 g C m⁻² reproduced 97% of the
+observed difference of −0.20791. This local calculation leaves
+the earlier source of the difference in leaf area unresolved.
+
+At `249.0-111.0`, the first half-hour with positive GPP in only
+one model occurred on day 42 in the observed interval. Both
+models had positive daily GPP that day. On day 73 the single
+Fortran pulse of 3.38 × 10⁻¹⁰ g C m⁻² triggered maintenance
+respiration that JAX did not charge. The daily NPP difference
+was +0.11639 g C m⁻². Five days accounted for 92.1% of the sum
+of absolute daily NPP differences. On each, only one model had
+positive GPP. Changing the time calculation in 1967 removed the
+disagreement on day 129 and introduced one on day 141. The
+error in annual mean NPP grew slightly. The
+error in net aboveground growth changed from +0.000470 to
++0.000471 Mg dry matter ha⁻¹.
+
+For the four pairs with the time change in the first year
+outside tolerance, the largest shortwave discrepancies fell
+from 2.12–2.69 × 10⁻⁷ to below 6 × 10⁻¹³ W m⁻². Neither the
+forcing index nor the half-hours with positive shortwave changed.
+For these four pairs, we checked all 52 seven-day blocks after
+day 1 against their corresponding full runs. Replaying recorded
+inputs reproduced the branch decisions for root water supply
+and the daily NPP response. Seven of 139,776 soil water excess
+values exceeded the component tolerance by small margins.
+Changing the grouping of products and quotients reproduced
+the differences of 1.07 × 10⁻¹⁴ without changing the dry-soil
+flag. The first source of soil water divergence and the effects
+over 50 years remain unresolved. We retained the production
+calculation and all original classifications.
+
 ### Reusing the checks
 
 1. Screen existing annual records for the first failed metric, signed
@@ -722,9 +959,12 @@ stand.
 2. Match forcing, effective configuration, precision, site, PFT and
    source clock. Compare a model's own restart written to files with
    its in-memory continuation before interpreting a restart swap.
-   Locate sustained daily differences and align half-hour writes
-   with their first consumers. Avoid using a small denominator or a
-   nearby site's result as evidence of cause.
+   Compare signed sums and sums of absolute daily differences
+   separately for days with positive GPP in only one run, both
+   runs or neither. Check the first half-hour with different
+   photosynthesis decisions, even if daily totals nearly agree.
+   Align half-hour writes with their first consumers. Neither a
+   small denominator nor a nearby site's result establishes cause.
 3. Replay the source calculation and the port on identical operands.
    At a threshold, check the signed margin before clipping and use
    higher precision to distinguish local rounding from an incoming
@@ -854,6 +1094,8 @@ Paths are relative to the [external ORCHIDEE source tree](../data-layout.md).
 
 | Calculation | Routine | Lines |
 | --- | --- | --- |
+| Midpoint time and shortwave redistribution | `src_driver/readdim2.f90`, `forcing_read_interpol` | 1528–1536, 1592, 1599–1609 |
+| Solar angle and time zone | `src_global/solar.f90`, `solarang`, `time_zone` | 55–181, 201–268 |
 | Initial root fractions and water stores | `src_sechiba/hydrol.f90`, `hydrol_var_init`, `hydrol_alma` | 4097–4143, 9506–9575 |
 | Residual water redistribution | `src_sechiba/hydrol.f90`, `hydrol_soil_smooth_under_mcr` | 7666–7755 |
 | Layer water, dynamic root fractions and water stress | `src_sechiba/hydrol.f90`, `hydrol_soil` | 6473–6546, 6584–6727 |
