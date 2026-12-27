@@ -38,6 +38,8 @@ CAMPAIGN = os.environ.get("ORCHIDEE_HYBRID_CAMPAIGN", "")
 if CAMPAIGN:
     if CAMPAIGN == "joint_ac0e292d":
         from . import joint_plan as expand_plan
+    elif CAMPAIGN == "atlas_f5e254c1":
+        from . import atlas_plan as expand_plan
     else:
         from . import expand_plan
 
@@ -125,6 +127,8 @@ def _campaign_id():
     modules = ["expand_plan"]
     if expand_plan.__name__.endswith(".joint_plan"):
         modules.append("joint_plan")
+    if expand_plan.__name__.endswith(".atlas_plan"):
+        modules.extend(("atlas_plan", "expand_blocks", "net5_inventory"))
     return dict(
         name=CAMPAIGN, code=scripts(modules), static=expand_plan.ROSTER, parameter_plan=expand_plan.CORE
     )

@@ -1,0 +1,670 @@
+site	longitude	latitude	block_lon_index	block_lat_index	block_roles	historical_role	c108_history	static_status	candidate_split	basis	njsc	default_soil	rain_mm_yr_1961	tmean_C_1961	cold_or_snow_1961	role	short_before	d7_diag	membership	near	near_soil	west_gap	warn15
+001.0-071.0	-179	-19	-18	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	1986.458	25.7543	0	dev	0	0		2	2	1	0
+001.0-073.0	-179	-17	-18	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	2523.791	25.8918	0	dev	0	0		2	2	1	0
+003.0-077.0	-177	-13	-18	-2	validation	development	rolling_653_listed	static_pass	dev	validation	2	1	3267.128	26.928	0	dev	0	0	BRIDGE_SCALE_TEACHER|GROWTH_DEV_ENV	0	0	1	0
+005.0-069.0	-175	-21	-18	-3	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	1559.173	24.2122	0	train	0	0		0	0	1	0
+005.0-071.0	-175	-19	-18	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	1748.109	24.9191	0	dev	0	0		1	1	1	0
+007.0-071.0	-173	-19	-18	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	1852.898	25.0461	0	dev	0	0		1	1	1	0
+007.0-077.0	-173	-13	-18	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	3044.045	26.8474	0	dev	0	0		0	0	1	0
+009.0-075.0	-171	-15	-18	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	2971.278	26.6399	0	dev	0	0		0	0	1	0
+009.0-077.0	-171	-13	-18	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	3089.411	26.8221	0	dev	0	0		0	0	1	0
+009.0-087.0	-171	-3	-18	-1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	1124.98	27.8419	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	1	0
+021.0-071.0	-159	-19	-16	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1975.004	25.5951	0	train	0	0		0	0	1	0
+021.0-111.0	-159	21	-16	2	train	train_core	rolling_653_listed	static_pass	train	train	2	1	1454.962	23.6354	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|JOINT_USE	0	0	1	0
+023.0-111.0	-157	21	-16	2	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1707.708	23.0021	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	1	1	1	0
+025.0-109.0	-155	19	-16	1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	2097.008	20.7415	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	1	1	1	0
+029.0-073.0	-151	-17	-16	-2	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	2030.481	26.6134	0	train	0	0		1	1	1	0
+031.0-073.0	-149	-17	-15	-2	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	1738.994	23.1642	0	train	0	0		1	1	1	0
+067.0-115.0	-113	25	-12	2	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	124.579	22.6454	0	train	0	0		0	0	0	0
+067.0-117.0	-113	27	-12	2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	151.902	20.8009	0	train	0	0		0	0	0	0
+067.0-119.0	-113	29	-12	2	test	independent_test	rolling_653_listed	static_pass	train	test	2	0	144.466	21.3435	1	train	0	0		0	0	0	1
+069.0-115.0	-111	25	-12	2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	209.077	22.2657	0	train	0	0		2	2	0	0
+069.0-117.0	-111	27	-12	2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	309.382	23.4426	0	train	0	0		2	2	0	0
+069.0-119.0	-111	29	-12	2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	328.696	23.4903	1	train	0	0		1	1	0	1
+071.0-115.0	-109	25	-11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	3	0	502.279	24.5866	0	train	0	0		2	2	0	0
+071.0-117.0	-109	27	-11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	3	0	619.958	22.9993	1	train	0	0		3	3	0	1
+073.0-113.0	-107	23	-11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	5	0	887.764	24.3552	0	train	0	0		0	0	0	0
+073.0-115.0	-107	25	-11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	3	0	924.073	21.0669	1	train	0	0		0	0	0	1
+075.0-109.0	-105	19	-11	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	1034.27	24.9359	0	test	0	0		1	1	0	0
+075.0-111.0	-105	21	-11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	3	0	1153.211	22.3517	0	train	0	0		0	0	0	0
+075.0-113.0	-105	23	-11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	1	0	878.011	19.9612	1	train	0	0		0	0	0	1
+077.0-107.0	-103	17	-11	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	987.748	28.7305	0	test	0	0		0	0	0	0
+077.0-109.0	-103	19	-11	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	951.931	23.3681	0	test	0	0		1	1	0	0
+079.0-107.0	-101	17	-11	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1063.383	25.9686	0	test	0	0		0	0	0	0
+081.0-107.0	-99	17	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	5	0	1220.524	24.1259	0	dev	0	0		0	0	0	0
+081.0-113.0	-99	23	-10	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	765.078	22.536	1	train	0	0		0	0	0	1
+083.0-105.0	-97	15	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	dev	early_exclusion	2	1	1134.901	27.4763	0	dev	0	0		0	0	0	0
+083.0-107.0	-97	17	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	3	0	1173.938	18.4936	0	dev	0	0		0	0	0	0
+083.0-109.0	-97	19	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	3	0	1438.001	20.0973	0	dev	0	0		1	1	0	0
+083.0-111.0	-97	21	-10	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1613.497	23.8228	0	train	0	0	NET5_QUEUE	0	0	0	0
+083.0-113.0	-97	23	-10	2	train	train_core	rolling_653_listed	static_pass	train	train	2	1	948.755	24.1048	1	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN	0	0	0	0
+083.0-115.0	-97	25	-10	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	682.059	23.6023	1	train	0	0		0	0	0	0
+083.0-117.0	-97	27	-10	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	721.694	22.6409	1	train	0	0		0	0	0	1
+085.0-105.0	-95	15	-10	1	early_exclusion	early_holdout	early_pilot_not_rolling	not_screened	dev	early_exclusion	2	1	1178.82	27.3662	0	dev	0	0		0	0	0	0
+085.0-107.0	-95	17	-10	1	early_exclusion	early_pilot_other	early_pilot_not_rolling	not_screened	dev	early_exclusion	3	0	1537.64	24.7515	0	dev	0	0		0	0	0	0
+085.0-109.0	-95	19	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	3	0	1842.422	25.4796	0	dev	0	0		1	1	0	0
+087.0-105.0	-93	15	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	3	0	2020.109	25.1599	0	dev	0	0		0	0	0	0
+087.0-107.0	-93	17	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	5	0	1738.164	23.7525	0	dev	0	0		0	0	0	0
+087.0-109.0	-93	19	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	3	0	2001.205	26.4742	0	dev	0	0		1	0	0	0
+089.0-089.0	-91	-1	-10	-1	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	927.446	22.7224	0	train	0	0		0	0	0	0
+089.0-103.0	-91	13	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	dev	early_exclusion	2	1	2630.837	27.0257	0	dev	0	0		2	0	0	0
+089.0-105.0	-91	15	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	3	0	2935.502	20.8362	0	dev	0	0		3	2	0	0
+089.0-109.0	-91	19	-10	1	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	5	0	1380.83	26.2786	0	dev	0	0		3	2	0	0
+089.0-111.0	-91	21	-10	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	928.381	26.2298	0	train	0	0		1	0	0	0
+089.0-119.0	-91	29	-10	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	7	0	1571.819	20.4317	1	train	0	0		0	0	0	1
+091.0-089.0	-89	-1	-9	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1112.876	22.1889	0	test	0	0		1	1	0	0
+091.0-103.0	-89	13	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	1700.351	25.3367	0	train	0	0		0	0	0	0
+091.0-105.0	-89	15	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	2447.435	23.0207	0	train	0	0		0	0	0	0
+091.0-107.0	-89	17	-9	1	reserved	early_pilot_other	early_pilot_not_rolling	not_screened	train	pilot_overlap	5	0	2207.155	25.1578	0	train	0	0		0	0	0	0
+091.0-109.0	-89	19	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	5	0	1199.945	25.5734	0	train	0	0		1	0	0	0
+091.0-111.0	-89	21	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	999.127	25.7956	0	test	0	0		3	1	0	0
+091.0-119.0	-89	29	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1543.392	20.6318	1	test	0	0		1	0	0	1
+093.0-101.0	-87	11	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	train	pilot_overlap	2	1	1494.672	26.4099	0	train	0	0		1	1	0	0
+093.0-103.0	-87	13	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	1463.914	24.9517	0	train	0	0		0	0	0	0
+093.0-105.0	-87	15	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	1765.997	22.4748	0	train	0	0		0	0	0	0
+093.0-109.0	-87	19	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	1424.707	26.147	0	train	0	0		0	0	0	0
+093.0-111.0	-87	21	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1244.676	25.7397	0	test	0	0		2	1	0	0
+095.0-099.0	-85	9	-9	0	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	2292.034	25.7793	0	train	0	0		3	1	0	0
+095.0-101.0	-85	11	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	5	0	2699.713	25.4617	0	train	0	0		2	1	0	0
+095.0-105.0	-85	15	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	2395.289	25.2939	0	train	0	0		0	0	0	0
+095.0-107.0	-85	17	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	train	pilot_overlap	2	1	1814.788	27.1374	0	train	0	0		0	0	0	0
+095.0-111.0	-85	21	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1367.706	25.8498	0	test	0	0		1	0	0	0
+095.0-113.0	-85	23	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1336.888	25.227	0	test	0	0		0	0	0	0
+097.0-099.0	-83	9	-9	0	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	5	0	3031.721	23.8057	0	train	0	0		2	2	0	0
+097.0-101.0	-83	11	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	5	0	4269.926	25.4294	0	train	0	0		3	1	0	0
+097.0-103.0	-83	13	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	3104.088	26.037	0	train	0	0		0	0	0	0
+097.0-105.0	-83	15	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	5	0	3147.787	26.6752	0	train	0	0		0	0	0	0
+097.0-111.0	-83	21	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1389.264	25.9085	0	test	0	0		1	1	0	0
+097.0-113.0	-83	23	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	1421.951	25.1936	0	test	0	0		0	0	0	0
+097.0-117.0	-83	27	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	1258.394	23.1057	0	test	0	0		0	0	0	0
+097.0-119.0	-83	29	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	1359.644	21.3213	1	test	0	0		0	0	0	1
+099.0-085.0	-81	-5	-9	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	112.693	22.9582	0	test	0	0		0	0	0	0
+099.0-087.0	-81	-3	-9	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	435.814	24.6231	0	test	0	0		0	0	0	0
+099.0-089.0	-81	-1	-9	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	871.915	24.9632	0	test	0	0		2	1	0	0
+099.0-091.0	-81	1	-9	0	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	1422.905	24.6912	0	train	0	0		2	0	0	0
+099.0-097.0	-81	7	-9	0	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	2513.271	25.7946	0	train	0	0		2	1	0	0
+099.0-099.0	-81	9	-9	0	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	2542.928	24.7061	0	train	0	0		3	0	0	0
+099.0-103.0	-81	13	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	train	pilot_overlap	2	1	1889.03	27.1776	0	train	0	0		0	0	0	0
+099.0-109.0	-81	19	-9	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	train	pilot_overlap	2	1	1270.091	27.0931	0	train	0	0		2	1	0	0
+099.0-111.0	-81	21	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1257.412	25.3157	0	test	0	0		4	2	0	0
+099.0-113.0	-81	23	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	1326.604	24.9521	0	test	0	0		3	0	0	0
+099.0-115.0	-81	25	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	1291.115	24.7227	0	test	0	0		3	0	0	0
+099.0-117.0	-81	27	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	1352.268	23.3694	0	test	0	0		2	0	0	0
+099.0-119.0	-81	29	-9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	1312.052	21.871	1	test	0	0		1	0	0	1
+101.0-087.0	-79	-3	-8	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1322.961	18.2276	0	test	0	0		0	0	0	0
+101.0-091.0	-79	1	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2519.739	23.0855	0	train	0	0	JOINT_USE	1	0	0	0
+101.0-093.0	-79	3	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	3561.885	25.8426	0	train	0	0	NET5_QUEUE	1	0	0	0
+101.0-097.0	-79	7	-8	0	train	train_core	rolling_653_listed	static_pass	train	train	2	1	3879.156	26.036	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	2	1	0	0
+101.0-099.0	-79	9	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2453.288	25.9715	0	train	0	0	NET5_QUEUE	2	0	0	0
+101.0-109.0	-79	19	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1644.371	25.9742	0	train	0	0		3	1	0	0
+101.0-111.0	-79	21	-8	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1345.584	25.5291	0	train	0	0	NET5_QUEUE	3	1	0	0
+101.0-113.0	-79	23	-8	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1308.122	25.132	0	train	0	0	NET5_QUEUE	0	0	0	0
+101.0-115.0	-79	25	-8	2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1293.741	24.7292	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+101.0-117.0	-79	27	-8	2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1271.635	23.5446	0	train	0	0	TEACHER_BULK_DESIGN|EXPAND_SITES|JOINT_USE	0	0	0	0
+103.0-093.0	-77	3	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2758.752	20.7663	0	train	0	0	NET5_QUEUE	0	0	0	0
+103.0-095.0	-77	5	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	5146.044	24.0349	0	train	0	0	JOINT_USE	0	0	0	0
+103.0-097.0	-77	7	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	3759.846	24.4288	0	train	0	0	NET5_QUEUE	0	0	0	0
+103.0-099.0	-77	9	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1879.155	26.2721	0	train	0	0	NET5_QUEUE	1	1	0	0
+103.0-107.0	-77	17	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	2030.09	25.5497	0	train	0	0		0	0	0	0
+103.0-109.0	-77	19	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	5	0	1877.487	24.7612	0	train	0	0		3	2	0	0
+103.0-111.0	-77	21	-8	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1212.496	25.8269	0	train	0	0	NET5_QUEUE	3	1	0	0
+103.0-113.0	-77	23	-8	2	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1257.635	24.8681	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+103.0-115.0	-77	25	-8	2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1268.191	24.5143	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+103.0-117.0	-77	27	-8	2	train	train_core	rolling_653_listed	static_pass	train	train	2	1	1273.324	23.6726	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+105.0-099.0	-75	9	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1721.604	27.4993	0	train	0	0	NET5_QUEUE	2	1	0	0
+105.0-101.0	-75	11	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	5	0	1313.227	27.0595	0	train	0	0		3	3	0	0
+105.0-109.0	-75	19	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1614.407	25.0048	0	train	0	0		3	1	0	0
+105.0-111.0	-75	21	-8	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1287.869	25.2536	0	train	0	0	NET5_QUEUE	3	0	0	0
+105.0-113.0	-75	23	-8	2	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1274.395	25.4127	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+105.0-115.0	-75	25	-8	2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1276.245	24.9619	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+107.0-099.0	-73	9	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1856.162	26.4216	0	train	0	0	NET5_QUEUE	3	2	0	0
+107.0-101.0	-73	11	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	1363.313	24.2958	0	train	0	0		3	0	0	0
+107.0-109.0	-73	19	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	5	0	1411.193	25.1325	0	train	0	0		3	0	0	0
+107.0-111.0	-73	21	-8	2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1336.487	25.7919	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	3	1	0	0
+107.0-113.0	-73	23	-8	2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1323.282	25.8608	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+109.0-099.0	-71	9	-8	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	1295.849	23.4966	0	train	0	0		2	0	0	0
+109.0-101.0	-71	11	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	5	0	796.281	27.5289	0	train	0	0		2	1	0	0
+109.0-103.0	-71	13	-8	1	train|early_exclusion	early_development	early_pilot_not_rolling	not_screened	train	train|early_exclusion	2	1	653.79	27.7694	0	train	0	0		0	0	0	0
+109.0-107.0	-71	17	-8	1	train|early_exclusion	train_core	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1226.421	25.8003	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN	0	0	0	0
+109.0-109.0	-71	19	-8	1	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	5	0	1356.002	23.6297	0	train	0	0		2	0	0	0
+109.0-111.0	-71	21	-8	2	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1379.416	25.8816	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	2	0	0	0
+111.0-101.0	-69	11	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	852.862	25.8686	0	test	0	0		3	1	0	0
+111.0-103.0	-69	13	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	627.495	28.2874	0	test	0	0		2	1	0	0
+111.0-109.0	-69	19	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1441.976	25.5283	0	test	0	0		3	1	0	0
+113.0-101.0	-67	11	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	1063.84	23.8201	0	test	0	0		0	0	0	0
+113.0-107.0	-67	17	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1906.205	25.7911	0	test	0	0		0	0	0	0
+113.0-109.0	-67	19	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1882.406	25.1073	0	test	0	0		0	0	0	0
+115.0-101.0	-65	11	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1008.939	25.4304	0	test	0	0		1	0	0	0
+115.0-107.0	-65	17	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2234.07	25.6409	0	test	0	0		0	0	0	0
+115.0-109.0	-65	19	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2235.366	25.6722	0	test	0	0		0	0	0	0
+115.0-123.0	-65	33	-7	3	train	train_core	rolling_653_listed	static_pass	train	train	2	1	1500.421	21.507	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+117.0-099.0	-63	9	-7	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	5	0	1154.063	26.6218	0	train	0	0		0	0	0	0
+117.0-101.0	-63	11	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1255.817	24.9452	0	test	0	0		2	2	0	0
+117.0-107.0	-63	17	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2334.482	24.954	0	test	0	0		0	0	0	0
+117.0-109.0	-63	19	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1490.677	25.7149	0	test	0	0		0	0	0	0
+119.0-099.0	-61	9	-7	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	5	0	1496.064	26.2395	0	train	0	0		0	0	0	0
+119.0-101.0	-61	11	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1638.888	26.1165	0	test	0	0		3	2	0	0
+119.0-103.0	-61	13	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1571.258	26.82	0	test	0	0		1	1	0	0
+119.0-105.0	-61	15	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2898.68	24.5993	0	test	0	0		1	1	0	0
+119.0-107.0	-61	17	-7	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2671.458	26.0114	0	test	0	0		0	0	0	0
+121.0-097.0	-59	7	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	2576.905	26.1653	0	test	0	0		1	1	0	0
+121.0-099.0	-59	9	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1878.581	26.323	0	test	0	0		1	0	0	0
+121.0-103.0	-59	13	-6	1	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	2084.272	26.1578	0	train	0	0		0	0	0	0
+123.0-095.0	-57	5	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	2301.418	26.2403	0	test	0	0		0	0	0	0
+123.0-097.0	-57	7	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	2486.267	26.6413	0	test	0	0		0	0	0	0
+125.0-095.0	-55	5	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	2377.18	26.2512	0	test	0	0		0	0	0	0
+127.0-095.0	-53	5	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	2895.23	25.8029	0	test	0	0		0	0	0	0
+129.0-089.0	-51	-1	-6	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	5	0	2439.996	26.9649	0	train	0	0		2	0	0	0
+129.0-091.0	-51	1	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	2793.682	26.4806	0	test	0	0		3	1	0	0
+129.0-093.0	-51	3	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	3070.424	25.717	0	test	0	0		1	0	0	0
+129.0-095.0	-51	5	-6	0	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	3274.714	26.0088	0	test	0	0		0	0	0	0
+131.0-063.0	-49	-27	-5	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1605.088	18.8355	1	test	0	0		0	0	0	1
+131.0-065.0	-49	-25	-5	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1574.286	18.7803	1	test	0	0		0	0	0	1
+131.0-089.0	-49	-1	-5	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	2812.035	26.9124	0	train	0	0		2	0	0	0
+131.0-091.0	-49	1	-5	0	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	2782.91	26.7291	0	train	0	0		3	0	0	0
+133.0-065.0	-47	-25	-5	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	2212.691	21.2072	0	test	0	0		0	0	0	0
+133.0-067.0	-47	-23	-5	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	1	0	1568.028	19.8931	0	test	0	0		0	0	0	0
+133.0-089.0	-47	-1	-5	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	2523.311	26.5988	0	train	0	0		1	0	0	0
+135.0-067.0	-45	-23	-5	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1762.619	19.0964	0	test	0	0		0	0	0	1
+135.0-087.0	-45	-3	-5	-1	reserved	early_pilot_other	early_pilot_not_rolling	not_screened	train	pilot_overlap	3	0	1994.302	27.0172	0	train	0	0		0	0	0	0
+135.0-089.0	-45	-1	-5	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	5	0	2259.151	26.8534	0	train	0	0		0	0	0	0
+137.0-067.0	-43	-23	-5	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1288.063	21.8974	0	test	0	0		0	0	0	0
+137.0-087.0	-43	-3	-5	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	3	0	1780.397	27.2124	0	train	0	0		0	0	0	0
+139.0-067.0	-41	-23	-5	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1006.541	23.5026	0	test	0	0		0	0	0	0
+139.0-069.0	-41	-21	-5	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1162.126	22.7665	0	test	0	0		2	0	0	0
+139.0-071.0	-41	-19	-5	-2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	3	0	1131.758	23.5545	0	train	0	0		2	2	0	0
+139.0-087.0	-41	-3	-5	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	1	0	1267.089	26.8651	0	train	0	0		0	0	0	0
+141.0-071.0	-39	-19	-4	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1234.862	24.4953	0	train	0	0	NET5_QUEUE	1	1	0	0
+141.0-073.0	-39	-17	-4	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1391.018	24.3646	0	train	0	0	NET5_QUEUE	1	1	0	0
+141.0-075.0	-39	-15	-4	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1592.337	24.2702	0	train	0	0	EXPAND_SITES|JOINT_USE	0	0	0	0
+141.0-077.0	-39	-13	-4	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1266.463	24.5455	0	train	0	0	NET5_QUEUE	0	0	0	0
+141.0-085.0	-39	-5	-4	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	819.73	26.8794	0	test	0	0		1	0	0	0
+141.0-087.0	-39	-3	-4	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	3	0	1057.38	26.9618	0	test	0	0		1	0	0	0
+143.0-077.0	-37	-13	-4	-2	train	train_core	rolling_653_listed	static_pass	train	train	2	1	1760.295	25.1636	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+143.0-079.0	-37	-11	-4	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1225.192	25.3891	0	train	0	1	JOINT_USE	0	0	0	0
+143.0-081.0	-37	-9	-4	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	837.334	24.5313	0	test	0	0		1	1	0	0
+143.0-085.0	-37	-5	-4	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	1	0	760.33	27.263	0	test	0	0		0	0	0	0
+145.0-081.0	-35	-9	-4	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1667.507	24.8374	0	test	0	0		1	1	0	0
+145.0-083.0	-35	-7	-4	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	5	0	1372.184	25.3117	0	test	0	0		0	0	0	0
+145.0-085.0	-35	-5	-4	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	1	0	1014.547	26.1607	0	test	0	0		0	0	0	0
+163.0-101.0	-17	11	-2	1	validation	development	rolling_653_listed	static_pass	dev	validation	2	1	1643.268	26.7785	0	dev	0	0	BRIDGE_SCALE_TEACHER|GROWTH_DEV_ENV	0	0	0	0
+163.0-103.0	-17	13	-2	1	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	5	0	1100.553	26.5468	0	dev	0	0		0	0	0	0
+163.0-105.0	-17	15	-2	1	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	1	0	521.133	26.4076	0	dev	0	0		0	0	0	0
+163.0-107.0	-17	17	-2	1	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	0	245.992	26.1484	0	dev	0	0		0	0	0	0
+163.0-109.0	-17	19	-2	1	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	67.32	25.6813	0	dev	0	0		0	0	0	0
+165.0-101.0	-15	11	-2	1	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	5	0	1936.61	26.5733	0	dev	0	0		1	0	0	0
+165.0-103.0	-15	13	-2	1	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	3	0	1114.69	27.2991	0	dev	0	0		0	0	0	0
+167.0-097.0	-13	7	-2	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2923.708	26.524	0	train	0	0	JOINT_USE	0	0	0	0
+167.0-099.0	-13	9	-2	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2560.289	26.3923	0	train	0	0	NET5_QUEUE	0	0	0	0
+167.0-101.0	-13	11	-2	1	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	1	0	1811.743	25.4065	0	dev	0	0		1	0	0	0
+169.0-095.0	-11	5	-2	0	train	train_core	rolling_653_listed	static_pass	train	train	2	1	2696.369	26.1072	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	1	0	0	0
+169.0-097.0	-11	7	-2	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2789.017	25.7307	0	train	0	0	NET5_QUEUE	1	1	0	0
+171.0-095.0	-9	5	-1	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2456.463	25.5639	0	train	0	0	NET5_QUEUE	2	1	0	0
+173.0-095.0	-7	5	-1	0	train	train_core	rolling_653_listed	static_pass	train	train	2	0	1848.151	25.6066	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+175.0-095.0	-5	5	-1	0	train	train_expansion	rolling_653_listed	static_pass	train	train	2	0	1465.991	26.5684	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+177.0-095.0	-3	5	-1	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1497.452	26.7009	0	train	0	0	EXPAND_SITES|JOINT_USE	0	0	0	0
+179.0-095.0	-1	5	-1	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1246.36	26.7849	0	train	0	0	NET5_QUEUE	2	0	0	0
+181.0-095.0	1	5	0	0	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1292.449	26.7794	0	train	0	0		1	0	0	0
+181.0-097.0	1	7	0	0	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	1	0	1172.955	26.7171	0	train	0	0		1	0	0	0
+183.0-097.0	3	7	0	0	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	1	0	1281.583	27.1704	0	train	0	0		0	0	0	0
+185.0-095.0	5	5	0	0	train|early_exclusion	early_pilot_other	early_pilot_not_rolling	not_screened	train	train|early_exclusion	2	1	2022.596	26.7754	0	train	0	0		0	0	0	0
+185.0-097.0	5	7	0	0	train|early_exclusion	early_holdout	early_pilot_not_rolling	not_screened	train	train|early_exclusion	1	0	1634.622	26.5122	0	train	0	0		0	0	0	0
+187.0-091.0	7	1	0	0	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	2116.936	23.8189	0	train	0	0		1	0	0	0
+187.0-095.0	7	5	0	0	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	1	0	2235.747	26.5329	0	train	0	0		0	0	0	0
+189.0-087.0	9	-3	0	-1	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	1785.74	25.7846	0	train	0	0		2	1	0	0
+189.0-089.0	9	-1	0	-1	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	2004.106	26.0039	0	train	0	0		3	2	0	0
+189.0-091.0	9	1	0	0	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	2301.056	25.8946	0	train	0	0		1	1	0	0
+189.0-093.0	9	3	0	0	train|early_exclusion	train_core	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	2436.362	25.434	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN	0	0	0	0
+189.0-095.0	9	5	0	0	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	1	0	2470.478	25.4183	0	train	0	0		0	0	0	0
+191.0-085.0	11	-5	1	-1	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	1320.416	25.2228	0	train	0	0		1	1	0	0
+191.0-087.0	11	-3	1	-1	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	3	0	1626.909	25.2714	0	train	0	0		2	1	0	0
+193.0-079.0	13	-11	1	-2	train	train_core	rolling_653_listed	static_pass	train	train	2	1	553.392	24.2853	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	1	1	0	0
+193.0-081.0	13	-9	1	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	0	561.849	24.837	0	train	0	0		1	1	0	0
+193.0-083.0	13	-7	1	-1	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	923.127	24.2509	0	train	0	0		0	0	0	0
+193.0-085.0	13	-5	1	-1	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	1141.672	24.6941	0	train	0	0		0	0	0	0
+207.0-057.0	27	-33	2	-4	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	3	0	694.837	17.2752	1	test	0	0		0	0	0	1
+209.0-057.0	29	-33	2	-4	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	3	0	919.633	18.894	0	test	0	0		0	0	0	0
+209.0-059.0	29	-31	2	-4	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	3	0	797.641	15.8336	1	test	0	0		1	0	0	1
+211.0-059.0	31	-31	3	-4	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	4	0	1047.923	19.3143	0	test	0	0		2	1	0	0
+211.0-061.0	31	-29	3	-3	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	924.081	18.8271	0	train	0	0		0	0	0	0
+213.0-061.0	33	-29	3	-3	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	1137.071	21.6436	0	train	0	0		0	0	0	0
+213.0-063.0	33	-27	3	-3	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	1	0	842.933	22.6034	0	train	0	0		0	0	0	0
+213.0-065.0	33	-25	3	-3	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	745.301	23.1402	0	train	0	0		0	0	0	0
+213.0-117.0	33	27	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	31.896	21.5677	0	test	0	0		0	0	0	1
+215.0-067.0	35	-23	3	-3	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	1	0	812.435	23.4844	0	train	0	0		0	0	0	0
+215.0-069.0	35	-21	3	-3	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	987.347	24.0775	0	train	0	0		2	0	0	0
+215.0-071.0	35	-19	3	-2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	1	0	1269.024	24.4587	0	train	0	0		1	0	0	0
+215.0-113.0	35	23	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	22.736	25.0771	0	test	0	0		0	0	0	0
+215.0-115.0	35	25	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	22.145	24.5759	0	test	0	0		0	0	0	0
+215.0-117.0	35	27	3	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	26.518	23.6834	0	test	0	0		0	0	0	0
+215.0-119.0	35	29	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	57.438	19.8037	1	test	0	0		0	0	0	1
+217.0-071.0	37	-19	3	-2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	5	0	1372.766	24.9443	0	train	0	0		1	0	0	0
+217.0-073.0	37	-17	3	-2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	1342.956	24.3577	0	train	0	0		0	0	0	0
+217.0-109.0	37	19	3	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	82.723	26.9585	0	train	0	0		0	0	0	0
+217.0-111.0	37	21	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	63.472	25.9114	0	test	0	0		2	1	0	0
+217.0-115.0	37	25	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	18.906	26.0419	0	test	0	0		0	0	0	0
+217.0-117.0	37	27	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	40.91	22.4788	1	test	0	0		0	0	0	1
+219.0-073.0	39	-17	3	-2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	1159.43	25.1663	0	train	0	0		2	0	0	0
+219.0-079.0	39	-11	3	-2	test	independent_test	rolling_653_listed	static_pass	train	test	2	0	1207.223	24.6971	0	train	0	0		3	1	0	0
+219.0-081.0	39	-9	3	-1	train	train_core	rolling_653_listed	static_pass	train	train	2	0	1567.317	25.246	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	2	1	0	0
+219.0-083.0	39	-7	3	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1239.119	25.898	0	train	0	0	NET5_QUEUE	0	0	0	0
+219.0-085.0	39	-5	3	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1044.536	25.0701	0	train	0	0	NET5_QUEUE	1	0	0	0
+219.0-087.0	39	-3	3	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	726.42	25.4455	0	train	0	1	JOINT_USE	2	1	0	0
+219.0-105.0	39	15	3	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	391.28	22.8988	0	train	0	0	NET5_QUEUE	2	1	0	0
+219.0-107.0	39	17	3	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	210.431	26.3012	0	train	0	0	NET5_QUEUE	3	1	0	0
+219.0-109.0	39	19	3	1	train	train_core_failed	rolling_653_listed	static_pass	train	train	2	1	113.421	29.6023	0	train	0	0		2	1	0	0
+219.0-111.0	39	21	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	48.086	28.3962	0	test	0	0		3	2	0	0
+219.0-113.0	39	23	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	42.031	27.5775	0	test	0	0		0	0	0	0
+219.0-115.0	39	25	3	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	1	0	49.708	25.8902	0	test	0	0		0	0	0	1
+221.0-067.0	41	-23	4	-3	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	train	pilot_overlap	2	1	927.557	24.4326	0	train	0	0		0	0	0	0
+221.0-073.0	41	-17	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1033.769	25.9486	0	train	0	0		1	0	0	0
+221.0-075.0	41	-15	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	1	0	1049.073	25.7271	0	train	0	0		1	0	0	0
+221.0-077.0	41	-13	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	5	0	1041.751	25.6601	0	train	0	0		1	0	0	0
+221.0-079.0	41	-11	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	1	0	1209.552	25.9474	0	train	0	0		2	0	0	0
+221.0-087.0	41	-3	4	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	901.659	26.8944	0	train	0	0		2	0	0	0
+221.0-089.0	41	-1	4	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	569.169	27.6995	0	train	0	0	JOINT_USE	1	1	0	0
+221.0-105.0	41	15	4	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	134.838	29.1396	0	train	0	0	NET5_QUEUE	2	2	0	0
+221.0-107.0	41	17	4	1	train	train_core_failed	rolling_653_listed	static_pass	train	train	2	1	55.623	28.9778	0	train	0	0		3	1	0	0
+221.0-109.0	41	19	4	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	86.684	27.283	0	train	0	0		2	0	0	0
+221.0-111.0	41	21	4	2	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	3	0	134.4	23.4192	0	dev	0	0		2	0	0	0
+223.0-067.0	43	-23	4	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	1	0	621.464	23.9562	0	train	0	0		0	0	0	0
+223.0-069.0	43	-21	4	-3	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	train	pilot_overlap	2	1	709.445	24.8701	0	train	0	0		1	0	0	0
+223.0-073.0	43	-17	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1083.154	26.28	0	train	0	0		0	0	0	0
+223.0-077.0	43	-13	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1767.795	25.9953	0	train	0	0		0	0	0	0
+223.0-079.0	43	-11	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1841.751	25.1066	0	train	0	0		0	0	0	0
+223.0-089.0	43	-1	4	-1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	528.602	27.5008	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+223.0-101.0	43	11	4	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	279.45	27.1947	0	train	0	0	NET5_QUEUE	0	0	0	0
+223.0-103.0	43	13	4	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	127.861	28.4698	0	train	0	0	NET5_QUEUE	0	0	0	0
+223.0-105.0	43	15	4	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	150.316	25.8192	0	train	0	0		0	0	0	0
+223.0-107.0	43	17	4	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	212.356	22.4103	1	train	0	0		0	0	0	1
+225.0-065.0	45	-25	4	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	pilot_overlap	1	0	1097.161	22.5826	0	train	0	0		0	0	0	0
+225.0-069.0	45	-21	4	-3	reserved	early_pilot_other	early_pilot_not_rolling	not_screened	train	pilot_overlap	1	0	830.456	23.3085	0	train	0	0		1	0	0	0
+225.0-071.0	45	-19	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	1049.606	23.8326	0	train	0	0		2	0	0	0
+225.0-073.0	45	-17	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	1264.634	25.0851	0	train	0	0		0	0	0	0
+225.0-075.0	45	-15	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1528.451	26.1952	0	train	0	0		0	0	0	0
+225.0-077.0	45	-13	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1681.042	25.9387	0	train	0	0		0	0	0	0
+225.0-101.0	45	11	4	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	109.48	28.252	0	train	0	0	NET5_QUEUE	0	0	0	0
+227.0-073.0	47	-17	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	1717.081	23.4413	0	train	0	0		0	0	0	0
+227.0-075.0	47	-15	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	1	0	1728.563	26.0179	0	train	0	0		0	0	0	0
+227.0-077.0	47	-13	4	-2	train|early_exclusion	train_core	rolling_653_listed	static_pass	train	train|early_exclusion	2	1	1761.474	25.9935	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN	0	0	0	0
+227.0-081.0	47	-9	4	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1134.778	26.9498	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	1	1	0	0
+229.0-073.0	49	-17	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	2424.973	21.6226	0	train	0	0		1	0	0	0
+229.0-075.0	49	-15	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	2229.758	21.6614	0	train	0	0		1	0	0	0
+229.0-077.0	49	-13	4	-2	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	1784.578	24.933	0	train	0	0		1	0	0	0
+229.0-079.0	49	-11	4	-2	train|early_exclusion	early_holdout	early_pilot_not_rolling	not_screened	train	train|early_exclusion	2	1	1423.062	26.4937	0	train	0	0		1	1	0	0
+229.0-117.0	49	27	4	2	validation	development	rolling_653_listed	static_pass	dev	validation	2	0	94.988	26.1687	0	dev	0	0	BRIDGE_SCALE_TEACHER|GROWTH_DEV_ENV	2	1	0	1
+231.0-075.0	51	-15	5	-2	train	train_core	rolling_653_listed	static_pass	train	train	2	1	2438.955	24.0962	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	3	0	0	0
+231.0-101.0	51	11	5	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	106.427	28.1465	0	test	0	0		0	0	0	0
+231.0-115.0	51	25	5	2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	66.857	27.1116	0	train	0	0		0	0	0	0
+231.0-117.0	51	27	5	2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	93.502	26.8094	0	train	0	0		0	0	0	0
+233.0-103.0	53	13	5	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	199.379	26.5727	0	test	0	0		0	0	0	0
+233.0-115.0	53	25	5	2	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	61.987	27.7886	0	train	0	0		0	0	0	0
+235.0-085.0	55	-5	5	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2000.241	27.152	0	test	0	0		0	0	0	0
+235.0-107.0	55	17	5	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	0	124.005	24.5626	0	test	0	0		0	0	0	0
+235.0-115.0	55	25	5	2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	86.571	26.851	0	train	0	0		0	0	0	0
+235.0-117.0	55	27	5	2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	5	0	200.996	23.2409	1	train	0	0		0	0	0	1
+237.0-069.0	57	-21	5	-3	validation	development	rolling_653_listed	static_pass	dev	validation	2	1	2033.279	22.4089	0	dev	0	0	BRIDGE_SCALE_TEACHER|GROWTH_DEV_ENV	0	0	0	0
+237.0-115.0	57	25	5	2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	120.794	25.9935	0	train	0	0		0	0	0	0
+237.0-117.0	57	27	5	2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	143.344	24.5844	1	train	0	0		0	0	0	1
+239.0-113.0	59	23	5	2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	114.244	25.4782	0	train	0	0		1	0	0	0
+239.0-115.0	59	25	5	2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	5	0	87.672	26.8121	0	train	0	0		1	1	0	0
+241.0-115.0	61	25	6	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	93.702	26.1368	0	train	0	0	NET5_QUEUE	2	1	0	0
+243.0-115.0	63	25	6	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	100.559	25.2661	0	train	0	0		0	0	0	0
+245.0-115.0	65	25	6	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	135.993	24.7378	0	train	0	0		0	0	0	0
+247.0-113.0	67	23	6	2	train	train_expansion_failed	rolling_653_listed	static_pass	train	train	2	1	310.94	26.8217	0	train	0	0		0	0	0	0
+247.0-115.0	67	25	6	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	182.918	25.9234	0	train	0	0		0	0	0	0
+249.0-111.0	69	21	6	2	train	train_core	rolling_653_listed	static_pass	train	train	2	1	628.545	26.5483	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	2	0	0	0
+249.0-113.0	69	23	6	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	354.444	26.5589	0	train	0	0	EXPAND_SITES	2	0	0	0
+249.0-115.0	69	25	6	2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	195.95	26.6815	0	train	0	0	NET5_QUEUE	1	0	0	0
+251.0-111.0	71	21	7	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	4	0	724.484	26.455	0	train	0	0		3	0	0	0
+251.0-113.0	71	23	7	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	4	0	472.893	27.0631	0	train	0	0		3	0	0	0
+253.0-089.0	73	-1	7	-1	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	2362.996	27.6592	0	train	0	0		0	0	0	0
+253.0-095.0	73	5	7	0	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	1939.087	27.9253	0	dev	0	0		0	0	0	0
+253.0-105.0	73	15	7	1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2422.48	27.586	0	train	1	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+253.0-107.0	73	17	7	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1925.341	26.3672	0	train	0	0	NET5_QUEUE	0	0	0	0
+253.0-109.0	73	19	7	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1505.203	26.1714	0	train	0	0	NET5_QUEUE	2	1	0	0
+253.0-111.0	73	21	7	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	3	0	1188.129	26.8536	0	train	0	0		1	1	0	0
+253.0-113.0	73	23	7	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	3	0	760.494	27.1235	0	train	0	0		0	0	0	0
+255.0-101.0	75	11	7	1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	2220.105	27.0425	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN	0	0	0	0
+255.0-103.0	75	13	7	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2231.821	25.4424	0	train	0	0		0	0	0	0
+255.0-105.0	75	15	7	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1404.663	25.6399	0	train	0	0	NET5_QUEUE	0	0	0	0
+257.0-099.0	77	9	7	0	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	4	0	1554.069	26.6598	0	dev	0	0		3	0	0	0
+257.0-101.0	77	11	7	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1455.67	25.7607	0	train	0	0	NET5_QUEUE	0	0	0	0
+259.0-097.0	79	7	7	0	validation	development	rolling_653_listed	static_pass	dev	validation	2	1	1725.378	27.428	0	dev	0	0	BRIDGE_SCALE_TEACHER|GROWTH_DEV_ENV	0	0	0	0
+259.0-099.0	79	9	7	0	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	1	0	1207.694	28.0376	0	dev	0	0		2	0	0	0
+259.0-101.0	79	11	7	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1068.844	28.0418	0	train	0	0	JOINT_USE	0	0	0	0
+261.0-095.0	81	5	8	0	validation	development	rolling_653_listed	static_pass	dev	validation	2	1	2087.971	26.5051	0	dev	0	0	BRIDGE_SCALE_TEACHER|GROWTH_DEV_ENV	0	0	0	0
+261.0-097.0	81	7	8	0	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	3	0	1905.994	26.2277	0	dev	0	0		0	0	0	0
+261.0-099.0	81	9	8	0	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	3	0	1384.364	27.9177	0	dev	0	0		1	1	0	0
+261.0-105.0	81	15	8	1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1036.618	28.6649	0	train	0	0		0	0	0	0
+261.0-107.0	81	17	8	1	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	3	0	1066.879	27.6896	0	train	0	0		0	0	0	0
+263.0-107.0	83	17	8	1	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	1167.0	27.2657	0	train	0	0		0	0	0	0
+267.0-109.0	87	19	8	1	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	1637.336	26.9546	0	train	0	0		2	1	0	0
+267.0-111.0	87	21	8	2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	1590.963	26.6078	0	train	0	0		1	0	0	0
+267.0-113.0	87	23	8	2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	1395.98	26.2312	0	train	0	0		0	0	0	0
+269.0-111.0	89	21	8	2	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	2154.301	26.4561	0	train	0	0		1	1	0	0
+269.0-113.0	89	23	8	2	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	5	0	1684.663	26.3683	0	train	0	0		0	0	0	0
+271.0-111.0	91	21	9	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	3009.975	26.1973	0	test	0	0		3	2	0	0
+271.0-113.0	91	23	9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	2503.744	25.4784	0	test	0	0		2	0	0	0
+273.0-097.0	93	7	9	0	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	2620.125	27.0744	0	train	0	0		0	0	0	0
+273.0-101.0	93	11	9	1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2915.585	26.9302	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN	0	0	0	0
+273.0-103.0	93	13	9	1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	3176.135	26.6337	0	train	0	0	TEACHER_BULK_DESIGN	0	0	0	0
+273.0-109.0	93	19	9	1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	3595.618	26.2283	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+273.0-111.0	93	21	9	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	3330.572	23.5239	0	test	0	0		2	1	0	0
+275.0-093.0	95	3	9	0	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	2866.388	26.8854	0	train	0	0		0	0	0	0
+275.0-105.0	95	15	9	1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	3660.215	26.8191	0	train	0	0	TEACHER_BULK_DESIGN	0	0	0	0
+275.0-107.0	95	17	9	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	3007.766	27.0337	0	train	0	0		0	0	0	0
+275.0-109.0	95	19	9	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2805.937	25.851	0	train	0	0	NET5_QUEUE	0	0	0	0
+277.0-091.0	97	1	9	0	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	3384.377	26.2154	0	train	0	0		0	0	0	0
+277.0-093.0	97	3	9	0	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	2825.154	25.8163	0	train	0	0		0	0	0	0
+277.0-095.0	97	5	9	0	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	2140.989	25.7858	0	train	0	0		0	0	0	0
+277.0-105.0	97	15	9	1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	3186.609	26.5082	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN	0	0	0	0
+277.0-107.0	97	17	9	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2206.682	26.884	0	train	0	0		0	0	0	0
+279.0-087.0	99	-3	9	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	3274.871	26.8602	0	test	0	0		2	0	0	0
+279.0-089.0	99	-1	9	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	3415.256	26.8842	0	test	0	0		5	1	0	0
+279.0-091.0	99	1	9	0	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	3025.766	25.7712	0	train	0	0		3	1	0	0
+279.0-093.0	99	3	9	0	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	2635.48	25.4794	0	train	0	0		3	1	0	0
+279.0-095.0	99	5	9	0	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	2393.232	27.2629	0	train	0	0		3	0	0	0
+279.0-097.0	99	7	9	0	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	2296.637	27.0882	0	train	0	0		3	1	0	0
+279.0-099.0	99	9	9	0	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	3	0	2446.222	26.6195	0	train	0	0		3	1	0	0
+279.0-101.0	99	11	9	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2434.577	26.5895	0	train	0	0		3	0	0	0
+279.0-103.0	99	13	9	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2607.902	26.2991	0	train	0	0		1	0	0	0
+279.0-105.0	99	15	9	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2237.975	25.9428	0	train	0	0		1	0	0	0
+281.0-087.0	101	-3	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	3429.046	26.2956	0	train	0	0	EXPAND_SITES|JOINT_USE	0	0	0	0
+281.0-089.0	101	-1	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2996.332	25.7655	0	train	0	0		3	1	0	0
+281.0-091.0	101	1	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	test|early_exclusion	7	0	2555.396	26.6353	0	train	0	0		4	0	0	0
+281.0-093.0	101	3	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	test|early_exclusion	3	0	2482.998	26.6013	0	train	0	0		3	0	0	0
+281.0-095.0	101	5	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	test|early_exclusion	4	0	2650.341	25.2719	0	train	0	0		3	1	0	0
+281.0-097.0	101	7	10	0	test|early_exclusion	early_holdout	early_pilot_not_rolling	not_screened	train	test|early_exclusion	3	0	2095.53	27.0845	0	train	0	0		3	2	0	0
+281.0-099.0	101	9	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2210.872	27.5509	0	train	0	0		4	0	0	0
+281.0-103.0	101	13	10	1	train	train_core	rolling_653_listed	static_pass	train	train	2	0	1729.052	27.9349	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	3	0	0	0
+283.0-085.0	103	-5	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	3082.396	25.5828	0	train	0	0		0	0	0	0
+283.0-089.0	103	-1	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2458.455	27.105	0	train	0	0		3	0	0	0
+283.0-091.0	103	1	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	test|early_exclusion	7	0	2351.72	26.9816	0	train	0	0		3	1	0	0
+283.0-093.0	103	3	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	test|early_exclusion	2	0	2418.56	25.8752	0	train	0	0		0	0	0	0
+283.0-095.0	103	5	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	test|early_exclusion	4	0	2719.1	25.2985	0	train	0	0		0	0	0	0
+283.0-097.0	103	7	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2239.323	27.1763	0	train	0	0		0	0	0	0
+283.0-101.0	103	11	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2612.825	26.6621	0	train	0	0	NET5_QUEUE	2	1	0	0
+283.0-103.0	103	13	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2060.972	27.1346	0	train	0	0	JOINT_USE	0	0	0	0
+285.0-083.0	105	-7	10	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	3067.744	26.6354	0	train	1	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+285.0-085.0	105	-5	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2568.877	26.2831	0	train	0	0	NET5_QUEUE	0	0	0	0
+285.0-087.0	105	-3	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2453.99	27.0101	0	train	0	0		0	0	0	0
+285.0-089.0	105	-1	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	7	0	2509.076	27.0854	0	train	0	0	JOINT_USE	2	1	0	0
+285.0-091.0	105	1	10	0	test|early_exclusion	early_pilot_other	early_pilot_not_rolling	not_screened	train	test|early_exclusion	2	1	2473.214	26.9994	0	train	0	0		2	0	0	0
+285.0-099.0	105	9	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	test|early_exclusion	5	0	2103.565	27.4697	0	train	0	0		3	2	0	0
+285.0-101.0	105	11	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1903.815	27.4434	0	train	0	0	NET5_QUEUE	2	0	0	0
+285.0-109.0	105	19	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2029.135	23.7125	0	train	0	0		1	0	0	0
+287.0-083.0	107	-7	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2656.187	25.7576	0	train	0	0		0	0	0	0
+287.0-085.0	107	-5	10	-1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	3010.757	26.6394	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+287.0-087.0	107	-3	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	2644.026	26.91	0	train	0	0		0	0	0	0
+287.0-093.0	107	3	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2371.426	27.0362	0	train	0	0		0	0	0	0
+287.0-099.0	107	9	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2022.95	27.3485	0	train	0	0		3	0	0	0
+287.0-101.0	107	11	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1870.063	26.672	0	train	0	0	NET5_QUEUE	2	1	0	0
+287.0-107.0	107	17	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2282.617	24.429	0	train	0	0		0	0	0	0
+287.0-109.0	107	19	10	1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1932.803	25.3853	0	train	1	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	2	0	0	0
+287.0-111.0	107	21	10	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	3	0	1611.539	23.3811	1	train	0	0		3	0	0	0
+289.0-083.0	109	-7	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2971.392	26.4748	0	train	0	0		1	0	0	0
+289.0-087.0	109	-3	10	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2866.05	27.06	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	2	0	0	0
+289.0-089.0	109	-1	10	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	3082.155	27.1035	0	train	0	0		3	1	0	0
+289.0-091.0	109	1	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	test|early_exclusion	3	0	3034.871	26.4821	0	train	0	0		2	0	0	0
+289.0-093.0	109	3	10	0	test|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2525.818	27.0139	0	train	0	0		0	0	0	0
+289.0-095.0	109	5	10	0	test|early_exclusion	independent_test	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2504.036	26.6181	0	train	0	0		0	0	0	0
+289.0-101.0	109	11	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	1932.364	24.9184	0	train	0	0		1	0	0	0
+289.0-103.0	109	13	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	1780.307	24.4644	0	train	0	0		0	0	0	0
+289.0-105.0	109	15	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2027.85	24.3451	0	train	0	0		0	0	0	0
+289.0-109.0	109	19	10	1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1951.159	24.4079	0	train	0	0	NET5_QUEUE	3	1	0	0
+289.0-111.0	109	21	10	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	train	other_reserve	5	0	1695.153	23.4188	1	train	0	0		3	1	0	0
+291.0-083.0	111	-7	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2168.039	26.7071	0	train	0	0	NET5_QUEUE	1	0	0	0
+291.0-087.0	111	-3	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	2868.087	27.0339	0	train	0	0		2	0	0	0
+291.0-089.0	111	-1	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	3211.34	26.3521	0	train	0	0		3	1	0	0
+291.0-091.0	111	1	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	4	0	3567.986	25.8667	0	dev	0	0		4	2	0	0
+291.0-093.0	111	3	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	7	0	3395.537	26.2567	0	dev	0	0		3	0	0	0
+291.0-109.0	111	19	11	1	test	independent_test_block	rolling_653_listed	outside_static_domain	train	test	4	0	1936.985	24.2962	0	train	0	0		2	0	0	0
+291.0-111.0	111	21	11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1859.39	23.4578	1	test	0	0		3	2	0	0
+293.0-063.0	113	-27	11	-3	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	324.321	21.3022	0	test	0	0		0	0	0	0
+293.0-065.0	113	-25	11	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	289.686	22.3001	0	test	0	0		0	0	0	0
+293.0-081.0	113	-9	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	2318.678	26.0361	0	train	0	0		0	0	0	0
+293.0-083.0	113	-7	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2021.682	26.8993	0	train	0	0		0	0	0	0
+293.0-085.0	113	-5	11	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2516.469	27.443	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+293.0-087.0	113	-3	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	2538.924	26.9564	0	train	0	0		0	0	0	0
+293.0-093.0	113	3	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	4	0	3489.605	25.5562	0	dev	0	0		0	0	0	0
+293.0-111.0	113	21	11	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2152.09	22.6819	0	test	0	0		1	0	0	0
+293.0-113.0	113	23	11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1867.297	21.7787	1	test	0	0		0	0	0	1
+295.0-061.0	115	-29	11	-3	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	0	396.791	19.3404	0	test	0	0		0	0	0	0
+295.0-067.0	115	-23	11	-3	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	0	281.251	24.1347	0	test	0	0		0	0	0	0
+295.0-069.0	115	-21	11	-3	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	0	379.157	25.2365	0	test	0	0		0	0	0	0
+295.0-081.0	115	-9	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1969.543	25.8216	0	train	0	0	NET5_QUEUE	0	0	0	0
+295.0-083.0	115	-7	11	-1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	1711.537	27.0822	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+295.0-085.0	115	-5	11	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2604.614	27.248	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+295.0-087.0	115	-3	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2341.31	26.4817	0	train	0	0		0	0	0	0
+295.0-095.0	115	5	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	4	0	2960.507	25.5125	0	dev	0	0		0	0	0	0
+295.0-113.0	115	23	11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	2011.27	21.757	1	test	0	0		0	0	0	0
+297.0-069.0	117	-21	11	-3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	361.674	25.747	0	test	0	0		1	0	0	0
+297.0-081.0	117	-9	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1955.222	25.1229	0	train	0	0	NET5_QUEUE	0	0	0	0
+297.0-085.0	117	-5	11	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2529.114	27.1882	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+297.0-087.0	117	-3	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2431.116	26.9659	0	train	0	0		0	0	0	0
+297.0-089.0	117	-1	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	7	0	2325.83	27.1482	0	train	0	0	EXPAND_SITES|JOINT_USE	0	0	0	0
+297.0-091.0	117	1	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	4	0	2343.634	26.0142	0	dev	0	0		2	1	0	0
+297.0-093.0	117	3	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	4	0	2857.957	26.0577	0	dev	0	0		0	0	0	0
+297.0-095.0	117	5	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	4	0	2674.314	24.5411	0	dev	0	0		0	0	0	0
+297.0-097.0	117	7	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	4	0	2436.12	26.0285	0	dev	0	0		0	0	0	0
+297.0-099.0	117	9	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	dev	early_exclusion	2	1	1890.808	26.3889	0	dev	0	0		1	1	0	0
+297.0-113.0	117	23	11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1746.113	21.9536	1	test	0	0		0	0	0	0
+297.0-115.0	117	25	11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1552.016	18.9368	1	test	0	0		0	0	0	1
+299.0-069.0	119	-21	11	-3	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	0	355.276	26.8048	0	test	0	0		2	1	0	0
+299.0-071.0	119	-19	11	-2	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	429.624	26.7434	0	train	0	0		1	0	0	0
+299.0-081.0	119	-9	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1933.466	25.6666	0	train	0	0	NET5_QUEUE	3	0	0	0
+299.0-085.0	119	-5	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2575.017	25.7625	0	train	0	0		3	1	0	0
+299.0-087.0	119	-3	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2725.418	24.409	0	train	0	0	NET5_QUEUE	3	1	0	0
+299.0-089.0	119	-1	11	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	1849.161	25.5405	0	train	0	0		3	1	0	0
+299.0-091.0	119	1	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	dev	early_exclusion	4	0	2104.755	26.1869	0	dev	0	0		4	1	0	0
+299.0-095.0	119	5	11	0	early_exclusion	early_holdout	early_pilot_not_rolling	not_screened	dev	early_exclusion	4	0	2406.47	26.5922	0	dev	0	0		2	0	0	0
+299.0-099.0	119	9	11	0	early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	dev	early_exclusion	2	1	1752.122	25.3733	0	dev	0	0		2	2	0	0
+299.0-101.0	119	11	11	1	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	2008.978	26.5004	0	train	0	0		0	0	0	0
+299.0-103.0	119	13	11	1	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	2332.255	26.7193	0	train	0	0		0	0	0	0
+299.0-105.0	119	15	11	1	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	2768.482	26.8985	0	train	0	0		0	0	0	0
+299.0-107.0	119	17	11	1	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	2808.529	26.7313	0	train	0	0		0	0	0	0
+299.0-115.0	119	25	11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1568.047	20.4928	1	test	0	0		0	0	0	1
+299.0-117.0	119	27	11	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1587.747	17.0326	1	test	0	0		0	0	0	1
+301.0-071.0	121	-19	12	-2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	3	0	458.428	27.1468	0	train	0	0		1	0	0	0
+301.0-079.0	121	-11	12	-2	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	1570.118	26.0575	0	train	0	0		3	2	0	0
+301.0-081.0	121	-9	12	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2015.729	25.2226	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	3	2	0	0
+301.0-083.0	121	-7	12	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2514.708	26.4333	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	2	0	0	0
+301.0-085.0	121	-5	12	-1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	2335.727	26.2262	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	2	0	0	0
+301.0-087.0	121	-3	12	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2816.185	24.4259	0	train	0	0		3	2	0	0
+301.0-089.0	121	-1	12	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2515.078	24.1287	0	train	0	0	NET5_QUEUE	4	3	0	0
+301.0-091.0	121	1	12	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1957.088	24.1959	0	train	0	0	NET5_QUEUE	3	1	0	0
+301.0-095.0	121	5	12	0	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1976.61	26.7555	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+301.0-097.0	121	7	12	0	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1942.648	26.7232	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+301.0-101.0	121	11	12	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2271.471	27.1949	0	test	0	0		3	2	0	0
+301.0-103.0	121	13	12	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2492.699	26.0851	0	test	0	0		3	3	0	0
+301.0-105.0	121	15	12	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	4	0	2758.399	26.051	0	test	0	0		3	0	0	0
+301.0-107.0	121	17	12	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	4	0	2781.805	24.2751	0	test	0	0		2	0	0	0
+301.0-109.0	121	19	12	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	4	0	2343.489	24.9868	0	test	0	0		1	0	0	0
+301.0-113.0	121	23	12	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	4	0	2019.091	19.7624	0	test	0	0		0	0	0	0
+301.0-115.0	121	25	12	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1865.89	19.4622	1	test	0	0		0	0	0	1
+301.0-117.0	121	27	12	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1596.993	18.2748	1	test	0	0		0	0	0	1
+301.0-119.0	121	29	12	2	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	1443.601	16.175	1	test	0	0		0	0	0	1
+303.0-071.0	123	-19	12	-2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	507.586	26.6517	0	train	0	0		0	0	0	0
+303.0-073.0	123	-17	12	-2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	727.384	27.2027	0	train	0	0		0	0	0	0
+303.0-079.0	123	-11	12	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1477.868	26.541	0	train	0	0		3	2	0	0
+303.0-081.0	123	-9	12	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1779.66	25.3599	0	train	0	0	TEACHER_BULK_DESIGN	3	3	0	0
+303.0-085.0	123	-5	12	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2067.813	26.0159	0	train	0	0	NET5_QUEUE	0	0	0	0
+303.0-087.0	123	-3	12	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2333.271	25.4105	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+303.0-089.0	123	-1	12	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2032.161	24.7003	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	3	0	0	0
+303.0-091.0	123	1	12	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2191.879	23.9702	0	train	0	0	NET5_QUEUE	3	1	0	0
+303.0-097.0	123	7	12	0	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1766.152	26.6326	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+303.0-099.0	123	9	12	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	1917.508	26.6237	0	train	0	0		0	0	0	0
+303.0-101.0	123	11	12	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	4	0	2076.05	26.74	0	test	0	0		2	2	0	0
+303.0-103.0	123	13	12	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	4	0	2708.084	26.4314	0	test	0	0		0	0	0	0
+303.0-105.0	123	15	12	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	3055.775	26.6209	0	test	0	0		0	0	0	0
+303.0-107.0	123	17	12	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2786.022	24.1452	0	test	0	0		0	0	0	0
+303.0-109.0	123	19	12	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2175.318	25.5116	0	test	0	0		0	0	0	0
+303.0-115.0	123	25	12	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1996.982	22.9906	0	test	0	0		0	0	0	0
+305.0-073.0	125	-17	12	-2	confirm	early_pilot_other	early_pilot_not_rolling	not_screened	train	confirm	1	0	798.918	26.523	0	train	0	0		0	0	0	0
+305.0-075.0	125	-15	12	-2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	1076.002	27.2551	0	train	0	0		0	0	0	0
+305.0-079.0	125	-11	12	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1493.171	25.7282	0	train	0	0		3	1	0	0
+305.0-081.0	125	-9	12	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	1340.19	25.2736	0	train	0	0		2	0	0	0
+305.0-083.0	125	-7	12	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1781.089	27.2743	0	train	1	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+305.0-087.0	125	-3	12	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2127.638	26.2893	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+305.0-089.0	125	-1	12	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2068.049	25.6246	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	3	0	0	0
+305.0-091.0	125	1	12	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2362.571	24.0693	0	train	0	0	NET5_QUEUE	3	0	0	0
+305.0-093.0	125	3	12	0	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2398.699	26.3314	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+305.0-097.0	125	7	12	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	1802.794	24.8225	0	train	0	0		0	0	0	0
+305.0-099.0	125	9	12	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2290.836	25.47	0	train	0	0		0	0	0	0
+305.0-101.0	125	11	12	1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	4	0	2548.169	26.4705	0	test	0	0		3	2	0	0
+305.0-103.0	125	13	12	1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2909.899	26.2515	0	test	0	0		0	0	0	0
+305.0-115.0	125	25	12	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2043.88	23.3437	0	test	0	0		0	0	0	0
+307.0-075.0	127	-15	12	-2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	1040.709	27.2258	0	train	0	0		0	0	0	0
+307.0-077.0	127	-13	12	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1194.076	27.6046	0	train	0	0		0	0	0	0
+307.0-081.0	127	-9	12	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	1678.882	25.6043	0	train	0	0	NET5_QUEUE	1	0	0	0
+307.0-087.0	127	-3	12	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2287.248	25.1548	0	train	0	1	JOINT_USE	0	0	0	0
+307.0-089.0	127	-1	12	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2229.654	25.3931	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	3	0	0	0
+307.0-091.0	127	1	12	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2358.241	25.4124	0	train	0	0	NET5_QUEUE	3	0	0	0
+307.0-093.0	127	3	12	0	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2439.602	24.5177	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+307.0-095.0	127	5	12	0	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2342.528	26.1627	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+307.0-097.0	127	7	12	0	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2163.813	24.8067	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+307.0-099.0	127	9	12	0	train	train_core	rolling_653_listed	static_pass	train	train	2	1	2486.782	26.5515	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+307.0-117.0	127	27	12	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2076.401	21.9739	0	test	0	0		0	0	0	0
+309.0-075.0	129	-15	12	-2	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	937.371	27.8904	0	train	0	0		1	0	0	0
+309.0-077.0	129	-13	12	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1279.338	27.5437	0	train	0	0		2	2	0	0
+309.0-083.0	129	-7	12	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	2030.778	26.2285	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+309.0-087.0	129	-3	12	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	2724.573	26.2796	0	train	0	0		0	0	0	0
+309.0-089.0	129	-1	12	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2583.929	26.6399	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	2	0	0	0
+309.0-091.0	129	1	12	0	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2328.652	25.6325	0	train	0	0	NET5_QUEUE	2	0	0	0
+309.0-093.0	129	3	12	0	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2452.701	25.1028	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+309.0-117.0	129	27	12	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2106.149	20.789	0	test	0	0		0	0	0	0
+309.0-119.0	129	29	12	2	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2158.784	20.138	0	test	0	0		0	0	0	0
+311.0-077.0	131	-13	13	-2	train	train_expansion	rolling_653_listed	static_pass	train	train	2	0	1406.986	27.0646	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	2	1	0	0
+311.0-079.0	131	-11	13	-2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	0	1603.353	27.2261	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	1	1	0	0
+311.0-081.0	131	-9	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1999.527	26.6013	0	test	0	0		3	3	0	0
+311.0-083.0	131	-7	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2123.809	26.4045	0	test	0	0		1	1	0	0
+311.0-087.0	131	-3	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	2752.669	26.4247	0	test	0	0		2	0	0	0
+311.0-089.0	131	-1	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	7	0	2964.955	26.3809	0	test	0	0		3	0	0	0
+311.0-121.0	131	31	13	3	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	supplement	4	0	2368.863	16.8938	1	test	0	0		0	0	0	1
+313.0-057.0	133	-33	13	-4	train|early_exclusion	early_holdout	early_pilot_not_rolling	not_screened	train	train|early_exclusion	2	1	287.144	17.6359	0	train	0	0		0	0	0	0
+313.0-077.0	133	-13	13	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	1312.256	26.636	0	train	0	0		0	0	0	0
+313.0-079.0	133	-11	13	-2	train	train_core	rolling_653_listed	static_pass	train	train	2	0	1462.025	27.0829	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+313.0-085.0	133	-5	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2843.89	24.1625	0	test	0	0		0	0	0	0
+313.0-087.0	133	-3	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	7	0	2895.45	26.2486	0	test	0	0		0	0	0	0
+313.0-089.0	133	-1	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	4	0	3428.007	24.7136	0	test	0	0		0	0	0	0
+315.0-057.0	135	-33	13	-4	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	1	0	339.556	16.6693	1	train	0	0		0	0	0	0
+315.0-075.0	135	-15	13	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	1000.618	27.1048	0	train	0	0		0	0	0	0
+315.0-077.0	135	-13	13	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	1270.292	26.7424	0	train	0	0		0	0	0	0
+315.0-079.0	135	-11	13	-2	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1461.183	26.9361	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+315.0-083.0	135	-7	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2547.648	26.7047	0	test	0	0		0	0	0	0
+315.0-085.0	135	-5	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2992.985	25.7881	0	test	0	0		0	0	0	0
+315.0-087.0	135	-3	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	3159.545	25.3666	0	test	0	0		0	0	0	0
+315.0-089.0	135	-1	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	3122.231	25.3782	0	test	0	0		0	0	0	0
+315.0-097.0	135	7	13	0	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	3217.787	27.6037	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+317.0-055.0	137	-35	13	-4	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	480.002	16.0764	0	train	0	0		0	0	0	0
+317.0-057.0	137	-33	13	-4	train|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	train|early_exclusion	2	0	305.527	17.3256	1	train	0	0		0	0	0	1
+317.0-073.0	137	-17	13	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	818.444	26.2868	0	train	0	0		0	0	0	0
+317.0-075.0	137	-15	13	-2	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	1	0	1088.377	26.8199	0	train	0	0		0	0	0	0
+317.0-077.0	137	-13	13	-2	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	1372.624	26.8762	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+317.0-079.0	137	-11	13	-2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	1616.032	26.788	0	train	0	0	TEACHER_BULK_DESIGN	0	0	0	0
+317.0-081.0	137	-9	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2702.342	27.0735	0	test	0	0		2	2	0	0
+317.0-083.0	137	-7	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2873.107	27.1139	0	test	0	0		0	0	0	0
+317.0-085.0	137	-5	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	3244.643	25.1813	0	test	0	0		0	0	0	0
+317.0-087.0	137	-3	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	3200.857	24.4272	0	test	0	0		0	0	0	0
+317.0-089.0	137	-1	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2953.552	26.4789	0	test	0	0		0	0	0	0
+319.0-055.0	139	-35	13	-4	train|early_exclusion	train_core_failed	rolling_653_listed	static_pass	train	train|early_exclusion	2	0	450.345	15.7446	1	train	0	0		0	0	0	1
+319.0-057.0	139	-33	13	-4	train|early_exclusion	early_exclusion_block	rolling_653_listed	outside_static_domain	train	train|early_exclusion	3	0	333.344	16.2965	1	train	0	0		0	0	0	1
+319.0-073.0	139	-17	13	-2	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	0	890.361	26.7328	0	train	0	0	TEACHER_BULK_DESIGN|EXPAND_SITES|JOINT_USE	0	0	0	0
+319.0-081.0	139	-9	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2628.244	27.1258	0	test	0	0		3	1	0	0
+319.0-083.0	139	-7	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	5	0	2742.024	27.08	0	test	0	0		2	1	0	0
+319.0-085.0	139	-5	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	3988.827	25.1047	0	test	0	0		2	0	0	0
+319.0-087.0	139	-3	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	outside_static_domain	test	original_reserve	3	0	2724.215	25.6203	0	test	0	0		1	0	0	0
+319.0-089.0	139	-1	13	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2702.987	27.3467	0	test	0	0		1	0	0	0
+319.0-099.0	139	9	13	0	train	train_core	rolling_653_listed	static_pass	train	train	2	1	3452.665	27.3472	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+321.0-073.0	141	-17	14	-2	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	3	0	882.771	27.1874	0	dev	0	0		1	0	0	0
+321.0-075.0	141	-15	14	-2	validation	development	rolling_653_listed	static_pass	dev	validation	2	0	1170.899	26.9491	0	dev	0	0	BRIDGE_SCALE_TEACHER|GROWTH_DEV_ENV	1	1	0	0
+321.0-077.0	141	-13	14	-2	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	3	0	1435.736	26.8442	0	dev	0	0		0	0	0	0
+321.0-079.0	141	-11	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	1706.543	26.7573	0	dev	0	0		2	0	0	0
+321.0-081.0	141	-9	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	1864.259	27.0551	0	train	0	0	NET5_QUEUE	0	0	0	0
+321.0-083.0	141	-7	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2892.298	27.0872	0	train	0	0	NET5_QUEUE	0	0	0	0
+321.0-087.0	141	-3	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2619.206	26.6961	0	train	0	0	NET5_QUEUE	0	0	0	0
+323.0-075.0	143	-15	14	-2	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	3	0	1180.073	26.3567	0	dev	0	0		0	0	0	0
+323.0-077.0	143	-13	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	0	1602.357	26.1404	0	dev	0	0		0	0	0	0
+323.0-079.0	143	-11	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	1784.141	26.6547	0	dev	0	0		3	1	0	0
+323.0-081.0	143	-9	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2240.788	27.0122	0	train	0	0	NET5_QUEUE	0	0	0	0
+323.0-083.0	143	-7	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	3646.042	25.724	0	train	0	1	EXPAND_SITES|JOINT_USE	0	0	0	0
+323.0-087.0	143	-3	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2178.251	26.6753	0	train	0	0	NET5_QUEUE	0	0	0	0
+325.0-051.0	145	-39	14	-4	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	0	871.873	13.7578	0	train	0	0		0	0	0	0
+325.0-071.0	145	-19	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	0	790.745	22.6528	0	dev	0	0		0	0	0	0
+325.0-073.0	145	-17	14	-2	validation	development_block	rolling_653_listed	outside_static_domain	dev	validation	3	0	1531.694	23.1074	0	dev	0	0		0	0	0	0
+325.0-075.0	145	-15	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	0	1649.723	25.3008	0	dev	0	0		0	0	0	0
+325.0-081.0	145	-9	14	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2510.687	26.4652	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+325.0-083.0	145	-7	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	2977.641	24.1478	0	train	0	0	NET5_QUEUE	0	0	0	0
+325.0-085.0	145	-5	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2921.024	25.0651	0	train	0	0	NET5_QUEUE	0	0	0	0
+325.0-087.0	145	-3	14	-1	train	train_core	rolling_653_listed	static_pass	train	train	2	1	2781.609	27.1753	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+325.0-103.0	145	13	14	1	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	7584.133	27.4534	0	train	0	0		0	0	0	0
+327.0-051.0	147	-39	14	-4	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	0	824.863	13.2925	1	train	0	0		0	0	0	0
+327.0-071.0	147	-19	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	0	1276.89	23.7208	0	dev	0	0		1	1	0	0
+327.0-073.0	147	-17	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	2018.347	24.494	0	dev	0	0		0	0	0	0
+327.0-079.0	147	-11	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	2408.622	26.4464	0	dev	0	0		3	1	0	0
+327.0-081.0	147	-9	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2475.788	24.5941	0	train	0	0	NET5_QUEUE	0	0	0	0
+327.0-083.0	147	-7	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	3	0	2638.254	23.7845	0	train	0	0	NET5_QUEUE	0	0	0	0
+327.0-085.0	147	-5	14	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	2985.487	25.2024	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|BRIDGE_SCALE_TEACHER|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+327.0-087.0	147	-3	14	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	3364.403	26.2675	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+329.0-053.0	149	-37	14	-4	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	3	0	914.142	11.9844	1	train	0	0		2	0	0	1
+329.0-067.0	149	-23	14	-3	test	independent_test	rolling_653_listed	static_pass	train	test	2	0	811.145	21.9824	0	train	0	0		2	2	0	0
+329.0-069.0	149	-21	14	-3	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	0	1220.188	22.1839	0	train	0	0		1	1	0	0
+329.0-071.0	149	-19	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	1394.186	24.0586	0	dev	0	0		1	1	0	0
+329.0-079.0	149	-11	14	-2	validation	development_block	rolling_653_listed	static_pass	dev	validation	2	1	2145.353	26.0382	0	dev	0	0		4	2	0	0
+329.0-081.0	149	-9	14	-1	train	early_pilot_other	early_pilot_not_rolling	not_screened	train	train	3	0	2422.799	25.4442	0	train	0	0		3	0	0	0
+329.0-083.0	149	-7	14	-1	train	unused_training_candidate	rolling_653_listed	static_pass	train	train	2	1	3862.751	26.6303	0	train	0	0	TEACHER_BULK_DESIGN|NET5_QUEUE	3	2	0	0
+329.0-085.0	149	-5	14	-1	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	5	0	3603.311	26.1179	0	train	0	1	JOINT_USE	3	0	0	0
+329.0-089.0	149	-1	14	-1	train	train_expansion	rolling_653_listed	static_pass	train	train	2	1	3779.383	25.7667	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	1	1	0	0
+331.0-053.0	151	-37	15	-4	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	971.322	14.7034	0	train	0	0		1	0	0	0
+331.0-055.0	151	-35	15	-4	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	0	1092.833	15.7403	0	train	0	0		1	0	0	0
+331.0-057.0	151	-33	15	-4	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	934.329	16.25	0	train	0	0		0	0	0	0
+331.0-065.0	151	-25	15	-3	train	train_expansion_failed	rolling_653_listed	static_pass	train	train	2	0	765.655	20.33	0	train	0	0		1	1	0	0
+331.0-067.0	151	-23	15	-3	train	train_core	rolling_653_listed	static_pass	train	train	2	0	958.19	22.2804	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	2	2	0	0
+331.0-079.0	151	-11	15	-2	test	independent_test	rolling_653_listed	static_pass	train	test	2	1	2842.2	25.5873	0	train	0	0		3	2	0	0
+331.0-081.0	151	-9	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3179.381	25.2691	0	train	0	0		4	3	0	0
+331.0-083.0	151	-7	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	4630.023	25.6838	0	train	0	0		3	1	0	0
+331.0-085.0	151	-5	15	-1	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	3	0	4908.89	25.6372	0	train	0	0		2	0	0	0
+331.0-087.0	151	-3	15	-1	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	3912.566	26.0829	0	train	0	0		2	1	0	0
+331.0-097.0	151	7	15	0	validation|early_exclusion	early_holdout	early_pilot_not_rolling	not_screened	dev	validation|early_exclusion	2	1	3821.07	27.6373	0	dev	0	0		0	0	0	0
+333.0-057.0	153	-33	15	-4	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1269.196	17.6555	0	train	0	0		0	0	0	0
+333.0-059.0	153	-31	15	-4	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	3	0	1361.559	17.0379	0	train	0	0		1	0	0	0
+333.0-061.0	153	-29	15	-3	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	1281.275	18.0782	0	train	0	0		1	0	0	0
+333.0-063.0	153	-27	15	-3	train	unselected_training_block	rolling_653_listed	outside_static_domain	train	train	4	0	1167.708	19.6818	0	train	0	0		0	0	0	0
+333.0-065.0	153	-25	15	-3	train	train_expansion	rolling_653_listed	static_pass	train	train	2	0	1164.495	21.7465	0	train	0	0	BRIDGE_ENRICH_TEACHER_EXPOSURE|TEACHER_BULK_DESIGN|NET5_QUEUE	0	0	0	0
+333.0-079.0	153	-11	15	-2	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	3134.847	26.5598	0	train	0	0		2	2	0	0
+333.0-081.0	153	-9	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3627.681	26.6858	0	train	0	0		3	3	0	0
+333.0-085.0	153	-5	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3612.281	24.6231	0	train	0	0		0	0	0	0
+333.0-087.0	153	-3	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	4019.377	24.9367	0	train	0	0		0	0	0	0
+335.0-079.0	155	-11	15	-2	test	independent_test_block	rolling_653_listed	static_pass	train	test	2	1	3225.481	26.5912	0	train	0	0		2	2	0	0
+335.0-083.0	155	-7	15	-1	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	3	0	3456.104	25.4002	0	train	0	0		0	0	0	0
+335.0-085.0	155	-5	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3249.243	25.4824	0	train	0	0		0	0	0	0
+337.0-081.0	157	-9	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3260.498	25.8104	0	train	0	0		1	1	0	0
+337.0-083.0	157	-7	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3257.846	25.4782	0	train	0	0		0	0	0	0
+339.0-081.0	159	-9	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	2755.559	26.052	0	train	0	0		2	2	0	0
+339.0-083.0	159	-7	15	-1	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	2940.457	26.3646	0	train	0	0		1	1	0	0
+339.0-097.0	159	7	15	0	validation|early_exclusion	development	rolling_653_listed	static_pass	dev	validation|early_exclusion	2	1	4037.777	26.8531	0	dev	0	0	BRIDGE_SCALE_TEACHER|GROWTH_DEV_ENV	0	0	0	0
+341.0-079.0	161	-11	16	-2	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	3088.976	25.6696	0	train	0	0		2	2	0	0
+341.0-081.0	161	-9	16	-1	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	2979.058	25.0844	0	train	0	0		4	4	0	0
+343.0-079.0	163	-11	16	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3239.152	25.0257	0	train	0	0		1	1	0	0
+343.0-095.0	163	5	16	0	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	3153.959	27.6862	0	test	0	0		0	0	0	0
+345.0-069.0	165	-21	16	-3	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1493.845	22.3176	0	train	0	0		0	0	0	0
+345.0-079.0	165	-11	16	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3877.147	26.1316	0	train	0	0		0	0	0	0
+347.0-067.0	167	-23	16	-3	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1214.925	21.2076	0	train	0	0		0	0	0	0
+347.0-069.0	167	-21	16	-3	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	1434.052	22.164	0	train	0	0		0	0	0	0
+347.0-073.0	167	-17	16	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	2604.073	23.6867	0	train	0	0		0	0	0	0
+347.0-079.0	167	-11	16	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	3726.497	26.0241	0	train	0	0		0	0	0	0
+349.0-073.0	169	-17	16	-2	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	2481.481	23.7697	0	train	0	0		0	0	0	0
+349.0-095.0	169	5	16	0	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2777.39	27.642	0	test	0	0		0	0	0	0
+353.0-055.0	173	-35	17	-4	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	5	0	1603.243	14.892	0	train	0	0		0	0	0	0
+353.0-091.0	173	1	17	0	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	1994.913	28.0076	0	test	0	0		0	0	0	0
+353.0-093.0	173	3	17	0	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	2403.99	27.7524	0	test	0	0		0	0	0	0
+355.0-053.0	175	-37	17	-4	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	5	0	1574.05	14.2037	0	train	0	0		0	0	0	0
+355.0-055.0	175	-35	17	-4	confirm	confirmation	rolling_653_listed	static_pass	train	confirm	2	1	1644.185	14.0543	0	train	0	0		0	0	0	0
+357.0-051.0	177	-39	17	-4	confirm	confirmation_block	rolling_653_listed	outside_static_domain	train	confirm	1	0	1593.981	11.6483	0	train	0	0		0	0	0	1
+357.0-053.0	177	-37	17	-4	confirm	confirmation_block	rolling_653_listed	static_pass	train	confirm	2	1	1829.68	13.4904	0	train	0	0		0	0	0	0
+357.0-071.0	177	-19	17	-2	test|early_exclusion	independent_test	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2612.295	24.1258	0	train	0	0		0	0	0	0
+357.0-073.0	177	-17	17	-2	test|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2666.014	24.3033	0	train	0	0		0	0	0	0
+359.0-071.0	179	-19	17	-2	test|early_exclusion	early_development	rolling_653_listed	not_screened	train	test|early_exclusion	2	1	2284.921	24.2688	0	train	0	0		0	0	0	0
+359.0-073.0	179	-17	17	-2	test|early_exclusion	early_exclusion_block	rolling_653_listed	static_pass	train	test|early_exclusion	2	1	2652.893	24.4268	0	train	0	0		0	0	0	0
+359.0-081.0	179	-9	17	-1	reserved	reserved_unassigned_block	rolling_653_listed	static_pass	test	original_reserve	2	1	3164.166	28.0097	0	test	0	0		0	0	0	0
