@@ -20,8 +20,8 @@ from .delivery_capture import sha, verify
 
 COLUMNS = (
     "site soil batch provider evidence paired_strict audit made_input made_physical made_labels "
-    "made_control made_cache made_index in_last attempts updates last_update reason specific_reason "
-    "failure_year failure_doy negative_gpp negative_root train_batch_hash"
+    "made_control made_cache made_index in_last attempts updates last_update specific_reason "
+    "failure_year failure_doy negative_gpp negative_root train_batch_hash reason"
 ).split()
 FIELDS = (
     "mae bias early_mae late_mae late_bias opening_bias end_true end_pred end_bias end_abs end_low "
@@ -81,6 +81,17 @@ def checked(path, token):
     return obj
 
 
+def check_artifacts(folder, kind, files):
+    """Sensitivity seals use table stems. Figure seals use literal filenames."""
+    if kind == "sensitivity":
+        verify(set(files) == {"short", "windows", "events"}, "sensitivity table list")
+        files = {name + ".tsv": pin for name, pin in files.items()}
+    else:
+        verify(kind == "figures" and files, "figure list")
+    for name, pin in files.items():
+        verify(Path(name).name == name and sha((folder / name).read_bytes()) == pin, "artifact bytes")
+
+
 def table(destination, rows):
     lines = list(rows)
     verify(lines, "empty export")
@@ -95,13 +106,15 @@ def export(a):
     home = a.root / score.data.OUT
     result, seen = figure.load(a)
     suffix = f"{score.roll.name(a.epoch)}-{a.version:02}"
+    figure_version = a.version if a.figure_version is None else a.figure_version
+    verify(1 <= figure_version <= 99, "figure version")
     model = result["models"][-1]
     fit = model["release"]
     folders = dict(
         ledger=home / "ledger" / a.label,
         scores=home / "scores" / f"{model['name']}-{a.run:02}",
         dataset=home / "dataset" / f"epoch-{a.epoch:03}-{a.version:02}",
-        figures=home / "figures" / suffix,
+        figures=home / "figures" / f"{model['name']}-{figure_version:02}",
         strata=home / "strata" / suffix,
         sensitivity=home / "sensitivity" / suffix,
         accounting=home / "accounting/slurm-01",
@@ -123,8 +136,7 @@ def export(a):
     for k in ("figures", "strata"):
         verify(data[k]["ledger"] == a.ledger and data[k]["score"] == a.score, "different pairing")
     for k in ("figures", "sensitivity"):
-        for name, pin in data[k]["files"].items():
-            verify(Path(name).name == name and sha((folders[k] / name).read_bytes()) == pin, "artifact bytes")
+        check_artifacts(folders[k], k, data[k]["files"])
     for k, name in (("dataset", "members.tsv"), ("accounting", "tasks.tsv")):
         verify(sha((folders[k] / name).read_bytes()) == data[k]["table"], "changed inventory")
     with (folders["ledger"] / "training.tsv").open(encoding="utf8") as f:
@@ -171,4 +183,5 @@ if __name__ == "__main__":
     parser.add_argument("--epoch", type=int, required=True)
     parser.add_argument("--run", type=int, default=1)
     parser.add_argument("--version", type=int, default=1)
+    parser.add_argument("--figure-version", type=int, help="separate revision for layout-only changes")
     export(parser.parse_args())

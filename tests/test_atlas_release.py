@@ -6,6 +6,19 @@ import pytest
 from research.monthly_coarse_graining import atlas_release as release
 
 
+def test_artifact_names_and_stale_tables(tmp_path):
+    pins = {k: release.table(tmp_path / (k + ".tsv"), [{"kind": k}]) for k in ("short", "events", "windows")}
+    release.check_artifacts(tmp_path, "sensitivity", pins)
+    release.check_artifacts(tmp_path, "figures", {"short.tsv": pins["short"]})
+    with pytest.raises(ValueError, match="sensitivity table list"):
+        release.check_artifacts(tmp_path, "sensitivity", {"short": pins["short"]})
+    (tmp_path / "windows.tsv").write_bytes(b"changed")
+    with pytest.raises(ValueError, match="artifact bytes"):
+        release.check_artifacts(tmp_path, "sensitivity", pins)
+    with pytest.raises(ValueError, match="artifact bytes"):
+        release.check_artifacts(tmp_path, "figures", {"../short.tsv": pins["short"]})
+
+
 def test_stock_and_growth_exposure():
     def site(good):
         z = np.zeros((50, 6))

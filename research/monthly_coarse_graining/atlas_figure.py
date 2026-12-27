@@ -197,7 +197,15 @@ def panels(fig, ref, mode, seen, sites, curves, delta):
             )
         ax.set(xlim=(1961, 2010), xticks=[1961, 1975, 1990, 2010], xlabel="年份", ylabel="年末平均绝对误差")
         ax.set_ylim(bottom=0)
-        ax.legend(loc="best", ncol=1, columnspacing=0.7, handletextpad=0.42, handlelength=2.25)
+        # Keep the key beside the panel heading, clear of both data and grid lines.
+        ax.legend(
+            loc="lower right",
+            bbox_to_anchor=(1.0, 1.063),
+            ncol=3,
+            columnspacing=0.85,
+            handletextpad=0.35,
+            handlelength=1.85,
+        )
     sequence = np.arange(1, len(sites) + 1)
     d.axhline(0, color=ink, lw=0.8)
     for i, name in enumerate(("AGB", "BGB")):
