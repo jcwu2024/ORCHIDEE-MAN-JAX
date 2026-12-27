@@ -549,6 +549,170 @@ growth differences were between −0.321 and −0.260 and between
 depend on the carbon balance assumptions. The comparisons do
 not change the site classifications.
 
+### Testing for growth differences at three sites
+
+We tested the first year outside any of the four annual tolerances
+at three sites. In the preceding year, leaf carbon and photosynthetic
+capacity both exceeded diagnostic tolerances at `313.0-077.0` and
+`077.0-107.0`. All 28 diagnostics passed at `075.0-113.0`.
+
+We ran Fortran from 1961 through each site's first exceedance,
+passing all three restart files between years. The four annual
+indicators matched the paper archive at file precision in all 97
+site-years. All 194 closing stocks and 188 differences in growth
+fell within the bounds above. The table compares the original
+Linux benchmark (`6a006d79`) with the paper means and reconstructed
+December stocks. Growth is the change between successive December
+stocks. Entries are JAX minus Fortran in Mg dry matter ha⁻¹.
+
+| Site | Year | Pool | Annual mean | Closing stock | Growth |
+| --- | ---: | --- | ---: | ---: | ---: |
+| `313.0-077.0` | 1996 | AGB | −0.00536 | −0.29716 | −0.29135 |
+| | | BGB | −0.00702 | −0.21082 | −0.21107 |
+| `077.0-107.0` | 1995 | AGB | −0.04594 | −0.05745 | −0.05169 |
+| | | BGB | −0.00427 | −0.01097 | −0.00975 |
+| `075.0-113.0` | 1986 | AGB | +0.00271 | +0.00585 | +0.00585 |
+| | | BGB | +0.00136 | +0.00247 | +0.00247 |
+
+All six biomass means passed. At `313.0-077.0`, belowground growth
+was 0.06751 in JAX and 0.27858 in Fortran. At `075.0-113.0` both
+models lost aboveground and belowground mass.
+
+We recorded Fortran processes for 1995–1996 at `313.0-077.0`,
+1994–1995 at `077.0-107.0` and 1986 at `075.0-113.0`. Each run
+started from the preceding December restart. In each site-year
+all 45,069 defined values across five output files matched the
+uninstrumented run. For the local tests we used the full JAX model
+at `e9b97c8d` on Windows with JAX 0.10.1 in double precision on one
+CPU core. Day 1 ran separately, followed by 52 seven-day blocks.
+Unchanged controls reproduced the 24 daily series and all 369
+state arrays at each observed block boundary.
+
+**Leaf state at `313.0-077.0`.** At the end of 1995, JAX leaf carbon
+was lower by 0.04096 g C m⁻² and mean leaf age was lower by
+0.07071 days. All four age classes occupied the same segments of
+the photosynthetic efficiency curve in both models.
+
+Starting with the 1995 benchmark restart, we replaced either the
+total and liquid water profiles on soil tile 4 or the four leaf
+ages, their fractions and the corresponding photosynthetic capacity
+with the Fortran values. We held initial leaf carbon fixed and ran
+1996 without further intervention. Writing back the original values
+reproduced all 53 boundary states. Differences from Fortran are in
+g C m⁻² d⁻¹ for productivity and Mg dry matter ha⁻¹ for growth.
+
+| 1995 closing fields replaced | Mean GPP | Mean NPP | AGB growth | BGB growth |
+| --- | ---: | ---: | ---: | ---: |
+| None | −0.127684 | −0.069656 | −0.291875 | −0.211400 |
+| Soil water | −0.129180 | −0.074629 | −0.317535 | −0.218855 |
+| Leaf ages, fractions and capacity | +0.000012 | −0.000159 | −0.000510 | −0.000563 |
+
+At step 621133 on day 166, only layer 5 had active roots in Fortran.
+Layers 2, 5 and 8 were active in the control. Substituting the leaf
+state restored the choice of layer 5. GPP in the next half-hour
+was 0.001286 g C m⁻², compared with zero in the control and 0.001567
+in Fortran. Over days 163–169 the number of half-hours with different
+active root layers fell from 180 to zero. Over the year, days with
+positive GPP in only one model fell from 18 to zero. The sum of
+absolute daily NPP differences fell from 93.00 to 0.059 g C m⁻².
+All four annual means passed, but only two of 28 tighter diagnostics
+passed.
+
+This experiment extends the leaf-state test at `255.0-101.0`.
+It cannot separate the three leaf fields. Replacing water alone
+after day 162 of 1996 also brought all four means within tolerance.
+In a separate continuation from the 1994 benchmark, two annual
+values exceeded tolerance in 1995 on Windows, whereas all four
+passed on Linux. Replacing water after day 267 restored the 1995
+means but left GPP and NPP outside tolerance in 1996.
+
+**Maintenance respiration at `077.0-107.0`.** We continued from the
+1993 benchmark through 1995. The cumulative NPP difference in 1995
+was −3.736 g C m⁻². Fourteen days with positive GPP in only one
+model contributed −2.427. The model with positive GPP drew carbon
+from existing tissues for maintenance. Four other days contributed
+−1.126. On those days both models assimilated carbon, but leaf area
+index (LAI) fell on opposite sides of the threshold for canopy
+layer 15.
+
+Replacing the tile 4 water profiles once after day 141 of 1994
+changed both water contents by −2.26 × 10⁻¹² m³ m⁻³ at each of 11
+nodes. With no further changes, mean NPP in 1995 went from
+0.010236 below the reference to 0.000098 g C m⁻² d⁻¹ above it.
+Twelve days still differed in whether GPP was positive. The six
+days in each direction contributed −3.633 and +3.632 g C m⁻² to
+the NPP difference. Cancellation helped the mean pass. Only four
+of 28 tighter diagnostics passed.
+
+The Linux benchmark reached its largest AGB discrepancy in 2007.
+Heartwood accounted for −4.23 of −6.31 Mg dry matter ha⁻¹.
+Cumulative NPP over 1995–2007 was lower by 186.12 g C m⁻², although
+in 2007 alone it was higher by 104.16 g C m⁻². The 1995 comparison
+cannot attribute the later peak to one event.
+
+**Canopy layers at `075.0-113.0`.** Starting from the 1985 benchmark,
+both models agreed on which days had positive GPP in 1986. On day
+245, Fortran LAI was 1.796565 and JAX LAI was 1.796877. The lower
+edge of layer 10 was 1.796602. In a replay with Fortran inputs,
+substituting JAX LAI alone increased daily GPP by 0.628 g C m⁻².
+The observed difference was +0.592. The NPP difference that day
+was +0.426 g C m⁻², greater than the annual sum of +0.375.
+
+Replacing the tile 4 water profiles after day 99 changed the values
+by at most 1.15 × 10⁻¹¹ m³ m⁻³. Both models then used nine layers
+on day 245. The GPP difference that day fell to +0.00034 g C m⁻².
+Mean GPP passed, while the mean NPP difference of −0.000217
+g C m⁻² d⁻¹ still exceeded the tolerance of 0.000035. Waiting
+until day 239 to exchange water left ten layers in JAX.
+
+Starting JAX from the same three Fortran files for 1985 also
+produced ten layers on day 245. Soil water matched on entry to the
+first step. At its end the largest difference was 1.11 × 10⁻¹⁶ m³ m⁻³.
+Replacing the whole profile after day 1 or only the first node
+after day 99 left ten layers on day 245 and both annual productivity
+means outside tolerance.
+
+**Choosing days to inspect.** Align full-precision daily results
+by source clock on days 2–365. Flag days when only one model has
+positive GPP. When both do, also flag these two cases.
+
+- Only one model has daily maintenance respiration below 80% of
+  GPP. Confirm with the recorded demand before pool corrections.
+- The layer counts differ. Count lower edges at or below the
+  previous closing LAI. For these configurations the edges are
+  `12 × (exp(0.15 i) − 1) / (exp(3) − 1)` for `i = 0, …, 19`.
+  Check for simultaneous photosynthesis in the half-hour records.
+
+The daily screen and the detailed checks selected the same 60 of
+1,820 days in the five site-years used to develop the screen.
+At `313.0-077.0` in 1996, 18 days with positive GPP in only one model
+contributed +7.13 g C m⁻² to the NPP difference. On ten other days
+both models had positive GPP but differed in how they met maintenance
+demand. Those days contributed −15.21. These sums include every
+process affecting NPP on the selected days.
+
+Group flagged dates by their preceding seven-day checkpoint. In
+each site-year also inspect the remaining block with the largest
+sum of absolute daily NPP differences. This selected 32 blocks
+from the dates and five more from the residuals, out of 260.
+The selected blocks contained 43–93% of the annual sum of absolute
+daily NPP differences across the five comparisons. Earlier changes
+may still need tracing, as on day 166 at `313.0-077.0`.
+
+**Limits.** On matched inputs, tests of root fractions, water
+stress, maintenance, carbon transfers in the NPP routine and
+changes in leaf age and capacity met their tolerances. In C3
+replays on Fortran inputs, 36 of 4,128 GPP comparisons exceeded the
+component tolerance of `1e-14 + 1e-12 × |Fortran GPP|` in
+g C m⁻² per half-hour. The maximum absolute difference was
+6.83 × 10⁻¹⁴ in these units. None changed whether GPP was positive.
+The count includes 384 steps repeated with the second starting
+state at `075.0-113.0`. These tests demonstrate amplification of
+small state differences. The first operation responsible for each
+difference and the causes of later discrepancies remain open.
+No translation error was established. The original classifications
+stand.
+
 ### Reusing the checks
 
 1. Screen existing annual records for the first failed metric, signed
@@ -693,7 +857,7 @@ Paths are relative to the [external ORCHIDEE source tree](../data-layout.md).
 | Initial root fractions and water stores | `src_sechiba/hydrol.f90`, `hydrol_var_init`, `hydrol_alma` | 4097–4143, 9506–9575 |
 | Residual water redistribution | `src_sechiba/hydrol.f90`, `hydrol_soil_smooth_under_mcr` | 7666–7755 |
 | Layer water, dynamic root fractions and water stress | `src_sechiba/hydrol.f90`, `hydrol_soil` | 6473–6546, 6584–6727 |
-| Initial salinity and flooding response, water availability for photosynthesis | `src_sechiba/diffuco.f90`, `diffuco_main`, `diffuco_trans_co2` | 445–623, 2358–2400, 2897 |
+| Salinity, flooding, water availability, canopy layers and photosynthesis | `src_sechiba/diffuco.f90`, `diffuco_main`, `diffuco_trans_co2` | 445–623, 2214–2234, 2358–2400, 2409, 2524, 2821–2827, 2865–2867, 2897, 2919 |
 | Leaf area and cover | `src_stomate/stomate_lai.f90`, `setlai` and `src_sechiba/slowproc.f90`, `slowproc_veget` | 80–86, 2895 |
 | Leaf-age transfer and weighting of photosynthetic capacity | `src_stomate/stomate_vmax.f90`, `vmax` | 186–363 |
 | Read and update photosynthetic capacity | `src_stomate/stomate_io.f90`, `readstart` and `src_stomate/stomate.f90`, `stomate_main` | 1737–1743, 4567–4570 |
