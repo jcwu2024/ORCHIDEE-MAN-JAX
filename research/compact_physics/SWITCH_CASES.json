@@ -1,0 +1,438 @@
+{
+  "version": "d7c-switches-1",
+  "diagnostic": true,
+  "registered": false,
+  "scope": "D7C trained cases only; D9 model and targets not used",
+  "archive": "outputs/research/compact-physics/20261227-hybrid-events",
+  "base": "7cf94add5d0ef3e478e096fde1983eae8d5ba490",
+  "prefix_source": "57d6262f90461e9df64f0bb5d02999d05ff29a3a",
+  "probe_source": "457d71ffe6a641dff1780366ca3ec9792f5b70dd",
+  "source_rule": "Run on the base with local diagnostic additions. Compare receipt.switches SHA-256 per file against the prefix or probe source. No physics edits.",
+  "physics": "6219279e75803ed1d36847771e56e18689a55001",
+  "inspected": [
+    "a57d8bd60cfe58de9bbf12ae61cec483d5275987",
+    "304a3968b210ffd6c865c9163c5ce5b4a2b06f88"
+  ],
+  "trained": [
+    "1c0b57ba08099201cda0cce2a224377a84e90dcb",
+    "cad09c78378556e4d8c349c882dc324619827316"
+  ],
+  "pins": {
+    "joint_ac0e292d/fit/C-01": "0043e0a31b528b079b923674039fcc38d3191889bce62e329fb3a8e8ffd00704",
+    "joint_ac0e292d/eval/prior-C-01": "806d6726ea938d4e33a929a048910fb56c68a450b514b715097cd2903b51bbfd",
+    "atlas_f5e254c1/ecology/D7C-01": "b1e4b2f0a5045e3c50cab0b05ca9eace728a7dd53df1fc07ba034b08621c12b3",
+    "atlas_f5e254c1/fit/epoch-001-01": "1ac6fe4fb84baf01e25f64cca08d86fbb7219acc593e0fcd11bc17d1016d32d2"
+  },
+  "network": "7bc9421d5d189b8f394a4a3790b261458bb92893ced6df98e6ddc43963342b3d",
+  "normalization": "a0147be1197b0630df68dfea95dad7b76bae56d1579b4f61349a0953eafad5de",
+  "paper_decks": {
+    "141.0-075.0": "fa73caf960c4bf8ad90b145fafff7ee0cc0a0c8ca7220a822948f07b001b410b",
+    "319.0-073.0": "4f1cb58550eac476c07c3326706d224d0e55ae8c046d35e3abbefc36642448f1"
+  },
+  "checkpoint": "e5323ac43ebb35bcbf0b6876ec32979d6eb5f2ec5e86f460cf60dc0a8d0b1d62",
+  "norm_package": "1e23928ab60962e59e6b761f33f82e22be319684d2ca0109c24855d1f144e5ed",
+  "shared": {
+    "large_check": "131e0a7875072fce0d77afdd3d7bb160fa2dd8f1cd72cf995240176112e8be67",
+    "large_loss": "809d7b16686a581ba26f9852bf52808a53daaa87516b9e57cad0f3ac8889ce80",
+    "large_model": "ebba9365acfe5b645bce7f9f924407cb986458c9f550d3947c9144535b0511cf",
+    "large_boundary": "12da7e42360845bbb9d51233917c6398cd4f07f240188bc975a9c9b47d64997f",
+    "rooted_model": "ced4e2d9375a03cb33269a39269c33adde0364f2325881303889e13879ee2ea2",
+    "rooted_boundary": "64803c4895ecfcd86b0b965d0af6ddba32d083ce32211ebee9ac59e97fe3e9ee",
+    "root_replay": "8470c1833b545338db1306026e5d9331d119b4f755e37c229926ee380347cf73",
+    "daily_boundary": "2495ecb6315a4f6bcadb30613d54ec817eac7670a8e51c1b349310b927992070",
+    "daily_reduced": "188a9becbbef1bbe4904c5e0a948cf311e801f1ee58b41c81ffe7cdd4d9c043b",
+    "daily_canopy": "ee8120e0d2ce4700f21161e8cc39f5239a137b80ed85720071173b26a46e1185",
+    "negative_gpp": "6cf1c693c00f924fea0b43869d1d6d3e647ff3275c4addf6649f652a4da53514",
+    "carbon_pilot": "1b931f77bc81d9ae7b1a91ac1f2b6fd6f505c389c0fe091684e771d53cc77eba",
+    "compact_carbon": "dc6b2c24839e890231eae0e87a8da07dfae363df016eb07273044a70958a8090",
+    "feedback": "3471bc28995a47d0f460dce029c2c46ee753f1aea0045f4f145d94abda24a800",
+    "multisoil_net": "03915a82716114904a08b5b9d7b8101dbc368dfbd9b706e4450555d505751243",
+    "bridge_cold_model": "a2d8376a07b42c058d76f280b85039269fbc511d07b53ff414e712dbb24d6f58",
+    "projection_fit": "874d956b4b48f4f612f6928bf372772403b89813c3adef5328224645ee4f9cda",
+    "daily_joint": "20a02d519132e195e09eacb45f46faf8431b4d4b8e4b9a8c183887ceff023f59",
+    "compact_driver": "9ba263ab9817ed9ac1d1e781fc98177f17ab558e0f2b81cc0722238c67ce3228",
+    "compact_package": "3efa15ca748d2a0c5a01b992bcc6e21e4c3f9163da0a588e2f6aa55c960e17ea",
+    "shared_fit": "919756d8811a671840e70d4b4b1f85621f06ea634a7575dbda935193569b2cc6",
+    "large_checkpoint": "090f1300174c5169804132a444abf181a559061515af06b316fc8de8586d1c71"
+  },
+  "label_path": {
+    "daily_fit": "22cdfd61ad2cd6650c865262540be93d25cf97223e14c90ea0349ceb07c2d851",
+    "multisoil_cache": "80cd8cb37bead9b3f30ae5d079bcd717da8c5b86188f0221afa0dfe19999eec8"
+  },
+  "runtime": {
+    "source_sha256": "b3cd41866f31d9fd569d08232f307b14ae1034cafe765f7c0d6c4fb021998361",
+    "python": "3.11.15",
+    "platform": [
+      "Windows",
+      "AMD64"
+    ],
+    "packages": {
+      "jax": "0.10.1",
+      "jaxlib": "0.10.1",
+      "numpy": "2.4.6",
+      "netCDF4": "1.7.4",
+      "xarray": "2026.4.0",
+      "PyYAML": "6.0.3"
+    },
+    "backend": "cpu",
+    "x64": true,
+    "disable_jit": false,
+    "matmul_precision": null,
+    "xla_flags": null
+  },
+  "sites": {
+    "141.0-075.0": {
+      "input": "37f702802530710f2596fddd0a8fb34258e972bda68494cc9088a6851d564b2b",
+      "initial": "27651ef6d21bba67ca576b622d8cbee1274f370d9beb1a1671ae06d11815fe58",
+      "half": "7d137ff9d20378431eb0a015c8b86fa56f69ad5207d51b344709983ead379e3d",
+      "use": "82d7f4e2b7a9439a7890f34381feddd5824c551b65e09047bd2f885544ee3877",
+      "batch": "a38dfe597a5700456fb7dec64869d1f548f31f77a7af2581d0f92a1e0ab2df93",
+      "params": [
+        65.811563,
+        0.0069761,
+        0.3901937,
+        6.0595813
+      ],
+      "arjv": 2.39448981974,
+      "usda": 5,
+      "forecast": "f382fe0069b9e5a55f432cec5f2a1b2e282ae32c28b6594b6f9e4f8d4fa399ee",
+      "physical_labels": "c01201b9b25e6a1a013d7ce7e02f431419e4dea14cb03de20931d1dfa41126e6",
+      "block": "8948c7a46939cb739f7f911378b298dceb96a288bd92fe444aaee6a22b229307"
+    },
+    "319.0-073.0": {
+      "input": "9fcfcd6ddcf242b9647bdd4c63e6825f866f63445ce1cf6beeb9c09dddd9a89d",
+      "initial": "345c9641f97fbcd603783ac5cc50f0e24e985184073297f5fc2f8933184b1259",
+      "half": "7b8dc00d9ce00727f6e98077699b0a8a631132fd614b1bb4f027dbf63e5408ed",
+      "use": "4a8ffea6cab857f6f3e779af022d6f046524071b898fb24dd1c259cc8a40a64e",
+      "batch": "96ab905a751c1a3e803c1eaac3fa070d3eb7ed93b60799de398dc9d928b8e240",
+      "params": [
+        69.5367798,
+        0.0302905,
+        0.3977109,
+        74.9012075
+      ],
+      "arjv": 2.31308787648,
+      "usda": 2,
+      "forecast": "ae828a7237c3446509998fd6302652a3f1bc81320f309fe39e76829a03bd530b",
+      "physical_labels": "7cfbb5ce38a756e1c97b8f6637dbde9818255e9209fc92b200732d07baece1e6",
+      "block": "18d1b93d2929883f030db5e5f2824e9aee272970451bbeeede470f21a097bf94"
+    }
+  },
+  "parameters": [
+    "VCMAX25",
+    "MAINT_RESP_SLOPE_C",
+    "ALLOC_MIN",
+    "RESIDENCE_TIME"
+  ],
+  "units": [
+    "umol CO2 m-2 s-1",
+    "K-1",
+    "1",
+    "year"
+  ],
+  "scale": "p0 * q, q = 1 +/- h, one ecological coordinate; ARJV fixed",
+  "obs": [
+    "GPP",
+    "NPP",
+    "AGB",
+    "BGB",
+    "resp_maint",
+    "resp_growth"
+  ],
+  "scores": [
+    "mean_GPP",
+    "mean_NPP",
+    "final_AGB",
+    "final_BGB",
+    "mean_resp_maint",
+    "mean_resp_growth"
+  ],
+  "flux_units": "gC m-2 day-1 (window mean)",
+  "stock_units": "Mg dry matter ha-1 (window end)",
+  "calendar": "1961-01-01 noleap, 1-based day, slot and layer. clock = 48*(day-1)+slot, slot 48 is midnight",
+  "prefix": "D7C hybrid_first from site initial at clock 0, signed advance through d390; own state at end of day start-1",
+  "original_h": [
+    1e-05,
+    1e-06
+  ],
+  "diagnostic_h": [
+    0.05,
+    0.01,
+    0.001,
+    0.0001,
+    1e-07,
+    1e-08
+  ],
+  "gate": "abs(JVP-central) <= 1e-6 + 1e-4 max(abs(JVP),abs(central)); local diagnostic, not global acceptance",
+  "width": 28,
+  "matched_physical_clock": {
+    "site": "141.0-075.0",
+    "state_end": 366,
+    "start": 367,
+    "end": 393,
+    "day": 390,
+    "slot": 28,
+    "source_step": 18700,
+    "layer": 7,
+    "axis": "MAINT_RESP_SLOPE_C",
+    "note": "27-day physical comparison within the stored 28-day D7C window ending on day 394"
+  },
+  "context": "Optional: two existing D7C training signed.npz forecasts and already reported stock errors in joint_ac0e292d/eval/prior-C-01, without reference targets.",
+  "event_indices": "1-based. 0 means not applicable (daily LAI or cap). The interval is a local bracket on q minus one. Delta is the outer probe, not the crossing.",
+  "plain_extra_h": {"319.0-073.0_161": [0.0032, 0.0033, 0.004], "319.0-073.0_302": [0.0173, 0.0174, 0.02]},
+  "windows": [
+    "141.0-075.0_34",
+    "141.0-075.0_305",
+    "141.0-075.0_350",
+    "141.0-075.0_363",
+    "319.0-073.0_16",
+    "319.0-073.0_161",
+    "319.0-073.0_302",
+    "319.0-073.0_346",
+    "319.0-073.0_363",
+    "141.0-075.0_367",
+    "141.0-075.0_391",
+    "319.0-073.0_391"
+  ],
+  "events": {
+    "warm_deep": {
+      "site": "141.0-075.0",
+      "start": 305,
+      "day": 322,
+      "slot": 35,
+      "layer": 11,
+      "delta": -0.05,
+      "kind": "wet",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        -0.02051162300631404,
+        -0.020511622959747913
+      ]
+    },
+    "warm_leaf": {
+      "site": "141.0-075.0",
+      "start": 350,
+      "day": 373,
+      "slot": 0,
+      "layer": 10,
+      "delta": 0.01,
+      "kind": "lai",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        0.007152892155572771,
+        0.007152892164885997
+      ]
+    },
+    "dry_root": {
+      "site": "319.0-073.0",
+      "start": 161,
+      "day": 177,
+      "slot": 44,
+      "layer": 10,
+      "delta": -0.01,
+      "kind": "wet",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        -0.003266533985733987,
+        -0.0032665339764207614
+      ]
+    },
+    "dry_early": {
+      "site": "319.0-073.0",
+      "start": 161,
+      "day": 174,
+      "slot": 38,
+      "layer": 11,
+      "delta": 0.05,
+      "kind": "wet",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        0.03334246235899628,
+        0.033342462405562406
+      ]
+    },
+    "dry_weak": {
+      "site": "319.0-073.0",
+      "start": 161,
+      "day": 178,
+      "slot": 34,
+      "layer": 10,
+      "delta": 0.001,
+      "kind": "wet",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        0.0003006254537031055,
+        0.0003006254546344281
+      ]
+    },
+    "last_dark": {
+      "site": "319.0-073.0",
+      "start": 302,
+      "day": 327,
+      "slot": 25,
+      "layer": 9,
+      "delta": 0.01,
+      "kind": "wet",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        0.004729414368048312,
+        0.004729414377361537
+      ]
+    },
+    "last_lit": {
+      "site": "319.0-073.0",
+      "start": 302,
+      "day": 327,
+      "slot": 40,
+      "layer": 9,
+      "delta": 0.05,
+      "kind": "wet",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        0.017345445882529023,
+        0.017345445929095153
+      ]
+    },
+    "last_extra": {
+      "site": "319.0-073.0",
+      "start": 302,
+      "day": 327,
+      "slot": 41,
+      "layer": 9,
+      "delta": -0.01,
+      "kind": "wet",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        -0.009547538422048092,
+        -0.009547538412734867
+      ]
+    },
+    "dry_leaf": {
+      "site": "319.0-073.0",
+      "start": 16,
+      "day": 42,
+      "slot": 0,
+      "layer": 7,
+      "delta": -0.01,
+      "kind": "lai",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        -0.0046456069964915525,
+        -0.004645606987178326
+      ]
+    },
+    "dry_cap": {
+      "site": "319.0-073.0",
+      "start": 302,
+      "day": 324,
+      "slot": 0,
+      "layer": 0,
+      "delta": -0.01,
+      "kind": "cap",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        -0.009027807312086225,
+        -0.009027807302773
+      ]
+    },
+    "reset": {
+      "site": "319.0-073.0",
+      "start": 346,
+      "day": 367,
+      "slot": 2,
+      "layer": 6,
+      "delta": -0.05,
+      "kind": "wet",
+      "axis": "VCMAX25",
+      "q_minus_one_interval": [
+        -0.01820433735847473,
+        -0.0182043373119086
+      ]
+    }
+  },
+  "single_day": {
+    "141.0-075.0_322": 11,
+    "141.0-075.0_366": 11,
+    "141.0-075.0_373": 10,
+    "141.0-075.0_390": 7,
+    "319.0-073.0_42": 7,
+    "319.0-073.0_177": 10,
+    "319.0-073.0_178": 10,
+    "319.0-073.0_182": 9,
+    "319.0-073.0_186": 9,
+    "319.0-073.0_324": 9,
+    "319.0-073.0_327": 9,
+    "319.0-073.0_366": 9,
+    "319.0-073.0_367": 6
+  },
+  "bias_unit": "additive logit increment, shared across 48 slots",
+  "comparison_keys": [
+    "dry_root_33",
+    "dry_root_40",
+    "last_lit_174",
+    "last_lit_200"
+  ],
+  "minimum_d9": [
+    "own run / site / input / model / normalization / configuration digests, source day and slot; controls + parameter multiplier + step",
+    "own prior midnight plant, memory, roots, h, qsurf, inundation and clock; reset roots and forcing reference",
+    "48x11 wet, amount; entering root, support, total stress and h/growth or inputs to replay them; entry h/q, SW, active, GPP",
+    "LAI, layer bounds, calculate, limitation, fallback; signed daily GPP, demand, reserve before and credit, allocation/death/turnover, obs, balance",
+    "matched unobserved forward, attached primal, JVP, both FD sides, perturbation mask changes; separate VJP test if used"
+  ],
+  "paper": {
+    "url": "https://arxiv.org/html/2612.18269v1",
+    "sections": [
+      "4.4",
+      "5.2",
+      "5.3",
+      "5.5"
+    ],
+    "html_sha256": "92926028175cb9a6c0298e2207b91ba9b5368245b1aa455116fd29b7ada7be11"
+  },
+  "runs": {
+    "prefix-01": {
+      "module": "baseline",
+      "sha256": "568355079e6a1029e4ce9e76ba21668d46ca1db9a6cb5ad42c83f84dd07b4254"
+    },
+    "masks-01": {
+      "module": "inventory",
+      "sha256": "98223ef39d837c4df296dfcfe872eb487dc2414155ad19b5d8955c0c7f7d828e"
+    },
+    "response-01": {
+      "module": "sweep",
+      "sha256": "f847cafd6a931054c7893f216a9a2b18f5b176a0ba1dad27b50a83b103a7d7ed"
+    },
+    "brackets-01": {
+      "module": "brackets",
+      "sha256": "282f5c492b12389e3a485c3a3101e0e6afe208ec8d084bd3f07a7be1805a5e3b"
+    },
+    "plain-01": {
+      "module": "plain",
+      "sha256": "dfafcd532e9f16dae641e91d3d2b42d312845dcdbab929da736873de35e10b76"
+    },
+    "bias-01": {
+      "module": "weights",
+      "sha256": "ea774a5dfd35748d63f6d10d327c5fb0f9838eb68267870774c1c370262b6a9c"
+    },
+    "roots-01": {
+      "module": "roots",
+      "sha256": "fd70f8f37bc0a2482fb8fc6975e3684b5951f06fdeef3aa343d14999db0a0254"
+    },
+    "cohort-01": {
+      "module": "age",
+      "sha256": "89223d0921d9e3bea436371d9820f8d5415e1e85c71ee97d4419786cfd52578a"
+    },
+    "ledger-01": {
+      "module": "ledger",
+      "sha256": "20858e5a1cfd98e7d76335fca72eaca411a1f0e3163d91e721b1f6258bd6b778"
+    },
+    "cascade-01": {
+      "module": "cascade",
+      "sha256": "c551a2a8f0df881b7831dcb6f678a8e34674194e572e25f1fd727bea27485457"
+    },
+    "coupling-01": {
+      "module": "coupling",
+      "sha256": "4e99ab6d9205bb50754904b4916f0804f91685172c2baa1c78021ab2108d013f"
+    }
+  }
+}
