@@ -4,6 +4,10 @@
 
 请先读[统一版结论和限制](UNIFIED.md)、[逐站路径](UNIFIED_STATIONS.tsv)与[运行、读取和历史复算方法](UNIFIED_METHOD.md)。半小时热过程、原教师逐位替换与局部导数均有未通过项。研究标签可读不授予替换或训练资格。
 
+## Hybrid 保留的开关
+
+两站冻结 D7C 的[湿度、根系、光合与碳账事件](HYBRID_EVENTS.md)及[局部复算方法](SWITCH_METHOD.md)单独归档。[案例清单](SWITCH_CASES.json)固定 141、319 的训练输入与导数口径。仅供诊断，未改动任何前向或训练入口。
+
 ## 生态参数与 D7 交接
 
 按 [D7 真实原参池与逐站读取](ECO_HANDOFF.md) 区分原有 14 站、统一版分流和可读标签。141、249 的 [共用梯度案例](ECO_CASES.json)、[失配定位](ECO_GRADIENTS.md) 与 [复算方法](ECO_METHOD.md) 单独归档。原参前向的使用范围维持不变。完整 JAX 回退仍需独立核验参数导数。
