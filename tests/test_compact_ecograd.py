@@ -72,3 +72,40 @@ def test_d7_stock_and_process_budgets_do_not_grant_strict_acceptance():
     assert not check()["biomass"]
     with pytest.raises(ValueError, match="full period"):
         d7.budget(a[:-1], b[:-1], {})
+
+
+def test_entry_and_independent_half_hour_directions(monkeypatch):
+    """A local output may differ from the next measured inlet, even for a scalar recurrence."""
+    import jax.numpy as jnp
+
+    from research.compact_physics import eco_round as probes
+
+    def affine(site, met, fast, plant):
+        return 2 * fast + plant, 3 * fast
+
+    monkeypatch.setattr(probes, "hop", affine)
+    monkeypatch.setattr(probes, "local_view", lambda value: dict(qsurf=value))
+    a = jnp.asarray
+    args = (None, a([1.0, 2.0, 3.0]), a([2.0, 5.0, 11.0]), a(1.0), a([1.0, 4.0, 10.0]), a(1.0))
+    continuous = probes.changes(probes.linear(*args, True))
+    separate = probes.changes(probes.linear(*args, False))
+    np.testing.assert_array_equal(continuous["qsurf"], [3, 7, 15])
+    np.testing.assert_array_equal(separate["qsurf"], [3, 9, 21])
+    np.testing.assert_array_equal(continuous["gpp"], [3, 9, 21])
+    np.testing.assert_array_equal(separate["gpp"], [3, 12, 30])
+
+
+def test_parent_scales_pft14_only_in_contract_order():
+    from collections import namedtuple
+
+    from research.monthly_coarse_graining.retained_joint_gradient import scaled_parameters
+
+    params = namedtuple("Params", "vcmax25 maint_resp_slope alloc_min residence_time arjv")
+    p = params(np.ones(15), np.ones((15, 2)), np.ones(15), np.ones(15), np.ones(15))
+    q = np.array([0.6, 1.8, 1.2, 0.9])
+    result = scaled_parameters(p, q)
+    for i, (a, b) in enumerate(zip(p, result, strict=True)):
+        expected = a.copy()
+        if i < 4:
+            expected[13 if i != 1 else (13, 0)] = q[i]
+        np.testing.assert_allclose(b, expected, rtol=1e-7, atol=0)
