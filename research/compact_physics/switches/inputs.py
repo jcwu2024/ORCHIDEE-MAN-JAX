@@ -206,7 +206,14 @@ def write(folder, record, name, fields):
 
 def restore(data, day):
     """End of this source day, one-based. All recurrence fields are from the same forecast."""
-    verify(1 <= day <= len(data["state.clock"]) and int(data["state.clock"][day - 1]) == day * 48, "state clock")
+    day = np.asarray(day)
+    verify(
+        day.dtype.kind in "iu"
+        and day.size
+        and np.all((day >= 1) & (day <= len(data["state.clock"])))
+        and np.array_equal(data["state.clock"][day - 1], day * 48),
+        "state clock",
+    )
 
     def recover(cls, prefix):
         return cls(
