@@ -143,9 +143,10 @@ verify the mortality and turnover terms.
 
 ### When did the stock difference grow?
 
-For each of the 69 unresolved sites, select the first year in which
-any of the four annual values exceeded its original tolerance. The
-selection uses annual means, even though the decomposition below uses
+For each of the 69 sites unresolved at the time of this analysis,
+select the first year in which any of the four annual values
+exceeded its original tolerance. The selection uses annual means,
+even though the decomposition below uses
 year-end stocks. Write Δ for JAX minus Fortran and use g C m⁻² of PFT
 area throughout.
 
@@ -506,9 +507,108 @@ The separate leaf-age exchanges establish a sufficient route for
 amplification. Other changes may contribute. The first operation
 that generated the small water difference remains unidentified.
 
+### Following single interventions to 2010
+
+We tested whether a single early event could account for all annual
+discrepancies at each site. We resumed the original
+`6a006d79` run from the December checkpoint preceding each event.
+The Linux CPU runs used double precision, seven-day blocks, the site's
+calibrated parameters, the same forcing and the same source clock.
+For each control we left the observed values unchanged and checked
+every subsequent year against the original run. In all 103 control
+years, the 28 annual comparisons, daily summary statistics for 15 fields
+and all 369 year-end arrays matched. We checked field names, shapes,
+data types and values. The four starts covered 44 years at 319, 22
+and 21 years at 255 and 16 years at 277. The two starts at 255 overlap.
+
+In each test we used the Fortran reconstruction to replace the indicated
+input once, then let the model evolve freely. For the 1990 leaf test we
+used the four age classes, their fractions and the corresponding
+photosynthetic capacity at entry. We retained the original years before
+the intervention. Each row compares 200 annual values and four 50-year
+series with the archived Fortran reference.
+
+A restored value was outside tolerance in the original run and within
+tolerance in the test. A new exceedance changed in the opposite direction.
+Rows at the same site are independent experiments.
+
+| Site | Input replaced once | Restored | Still outside | New | Annual values within tolerance | Series within tolerance |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `319.0-073.0` | 1967, node 3 water at step 109679 | 148 | 0 | 0 | 200/200 | 4/4 |
+| `319.0-073.0` | 1967, root fractions at step 109680 | 148 | 0 | 0 | 200/200 | 4/4 |
+| `255.0-101.0` | 1989, tile 4 water profile at the end of day 64 | 67 | 9 | 3 | 188/200 | 2/4 |
+| `255.0-101.0` | 1990, leaf ages, fractions and photosynthetic capacity at entry | 20 | 56 | 2 | 142/200 | 0/4 |
+| `277.0-105.0` | 1995, root fractions at step 597668 | 55 | 7 | 0 | 193/200 | 1/4 |
+
+**319.** In 1967 the control reproduced all 24 daily fields and the
+closing state of an uninstrumented run. The three processes recorded
+different compilation cache keys. We therefore checked the block-end
+states before the event and the 11 incoming node values at the event.
+Both interventions first changed daily outputs on day 95.
+
+Replaying redistribution in exact arithmetic on each measured incoming
+profile placed layer 3 on the wilting threshold. In double precision,
+only the Fortran result exceeded that threshold, by one representable
+step. On matched inputs the two root updates selected the same active
+layers. Both substitutions resolved all 148 annual exceedances,
+supporting attribution to the rounding-sensitive root response.
+Each intervention preserved all 52 original passes. Annual root
+initialization still ran, with water, temperature and carbon stores
+carrying the effects across years. The 2010 closing AGB and BGB errors
+fell from +0.838 and +0.338 to less than 2 × 10⁻⁸ Mg dry matter ha⁻¹ in
+absolute value. The first operation that made the incoming water profiles
+differ remains unknown.
+
+**255.** Both interventions restored all four 1990 annual means. After the
+leaf-age and capacity exchange, GPP and NPP exceeded tolerance again in
+1991. After the water exchange, two sapwood components exceeded the
+diagnostic limits in 1995. In 1996 mean daily NPP was lower by
+0.002237 g C m⁻² d⁻¹ against a tolerance of 0.001080.
+Compared with the Fortran reconstruction, the 1990 AGB increment
+error fell from +0.8093 to below 2 × 10⁻⁸ Mg dry matter ha⁻¹ in absolute
+value after the water exchange. By 2010, closing AGB was again high
+by 0.105 Mg dry matter ha⁻¹.
+
+**277.** After the root exchange, 26 of the 28 diagnostics exceeded their
+tighter limits in 2002, although all four annual means met their
+tolerances. Mean daily NPP shifted from 0.001700 below the reference
+in 2002 to 0.003333 above it in 2003, outside the 2003 tolerance of
+0.001875 g C m⁻² d⁻¹. The other six annual exceedances were GPP and
+NPP in 2009 and all four metrics in 2010. Continuing
+the earlier Windows experiment on Linux at revision `a57fcb5a` left
+20 of the original 62 exceedances, compared with seven in the matched
+benchmark replay. These tests differ in code, platform and state history.
+
+In the matched replay, the 1995 intervention increased the 2010 closing
+AGB error from +1.676 to +5.767 Mg dry matter ha⁻¹. It also reversed
+the sign of the 2010 changes in both stocks. We calculated each change
+from the observed December 2009 and December 2010 stocks of that run.
+
+| 2010 change in Mg dry matter ha⁻¹ | Archived Fortran | Original JAX | JAX after one root exchange in 1995 |
+| --- | ---: | ---: | ---: |
+| AGB | −1.7866 | −1.3128 | +3.8956 |
+| BGB | −0.7713 | −0.2492 | +0.6918 |
+
+To test the effect of the preceding year, we ran 2010 again through
+the same restart-file interface with three different sets of December
+2009 files. The original Fortran files led to four annual values within
+tolerance, with only 5 of 28 tighter diagnostics passing. Files written
+from either JAX state reproduced that run's four annual means within
+10⁻⁹ in their respective units. All four values in both runs remained
+outside the annual tolerances. Mean daily NPP errors were +0.000048
+with the Fortran state, +0.167733 with the original JAX state and
++1.027055 after the 1995 root intervention, in g C m⁻² d⁻¹. The 2010
+outcome depends on the incoming state. This test does not isolate
+a particular state variable or the first
+calculation that produced its discrepancy.
+
+The unmodified benchmark classifications remain unchanged. At 255 and
+277 the early growth responses do not establish a single cause for
+the subsequent discrepancies.
+
 ### Screening annual archives for growth risk
 
-Of the 69 unresolved sites at revision `6a006d79`, set aside
+Using the original 69-site screening set from `6a006d79`, set aside
 `255.0-101.0` and `319.0-073.0` as examples. For the other 67,
 find the first year outside any of the four annual tolerances.
 Two sites first exceeded in 1961. Of the 65 with a preceding year,

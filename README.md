@@ -52,7 +52,7 @@ and comparisons across the [669 sites](manifests/landpoints_669.json).
 
 | Experiment | Evidence |
 | --- | --- |
-| Forward simulation, 1961–2010 | 598 of 669 sites met the annual and time-series criteria for GPP, NPP and above- and belowground biomass. Of 71 sites outside tolerance, two were traced to floating-point sensitivity at branch thresholds. The other 69 remain unresolved. |
+| Forward simulation, 1961–2010 | 598 of 669 sites met the annual and time-series criteria for GPP, NPP and above- and belowground biomass. At three of the 71 sites outside tolerance, controlled tests showed how small floating-point differences near the wilting point changed root water uptake and amplified over time. The other 68 remain unresolved. |
 | CPU differentiation | Four parameters and four annual outputs at one site, reverse-mode checks over short windows, and a two-day synthetic parameter update across three sites. |
 
 The forward comparison predates the gradient checks. [Methods and limitations](docs/validation.md)

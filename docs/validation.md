@@ -24,13 +24,16 @@ For an annual Fortran value `F`, the allowed absolute difference is
 series, absolute normalized bias and normalized RMSE must each be at most
 `1e-3`. All years and variables must meet the criteria for a site to pass.
 
-**598 of 669 sites passed directly.** Of the remaining 71, controlled
-comparisons at `185.0-097.0` and `305.0-073.0` traced deviations to tiny
-differences near the wilting threshold. These changed the distribution of
-root water uptake and affected later carbon fluxes. Restoring the measured
-root weights at one step and then advancing the model freely brought the
-affected annual values within tolerance. These experiments leave the original
-site counts unchanged. The causes at the other 69 sites remain unresolved.
+**598 of 669 sites passed directly.** Controlled comparisons traced the
+discrepancies at three of the 71 sites outside tolerance (`185.0-097.0`,
+`305.0-073.0` and `319.0-073.0`) to floating-point differences near the
+wilting threshold. These changed which soil layers could supply water to
+roots and affected later carbon fluxes. At each site, restoring the
+measured root fractions once and letting the model evolve freely brought
+all affected annual values within tolerance. At 319, an independent
+[test of the preceding water update](source_audits/pft14_biomass_balance.md#following-single-interventions-to-2010)
+gave the same result. The original classifications remain unchanged.
+The causes at the other 68 sites remain unresolved.
 
 The finer diagnostic limit, `2e-6 + 1e-7 × abs(F)`, highlights differences in
 individual fields for investigation. A diagnostic exceedance alone does not
