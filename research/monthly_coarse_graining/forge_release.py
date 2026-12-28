@@ -1,6 +1,9 @@
 """Verify isolated NAS restorations and publish compact, portable D10 receipts."""
 
 import argparse
+import csv
+import hashlib
+import io
 import json
 from pathlib import Path
 
@@ -99,6 +102,23 @@ def evidence(base, summary_pin, figures_pin):
     return result, checks
 
 
+def portable_copy(src, dst, token):
+    """Quote an empty final TSV field so version control cannot strip its delimiter."""
+    raw = src.read_bytes()
+    verify(hashlib.sha256(raw).hexdigest() == token, "table input")
+    git = raw.replace(b"\t\n", b'\t""\n')
+    with dst.open("xb") as stream:
+        stream.write(git)
+    saved = dst.read_bytes()
+    verify(saved == git, "table transfer")
+
+    def read(data):
+        return list(csv.reader(io.StringIO(data.decode("utf8"), newline=""), delimiter="\t", strict=True))
+
+    verify(read(raw) == read(saved), "table fields changed")
+    return spec.digest(dst)
+
+
 def publish(a):
     base = (a.root / spec.OUT).resolve()
     result, pins = evidence(base, a.summary, a.figures)
@@ -108,16 +128,14 @@ def publish(a):
     for k, path in files.items():
         verify(seen[k] == [path.stat().st_size, spec.digest(path)], "archive drift " + k)
     a.output.mkdir(parents=True)
-    tables = {}
+    tables, original = {}, {}
     for key, alias in TABLES.items():
         folder, name = key.split("/")
         src = base / (key + ".tsv")
         token = (result if folder == "tables" else result["score"])["tables"][name]
         dst = a.output / ("FORGE_" + alias + ".tsv")
-        with dst.open("xb") as stream:
-            stream.write(src.read_bytes())
-        verify(spec.digest(dst) == token, "table transfer")
-        tables[dst.name] = token
+        tables[dst.name] = portable_copy(src, dst, token)
+        original[dst.name] = token
     note = dict(
         campaign=spec.NAME,
         protocol=spec.PROTOCOL,
@@ -127,6 +145,7 @@ def publish(a):
         pins=pins,
         fit=result["fit"],
         tables=tables,
+        original_tables=original,
         sources={p.name: spec.digest(p) for p in sorted(spec.HERE.glob("forge_*.py"))},
         archive=dict(
             entries=len(files),

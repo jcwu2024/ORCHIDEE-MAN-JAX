@@ -7,6 +7,21 @@ import pytest
 from research.monthly_coarse_graining import forge_release as release
 
 
+def test_empty_final_cells_keep_column_count_and_raw_source(tmp_path):
+    src, dst = tmp_path / "sealed.tsv", tmp_path / "portable.tsv"
+    before = b"arm\ttried\tclosure\nP\t50\t\nJ\t1\t0.0\nF\t\t\n"
+    src.write_bytes(before)
+    pin = release.spec.digest(src)
+    with pytest.raises(ValueError, match="table input"):
+        release.portable_copy(src, dst, "invalid")
+    assert not dst.exists()
+    assert release.portable_copy(src, dst, pin) == release.spec.digest(dst)
+    assert dst.read_bytes() == b'arm\ttried\tclosure\nP\t50\t""\nJ\t1\t0.0\nF\t\t""\n'
+    assert src.read_bytes() == before
+    with pytest.raises(FileExistsError):
+        release.portable_copy(src, dst, pin)
+
+
 def test_portable_check_rejects_edited_file_and_wrong_counts(tmp_path):
     spec = release.spec
     tables = {}

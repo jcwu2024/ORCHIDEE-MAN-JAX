@@ -1,0 +1,141 @@
+{
+  "campaign": "forge_6cba639e",
+  "protocol": "f0baecb3ea22acf650dbf124fe3a65b0f4f5895ca6707ade1f5515dc9a766370",
+  "teacher": "8889deddfa87de5e1d39d07ca109f5cf48811acc072c6e1a8dab0bb2274f8287",
+  "physics": "6219279e75803ed1d36847771e56e18689a55001",
+  "split": "ae7700a79342ed311a32c71c27fafbcc5fd15dbc2e5b863c5ddac68636160aed",
+  "pins": {
+    "tables": "c242750dcaaf4c8cb41507226c8d8dd66e762f7310dc023c6b5d24b1a6e7734e",
+    "figures": "6fd99dd0d314e97abe8884d156cc5abd52cbda91c37d3e3647bfc978842e50a2",
+    "recovery": "1e94adfc22e576cb3e519f6399a5b949aa768f7a3adee66f639312d73f57e3fd",
+    "schema": "9e84af16c0b10b9a09d7b62c34f29b9c5e724766c794256b76394d3d8bcbd22d",
+    "initial": "15b665a899e5a3f4d7ee60a44268554d4432f2c9bf9522af3183440134f286d2",
+    "data": "c6150abfb27594248c306f55ac1171d746553644a6e30ffab0bfd74dd5dc19ac",
+    "scores": "ea9beec53ce2776015742e77b8dc046203b2cb8c284bab8a26b59d1e7ca4caef",
+    "controls/01": "009f09468121ad299dd557882f7f26979adec8bcb2aaaa8527a4f4b705e1f310",
+    "forecast-check/1": "841b7efdbdb85b3a38a86d04a2d347649c602bd51ae930291e58ba090d8385cd"
+  },
+  "fit": {
+    "m96-P": "1a5063a6d28364f1669ca3bfb39997ac3771e57a33135ae1ae9a344e5034f96e",
+    "m96-J": "ee22857fda08eb2c2b4bf2cd513b25587416d01b381eb8ae1c0da223a43d65bf",
+    "m96-F": "2ee975a5dd33721399c74424133f585cbdc922ffdc09e8184a9bef94cdd9c815",
+    "intraday-P": "611daac2938019d4d6b103b305c7beec6cb9abfb2f18ac1baa881f7bd49fccfa",
+    "intraday-J": "b4e22955db7b88abe764dc6e35c994f91232e311e9233b4f9e36125a43979c6f",
+    "intraday-F": "d14c1d851462905e4887034f7860d1db4987a48f719c1ced1de1377fd75b5cf4"
+  },
+  "tables": {
+    "FORGE_FIT.tsv": "8ab6c3312e73f7385086b6d0f85c46d5f3ecd60ad42487af6fd42d220d9590a5",
+    "FORGE_COVERAGE.tsv": "125344a28aa41dec7e7a0d251cab138c8d4701e3c63d56c3bead1ec62128f803",
+    "FORGE_SPEED.tsv": "70258502372e0cffe60f0c480e69cabc0e4adfdcb3737e6ada50b4c3a5e8d443",
+    "FORGE_PROCESS.tsv": "3387d34c08648586e74a4b6fca3da40d365bfb23ebf02be08be4076b9d590e92",
+    "FORGE_PRECISION.tsv": "787d161b1b10178a05e4fe6c4b123bf3a87309046e0acbe1990dcad706551852",
+    "FORGE_PRECISION_ROLLOUT.tsv": "9f7aac975431efd78e1f6cfe7fd9992b0980e762d12eee4e155339e34e52708f",
+    "FORGE_DEVELOPMENT.tsv": "ed707f10d6e4f21ae9854fda075bc9b46070516fcbf289f9db2d7a8966e929ea"
+  },
+  "original_tables": {
+    "FORGE_FIT.tsv": "497d7e56af793bbcf07b9cd851dd017733462b987c535c5e98e298381c2b7e5c",
+    "FORGE_COVERAGE.tsv": "ca948d1c657bf9fd2080a95f04aa677f693ed4e9dae00a81e153b4752e444e45",
+    "FORGE_SPEED.tsv": "e4e32db81d3b75b5220e5e36229368a5175b5c193685d211a247c7f706e9b802",
+    "FORGE_PROCESS.tsv": "3387d34c08648586e74a4b6fca3da40d365bfb23ebf02be08be4076b9d590e92",
+    "FORGE_PRECISION.tsv": "787d161b1b10178a05e4fe6c4b123bf3a87309046e0acbe1990dcad706551852",
+    "FORGE_PRECISION_ROLLOUT.tsv": "9f7aac975431efd78e1f6cfe7fd9992b0980e762d12eee4e155339e34e52708f",
+    "FORGE_DEVELOPMENT.tsv": "ed707f10d6e4f21ae9854fda075bc9b46070516fcbf289f9db2d7a8966e929ea"
+  },
+  "sources": {
+    "forge_accum.py": "efafa8742e9f6b195d60f11ea46052d780c1df4b677c89d83e9ed55faf076fce",
+    "forge_archive.py": "1b33a50a09c53139d941f31d0d0d0c2eb69b6bba6a131155da9b12fcd117b0a5",
+    "forge_bench.py": "ca60180a0119498235a8969f088b281c1dd3a23022f0806bc4f862c1d69eccca",
+    "forge_checkpoint.py": "45e00d787f296342043a4cc27c6ae6eb3d257c41754fabb4a6ab9e7731d566d1",
+    "forge_controls.py": "92b2a00edcdf17c08d45105e016258b45b929c3e6ebdaf5f069ccdd337dc2f1a",
+    "forge_epochs.py": "af607c1f3cb30426ab47e59f76e3c2231cdd8da0672234f9030d8c84fa07ae76",
+    "forge_eval.py": "416b5e9fdf36592122d9d6eb0c4f336e7065b6c51ebe259b98888a0eaf47a64e",
+    "forge_figure.py": "7908961f85d4b3bd3b97e3c4514a6251febf62ca9df55ec70b38e0b91769d214",
+    "forge_forecast.py": "0fd2cf3d2e3d354c2965ffe61f8b434fc25c5e59075bc6c059c78bee8615228d",
+    "forge_method.py": "5c7e24b1658c18f9f1350cef970ad6acfca5cd664e5fb75cf2b09ab6626d57ee",
+    "forge_pool.py": "e913a3f8b7f226d95144d22b51b60dd5d63b55f2fb7fc245a50a3158f2694200",
+    "forge_precision.py": "be48a693a46c164cd4bee9c73d943955ba75969f30d171430255416b2b14bbda",
+    "forge_precision_bench.py": "d2f8f3c4c729c2fbe5b6001ceef5609c868ec40ed494966c03611da7d51e0d3b",
+    "forge_prepare.py": "4f2a78bad5e78f54adb472b519a0d702b7779e7286d1f521f7e6e73f2fef2a48",
+    "forge_process.py": "785563484db3c714106774fa164a894021464688cc796d0d54b426752385ceee",
+    "forge_release.py": "a4a06f276e716f692e7b59ec826896b6d5e28b7704002722a0d03b8e3537160e",
+    "forge_runtime.py": "ef4b58a3c9dfe34dcbc6de6e4c1e03f4500a5a26292bf52cc59732df9a8ecb98",
+    "forge_schema.py": "254d41e6cc6e77c767163a7e9aecbdd257e7cf2b9442af1439029cb024008e87",
+    "forge_score.py": "cd73056fe316ecb1b89c5e47e0121f6120a64a4200f7eaa4414c4bfed4ee07c0",
+    "forge_start.py": "8d10ced1b6df4483b4aee5b1b4982ca79c876bc0ad49a257797c270fc25eae7d",
+    "forge_steps.py": "48f6737d47cab331c6816c0159f55d1b0a5d6d9d83d1be9d31265afbb3f5e145",
+    "forge_summary.py": "e343e5e9961119d8ceb4795bd75533d887c35907b7d73ace97ebf789599adf1f",
+    "forge_timing.py": "63a5d7150d6100be160f20326271b9d93a0363032bff8dd6e506a2fd7366e70a",
+    "forge_train.py": "be53265068360886d05b29aaf6aeb5b48b34f9ef0f60c342e1ba671cca6ca57c",
+    "forge_validate.py": "91208d4dfb67461058fae58b44ff1c35e7d1f44ed81f04d72d753634ac653bfb"
+  },
+  "archive": {
+    "entries": 2592,
+    "raw_bytes": 7581053230,
+    "zip_bytes": 3955953909,
+    "shards": {
+      "base": {
+        "pin": "f26af9164c424d518b59ee39629331e826c541954ab15d6fdbf6a7de5c65ab94",
+        "sha256": "c70108b4cc85e7a6099bcc1269ce065d39b4a6c7a4926a3fa0a37cfe954c4b80",
+        "entries": 15,
+        "bytes": 2579822,
+        "raw_bytes": 2873908
+      },
+      "device": {
+        "pin": "b6cc5d1e14a385878cfc14b22594aae7d144f58014b3bdc33060967f8be7622c",
+        "sha256": "f52ce7b04fd88e20f8891858bcbb2cf1260d502f306b25bbe2cc5344cf04594d",
+        "entries": 179,
+        "bytes": 118494018,
+        "raw_bytes": 119284060
+      },
+      "fit": {
+        "pin": "9dc3c84059de6beb08941f15fc003a10549c7a181bfb19efc8fe4d75ed94a5af",
+        "sha256": "122c74f63ccea66e1be2a12e9defc612ea126b2ef137a4d290b7431dbd69f411",
+        "entries": 852,
+        "bytes": 496945737,
+        "raw_bytes": 515381745
+      },
+      "intraday-development": {
+        "pin": "52c91940a862eb43bcde89968be4b8d26b21b9c79684a27a979d3420edd779a3",
+        "sha256": "64eaa27f39074d2695096786455e96f0f3a379ba1f7c55da9147ea257a3b5b28",
+        "entries": 536,
+        "bytes": 211644161,
+        "raw_bytes": 211984951
+      },
+      "m96-development": {
+        "pin": "f1539fb82d95f8d595461aef8eeece94716c4707d97c9c2692856695c16cb7d3",
+        "sha256": "b0b9dd996d39f8cdc75e38791a20dd9cbb84249c089a916c17ce2e70fe343cd1",
+        "entries": 535,
+        "bytes": 208259121,
+        "raw_bytes": 208612220
+      },
+      "prefix-1": {
+        "pin": "99e994f0ae45002125baebfd642699323e0d8565415712bf9b93207badab5252",
+        "sha256": "691cee25f7b772e896cda1f28aee4fdafaab21a1669475e4c1179a007d3df45f",
+        "entries": 121,
+        "bytes": 1006566485,
+        "raw_bytes": 2172266536
+      },
+      "prefix-2": {
+        "pin": "12d9f2d42821b919f0419b573f08fbf7cd7dcd55a438eb056a04047f650072a8",
+        "sha256": "67e4927229a904b7a03423c3f2d825be032e38d9e07e40a198d6ce96b89f96d1",
+        "entries": 121,
+        "bytes": 974387124,
+        "raw_bytes": 2172266536
+      },
+      "prefix-3": {
+        "pin": "40eff292cf23a215e640224306391355bcf327c127144fc002afe42dedd65938",
+        "sha256": "f8283df7707ec25147b604a12f60eebd3be376cbf5c24aa9f3ffa3fbca5f6636",
+        "entries": 121,
+        "bytes": 933587585,
+        "raw_bytes": 2172266536
+      },
+      "results": {
+        "pin": "f1ab9a1de9d0395d8adbd64debf0305a95f5a95ba57558e5c76264a71d6965a1",
+        "sha256": "fcb64f0ab07fb88239fbf8af1a1270e13d323d5f3e8a8950c16b426684f1d149",
+        "entries": 112,
+        "bytes": 3489856,
+        "raw_bytes": 6116738
+      }
+    }
+  }
+}

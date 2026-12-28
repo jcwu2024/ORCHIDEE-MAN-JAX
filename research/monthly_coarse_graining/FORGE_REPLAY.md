@@ -94,4 +94,6 @@ NAS 新批次为 `N:/jcwu/ORCHIDEE-MAN-JAX/hybrid-forge-6cba639e`。`forge_archi
 
 绘图使用 ORCJAX 与 Python，设置 `PYTHONPATH` 指向 nature-figure 的 `scripts`。`forge_figure --root $project --summary <tables 摘要> --output <新目录>` 读取已签收的表。`forge_release export --root $project --summary <tables 摘要> --figures <figures 摘要> --output <新目录>` 会再次核实本机原件、归档覆盖、NAS 数据包和图表后导出 Git 小表。对应的两个摘要在 `FORGE_MANIFEST.json` 的 `pins` 内。测试时请显式提供未占用的目的目录。
 
-交付分阶段提交。首批程序的 `runtime.git` 可能为写入时的父提交。以签收的实际文件 SHA256 为准，对应源码见 `ff35df03`（数据）、`e6c4439c`（方法与检查）、`106648b2`（共同初库与批训练）、`e6322f12`（开发入口与指标）、`9f2523fa`（归档）、`a034d046`（精度与过程）、`ad2d188c`（完整更新计时）。数据签收后一次性写入脚本仅做格式整理，重放旧写入过程用原签收版本，读取器另行逐项复核实际提供输入的源码。
+交付分阶段提交。首批程序的 `runtime.git` 可能为写入时的父提交。以签收的实际文件 SHA256 为准，对应源码见 `ff35df03`（数据）、`e6c4439c`（方法与检查）、`106648b2`（共同初库与批训练）、`e6322f12`（开发入口与指标）、`9f2523fa`（归档）、`a034d046`（精度与过程）、`ad2d188c`（完整更新计时）、`2d8587e5`（多轮入口、恢复实测时的版本）。数据签收后一次性写入脚本仅做格式整理，重放旧写入过程用原签收版本，读取器另行逐项复核实际提供输入的源码。
+
+打包阶段仅在 Git 小表用 `""` 显式表示末列为空，避免版本管理工具删除末尾制表符。原始表不变。按制表符和标准 CSV 引号规则回读，逐行逐列核对一致后才签收。`FORGE_MANIFEST.json` 的 `original_tables` 记录 E 盘原表的摘要，`tables` 记录 Git 副本。F 阶段没有进入首批的 359 站为空，不能当成训练失败或观测值为零。

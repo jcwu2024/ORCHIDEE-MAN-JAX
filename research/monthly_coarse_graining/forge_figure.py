@@ -129,8 +129,8 @@ def errors(plt, ids, curves, gains, reference, mode):
         top.set_xlim(1960, 2011)
         top.set_ylim(bottom=0)
         top.set_xlabel("Year")
-        top.set_ylabel("Mean absolute error (Mg ha⁻¹)")
-        style(bottom, "cd"[j], stock + " gain from 1995 to 2010")
+        top.set_ylabel("Mean absolute error (Mg/ha)")
+        style(bottom, "cd"[j], stock + " net change, 1995–2010")
         x, y = gains["m96-J"][:, j], gains["intraday-J"][:, j]
         limit = max(x.max(), y.max()) * 1.07
         verify(limit > 0, "zero range")
@@ -138,8 +138,8 @@ def errors(plt, ids, curves, gains, reference, mode):
         bottom.scatter(x, y, s=16, color=GPU, edgecolors="white", linewidths=0.35, alpha=0.85, zorder=2)
         bottom.set_xlim(-0.025 * limit, limit)
         bottom.set_ylim(-0.025 * limit, limit)
-        bottom.set_xlabel("M96 absolute error (Mg ha⁻¹)")
-        bottom.set_ylabel("Attention absolute error (Mg ha⁻¹)")
+        bottom.set_xlabel("M96 absolute error (Mg/ha)")
+        bottom.set_ylabel("Attention absolute error (Mg/ha)")
         for ax in (bottom.xaxis, bottom.yaxis, top.yaxis):
             ax.set_major_locator(ticker.MaxNLocator(nbins=5))
     teacher = "Compact" if reference == "compact" else "Full JAX"
