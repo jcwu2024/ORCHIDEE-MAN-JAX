@@ -59,7 +59,7 @@ aside{position:static;max-height:410px}#list{max-height:176px}article{padding:14
 <span class="badge dim" id="version">独立物理研究</span>
 </header>
 <div class="metrics" id="metrics"></div>
-<p class="hint" style="margin-top:7px">全域按站计数。严格配对的分母为有十列日量和状态对照的完成站，含年首驱动待核站。筛选不改变上方分母。</p>
+<p class="hint" style="margin-top:7px" id="denominator"></p>
 <div class="layout">
 <aside aria-label="查询物理结果">
 <div class="filters">
@@ -73,7 +73,8 @@ aside{position:static;max-height:410px}#list{max-height:176px}article{padding:14
 <option value="reversal">对论文末年增量异号</option><option value="zeros">对完整 JAX 零日错位</option>
 <option value="debit">有负 GPP 日</option><option value="ice">出现正水文冰比例</option>
 <option value="large">对论文末差超过 1 Mg/ha</option><option value="missing">无十列日量参照</option>
-<option value="fallback">可回退作日量参照</option></select>
+<option value="fallback">可回退作日量参照</option>
+<option value="anchors">有独立重建年末</option><option value="post">退出后仍有正年均 GPP</option></select>
 <div class="grid2"><select id="soil" aria-label="土类"><option value="all">所有土类</option></select>
 <select id="role" aria-label="按隔离范围"><option value="all">所有格点</option><option value="train">训练组</option><option value="dev">开发组</option><option value="test">独立物理核查</option></select></div>
 <select id="order" aria-label="排序方式"><option value="id">按完整站号排列</option><option value="agb">按对论文末期 AGB 绝差降序</option><option value="bgb">按对论文末期 BGB 绝差降序</option><option value="dry">按无光水共现日数降序</option></select>
@@ -99,13 +100,19 @@ aside{position:static;max-height:410px}#list{max-height:176px}article{padding:14
 <p id="hint" class="hint"></p>
 </section>
 <section><h3>活体库存与增量 <small>Mg 干物质/ha，差值为 Compact 减参照</small></h3><div class="tab" id="biomass"></div></section>
+<section class="chart-card" id="net-panel">
+<div class="line"><h3>区间净增 <small>末年年末减起年年末，Mg 干物质/ha</small></h3>
+<div class="toggles"><select id="begin" aria-label="起始年末"></select><span>至</span><select id="end" aria-label="结束年末"></select>
+<button id="last15">后 15 年</button><button id="last1">末年</button></div></div>
+<div class="tab" id="span-table"></div><p class="hint" id="basis" aria-live="polite"></p>
+</section>
 <section><h3>物理过程与核验</h3><dl id="events"></dl></section>
 <div class="hint" id="scope"></div>
 <details><summary>口径与限制</summary>
 <ul class="hint">
 <li>年均检验对论文 Fortran 的四个量各核 50 年，另核四条序列。年均误差原限为 0.00001 + 0.001 × 参照绝对值，归一偏差绝对值和归一均方根误差均不高于 0.001。</li>
 <li>完整 JAX 严格配对还要核验驱动、十列日量、零日掩码、初态与年界。年首指纹仅核各年第一天的 14 列，不保证每个半小时逐位一致。D7 是原研究用途标准。</li>
-<li>图中数值按显示位数取舍，原判定按全精度。差值只画两方都有的年份。1961 年净增包含建群，后续年净增采用相邻年末之差。论文仅核得最后两个年末库存。</li>
+<li>图中数值按显示位数取舍，原判定按全精度。差值只画两方都有的年份。1961 年净增包含建群，后续年净增采用相邻年末之差。年末曲线用论文原件的 2009 与 2010 两点。区间净增另可使用经核重建的早期年末库存，来源逐项标明。</li>
 <li>无光水共现日表示全天没有同时满足入口供水与短波条件的半小时，包含冷启动首日的特殊过程。末差超过 1 的筛选仅描述量级，不作为准入门限。</li>
 <li>原封存组的独立物理核查只读原始物理输入和授权论文参照。禁止将结果回流到网络选站、调参、训练和同化。</li>
 </ul>
@@ -129,13 +136,15 @@ function fmt(v,precision=6){
   return x===0?"0":Math.abs(x)<1e-4||Math.abs(x)>=1e5?x.toExponential(3):String(+x.toPrecision(precision));
 }
 const valid=r=>r.status==="completed";
+const later=r=>["physical_exit","forcing_excluded"].includes(r.status)&&r.first_year?r.plots[1][2].slice(+r.first_year-1960):[];
 const fits=(r,f)=>({
   all:true,finished:valid(r),outside:r.status==="forcing_excluded",exit:r.status==="physical_exit",
   matched:r.simultaneous_strict==="True",d7:r.action==="D7_research",weather:r.needs_driver_resolution==="True",
   paper:r.paper_annual==="False",zeros:+r.zero_flips>0,debit:+r.neg>0,ice:+r.hydro_steps>0,
   reversal:valid(r)&&["AGB","BGB"].some(k=>Math.sign(+r["growth_2010_"+k])!==Math.sign(+r["paper_increment2010_"+k])),
   large:valid(r)&&Math.max(Math.abs(+r.paper_end_delta_AGB),Math.abs(+r.paper_end_delta_BGB))>1,
-  missing:r.full_fields!=="10",fallback:r.action==="full_fallback"
+  missing:r.full_fields!=="10",fallback:r.action==="full_fallback",
+  anchors:!!r.reconstructed,post:later(r).some(x=>x>0)
 })[f];
 function filter(){
   const term=$("q").value.trim().toLowerCase(), mode=$("filter").value, soil=$("soil").value, role=$("role").value;
@@ -225,8 +234,46 @@ function plot(){
   str("readtitle",(1961+t)+" 年读数");
   $("values").style.gridTemplateColumns="repeat("+headings.length+",minmax(0,1fr))";
   $("values").innerHTML=headings.map((h,j)=>'<div class="val" style="--chart:'+palette[j]+'"><small>'+h+'</small><b>'+fmt(traces[j][t],9)+'</b></div>').join("");
-  str("hint",mode===0?"曲线接近时可切换到差值。均值检验基于各源对应的完整年。":mode===1?"论文已核年末仅有 2009 和 2010 两点。":"论文年净增只覆盖 2010 年。首年增量含建群，后续增量为相邻年末之差。");
+  str("hint",mode===0?"曲线接近时可切换到差值。均值检验基于各源对应的完整年。":mode===1?"论文原始年末只有 2009 和 2010 两点。重建年末在区间净增中单列。":"论文原件可计算 2010 年净增。首年增量含建群，后续增量为相邻年末之差。");
 }
+function endpoint(r,model,year){
+  const j=year-1961,d=r.plots[model];
+  if(d&&d[4][j]!=null&&d[5][j]!=null)return [d[4][j],d[5][j]];
+  if(model===1&&r.reconstructed&&r.reconstructed[year])return r.reconstructed[year];
+  return null;
+}
+function net(r,model,start,end){
+  const a=endpoint(r,model,start),b=endpoint(r,model,end);
+  return a&&b&&start<end?b.map((v,k)=>v-a[k]):[null,null];
+}
+function interval(){
+  const r=state.selected;if(!r)return;
+  const s=+$("begin").value,t=+$("end").value;
+  for(const o of $("end").options)o.disabled=+o.value<=s;
+  for(const o of $("begin").options)o.disabled=+o.value>=t;
+  const source=["Compact","Fortran","完整 JAX"],v=source.map((_,m)=>net(r,m,s,t));
+  let html="<table><thead><tr><th>来源</th><th>AGB 净增</th><th>BGB 净增</th><th>AGB 差</th><th>BGB 差</th></tr></thead><tbody>";
+  for(const [m,tag] of source.entries()){
+    const d=v[m].map((x,k)=>m&&v[0][k]!=null&&x!=null?v[0][k]-x:null);
+    html+="<tr><td>"+tag+"</td>"+v[m].concat(d).map(z=>"<td>"+fmt(z,8)+"</td>").join("")+"</tr>";
+  }
+  $("span-table").innerHTML=html+"</tbody></table>";
+  const from=y=>!endpoint(r,1,y)?"缺端点":y>=2009?"论文原件":"经核重建";
+  let message=(t-s)+" 年。差值为 Compact 减该行参照。Fortran "+s+" 年末"+from(s)+"，"+t+" 年末"+from(t)+"。";
+  if(r.reconstructed)message+="该站可对照的重建年末为 "+Object.keys(r.reconstructed).join("、")+" 年。";
+  message+="两端缺一不计算，不做插值。";
+  str("basis",message);
+}
+function span(s,t){
+  $("begin").value=String(s);$("end").value=String(t);interval();
+}
+for(let y=1961;y<=2010;y++){
+  if(y<2010)$("begin").add(new Option(y,y));
+  if(y>1961)$("end").add(new Option(y,y));
+}
+$("begin").onchange=interval;$("end").onchange=interval;
+$("last15").onclick=()=>span(1995,2010);$("last1").onclick=()=>span(2009,2010);
+span(1995,2010);
 function select(r){
   state.selected=r;
   document.querySelectorAll(".item").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.site===r.site)));
@@ -241,6 +288,8 @@ function select(r){
     let when=r.first_year?r.first_year+" 年第 "+r.first_day+" 日":"未确定日";
     msg.push(order(r)+"，"+when+"。时钟 k = "+r.from_k+(r.from_k===r.to_k?"":"–"+r.to_k)+"。");
     if(r.stop_value)msg.push("越界记录 "+fmt(r.stop_value,9)+(r.first_reason==="soil_balance"?" mm":" K")+"。");
+    const history=later(r);
+    if(history.length)msg.push("首事件之后 "+history.length+" 个完整年份中，论文有 "+history.filter(v=>v>0).length+" 年的年均 GPP 为正。");
     if(r.leaf_after)msg.push("日末叶碳 "+fmt(r.leaf_after)+" g C/m²。");
   }else msg.push("当前未取得双程完成证据。");
   if(r.needs_driver_resolution==="True")msg.push(r.first_day_failed_years+" 年首日短波指纹不一致，保留数值比较，仅供诊断。");
@@ -252,6 +301,7 @@ function select(r){
     else if(valid(r))msg.push("十列与状态的数值判定"+(r.full_strict==="True"?"通过":"未过")+"。");
   }
   str("summary",msg.join(""));
+  interval();
   const rows=[["2010 年末","end_"],["末年净增","growth_2010_"],["后 15 年净增","net_1996_2010_"],
      ["相对论文 · 末差","paper_end_delta_"],["相对论文 · 末年增差","paper_increment2010_delta_"],
      ["相对完整 JAX · 年增差绝对峰","current_peak_inc_"],["相对完整 JAX · 后 15 年差","current_net15_"]];
@@ -261,12 +311,13 @@ function select(r){
   str("scope",(r.role==="test"?"独立物理核查站，不使用网络留出目标。":"")+(r.reader_evidence?"有旧研究读取回执。":"")+"全期半小时监督未经独立认证。无教师发布、训练或梯度同化授权。");
   plot();
 }
+str("denominator","按站计数。"+db.ten+" 站具备十列和状态对照，其中 "+db.aligned+" 站逐年首日驱动一致，"+db.strict+" 站同时通过原严格门限。筛选不改变分母。");
 str("version",db.final?"独立研究 · 全域已核验":"中途快照 · 核验进行中");
-$("metrics").innerHTML=[["双程完成",db.complete,669],["论文年均通过",db.paper,db.complete],["完整 JAX 严格配对",db.strict,db.ten],["独立半小时认证",0,669]].map(([h,n,d])=>"<div><span>"+h+"</span><strong>"+n+" / "+d+"</strong></div>").join("");
+$("metrics").innerHTML=[["双程完成",db.complete,669],["论文年均通过",db.paper,db.complete],["首日匹配组严格通过",db.strict,db.aligned],["全期半小时监督认证",0,669]].map(([h,n,d])=>"<div><span>"+h+"</span><strong>"+n+" / "+d+"</strong></div>").join("");
 [...new Set(rowset.map(r=>r.usda))].sort().forEach(n=>$("soil").add(new Option("USDA "+n,n)));
 $("q").oninput=filter;
 for(const id of ["filter","soil","role","order"])$(id).onchange=filter;
-$("reset").onclick=()=>{for(const k of ["filter","soil","role","order"])$(k).selectedIndex=0;$("q").value="";filter()};
+$("reset").onclick=()=>{span(1995,2010);for(const k of ["filter","soil","role","order"])$(k).selectedIndex=0;$("q").value="";filter()};
 [...$("series").children].forEach((b,i)=>b.onclick=()=>{state.field=i;plot()});
 $("clock").onchange=plot;$("err").onchange=plot;$("year").oninput=plot;
 $("plot").onpointermove=e=>{

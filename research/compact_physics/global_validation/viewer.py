@@ -13,7 +13,7 @@ from pathlib import Path
 
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
-from . import certify, evidence, inspection, ledger, outliers
+from . import anchors, certify, evidence, inspection, ledger, outliers
 from . import inventory as inv
 
 KEYS = """site longitude latitude usda role status paper_annual paper_points paper_series paper_first_fail
@@ -71,6 +71,51 @@ def station(r, years):
     return v
 
 
+def reconstructed(rows, data):
+    """Expose derived end stocks only in a separate, provenance-aware net-change panel."""
+    pairs = {}
+    for x in rows:
+        if x["origin"] == "original":
+            continue
+        s = x["site"]
+        y = int(x["year"])
+        verify(s in data and data[s]["role"] == x["role"] and x["role"] in ("train", "dev"), "anchor scope")
+        verify(
+            x["origin"] == "reconstructed" and 1961 <= y <= 2008 and int(x["k"]) == 17520 * (y - 1960), "anchor time"
+        )
+        a = pairs.setdefault((s, y), {})
+        key = x["stock"]
+        verify(key in ("AGB", "BGB") and key not in a and math.isfinite(float(x["reference"])), "anchor value")
+        a[key] = float(x["reference"])
+    for (s, y), a in pairs.items():
+        verify(len(a) == 2, "missing organ")
+        data[s].setdefault("reconstructed", {})[str(y)] = [a["AGB"], a["BGB"]]
+    return len(pairs)
+
+
+def add_references(source, data, parent, final):
+    proof = source / "rebuilt.json"
+    if not proof.is_file():
+        verify(not final, "rebuild endpoint evidence before generating the final viewer")
+        return 0
+    p = json.loads(proof.read_bytes())
+    verify(
+        p["plan"] == inv.PLAN
+        and p["parent"] == parent
+        and p["input"] == anchors.PIN
+        and p["final"] == final
+        and not (p["training"] or p["release"]),
+        "native parent",
+    )
+    records = certify.table(inv.pinned(source / "rebuilt-ends.tsv", p["files"]["rebuilt-ends"]))
+    count = reconstructed(records, data)
+    verify(
+        count == p["rebuilt_years"] == 305 and sum("reconstructed" in row for row in data.values()) == 20,
+        "anchor coverage",
+    )
+    return count
+
+
 def run(source, dest):
     h = json.loads((source / "summary.json").read_bytes())
     raw = inv.pinned(source / "stations-669.tsv", h["files"]["stations-669.tsv"])
@@ -87,6 +132,7 @@ def run(source, dest):
             )
             data[s] = station(rows[s], seq)
     verify(set(rows) == set(data), "lost station")
+    support = add_references(source, data, sha(raw), h["final"])
     stats = h["decisions"]
     page = dict(
         stations=[data[s] for s in sorted(data)],
@@ -95,6 +141,8 @@ def run(source, dest):
         complete=stats["paper_compared"],
         paper=stats["paper_pass"],
         strict=stats["counts"]["strict"],
+        aligned=stats["counts"]["n_same_input"],
+        rebuilt_years=support,
         ten=stats["full_strict_compared"],
         candidate=inv.RC,
         source=sha(raw),
@@ -117,6 +165,7 @@ def run(source, dest):
     )
     meta = dict(
         count=len(data),
+        rebuilt_years=support,
         bytes=len(view.encode()),
         sha256=digest,
         template=sha(markup.encode()),
