@@ -8,14 +8,13 @@ import numpy as np
 from research.monthly_coarse_graining import compact_model, compact_run
 from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining import multisoil_control as control
-from research.monthly_coarse_graining import multisoil_input as inputs
 from research.monthly_coarse_graining import multisoil_physical as physical
 from research.monthly_coarse_graining import multisoil_physics as physics
 from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import verify
 
 from . import experiment, phase_scan, scope, transition
-from .evidence import SITES, Frozen, audit
+from .evidence import SITES, audit, open_case
 
 COLD = "249.0-113.0"
 WARM = "141.0-075.0"
@@ -31,8 +30,8 @@ def original(root, name):
 
 
 def prepare(root, site, record, last=1965):
-    verify(site in scope.PANEL and site in SITES, "unregistered or mismatched station")
-    case = Frozen(root, site)
+    verify((site in scope.PANEL and site in SITES) or site in scope.ATLAS, "unregistered or mismatched station")
+    case = open_case(root, site)
     verify(case.ref["runtime"] == record["runtime"] and case.ref["physics"] == record["physics"], "runtime")
     record.update(
         site=site,
@@ -46,9 +45,10 @@ def prepare(root, site, record, last=1965):
         campaign_table=case.table_sha,
         training_ready=False,
     )
-    start, days, _, _ = inputs.load(case.paths["input"], site, last=last, digest=case.pins["input"])
+    start, days = case.inputs(last)
     physical.check_texture(start["site"], case.weather["njsc"])
-    verify(case.weather["njsc"] == SITES[site], "registered soil texture")
+    cls = int(case.db.train[site]["njsc"]) if site in scope.ATLAS else SITES[site]
+    verify(case.weather["njsc"] == cls, "registered soil texture")
     # DAYS can be used only after raw input verification (including snowfall).
     for name, amount in (("snowdz", 0.0), ("snowtemp", 273.15), ("snowrho", 50.0)):
         np.testing.assert_array_equal(start["site"].snow[name], amount)

@@ -1,4 +1,4 @@
-"""Read only the preregistered D5/D6 training pilots. No array lookup by proximity or glob."""
+"""Bind a nominal request to its own training input and full independent control."""
 
 import csv
 import json
@@ -12,10 +12,12 @@ from research.monthly_coarse_graining import bridge_cold_run as cold
 from research.monthly_coarse_graining import compact_package as package
 from research.monthly_coarse_graining import expand_direct, expand_plan, expand_results, hybrid_run
 from research.monthly_coarse_graining import multisoil_common as common
+from research.monthly_coarse_graining import multisoil_input as inputs
 from research.monthly_coarse_graining import multisoil_pairs as pairs
 from research.monthly_coarse_graining import multisoil_physical as physical
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
+from . import scope
 from .domain import Series, forcing_events
 
 D6 = bool(common.CAMPAIGN)
@@ -45,6 +47,14 @@ def match_deck(root, site, weather, folder):
         original_assignment=old_line.decode(),
         imposed=True,
     )
+
+
+def open_case(root, site):
+    if site in scope.ATLAS:
+        from .atlas.binding import Bound
+
+        return Bound(root, site, scope.ATLAS[site])
+    return Frozen(root, site)
 
 
 class Frozen:
@@ -84,6 +94,10 @@ class Frozen:
                 sort_keys=True,
             ).encode()
         )
+
+    def inputs(self, last):
+        start, days, _, _ = inputs.load(self.paths["input"], self.site, last=last, digest=self.pins["input"])
+        return start, days
 
     def rejection_pin(self):
         failed = [r for r in self.rows if re.fullmatch(r"physical-\d{2}_failed", r["stage"])]

@@ -15,7 +15,7 @@ from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import verify
 
 from . import domain, experiment, phase_long, phase_pair, phase_reader, phase_window, scope
-from .evidence import SITES, Frozen
+from .evidence import open_case
 
 
 def timed(fn, *args, **kwargs):
@@ -26,7 +26,7 @@ def timed(fn, *args, **kwargs):
 
 def preflight(case):
     events, weather = case.forcing()
-    if case.site not in scope.PANEL:
+    if case.site not in scope.PANEL and case.site not in scope.ATLAS:
         events.append(domain.Event("pair", "outside_unified_panel"))
     return events, weather
 
@@ -63,8 +63,10 @@ def run(args, record):
     The separate subdaily, derivative and parameter experiments are never
     promoted by the station's daily/state pass or by a successful reader.
     """
-    verify(args.case in SITES, "campaign mismatch")
-    case, record["open"] = timed(Frozen, args.root, args.case)
+    verify(args.case in scope.CASES, "campaign mismatch")
+    case, record["open"] = timed(open_case, args.root, args.case)
+    if args.case in scope.ATLAS:
+        case.annotate(record)
     verify(case.ref["runtime"] == record["runtime"] and case.ref["physics"] == record["physics"], "reference runtime")
     record.update(
         site=args.case,
@@ -95,6 +97,12 @@ def run(args, record):
         (pilot, start, days), sub["load"] = timed(phase_window.prepare, args.root, args.case, sub, last=2010)
         verify(case.identity == pilot.identity, "site changed during preflight")
         phase_long.produce(folder, sub, pilot, start, days)
+        if args.case in scope.ATLAS:
+            from .atlas.forward import signed
+
+            sub["signed"] = signed(folder, sub, start, days)
+            verify(sub["signed"]["passed"] and sub["signed"]["days"] == 18250, "signed carbon ledger")
+            pilot.db.finish()
 
     try:
         candidate, record["physical"] = subrun(args, initial, "physical", produce)
@@ -129,6 +137,8 @@ def run(args, record):
         record.update(reader_s=reader["wall_s"], reader_passed=reader["reader_passed"])
     else:
         record.update(reader_passed=False)
+    if args.case in scope.ATLAS:
+        case.db.finish()
 
 
 def _selection(folder, pin):
@@ -188,9 +198,9 @@ def example(root, folder, pin, *, last):
     """Cold research Example for exactly the requested prefix. Never read process targets from fallback."""
     source, r = _selection(folder, pin)
     verify(r["selected"] == "compact", "full-JAX station has no released process labels")
-    case = Frozen(root, r["site"])
+    case = open_case(root, r["site"])
     return phase_reader.example(case, source, r["pair"][1], last=last)[0]
 
 
 def main():
-    experiment.execute(run, cases=(*scope.D5, *scope.D6))
+    experiment.execute(run, cases=scope.CASES)

@@ -19,6 +19,8 @@ from .. import experiment, phase_long, phase_scan
 from . import binding, census, mechanism, screen, source
 
 PINS = {
+    "261.0-105.0": ("forward-261.0-105.0-01", "b866a8ecb803874ed546837ead6aebdc5b30f78ad0bb3440dcc8675fab3ed7ef"),
+    "253.0-111.0": ("forward-253.0-111.0-01", "15d898017cf291ee4526a63044e3ed5ea8289a222699afb9b23060102f98c4e5"),
     "273.0-101.0": ("forward-273.0-101.0-02", "53babc5a3763ef3bc79e97c6503ff10e902ebd3207ee3989f6b4141453da4f62"),
     "247.0-113.0": ("forward-247.0-113.0-01", "a2e56d13702ec00cc38f84e1b3ff735517fe862e2d5ae2369e1459315c9f8f52"),
 }
@@ -34,6 +36,41 @@ def times(fields):
         min_surface_K=float(fields["surface"].min()),
         peak_ice=float(fields["frozen"].max()),
     )
+
+
+def observed(case, home, data, year, lo, n, record):
+    """Resume from Compact's own year boundary. Observe [lo,n) days on its original clock."""
+    verify(1961 < year <= 2010 and 0 <= lo < n <= 365, "year window")
+    start, met = case.inputs(2010)
+    y = year - 1961
+    sl = slice(y * 365, y * 365 + n)
+    days = jax.tree.map(lambda x: x[sl], met)
+    primary = data["runs"]["plain"]
+    record["legacy_prefix"] = {
+        key: screen.legacy_snapshot(case, key, phase_long.read(home / "plain", primary, key))
+        for key in case.bad["files"]
+    }
+    previous = phase_long.restore(phase_long.read(home / "plain", primary, str(year - 1)), y * 17520)
+    site, params = start["site"], start["params"]
+    operands = jax.device_put((site, previous, params, days))
+    observe = partial(phase_scan.integrate, observe=True)
+    fn = physical.bind2(observe) if case.weather["njsc"] == 2 else observe
+    exe, record["build"] = compact_run.compile_checked(fn, *operands)
+    out, record["call"] = compact_run.execute(exe, *operands)
+    _, (daily, _, edge, detail, _) = jax.device_get(out)
+    control_daily = phase_long.read(home / "plain", primary, "daily")
+    record["daily"] = control.delta({key: v[sl] for key, v in control_daily.items()}, pkg.flatten(daily))
+    lab = phase_long.read(home / "labels", data["runs"]["labels"], "labels-" + str(1965 + 5 * (y // 5)))
+    begin = (y % 5) * 365
+    slabs = {
+        key: lab[key][begin : begin + n] for key in detail if key in lab and lab[key].shape[1:] == detail[key].shape[1:]
+    }
+    verify(set(slabs) == set(origin.HALF_HOUR) | set(origin.PROFILES), "missing half-hour controls")
+    record["half"] = control.delta(slabs, {key: detail[key] for key in slabs})
+    fields = {key: v[lo:n].reshape((-1, *v.shape[2:])) for key, v in detail.items()}
+    fields["moisture"] = fields.pop("mc")
+    fields["clock"] = np.arange((y * 365 + lo) * 48 + 1, (y * 365 + n) * 48 + 1, dtype=np.int64)
+    return days, daily, edge, detail, fields
 
 
 def run(args, record):
@@ -59,40 +96,10 @@ def run(args, record):
     old = args.root / source.OUT / "legacy-01"
     legacy = store.sealed(old, census.LOCAL["legacy-01"])[0]["sites"][s]
     column, forcing = mechanism.observation(old, case, legacy)
-    start, met = case.inputs(2010)
-    year = trace["year"]
-    y = year - 1961
     k = legacy["day"] - 1
-    n = k + 3
-    sl = slice(y * 365, y * 365 + n)
-    days = jax.tree.map(lambda x: x[sl], met)
-    primary = data["runs"]["plain"]
-    record["legacy_prefix"] = {
-        key: screen.legacy_snapshot(case, key, phase_long.read(home / "plain", primary, key))
-        for key in case.bad["files"]
-    }
-    previous = phase_long.restore(phase_long.read(home / "plain", primary, str(year - 1)), y * 17520)
-    site, params = start["site"], start["params"]
-    operands = jax.device_put((site, previous, params, days))
-    observe = partial(phase_scan.integrate, observe=True)
-    fn = physical.bind2(observe) if case.weather["njsc"] == 2 else observe
-    exe, record["build"] = compact_run.compile_checked(fn, *operands)
-    out, record["call"] = compact_run.execute(exe, *operands)
-    _, (daily, _, edge, detail, _) = jax.device_get(out)
-    control_daily = phase_long.read(home / "plain", primary, "daily")
-    record["daily"] = control.delta({key: v[sl] for key, v in control_daily.items()}, pkg.flatten(daily))
-    lab = phase_long.read(home / "labels", data["runs"]["labels"], "labels-" + str(1965 + 5 * (y // 5)))
-    begin = (y % 5) * 365
-    slabs = {
-        key: lab[key][begin : begin + n] for key in detail if key in lab and lab[key].shape[1:] == detail[key].shape[1:]
-    }
-    verify(set(slabs) == set(origin.HALF_HOUR) | set(origin.PROFILES), "missing half-hour controls")
-    record["half"] = control.delta(slabs, {key: detail[key] for key in slabs})
-    fields = {key: v[k - 1 : k + 3].reshape((-1, *v.shape[2:])) for key, v in detail.items()}
-    fields["moisture"] = fields.pop("mc")
+    days, daily, edge, detail, fields = observed(case, home, data, trace["year"], k - 1, k + 3, record)
     np.testing.assert_array_equal(days.air.temp_air[k - 1 : k + 3].ravel(), native["temp_air"])
     np.testing.assert_array_equal(native["precip_snow"], 0)
-    fields["clock"] = np.arange(trace["start"], trace["stop"] + 1, dtype=np.int64)
     np.testing.assert_array_equal(fields["clock"], native["clock"])
     keep = sorted((fields.keys() & native.keys()) - {"flood", "snow"})
     verify(

@@ -12,12 +12,11 @@ from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining import multisoil_cache as cache
 from research.monthly_coarse_graining import multisoil_control as control
 from research.monthly_coarse_graining import multisoil_filters as codec
-from research.monthly_coarse_graining import multisoil_input as inputs
 from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import verify
 
 from . import domain, experiment, scope
-from .evidence import Frozen
+from .evidence import open_case
 
 
 def admitted(folder, pin, site):
@@ -35,7 +34,7 @@ def admitted(folder, pin, site):
 
 
 def example(case, folder, pin, *, last):
-    """Read only the requested target prefix from a paired D5/D6 station."""
+    """Read only the requested target prefix from a paired station."""
     cache.periods(last)
     report = admitted(folder, pin, case.site)
     for key, expected in (
@@ -54,7 +53,7 @@ def example(case, folder, pin, *, last):
         and source["control"]["bits_different"] == 0,
         "label identity",
     )
-    start, days, _, _ = inputs.load(case.paths["input"], case.site, last=last, digest=case.pins["input"])
+    start, days = case.inputs(last)
     return _read_targets(base, source, start, days, start["params"], last)
 
 
@@ -98,7 +97,7 @@ def run(args, record):
     name, pin = args.candidate
     folder = args.output.parent / name
     verify(Path(name).name == name and folder.resolve().parent == args.output.parent.resolve(), "campaign boundary")
-    case = Frozen(args.root, args.case)
+    case = open_case(args.root, args.case)
     verify(case.ref["runtime"] == record["runtime"] and case.ref["physics"] == record["physics"], "runtime")
     report = admitted(folder, pin, case.site)
     record.update(
