@@ -17,7 +17,7 @@ import numpy as np
 
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
-from . import baseline, evidence, history, identity, ledger, oracle, references
+from . import baseline, evidence, history, identity, ledger, oracle, platforms, references
 from . import inventory as inv
 
 HISTPIN = "4097b325d7e4028ddff253c3c14f64246630d3ad6a1f4abf03850f1bc680cdc3"
@@ -622,10 +622,18 @@ def assemble(root, batch, watch, final):
     full = full_arrays(batch, p)
     older, views = old_batches(root)
     drivers = identity.verified(batch)
+    linked = platforms.verified(batch)
     verify({r["site"] for r in rows if r["role"] == "train"} == set(older), "D9 legacy")
     for r in rows:
         s = r["site"]
         identity.apply(r, drivers.get(s))
+        cross = linked.get(s)
+        if cross and r["integrated"]:
+            verify(cross["linux_record"] == r["compact_digest"] and r["role"] == "train", "physical coverage")
+        r["aux_weather_mismatch_years"] = int(cross["whole_half_changed_years"]) if cross else None
+        r["aux_initial_changed"] = int(cross["changed_values"]) if cross else None
+        r["aux_physical_input"] = cross["comparison"] if cross else None
+        r["cross_platform_review"] = bool(cross and cross["comparison"] == "inputs_only")
         enrich(r, checked.get(s, {}), refs[s], older, views, previous.get(s), full.get(s))
 
     def sequence(selection):
@@ -713,6 +721,7 @@ def summary(root, batch, path, dest, final=False, annual=True):
         base=evidence.INITIAL,
         continuation=evidence.RECOVERY,
         main=CHECK,
+        auxiliary=platforms.PIN,
         historical=HISTPIN,
         source=path.name,
         source_pin=sha(raw),

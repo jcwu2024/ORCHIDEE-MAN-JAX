@@ -30,6 +30,7 @@ PANEL = (
     ("pair_check", "当前完整 JAX 数值比较"),
     ("same_jan_forcing", "历年首日驱动一致"),
     ("first_day_failed_years", "首日不一致年数"),
+    ("aux_weather_mismatch_years", "另对旧物理输入包的半小时摘要差异年数"),
     ("simultaneous_strict", "输入输出合格"),
     ("route_now", "严格参照路径"),
     ("trigger", "首因"),
@@ -135,6 +136,8 @@ def flag(r):
     flags = []
     if r["needs_driver_resolution"] == "True":
         flags.append("年首日驱动不一致")
+    if r.get("aux_weather_mismatch_years") and int(r["aux_weather_mismatch_years"]) > 0:
+        flags.append("两平台物理输入包有差异")
     for key, name in (
         ("paper_end_delta_", "论文末差"),
         ("paper_increment2010_delta_", "论文末年增差"),
