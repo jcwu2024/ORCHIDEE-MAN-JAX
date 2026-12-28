@@ -70,7 +70,18 @@ def direct_event(call, initial, days, saved, normal, met, i, error):
     problem, (_, day) = call("plain", compact_model.integrate, state, met)
     verify(problem == error, "different event on original prefix")
     changes["event"] = control.delta(pkg.flatten(jax.tree.map(lambda x: x[i : i + 1], normal)), pkg.flatten(day))
-    return changes
+    return changes, state
+
+
+def plain_day(daily, reason, i):
+    """Locate the day in the original, untouched integrate result even if the parallel observer changed a value."""
+    heat = daily.ledger.heat_min[: i + 1] <= transition.th.ZERO_CELSIUS + transition.th.FR_DT / 2
+    plant = ~daily.carbon.valid[: i + 1]
+    hit = np.flatnonzero(heat | plant)
+    verify(
+        len(hit) == 1 and hit[0] == i and reason == (locate.HEAT if heat[i] else locate.PLANT), "unobserved failure day"
+    )
+    return int(daily.clock[i])
 
 
 def one(db, folder, s, row, builds, cache):
@@ -95,6 +106,8 @@ def one(db, folder, s, row, builds, cache):
     e1, (_, normal) = call("plain", compact_model.integrate, initial, days)
     e2, (watched, old, f, ptn, surface, *_) = call("locate", locate.trace, initial, days)
     verify(e1 == e2 == case.bad["reason"] == row["checked_zero"], "legacy domain reason")
+    closing = plain_day(normal, row["reason"], i)
+    verify(closing == row["entry_clock"] + 48, "unobserved source day")
 
     def before(daily):
         return pkg.flatten(jax.tree.map(lambda x: x[: i + 1], daily))
@@ -112,11 +125,30 @@ def one(db, folder, s, row, builds, cache):
     if recorded is not None:
         verify(control.delta(pkg.flatten(force), pkg.flatten(recorded))["bits_different"] == 0, "plant forcing")
     met = jax.tree.map(lambda x: x[i : i + 1], days)
-    independent = direct_event(call, initial, days, saved, normal, met, i, e1) if differences else {}
-    verify(not any(x["bits_different"] for x in independent.values()), "inlet or event not recoverable")
-    e3, (_, (daily, _, _, detail, _)) = call(
-        "observe", partial(phase_scan.integrate, observe=True), transition.warm_origin(saved), met
-    )
+
+    def observed(state):
+        return call("observe", partial(phase_scan.integrate, observe=True), transition.warm_origin(state), met)
+
+    e3, (final, (daily, _, _, detail, _)) = observed(saved)
+    independent = {}
+    sensitivity = {}
+    if differences:
+        independent, unobserved = direct_event(call, initial, days, saved, normal, met, i, e1)
+        # Do not reclassify this run as a passing prefix or an identical inlet.
+        # Record the response to each measured entry separately. No outputs feed back.
+        problem, (end, (candidate, _, _, additional, _)) = observed(unobserved)
+        sensitivity = dict(
+            error=problem,
+            daily=control.delta(pkg.flatten(daily), pkg.flatten(candidate)),
+            exchanges=control.delta(detail, additional),
+            end=control.delta(pkg.flatten(final), pkg.flatten(end)),
+            plain_entry={
+                k: x.tolist() for k, x in pkg.flatten(unobserved).items() if k in independent["entry"]["changed"]
+            },
+            watched_entry={
+                k: x.tolist() for k, x in pkg.flatten(saved).items() if k in independent["entry"]["changed"]
+            },
+        )
     old_values = dict(
         temperature=ptn[i, :, 0, :, 1],
         bare_temperature=ptn[i, :, 0, :, 0],
@@ -142,6 +174,9 @@ def one(db, folder, s, row, builds, cache):
         prefix_exact=not bool(zero["bits_different"]),
         changed_days=differences,
         direct_cut=independent,
+        direct_exact=not any(x["bits_different"] for x in independent.values()) if independent else None,
+        local_response=sensitivity,
+        plain_close=closing,
         event_control=event,
         entry_control=entry,
         exchanges=checked,
@@ -190,6 +225,7 @@ def run(args, record):
             flush=True,
         )
     record["nonidentical_prefixes"] = [s for s, x in record["sites"].items() if not x["prefix_exact"]]
+    record["nonidentical_cuts"] = [s for s, x in record["sites"].items() if x["direct_exact"] is False]
     db.finish()
 
 

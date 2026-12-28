@@ -83,3 +83,22 @@ def test_observer_changes_remain_failures_even_with_exact_event_cut():
     assert delivery.event_verified(check)
     assert not delivery.event_verified(dict(check, prefix_exact=True))
     assert not delivery.event_verified(dict(check, event_control={"bits_different": 1}))
+    check["direct_cut"]["entry"] = {"bits_different": 1}
+    assert not delivery.event_verified(check)
+
+
+def test_failure_day_comes_from_uninstrumented_daily_fields():
+    from types import SimpleNamespace as NS
+
+    obs = NS(
+        clock=np.array([48, 96, 144]),
+        carbon=NS(valid=np.array([True, False, False])),
+        ledger=NS(heat_min=np.array([275.0, 275.0, 250.0])),
+    )
+    assert control.plain_day(obs, control.locate.PLANT, 1) == 96
+    obs.ledger.heat_min[1] = 274.15
+    assert control.plain_day(obs, control.locate.HEAT, 1) == 96
+    with pytest.raises(ValueError, match="failure day"):
+        control.plain_day(obs, control.locate.PLANT, 1)
+    with pytest.raises(ValueError, match="failure day"):
+        control.plain_day(obs, control.locate.HEAT, 2)

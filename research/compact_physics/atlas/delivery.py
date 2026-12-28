@@ -373,8 +373,11 @@ def run(args, record):
         )
         if s in bad:
             verify(
-                control[s]["clock"] == int(r["clock"]) and event_verified(control[s]),
-                "event control",
+                control[s]["clock"] == int(r["clock"])
+                and control[s]["plain_close"] == int(r["clock"]) + 48 - int(r["step"])
+                and not control[s]["event_control"]["bits_different"]
+                and not control[s]["entry_control"]["bits_different"],
+                "source day or event mismatch",
             )
             r.update(
                 negative_step=",".join(str(j["step"]) for j in control[s]["negative"]),
@@ -384,6 +387,14 @@ def run(args, record):
                 legacy_control_diff=control[s]["prefix_control"]["bits_different"],
                 legacy_prefix_exact=control[s]["prefix_exact"],
                 legacy_rechecked=bool(control[s]["direct_cut"]),
+                legacy_cut_exact=control[s]["direct_exact"],
+                legacy_experiment_exact=event_verified(control[s]),
+                legacy_plain_day_close=control[s]["plain_close"],
+                legacy_recheck_entry_bits=control[s]["direct_cut"].get("entry", {}).get("bits_different", ""),
+                legacy_recheck_daily_bits=control[s]["local_response"].get("daily", {}).get("bits_different", ""),
+                legacy_recheck_same_exit=(control[s]["local_response"]["error"] == control[s]["error"])
+                if control[s]["local_response"]
+                else "",
                 legacy_event_diff=control[s]["event_control"]["bits_different"],
                 unified_event_balance=control[s]["unified_balance"],
                 route="needs_full_check",
