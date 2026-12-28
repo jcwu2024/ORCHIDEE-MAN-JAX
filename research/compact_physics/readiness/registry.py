@@ -17,7 +17,6 @@ MANIFEST = "8889deddfa87de5e1d39d07ca109f5cf48811acc072c6e1a8dab0bb2274f8287"
 CONFIG = "3e3ec5c4518ebf4d470c60eda3e9bd6ddfd22e5c6dee473694f2409f17e619af"
 HOME = Path("outputs/research/compact-physics/20261228-teacher-readiness")
 STATIONS = "da196c1f59f5a77ce4f161716c76a09dff81d1744960d0c130074a6599236865"
-EVIDENCE = "fc25ab9e86bd939c80d41ff3a28f8dd256dee35c1d175b6aec8740da9c78d615"
 BASE = "research/monthly_coarse_graining"
 
 
