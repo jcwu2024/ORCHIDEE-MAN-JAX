@@ -22,6 +22,23 @@ def data(path, digest):
     return list(csv.DictReader(path.read_text(encoding="utf8").splitlines(), delimiter="\t"))
 
 
+def completed_years(years, last, key):
+    """State counts from complete model years only. The rejected year's suffix is never a thermal record."""
+    verify(1960 <= last <= 2010 and list(years) == [str(y) for y in range(1961, last + 1)], "incomplete annual prefix")
+    if not years:
+        return dict(years_checked=0)
+    values = [v[key] for v in years.values()]
+    return dict(
+        years_checked=len(years),
+        through_year=last,
+        transition_steps=sum(v["thermal_steps"] for v in values),
+        positive_ice_steps=sum(v["hydro_steps"] for v in values),
+        max_ice_fraction=max(v["hydro"] for v in values),
+        max_thermal_fraction=max(v["thermal"] for v in values),
+        max_liquid_gap=max(v["liquid_gap"] for v in values),
+    )
+
+
 def probe(report):
     event = report.get("event")
     complete = report["forward_completed"]
@@ -187,6 +204,7 @@ def pair_summary(folder, pin, report, check, consumer):
         new_exit=gates["failed_checks"],
         **gates,
         labels="research_readback" if ok else "withheld",
+        **completed_years(years, 2010, "summary"),
         d9_prior_identical=old,
         checked_run=name,
         checked_pin=pin,
@@ -348,6 +366,8 @@ def run(args, record):
     verify(bad == db.failed, "duplicate or missing failure")
     raw = link(["weather-01", WEATHER])["sites"]
     control = link(manifest["control"])["sites"]
+    after = link(manifest["support"]["after"])["sites"]
+    verify(set(after) == set(bad), "local case set")
     depletion = link(manifest["support"]["limit"])
     verify(
         depletion["diagnostic"]
@@ -372,6 +392,13 @@ def run(args, record):
             checked_pin="",
         )
         if s in bad:
+            local = after[s]
+            verify(
+                local["clock"] == control[s]["clock"]
+                and local["identity"] == control[s]["identity"]
+                and not local["control"]["bits_different"],
+                "local intervention",
+            )
             verify(
                 control[s]["clock"] == int(r["clock"])
                 and control[s]["plain_close"] == int(r["clock"]) + 48 - int(r["step"])
@@ -397,6 +424,9 @@ def run(args, record):
                 else "",
                 legacy_event_diff=control[s]["event_control"]["bits_different"],
                 unified_event_balance=control[s]["unified_balance"],
+                local_thermal_steps=local["summary"]["thermal_steps"],
+                local_hydro_steps=local["summary"]["hydro_steps"],
+                local_peak_ice=local["summary"]["hydro"],
                 route="needs_full_check",
                 labels="none",
             )
@@ -452,7 +482,13 @@ def run(args, record):
                 "screen collision",
             )
             screened.add(s)
-            rows[s].update(checked_run=item[0], checked_pin=item[1], **probe(r), **prefix_summary(r["legacy"]))
+            rows[s].update(
+                checked_run=item[0],
+                checked_pin=item[1],
+                **probe(r),
+                **prefix_summary(r["legacy"]),
+                **completed_years(r["years"], r["through"], "stats"),
+            )
     soils = []
     d5 = manifest["d5"]
     paired = link(d5)
@@ -484,6 +520,7 @@ def run(args, record):
         result, details = pair_summary(base / item[0], item[1], current, checked, consumer)
         annual.extend(trajectories(s, checked))
         if s in scope.ATLAS:
+            verify(event_verified(control[s]), "paired experiment has no verified event inlet")
             rows[s].update(event_check(rows[s], checked, links, link))
         rows[s].update(result)
         pairs.append(details)

@@ -102,3 +102,12 @@ def test_failure_day_comes_from_uninstrumented_daily_fields():
         control.plain_day(obs, control.locate.PLANT, 1)
     with pytest.raises(ValueError, match="failure day"):
         control.plain_day(obs, control.locate.HEAT, 2)
+
+
+def test_no_imputed_ice_in_failed_years():
+    assert delivery.completed_years({}, 1960, "stats") == dict(years_checked=0)
+    record = dict(thermal_steps=3, hydro_steps=1, hydro=2.3e-5, thermal=0.01, liquid_gap=1e-10)
+    result = delivery.completed_years({"1961": dict(stats=record)}, 1961, "stats")
+    assert result["transition_steps"] == 3 and result["positive_ice_steps"] == 1 and result["through_year"] == 1961
+    with pytest.raises(ValueError, match="prefix"):
+        delivery.completed_years({"1962": dict(stats=record)}, 1962, "stats")
