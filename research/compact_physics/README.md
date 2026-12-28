@@ -1,5 +1,9 @@
 # Compact 物理适用范围与整站回退
 
+**669 站原参全期验证已完成。** [逐层判定和科学风险](global_validation/RESULTS.md) · [完整 JAX 配对与跨平台限制](global_validation/PAIRING.md) · [冻结版本与复算](global_validation/METHOD.md) · [资源和归档](global_validation/RESOURCES.md)。统一候选 `587ed91e` 在 574 站跑完 1961–2010 双程，其中 524 站复现论文年均。在有十列且逐年首日驱动相符的 51 站中，25 站通过严格日量和状态检查，另 19 站只过 D7 原参研究判据。全期独立半小时监督认证为 0，未改下述历史登记和训练划分。
+
+本机查看器位于 `E:/ORCHIDEE-MAN-JAX/outputs/research/compact-physics/20261228-compact-669/review/final/stations.html`，同目录有中文表 `overview-669.tsv` 和 `map/coverage.pdf`。
+
 **原参教师候选核验**见[用途和限制](READINESS.md)、[451 站交接表](READINESS_SITES.tsv)、[复算与只读示例](READINESS_METHOD.md)和[实验回执](READINESS_RUNS.tsv)。统一物理候选固定为 `587ed91e`。7 站可读取研究标签，其中 283.0-089.0 为单独试制，未加入常规入口。没有重制、注册或替换旧教师。
 
 **常规入口为 `python -m research.compact_physics`。** 本研究分支在同一套支持无雪土壤冻融及负日碳账的实现上，按站号和原判据选择整站序列。18 个已登记站中，6 站通过原参、原驱动、1961–2010 的严格日碳量和年界核验。另 12 站全程使用各自独立的完整 JAX。未登记站拒绝。

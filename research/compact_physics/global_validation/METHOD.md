@@ -123,4 +123,4 @@ Get-FileHash -LiteralPath "$D/stations-669.tsv","$review/stations-669.tsv"
 
 [reference_plan](reference_plan.py) 用 `verified.json` 的摘要重读终表、估算及缺口，逐站核对集合并拆成互斥组。`reference-scope.tsv` 逐站标组，`reference-options.tsv` 的日量费用只计十列缺口，`review_january` 与 `review_control` 保留已有十列，若需同输入重放另估。独立物理 150 站只作一组，不根据结果拆分。每组的半小时字节数按组内全部站估，与日量缺口采用不同分母。另见 `reference-plan.json` 中已有日量全能复用时的成本情景。均无提交授权或自动化执行入口。
 
-[图件脚本](visuals.py) 取三次独立比较的有效分母，均绘出 669 格点。丙行从全部十列配对中区分年首输入相符和待核两组，分母仅取相符组，和离线查看器一致。底图仅用原始气象网格的陆地标记。用上述环境执行 `conda run -n ORCJAX python -B -m "$G.visuals" "$B" "$D" "$D/figure" "C:/Users/admin/.codex/skills/nature-figure/scripts"`，需 Matplotlib、Microsoft YaHei 和该目录的面板检查工具。
+[图件脚本](visuals.py) 取三次独立比较的有效分母，均绘出 669 格点。图 c 从全部十列配对中区分年首输入相符和待核两组，分母仅取相符组，和离线查看器一致。底图仅用原始气象网格的陆地标记。用上述环境执行 `conda run -n ORCJAX python -B -m "$G.visuals" "$B" "$D" "$D/map" "C:/Users/admin/.codex/skills/nature-figure/scripts"`，需 Matplotlib、Microsoft YaHei 和该目录的面板检查工具。
