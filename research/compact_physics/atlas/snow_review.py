@@ -111,7 +111,7 @@ def run(args, record):
         site=site,
         reference=case["reference"],
         plan=budget.PLAN,
-        rejected=PROBE,
+        rejected=list(PROBE),
         raw_packet_equal=False,
         usable_for_restart=False,
         cold=states,
