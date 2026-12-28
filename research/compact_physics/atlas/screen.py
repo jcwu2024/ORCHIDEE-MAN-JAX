@@ -89,7 +89,7 @@ def reference(case, record, year, fields, edge, end, initial, first, step):
     return days
 
 
-def station(case, start, days, log, cache, builds, *, paired):
+def station(case, start, days, log, cache, builds, *, paired, cold_observer=None):
     cls = case.weather["njsc"]
     site, params = start["site"], start["params"]
     physical.check_texture(site, cls)
@@ -192,6 +192,9 @@ def station(case, start, days, log, cache, builds, *, paired):
                 )
                 k = int(np.flatnonzero(m.ravel() <= 273.15)[0])
                 info.update(clock=lo * 48 + k + 1, step=k % 48 + 1, at_K=float(m.ravel()[k]))
+                if cold_observer is not None:
+                    # The gate has already rejected this year. No callback result enters the model.
+                    cold_observer(lo, k, history, fields, traced, detail)
             log["event"] = info
             return
         log["years"][str(y)] = dict(
