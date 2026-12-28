@@ -288,3 +288,18 @@ def test_result_summary_requires_both_views_and_bound_signatures():
         summary.confirm("A", x, dict(r, first_35=dict(joint="batch")))
     with pytest.raises(ValueError, match="incomplete"):
         summary.confirm("A", x, dict(r, all_50=dict(view, joint="different")))
+
+
+def test_raw_check_keeps_named_daily_carbon_and_diagnostic_half_hours_separate():
+    from research.compact_physics.readiness import raw
+
+    obs = ("gpp", "npp", "agb", "bgb", "resp_maint", "resp_growth")
+    data = {k: np.zeros((2, 48)) for k in raw.EXTRA}
+    data["obs"] = np.arange(12).reshape(2, 6).astype(float) - 1
+    data.update({"carbon." + k: data["obs"][:, i].copy() for i, k in enumerate(obs)})
+    schema = dict(OBS=obs, validate_block=lambda z, n, x: x)
+    assert raw.validate(schema, data, 2, {"humrel": 0.5}) == {"humrel": 0.5}
+    with pytest.raises(AssertionError):
+        raw.validate(schema, dict(data, obs=abs(data["obs"])), 2, {})
+    with pytest.raises(ValueError, match="diagnostic"):
+        raw.validate(schema, dict(data, transpir=np.zeros(2)), 2, {})
