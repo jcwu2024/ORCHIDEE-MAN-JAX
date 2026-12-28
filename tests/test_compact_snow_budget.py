@@ -6,6 +6,17 @@ import numpy as np
 import pytest
 
 from research.compact_physics.atlas import snow_budget as s
+from research.compact_physics.atlas.snow_review import identity_only
+
+
+def test_independently_bound_packet_comparison_refuses_extra_differences():
+    identity_only(b"step-old-end", b"step-new-end", ("old", "new"))
+    for old, new in [(b"step-old-end", b"step-new-end1"), (b"t-old", b"T-new")]:
+        with pytest.raises(ValueError, match="outside run_id"):
+            identity_only(old, new, ("old", "new"))
+    for old, new in [(b"old-old", b"new-new"), (b"old", b"old")]:
+        with pytest.raises(ValueError, match="ambiguous identity"):
+            identity_only(old, new, ("old", "new"))
 
 
 def test_debit_is_the_measured_flux_and_clocked_not_the_soil_sink():
