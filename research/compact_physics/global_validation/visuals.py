@@ -162,7 +162,9 @@ def plot(batch, summary, destination, audit_scripts):
         va="center",
     )
     combined = (count["paper_compared"], count["paper_pass"], count["counts"]["strict"])
-    denominators = (669, count["paper_compared"], count["full_strict_compared"])
+    denominators = (669, count["paper_compared"], count["counts"]["n_same_input"])
+    if denominators[2] + count["counts"]["mismatched_input"] != count["full_strict_compared"]:
+        raise ValueError("input and reference denominators")
     captions = ("物理适用范围", "论文 Fortran 年均序列", "完整 JAX 配对")
     boundaries = []
     for i, ax in enumerate(axes):
@@ -246,7 +248,8 @@ def plot(batch, summary, destination, audit_scripts):
     fig.text(
         0.026,
         0.016,
-        "配对分母含首日驱动不一致的 5 站，分子要求驱动、日量及状态均通过。灰点缺少该项结论。按站计数，未作面积加权。",
+        f"配对分母限历年首日驱动相符的十列站，另 {count['counts']['mismatched_input']} 站驱动待核。"
+        "灰点缺少该项结论。按站计数，未作面积加权。",
         fontsize=6.7,
         color=GREY,
         ha="left",
