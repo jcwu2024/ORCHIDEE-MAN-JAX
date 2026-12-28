@@ -58,7 +58,7 @@ def trial(a, info, data, proc, device, dest, n, r):
     import jax
     import jax.numpy as jnp
 
-    from . import forge_method as model
+    from . import forge_start
     from . import forge_steps as steps
     from . import joint_common as jc
     from .training_timing import memory
@@ -88,11 +88,14 @@ def trial(a, info, data, proc, device, dest, n, r):
     inputs = steps.window(rows, stage, 0, days, None)
     r["pack_s"] = perf_counter() - t
     del rows
-    p = model.initialize(a.arm)
-    norm = spec.norm(data)
-    opt = steps.optimizer(stage).init(p)
+    (p, opt, norm), r["initial"] = forge_start.exact(a, data, a.initial)
+    base["initial_receipt"] = r["initial"]["receipt"]
     acc = jax.tree.map(jnp.zeros_like, p)
     base.update(input_digest=jc.fingerprint(inputs), initial_digest=jc.fingerprint((p, opt, norm)))
+    if a.control:
+        parent = dest.parents[1] / a.control / dest.name
+        oracle, pin = store.sealed(parent)
+        verify(oracle["binding"] == base and oracle["runtime"]["backend"] == "cpu", "unmatched control")
     r["parameter_count"] = sum(x.size for x in jax.tree.leaves(p))
     r["bytes"] = sum(x.nbytes for x in jax.tree.leaves(inputs))
     t = perf_counter()
@@ -143,9 +146,6 @@ def trial(a, info, data, proc, device, dest, n, r):
     r["site_days_per_s"] = n * days / r["median_s"]
     r["vectors"] = store.saved(dest / "vectors.npz", ref)
     if a.control:
-        parent = dest.parents[1] / a.control / dest.name
-        oracle, pin = store.sealed(parent)
-        verify(oracle["binding"] == base and oracle["runtime"]["backend"] == "cpu", "unmatched control")
         other = store.pkg.read_npz(parent / "vectors.npz", oracle["vectors"])
         r["parity"] = dict(control=pin, **compare(other, ref))
 
@@ -156,7 +156,7 @@ def run(a):
         "ordered batches and three hot repetitions required",
     )
     verify(a.name.replace("-", "").isalnum() and (not a.control or a.control.replace("-", "").isalnum()), "run id")
-    proc, dev, data, info = runtime.start(a, "forge_bench", "training_timing")
+    proc, dev, data, info = runtime.start(a, "forge_bench", "training_timing", "forge_start")
     home = a.root / spec.OUT / "bench" / a.name
     home.mkdir(parents=True, exist_ok=False)
     write(home / "inputs.json", info)
@@ -186,5 +186,6 @@ if __name__ == "__main__":
     parser.add_argument("--batches", type=int, nargs="+", required=True)
     parser.add_argument("--name", required=True)
     parser.add_argument("--control")
+    parser.add_argument("--initial", required=True, help="SHA256 of the shared initial receipt")
     parser.add_argument("--repeat", type=int, default=3)
     run(parser.parse_args())

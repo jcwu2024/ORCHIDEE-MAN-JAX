@@ -23,7 +23,8 @@ def run(args):
     proc, ident = common.runtime(args)
     base = common.identity(args)
     verify(
-        base["physics"] == spec.PHYSICS and ident["source_sha256"] == store.PACKAGE
+        base["physics"] == spec.PHYSICS
+        and ident["source_sha256"] == store.PACKAGE
         and Path(base["module"]).resolve().parents[1] == spec.HERE.parents[1],
         "wrong physical checkout",
     )
@@ -40,8 +41,15 @@ def run(args):
     atlas_plan.fit_only(order)
     names = sorted(set((*atlas_fit.SOURCES, "forge_pool", "forge_prepare")))
     row = dict(
-        **base, runtime=ident, protocol=spec.PROTOCOL, history=spec.HISTORY, fit=spec.FINAL,
-        source=spec.source(*names), started=jc.now(), rows={}, stats_order=order,
+        **base,
+        runtime=ident,
+        protocol=spec.PROTOCOL,
+        history=spec.HISTORY,
+        fit=spec.FINAL,
+        source=spec.source(*names),
+        started=jc.now(),
+        rows={},
+        stats_order=order,
     )
     write(dest / "inputs.json", row)
     print("pinned", len(order), ident["backend"], base["module"], flush=True)
@@ -65,7 +73,11 @@ def run(args):
                 )
             del y, short
             row["rows"][s] = dict(
-                **rows[s], prefix=pin, bytes=p.stat().st_size, read_s=loaded, soil=atlas_plan.SITES[s],
+                **rows[s],
+                prefix=pin,
+                bytes=p.stat().st_size,
+                read_s=loaded,
+                soil=atlas_plan.SITES[s],
             )
             yield x.sample
             del x
@@ -76,8 +88,11 @@ def run(args):
 
     n = teacher50_data._moments(samples())
     row.update(
-        norm=[[np.asarray(v).tolist() for v in scale] for scale in n], points=len(order) * 876000,
-        peak_mib=proc.memory_info().peak_wset / 2**20, finished=jc.now(), **store.elapsed(start),
+        norm=[[np.asarray(v).tolist() for v in scale] for scale in n],
+        points=len(order) * 876000,
+        peak_mib=proc.memory_info().peak_wset / 2**20,
+        finished=jc.now(),
+        **store.elapsed(start),
     )
     verify(spec.source(*names) == row["source"], "source changed")
     data.active(root)
