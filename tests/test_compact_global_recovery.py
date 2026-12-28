@@ -69,3 +69,20 @@ def test_no_shared_state_and_input_change_is_fatal(tmp_path, monkeypatch):
     src = tmp_path / "negative.json"
     with pytest.raises(ValueError):
         cached.clock_reader(rows, src, resume.write(src, dict(plan=inventory.PLAN, axes={})))
+
+
+def test_two_year_control_uses_the_short_signed_ledger():
+    signed = dict(days=730, first_clock=48, last_clock=35040, closed=True, full_demand=True, invalid=dict(days=0))
+    r = dict(n=2, first_clock=1, last_clock=35040, control=dict(passed=True, bits_different=0), signed=signed)
+    recovery.short_gates(r)
+    for mismatch in (
+        dict(days=729),
+        dict(invalid=dict(days=1)),
+        dict(full_demand=False),
+        dict(closed=False),
+        dict(last_clock=35039),
+    ):
+        with pytest.raises(ValueError):
+            recovery.short_gates(dict(r, signed=dict(signed, **mismatch)))
+    with pytest.raises(ValueError):
+        recovery.short_gates(dict(r, control=dict(passed=True, bits_different=1)))

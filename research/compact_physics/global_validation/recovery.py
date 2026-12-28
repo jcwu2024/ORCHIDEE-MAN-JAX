@@ -80,6 +80,26 @@ def baseline(sites, binding):
     return dict(first_job=ORIGINAL, first_proof=PRIOR, reservations=HELD, prior=prior, **partition(sites, held, prior))
 
 
+SAMPLE_PIN = "cb4a06c8a8c537066a5c1f4f4e1f783234252c1f6705d471798812832f71558d"
+
+
+def short_gates(r):
+    """Use the signed ledger returned by stream.signed, not the 50-year block summary."""
+    s = r["signed"]
+    verify(
+        r["n"] == 2
+        and r["first_clock"] == 1
+        and r["last_clock"] == 35040
+        and r["control"]["passed"]
+        and r["control"]["bits_different"] == 0
+        and s["closed"]
+        and s["full_demand"]
+        and not s["invalid"]["days"]
+        and (s["days"], s["first_clock"], s["last_clock"]) == (730, 48, 35040),
+        "short gates",
+    )
+
+
 def verify_pilot(row, old, new):
     """Compare the complete two-year control, every checkpoint, forcing and prepared 50-year input."""
     data = []
@@ -88,7 +108,7 @@ def verify_pilot(row, old, new):
         rec = station.check(folder, ident)
         verify(rec["status"] == "completed" and rec["prior"]["passed"], "short sample")
         r = station.inspect(folder / "evidence.zip", ident)
-        verify(r["last_clock"] == 35040 and r["control"]["passed"] and r["signed"]["passed"], "short gates")
+        short_gates(r)
         data.append(r)
     a, b = data
     for k in ("initial", "effective", "seed_gC", "tide", "templates", "paper", "years", "metrics", "signed", "control"):
@@ -188,7 +208,21 @@ def execute(a):
         print("CONTROL", verify_pilot(row, old, binding), flush=True)
         return
     binding["axes"] = sha(AXES.read_bytes())
-    verify(binding == json.loads((PILOT / "pilot.json").read_bytes())["binding"], "preflight identity")
+    sample = json.loads(inv.pinned(PILOT / "pilot.json", SAMPLE_PIN))["binding"]
+    # The d2572dac sample was sealed before its reader raised a KeyError. Keep the
+    # original receipt and do not pretend the reader revision produced the trajectory.
+    verify(
+        sample
+        == dict(
+            binding,
+            code="d2572dac9b0ebda6f5f6e7cd146bfd2cc1a5bb87",
+            script="c6c8a06f5b4ef4525341c837526dadd42e2e59d2c384c4ecd76f8c92a633e11a",
+        ),
+        "preflight identity",
+    )
+    if a.mode == "inspect":
+        print("READBACK", verify_pilot(row, old, sample), "additional_integrations=0")
+        return
     if a.mode == "ready":
         ceiling = budget(a.seconds, a.previous)
         line = (OUT / "first-accounting.txt").read_text().strip().split("|")
@@ -201,7 +235,8 @@ def execute(a):
         )
         head["quota"] = dispatch.resources(a.seconds + 3600, output=OUT)
         verify(not RULE.exists(), "repeated admission")
-        check = verify_pilot(row, old, binding)
+        check = verify_pilot(row, old, sample)
+        check["source"] = SAMPLE_PIN
         base = baseline(sites, old)
         for d in (*dispatch.ROLES, "operations"):
             (OUT / d).mkdir()
@@ -296,7 +331,7 @@ def execute(a):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("pilot", "ready", "worker"))
+    parser.add_argument("mode", choices=("pilot", "inspect", "ready", "worker"))
     for k in ("code", "script", "columns", "proof"):
         parser.add_argument("--" + k, required=True)
     for k in ("cpu", "seconds", "previous"):

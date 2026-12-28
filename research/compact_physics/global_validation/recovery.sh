@@ -43,7 +43,7 @@ if [[ $mode != worker ]]; then
     hostname; date -u; uptime; free -m; grep Cpus_allowed_list /proc/self/status
 fi
 case $mode in
-    pilot|ready)
+    pilot|inspect|ready)
         [[ -z ${SLURM_JOB_ID:-} && $(hostname -s) =~ ^ibtest0[1-4]$ && $last =~ ^[0-9]{1,3}$ ]]
         cpu=$last
         proof=none
