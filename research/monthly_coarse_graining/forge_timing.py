@@ -120,7 +120,31 @@ def speed(base, dataset):
                 continue
             r, token = store.sealed(folder)
             verify(r["runtime"]["dataset"] == dataset, "teacher")
-            pairs.append(paired(home, r, token, folder, interval=key == "interval"))
+            row = paired(home, r, token, folder, interval=key == "interval")
+            if key == "bench" and row["stage"] == "P" and row["batch"] in (8, 32):
+                # Same Linux environment and mounted input as CUDA, with just one virtual CPU.
+                wsl = home / "wsl-p02" / folder.name
+                host, host_pin = store.sealed(wsl)
+                verify(
+                    host["runtime"]["backend"] == "cpu"
+                    and host["runtime"]["system"] == r["runtime"]["system"]
+                    and host["binding"] == r["binding"]
+                    and host["parity"]["control"] == row["cpu_pin"],
+                    "unmatched WSL host",
+                )
+                left = store.pkg.read_npz(wsl / "vectors.npz", host["vectors"])
+                right = store.pkg.read_npz(folder / "vectors.npz", r["vectors"])
+                delta = bench.compare(left, right)
+                verify(host["parity"]["pass_1e8"] and delta["pass_1e8"], "WSL CPU and GPU mismatch")
+                extra = timing(host, False)
+                row.update(
+                    wsl_cpu_hot_s=extra["hot_s"],
+                    wsl_cpu_read_s=extra["read_s"],
+                    wsl_speedup=extra["hot_s"] / row["gpu_hot_s"],
+                    wsl_cpu_pin=host_pin,
+                    wsl_max_delta=max(delta["max_abs"].values()),
+                )
+            pairs.append(row)
     verify(len({(v["task"], v["stage"], v["batch"]) for v in pairs}) == len(pairs), "ambiguous timings")
     pairs.sort(key=lambda v: (v["task"] == "interval", v["stage"] == "J", v["batch"]))
     intervals = {s: estimate(pairs, s, len(spec.pool()), spec.STAGES[s][3]) for s in ("P", "J")}
@@ -157,6 +181,7 @@ def mixed(base, dataset):
                 max_double_error=max(control["max_abs"].values()),
                 grad_rel_l2=delta["grad"]["rel_l2"],
                 grad_max_abs=delta["grad"]["max_abs"],
+                update_rel_l2=delta["weights"]["diff_sq"] ** 0.5 / float(values["double"]["norms_1"]),
                 weight_max_abs=delta["weights"]["max_abs"],
                 pin=pin,
             )

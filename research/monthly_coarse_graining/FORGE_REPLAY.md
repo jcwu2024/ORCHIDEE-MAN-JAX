@@ -30,6 +30,15 @@ conda run -n ORCJAX python -B -m "$mod.forge_summary" --root $project --dataset 
 
 重算入口会核对 363 个训练身份、批次链、网络和 Adam 的文件摘要、站次与日数、两个网络的共同训练顺序、两个评价端点的逐日结果和 D9 开发参照。另对 CPU 和 GPU 更新后的向量重算误差。只在一个新的本机目录写出小表，可比对 `run.json` 与归档清单。图表不作为模型证据的输入。入口无需启动 GPU 或重新训练。
 
+只拿到代码时，以下命令分别核对 Git 中的交付表并打印 15 项机器可读监督规格。打印规格无需本地数据。
+
+```powershell
+conda run -n ORCJAX python -B -m "$mod.forge_release" check
+conda run -n ORCJAX python -B -m "$mod.forge_schema" --root . --describe
+```
+
+[forge_schema.validate_block](forge_schema.py) 可在新版教师转换为相同单位和时点后，逐块检查名称、形状、精度、有限值、首入口和跨日接续，返回下一块需要的两个入口。数据维护者仍要单独保证时钟、实际物理版本、参数、守恒及初态正确。`forge_schema --root $project --cpus 19 --dataset $dataset` 已在训练站 305.0-097.0 回读 10 个原始五年块并与完整训练张量逐块匹配，核实了 1995 年末时钟 613,200、2010 年末 876,000、六列碳量顺序及交换量跨块衔接。十块均有半小时 `transpir` 等七项诊断。这个抽查未核实其他站的额外字段。
+
 ## 新实验如何重放
 
 以下为已用命令模板。旧实验已经签收，禁止清空重跑。复验时给空白输出树挂接同一只读输入，或用新的实验名在单独检出中登记，使用复验写出的新摘要。数据签收含机器、时间及路径，重放时应比较实际输入、归一化、初值、预测和更新向量。
@@ -63,9 +72,14 @@ conda run --no-capture-output -n ORCJAX python -B -u -m "$mod.forge_process" --r
 - `forge_accum` 加 `--initial $initial --stage P --name cpu-P-1` 或相应 J 记录。`forge_precision_bench` 加 `--initial $initial --batch 8 --control cpu-p02 --name cpu-8-1` 或 32 站。GPU 使用 `gpu-p02` 作为双精度镜像参照。CPU 对照亲和 12，其他后端设置与训练相同。
 - WSL 从同一 C 盘检出 `/mnt/c/Users/admin/.codex/worktrees/monthly-coarse-graining/ORCHIDEE-MAN-JAX` 运行，用 `/mnt/e/ORCHIDEE-MAN-JAX/runtime/envs/hybrid-gpu-wsl/bin/conda run -p /mnt/e/ORCHIDEE-MAN-JAX/runtime/envs/hybrid-gpu-wsl --no-capture-output python -B -u -m`。项目根目录设为 `/mnt/e/ORCHIDEE-MAN-JAX`，`ORCHIDEE_BENCH_GIT` 由 Windows 侧检出版本传入。`--platform gpu --cpus 16 18 20 22`，设置 `JAX_PLATFORMS=cuda`、`CUDA_VISIBLE_DEVICES=0`、`PJRT_NPROC=1`、`JAX_ENABLE_X64=1`、`XLA_PYTHON_CLIENT_PREALLOCATE=false` 和单线程数学库。`XLA_CLIENT_MEM_FRACTION` 依作业在 0.20–0.25。临时编译和 JAX 缓存均为本次专用。运行命令、库版本、显存初末状态和资源上限在每个原始记录的 `runtime` 字段中。
 - 两个系统的 OS、驱动、缓存与主机调度不同。GPU 峰值按 JAX 进程的活动内存和已申请池分别统计，后测形状继承进程高水位。另有驱动、显示和其他进程占用。CPU 是一核实际耗时。并行站数决定一次求值给几个站算梯度，累积段数决定一份权重走多远再更新。改变站批会改变总更新次数。
+- 同平台补充检查仍用 WSL 环境，设置 `JAX_PLATFORMS=cpu`，不显示 GPU，`forge_bench --platform cpu --cpus 20 --stage P --arm m96 --batches 8 32 --name wsl-p02 --control cpu-p02` 另附相同根路径和初始摘要。`forge_timing` 同时核对 Windows 单核、WSL 单虚拟 CPU 及 GPU 的输入和更新后向量。权重更新相对差按两套更新后权重的差向量二范数除以双精度实际更新量的二范数计算。
 
 ## 存档及恢复
 
 NAS 新批次为 `N:/jcwu/ORCHIDEE-MAN-JAX/hybrid-forge-6cba639e`。`forge_archive` 逐包做双端摘要和逐成员解压回读。`prefix` 三包各 121 个站，原件和全 50 年训练依赖沿用历史 D9 链。`close --root $project` 对当前本机和 N 盘重复核查。`restore` 使用压缩包旁的 JSON 收据、交付清单中的收据摘要和新建的空闲路径。不要写入现有目录。恢复某站短窗只需该站所在的前缀包。恢复推演端点还需要数据尺度、上游签收与对应训练链，单独网络数组不等同于整套可续训状态。
+
+恢复抽检选前缀包 `prefix-3` 中的 `prefix/305.0-097.0.npz` 和 `fit` 包中 `fit/m96/J/batch-091`、`fit/intraday/J/batch-091`。在不同新路径恢复前缀和检查点后，用 `forge_release recovery --root $project --dataset $dataset --cpus 19 --prefix-root <前缀恢复根目录> --fit-root <状态恢复根目录>` 核对实际条件、联合训练张量、权重、Adam 状态和步数。该命令用于首次签收恢复证据，避免重复写入。
+
+绘图使用 ORCJAX 与 Python，设置 `PYTHONPATH` 指向 nature-figure 的 `scripts`。`forge_figure --root $project --summary <tables 摘要> --output <新目录>` 读取已签收的表。`forge_release export --root $project --summary <tables 摘要> --figures <figures 摘要> --output <新目录>` 会再次核实本机原件、归档覆盖、NAS 数据包和图表后导出 Git 小表。对应的两个摘要在 `FORGE_MANIFEST.json` 的 `pins` 内。测试时请显式提供未占用的目的目录。
 
 交付分阶段提交。首批程序的 `runtime.git` 可能为写入时的父提交。以签收的实际文件 SHA256 为准，对应源码见 `ff35df03`（数据）、`e6c4439c`（方法与检查）、`106648b2`（共同初库与批训练）、`e6322f12`（开发入口与指标）、`9f2523fa`（归档）、`a034d046`（精度与过程）、`ad2d188c`（完整更新计时）。数据签收后一次性写入脚本仅做格式整理，重放旧写入过程用原签收版本，读取器另行逐项复核实际提供输入的源码。

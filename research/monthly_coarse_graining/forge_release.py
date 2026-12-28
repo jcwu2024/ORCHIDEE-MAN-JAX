@@ -74,10 +74,13 @@ def evidence(base, summary_pin, figures_pin):
     result, _ = store.sealed(base / "tables", summary_pin)
     charts, _ = store.sealed(base / "figures", figures_pin)
     back, pin = store.sealed(base / "recovery")
+    schema, schema_pin = store.sealed(base / "schema")
+    verify(schema["runtime"]["dataset"] == result["dataset"] and schema["site"] in spec.pool(), "schema origin")
     checks = dict(
         tables=summary_pin,
         figures=figures_pin,
         recovery=pin,
+        schema=schema_pin,
         initial=result["initial"],
         data=result["dataset"],
         scores=result["score"]["receipt"],
