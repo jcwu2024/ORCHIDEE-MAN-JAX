@@ -57,6 +57,15 @@ account for the reported heartwood stocks. It closes within the numerical
 precision of the archived data. The supply of carbon to sapwood can still
 differ between the simulations.
 
+**Annual mean biomass and net growth answer different questions.** At
+255.0-101.0 in 1990, both annual biomass means met their limits, yet
+the increase in aboveground biomass between successive year-ends was
+0.809 Mg dry matter ha⁻¹ greater in JAX. Among the 68 unresolved sites,
+seven had opposite signs for AGB or BGB growth in 2010. None of the 456
+directly passing sites with eligible endpoint records showed that pattern
+in 2010. The [growth and water supply audit](source_audits/pft14_growth_and_supply.md)
+separates measured endpoints, conditional bounds and short process tests.
+
 ## Derivative checks
 
 The derivative experiments used a later revision,

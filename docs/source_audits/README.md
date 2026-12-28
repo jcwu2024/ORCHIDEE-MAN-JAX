@@ -7,6 +7,7 @@ describe specific source revisions, experiments and supported configurations.
 | Question | Reference |
 | --- | --- |
 | How were the annual outputs evaluated? | [Scientific criteria](paper_scientific_acceptance_policy.md) and [numerical tolerances](numeric_tolerance_ledger.md) |
+| Can annual means hide differences in growth? | [Year-end stocks and water supply](pft14_growth_and_supply.md) and [recalculation script](pft14_forward_screen.py) |
 | How were gradients tested? | [Detailed methods](pft14_gradient_validation.md) and [recalculation script](pft14_gradient_cpu_readback.py) |
 | Which process paths were considered? | [SECHIBA](sechiba_pft14_branch_microcase_matrix.md) and [STOMATE](stomate_branch_microcase_matrix.md) |
 | What crosses a restart boundary? | [Year handoff](restart_year_handoff_audit.md) and [parameter and state contracts](parameter_state_closeout_plan.md) |
