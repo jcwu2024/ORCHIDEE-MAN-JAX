@@ -57,12 +57,24 @@ conda run --no-capture-output -n ORCJAX python -B -u -m "$mod.forge_eval" --root
 conda run --no-capture-output -n ORCJAX python -B -u -m "$mod.forge_train" --root $project --cpus 14 --dataset $dataset --arm $arm --stage F
 # 两组完成后
 conda run --no-capture-output -n ORCJAX python -B -u -m "$mod.forge_score" --root $project --dataset $dataset
-conda run --no-capture-output -n ORCJAX python -B -u -m "$mod.forge_process" --root $project --cpus 12 --dataset $dataset --attempt 1
+conda run --no-capture-output -n ORCJAX python -B -u -m "$mod.forge_process" --root $project --cpus 14 --dataset $dataset --attempt 1
 ```
 
 - `fit/<arm>/<stage>/batch-NNN/run.json` 含输入站序、样本时窗、分段、尝试、拒绝、成功更新、损失、计算时间、控制状态和前一批的摘要。`state.npz` 同时保存权重及 Adam。进程中断后运行同一命令，逐批复核顺序、上游、代码、参数树、Adam 步数和摘要后从上个完整批次恢复。当批从冷起重放，未签收目录不复用。只要存在拒绝，该批缺少有效起点的后续时窗都会列为未尝试。`progress.json` 仅供观察。
 - P 每 73 天截断一次反传，段间接续根权、供水和网络记忆。每 365 天按 5 个等长段平均后更新一次，更新前生成的年末状态继续用作下一年初值。J 和 F 在 365 天截断，跨年继续用真实时钟、植被碳库、边界状态和记忆。除物理规则要求的元旦根权重置外不纠偏。一个更新间隔内权重固定，平均后再裁剪、更新。J、F 逐年损失取平均，没有跨年反传。F 只核验首批长程更新，`probe` 下的签收无法作为开发权重加载。
 - [NeuralPOM 第 2.3 节](https://arxiv.org/html/2611.02460v1#S2.SS3) 和 [附录 B.5](https://arxiv.org/html/2611.02460v1#A2.SS5) 的可借鉴处是分阶段学习和分开设定前向、反传、更新间隔。本文保留每段内部所有日步的梯度并对多段求均值。论文长程阶段只在每日最后一次修正跟踪梯度。这里的年、73 日、批量、损失和 Adam 设置均为本研究的选择。
+
+## 如何复用多轮训练入口
+
+已执行的 D10 使用上面的冻结入口，每臂 P、J 各一整轮，F 只做首批。另有 [forge_epochs](forge_epochs.py) 供后续新实验复用。它读取同一训练池和共同初库，在与 D10 并列的 `forge-replay-<名称>` 里独立写入。当前版本只支持这版教师和这两种架构。换教师后必须重新建立输入、归一化和初库，不能把旧站点表当作新版本准入。
+
+以下是未来命令的格式示例。**本轮未据此追加开发训练。** 这里的 2、1、1 分别给出 P、J、F 总轮数，两个网络共用一份计划。每次只执行该网络下一整轮或续完其中断的轮，完成计划后只复核。每阶段末轮为该阶段预定端点。
+
+```powershell
+conda run --no-capture-output -n ORCJAX python -B -u -m "$mod.forge_epochs" --root $project --cpus 14 --name example --arm m96 --epochs 2 1 1 --dataset $dataset --initial $initial
+```
+
+每轮重新按登记种子洗牌，每站从 1961 冷起。阶段内接续权重和 Adam，跨阶段只接续权重。新轮 F 按 90 个四站批和一个三站尾批执行全部 363 站。每批在 50 年末做一次更新。已签收批次逐个验证，不完整轮无法作为下一轮的父记录。训练和读取使用同一批处理内核。冻结的 D10 开发入口仅认原 D10 端点，后续新实验应另行绑定评价入口，不能覆盖或改指当前评价。多轮调度测试用小张量和真实 Adam 模拟中断、恢复及损坏拒绝。实物核查用两臂现有 P、J 批次及 F 探针，不能据此宣称已经完成整轮 F。
 
 ## 设备与耗时
 
