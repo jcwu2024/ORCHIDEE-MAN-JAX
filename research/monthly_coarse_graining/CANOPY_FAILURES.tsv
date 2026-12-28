@@ -1,0 +1,45 @@
+site	mode	model	reason	clock
+085.0-105.0	strict	m96-F	unsupported plant transition at 861024 gpp=-0.0011106580235073328 (`check` failed)	861024
+089.0-103.0	strict	m96-J	unsupported plant transition at 651840 gpp=-0.0035114679017577166 (`check` failed)	651840
+089.0-103.0	strict	m96-F	unsupported plant transition at 616800 gpp=-0.0028331243836922 (`check` failed)	616800
+163.0-105.0	strict	intraday-F	unsupported plant transition at 739728 gpp=-2.2338242981073977e-05 (`check` failed)	739728
+163.0-107.0	strict	m96-J	invalid predicted profile or root support at 458544 (`check` failed)	369264
+163.0-107.0	signed	m96-J	invalid predicted profile or root support at 458544 (`check` failed)	369264
+163.0-107.0	strict	intraday-J	invalid predicted profile or root support at 351984 (`check` failed)	262656
+163.0-107.0	signed	intraday-J	invalid predicted profile or root support at 351984 (`check` failed)	262656
+163.0-107.0	strict	m96-F	invalid predicted profile or root support at 379728 (`check` failed)	280272
+163.0-107.0	signed	m96-F	invalid predicted profile or root support at 379728 (`check` failed)	280272
+163.0-107.0	strict	intraday-F	invalid predicted profile or root support at 222288 (`check` failed)	132720
+163.0-107.0	signed	intraday-F	invalid predicted profile or root support at 222288 (`check` failed)	132720
+163.0-109.0	strict	m96-J	invalid predicted profile or root support at 231312 (`check` failed)	142992
+163.0-109.0	signed	m96-J	invalid predicted profile or root support at 231312 (`check` failed)	142992
+163.0-109.0	strict	intraday-J	invalid predicted profile or root support at 241680 (`check` failed)	142080
+163.0-109.0	signed	intraday-J	invalid predicted profile or root support at 241680 (`check` failed)	142080
+163.0-109.0	strict	m96-F	invalid predicted profile or root support at 221040 (`check` failed)	130416
+163.0-109.0	signed	m96-F	invalid predicted profile or root support at 221040 (`check` failed)	130416
+163.0-109.0	strict	intraday-F	invalid predicted profile or root support at 230400 (`check` failed)	141552
+163.0-109.0	signed	intraday-F	invalid predicted profile or root support at 230400 (`check` failed)	141552
+163.0-109.0	strict	D9-007	invalid predicted profile or root support at 290496 (`check` failed)	196656
+163.0-109.0	signed	D9-007	invalid predicted profile or root support at 290496 (`check` failed)	196656
+167.0-101.0	strict	m96-J	unsupported plant transition at 548160 gpp=-0.0002753586893967875 (`check` failed)	548160
+221.0-111.0	strict	intraday-J	invalid predicted profile or root support at 223536 (`check` failed)	133344
+221.0-111.0	signed	intraday-J	invalid predicted profile or root support at 223536 (`check` failed)	133344
+221.0-111.0	strict	m96-F	invalid predicted profile or root support at 219648 (`check` failed)	128208
+221.0-111.0	signed	m96-F	invalid predicted profile or root support at 219648 (`check` failed)	128208
+221.0-111.0	strict	intraday-F	invalid predicted profile or root support at 216912 (`check` failed)	125520
+221.0-111.0	signed	intraday-F	invalid predicted profile or root support at 216912 (`check` failed)	125520
+221.0-111.0	strict	D9-007	invalid predicted profile or root support at 207312 (`check` failed)	118032
+221.0-111.0	signed	D9-007	invalid predicted profile or root support at 207312 (`check` failed)	118032
+229.0-117.0	strict	m96-J	no weather	""
+229.0-117.0	signed	m96-J	no weather	""
+229.0-117.0	strict	intraday-J	no weather	""
+229.0-117.0	signed	intraday-J	no weather	""
+229.0-117.0	strict	m96-F	no weather	""
+229.0-117.0	signed	m96-F	no weather	""
+229.0-117.0	strict	intraday-F	no weather	""
+229.0-117.0	signed	intraday-F	no weather	""
+229.0-117.0	strict	D9-007	no weather	""
+229.0-117.0	signed	D9-007	no weather	""
+323.0-077.0	strict	D9-007	unsupported plant transition at 293424 gpp=-0.0004998224471439516 (`check` failed)	293424
+325.0-075.0	strict	D9-007	unsupported plant transition at 715968 gpp=-8.114219862620978e-05 (`check` failed)	715968
+327.0-073.0	strict	m96-J	unsupported plant transition at 730464 gpp=-0.0002142555263819515 (`check` failed)	730464
