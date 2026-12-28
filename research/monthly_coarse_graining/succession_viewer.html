@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>D12 · 训练方案与长期生物量</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#183844;--muted:#486470;--line:#cfdddf;--good:#006958;--bad:#ad421f;--pale:#eef5f5}
+body{margin:0 auto;padding:30px clamp(14px,3vw,42px) 40px;max-width:1370px;color:var(--ink);background:#fbfcfc;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{border-top:5px solid #176658;padding:16px 0 14px}
+small,footer{color:var(--muted);font-size:13px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,33px);letter-spacing:-.02em;margin:4px 0}
+h2{font-size:18px}p{color:var(--muted);font-size:14px}
+.filters{display:grid;grid-template-columns:2fr 1fr 1.3fr 1fr;gap:14px;margin:9px 0 16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+select{max-width:100%;border:1px solid #a7bdbf;border-radius:5px;background:white;padding:8px;font:14px "Microsoft YaHei",sans-serif;color:var(--ink)}
+select:focus-visible,summary:focus-visible{outline:3px solid #76b9c9}
+#counts{padding:10px 14px;background:#e0efec;border-left:4px solid var(--good);font-weight:600;font-size:16px}
+#counts,#summary{overflow-wrap:anywhere}
+section{margin-top:22px}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.sectionhead label{flex-direction:row;align-items:center;gap:8px}
+.scroll{overflow:auto;background:white;border:1px solid var(--line);border-radius:5px;margin:9px 0}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:7px 11px;text-align:right;vertical-align:middle;border-bottom:1px solid #e1eaed}
+th{font-size:13px;color:#375564;background:var(--pale);font-weight:600;position:sticky;top:0;z-index:2}
+td:first-child,th:first-child{text-align:left;position:sticky;left:0}td:first-child{background:inherit;font-weight:600}th:first-child{z-index:3}
+tbody tr{background:white}tbody tr:hover{background:#edf4f9}
+tr:last-child td{border:0}
+.good{color:var(--good);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.active{background:#e4f1f1}.watch td:first-child:after{content:"  •";color:#b07717}
+.note{color:var(--muted);font-size:13px}.reason{font-size:12px;white-space:normal;min-width:166px;max-width:360px;overflow-wrap:anywhere;text-align:left}
+#sites{max-height:58vh}summary{font-weight:600;cursor:pointer}details{margin:12px 0}
+footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;overflow-wrap:anywhere}
+@media(max-width:890px){.filters{grid-template-columns:1fr 1fr}body{padding-top:14px}}
+@media(max-width:540px){.filters{grid-template-columns:1fr;gap:7px}.sectionhead{gap:4px}td,th{padding:6px 8px}}
+@media print{body{padding:0;background:white}table{font-size:10px}th{font-size:10px}td,th{padding:3px 5px}.scroll,#sites{overflow:visible;max-height:none}section{break-inside:avoid}tr{break-inside:avoid}}
+</style></head>
+<body>
+<header>
+<small>ORCHIDEE-MAN　/　高效可微混合模型　/　D12　　1961–2010</small>
+<h1>训练方案怎样影响长期生物量？</h1>
+<p>固定 68 个空间开发站，全部从 1961 年冷启动，自主推演 50 年。每项误差只在同一批可比站上对照。最终测试站未启用。</p>
+</header>
+<noscript>请启用浏览器的本地脚本，或直接查看 SUCCESSION_RESULTS.md。</noscript>
+<div class="filters">
+<label>训练对照<select id="pair"></select></label>
+<label>物理参照<select id="ref"><option value="compact">Compact</option><option value="native">完整 JAX</option></select></label>
+<label>运行口径<select id="gate"><option value="strict">严格入口</option><option value="signed">允许微负日 GPP</option></select></label>
+<label>参考站范围<select id="subset"><option value="">各参照可用站</option><option value="-cross">两参照共有站</option></select></label>
+</div>
+<div id="counts" aria-live="polite"></div>
+<p class="note" id="summary"></p>
+<details><summary>如何读这些对照</summary>
+<p>先用 P 学习水热过程。J 在 P 后做一轮两年联合训练。F1、F2、F3 在 J 后连续做三轮 50 年训练。S 在 J 后再跑一轮两年训练。B 从 P 直接做一轮 50 年训练。D9 是历史基准。</p>
+<p>S 与 F1 各有 91 次更新机会，训练年限和累计段数不同。B 与 F1 相比少了 J 的 91 次机会。各 F 阶段均取固定末步。单次随机顺序，未估计跨种子不确定性。</p>
+<p>均值和中位数均在配对站上统计，偏差为模型减参照。存量用 50 个年末，末年单看 2010 年，五年净增含 46 个滚动窗口，后 15 年净增用 2010 年末减 1995 年末。未匹配的数值显示为长横线。</p>
+</details>
+<section>
+<div class="sectionhead"><h2>同站误差</h2><small>单位为吨干物质 / 公顷　·　负变化表示改善</small></div>
+<div class="scroll" id="table1"></div>
+<p class="note">MAE 为平均绝对误差。变化为后者减前者。末三列按相同站点统计，箭头左、右对应前、后方案。</p>
+</section>
+<section>
+<h2>单站影响</h2>
+<div class="scroll" id="table2"></div>
+<p class="note">每次只去掉一站，观察误差变化的范围。最有影响站指移除后最能改变平均差值的站。范围跨 0 说明方向对个站敏感。该范围不能解释为置信区间。</p>
+</section>
+<section>
+<div class="sectionhead">
+<h2>逐站核对</h2>
+<label>分项<select id="metric"></select></label>
+<label>浏览<select id="filter"><option value="all">全部 68 站</option><option value="watch">三个重点站</option><option value="matched">纳入配对</option><option value="excluded">未纳入配对</option></select></label>
+</div>
+<p class="note">重点站用圆点标记。筛选只影响下表。单侧运行成功但缺参照时也会保留原因。失败详情沿用原始记录。</p>
+<div class="scroll" id="sites"></div>
+</section>
+<footer id="source"></footer>
+<script type="application/json" id="raw">__D12_DATA__</script>
+<script>
+"use strict";
+const el=id=>document.getElementById(id), D=JSON.parse(el("raw").textContent);
+const names={m96:"M96",intraday:"日内注意力",D9:"D9"};
+const watched=new Set(["261.0-097.0","167.0-101.0","089.0-109.0"]);
+const stages={"F1-F3":0,"F2-F3":1,"F1-F2":2,"S-F1":3,"B-F1":4,"J-F1":5};
+const model=x=>x==="D9-007"?"D9":names[x.split("-")[0]]+" "+x.split("-")[1];
+const title=pair=>pair.split("_to_").map(model).join(" → ");
+const rank=([s,p])=>{const [a,b]=p.split("_to_");return s!=="pair"?60:(a.startsWith("D9")?40:(a.split("-")[0]!==b.split("-")[0]?20:stages[a.split("-")[1]+"-"+b.split("-")[1]]))};
+D.choices.sort((a,b)=>rank(a)-rank(b)||Number(b[1].startsWith("m96"))-Number(a[1].startsWith("m96")));
+for(const [s,p] of D.choices)el("pair").add(new Option(title(p)+(s==="pair"?"":"　·　三模型共同站"),s+"/"+p));
+const measures=[];
+for(const [a,b,label] of [["mae","bias","50 年存量"],["end_abs","end_bias","2010 年末"],["net5_mae","net5_bias","五年净增"],["late_net_abs","late_net_bias","后 15 年净增"]]){
+  for(const [x,y] of [["AGB","地上"],["BGB","地下"]]){
+    const item=[a+"_"+x,b+"_"+x,y+" · "+label];measures.push(item);el("metric").add(new Option(item[2],item[0]));
+  }
+}
+el("metric").value="late_net_abs_AGB";
+const num=(v,sign=false)=>{if(v==null||v==="")return "—";const x=Number(v);return (x<0?"−":x>0&&sign?"+":"")+(Math.abs(x)>0&&Math.abs(x)<0.005?Math.abs(x).toPrecision(2):Math.abs(x).toFixed(2))};
+const both=(a,b,key)=>num(a[key])+" → "+num(b[key]);
+const klass=v=>Number(v)<0?"good":Number(v)>0?"bad":"";
+function table(id,cols){
+  const table=document.createElement("table"),head=table.createTHead().insertRow(),body=table.createTBody();
+  for(const col of cols){let cell=document.createElement("th");cell.scope="col";cell.textContent=col;head.append(cell)}
+  el(id).replaceChildren(table);
+  return (values,cls="")=>{let row=body.insertRow();row.className=cls;for(const v of values){let cell=row.insertCell();let [txt,c]=Array.isArray(v)?v:[v,""];cell.className=c;cell.textContent=txt}};
+}
+function show(){
+ const [scope,pair]=el("pair").value.split("/"),[a,b]=pair.split("_to_"), ref=el("ref").value, mode=el("gate").value;
+ const panel=D.panels[scope+el("subset").value+(scope==="pair"?"/"+pair:"")+"/"+ref+"/"+mode];
+ const A=panel.models[a],B=panel.models[b],changes=panel.changes[pair],common=new Set(panel.sites);
+ el("counts").textContent=title(pair)+"　|　成功 "+A.success+"/68 → "+B.success+"/68　|　同站比较 "+common.size+" 站";
+ el("summary").textContent="当前参照范围有 "+panel.refs+" 站。"+(scope==="pair"?"按两个端点共同成功的站配对。":"历史复核使用 D9、M96 和日内注意力均成功的站。")+"　切换物理参照时，选「两参照共有站」能固定比较站点。";
+ const write=table("table1",["分项","前者 MAE","后者 MAE","变化","改善 / 同 / 变差","绝对误差中位数","平均偏差","偏差中位数"]);
+ const impact=table("table2",["分项","变化中位数","最有影响站","去掉该站","逐一去站范围","去掉 261 站"]);
+ for(const [k,h,label] of measures){
+   const c=changes[k],mark=el("metric").value===k?"active":"";
+   write([label,num(A[k]),num(B[k]),[num(c.delta,true),klass(c.delta)],[c.improved,c.tied,c.worse].join(" / "),both(A,B,"median_"+k),both(A,B,h),both(A,B,"median_"+h)],mark);
+   impact([label,num(c.median,true),c.top_site||"—",num(c.drop_top_delta,true),num(c.drop_min_delta,true)+" ～ "+num(c.drop_max_delta,true),num(c.drop261_delta,true)],mark);
+ }
+ const [k,h]=measures.find(x=>x[0]===el("metric").value),filter=el("filter").value;
+ const stations=n=>D.stations[ref+"/"+mode+"/"+n],left=stations(a),right=stations(b);
+ const line=table("sites",["站号","土类","绝对误差　前 → 后","偏差　前 → 后","状态","原因"]);
+ for(const s of Object.keys(left).sort()){
+   let watch=watched.has(s),ok=common.has(s);
+   if((filter==="watch"&&!watch)||(filter==="matched"&&!ok)||(filter==="excluded"&&ok))continue;
+   const x=left[s],y=right[s],notes=[];
+   for(const [row,id] of [[x,"前"],[y,"后"]])if(row.rejection)notes.push(id+" "+row.rejection+(row.first_clock?" @ "+row.first_clock:""));
+   if(x.missing)notes.push(x.missing);
+   if(!ok&&!notes.length)notes.push("不在所选共同站内");
+   line([s,x.soil||"—",both(x,y,k),both(x,y,h),ok?"配对":"未配对",[notes.join(" · ")||"—","reason"]],watch?"watch":"");
+ }
+}
+for(const id of ["pair","ref","gate","subset","metric","filter"])el(id).addEventListener("change",show);
+el("source").textContent="只读报告　·　探索1000 作业 "+D.job+"　·　正式评分 SHA-256　"+D.score;
+show();
+</script>
+</body></html>
