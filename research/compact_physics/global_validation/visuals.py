@@ -29,9 +29,11 @@ MARKS = [
     [
         ("ran", "双程完成", BLUE, "o"),
         ("weather", "入口超域", PLUM, "s"),
-        ("soil", "土温或年界", "#D8831E", "^"),
+        ("soil", "土温下限", "#D8831E", "^"),
+        ("ice", "年界冰", "#17786C", "v"),
         ("leaf", "叶碳下限", WARM, "D"),
-        ("other", "其他退出", "#652827", "P"),
+        ("water", "土壤水量超限", "#652827", "P"),
+        ("other", "其他退出", GREY, "X"),
         ("pending", "待核", NEUTRAL, "o"),
     ],
     [("pass", "年均通过", BLUE, "o"), ("miss", "年均超限", WARM, "s"), ("na", "无全期结论", NEUTRAL, "o")],
@@ -60,8 +62,12 @@ def groups(r):
         a = "ran"
     elif st == "forcing_excluded":
         a = "weather"
-    elif reason in ("soil_at_or_below_zero", "icy_year_boundary"):
+    elif reason == "soil_at_or_below_zero":
         a = "soil"
+    elif reason == "icy_year_boundary":
+        a = "ice"
+    elif reason == "soil_balance":
+        a = "water"
     elif reason == "leaf_floor":
         a = "leaf"
     elif st in ("not_started", "started_no_terminal", "sealed_awaiting_checks"):
@@ -108,6 +114,9 @@ def load(batch, summary):
     stats = info["decisions"]
     if (
         a["ran"] != stats["paper_compared"]
+        or a["soil"] != stats["counts"]["stop_soil"]
+        or a["ice"] != stats["counts"]["stop_year_ice"]
+        or a["water"] != stats["exits"].get("soil_balance", 0)
         or b["pass"] != stats["paper_pass"]
         or c["strict"] != stats["counts"]["strict"]
         or c["input"] != stats["counts"]["mismatched_input"]

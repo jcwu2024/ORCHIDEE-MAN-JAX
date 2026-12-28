@@ -271,6 +271,8 @@ def test_visual_and_scientific_categories_have_distinct_denominators():
     with pytest.raises(ValueError):
         visuals.groups(a)
     assert visuals.groups(dict(a, pairs="")) == ("leaf", "na", "na")
+    for reason, tag in (("soil_balance", "water"), ("icy_year_boundary", "ice"), ("soil_at_or_below_zero", "soil")):
+        assert visuals.groups(dict(a, pairs="", first_reason=reason)) == (tag, "na", "na")
 
 
 def test_bill_includes_the_idle_tail_when_all_slots_are_reserved():
