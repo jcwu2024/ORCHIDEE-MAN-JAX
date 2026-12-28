@@ -1,8 +1,10 @@
 # Compact 物理适用范围与整站回退
 
+**原参教师候选核验**见[用途和限制](READINESS.md)、[451 站交接表](READINESS_SITES.tsv)、[复算与只读示例](READINESS_METHOD.md)和[实验回执](READINESS_RUNS.tsv)。统一物理候选固定为 `587ed91e`。7 站可读取研究标签，其中 283.0-089.0 为单独试制，未加入常规入口。没有重制、注册或替换旧教师。
+
 **常规入口为 `python -m research.compact_physics`。** 本研究分支在同一套支持无雪土壤冻融及负日碳账的实现上，按站号和原判据选择整站序列。18 个已登记站中，6 站通过原参、原驱动、1961–2010 的严格日碳量和年界核验。另 12 站全程使用各自独立的完整 JAX。未登记站拒绝。
 
-请先读[本轮判据和证据](ATLAS.md)、[18 站读取清单](ATLAS_STATIONS.tsv)与[复算和读回方法](ATLAS_METHOD.md)。[31 个旧版首事件](ATLAS_FAILURES.tsv)对应 2026-12-27 08:00 UTC 的 D9 早期训练快照。研究标签可读不授予替换、训练或同化资格。此前的[统一版结论](UNIFIED.md)、[逐站路径](UNIFIED_STATIONS.tsv)与[历史复算方法](UNIFIED_METHOD.md)保留作独立基线。
+原入口见[判据和证据](ATLAS.md)、[18 站读取清单](ATLAS_STATIONS.tsv)与[复算和读回方法](ATLAS_METHOD.md)。[31 个旧版首事件](ATLAS_FAILURES.tsv)对应 2026-12-27 08:00 UTC 的 D9 早期训练快照。研究标签可读不授予替换、训练或同化资格。此前的[统一版结论](UNIFIED.md)、[逐站路径](UNIFIED_STATIONS.tsv)与[历史复算方法](UNIFIED_METHOD.md)保留作独立基线。
 
 ## Hybrid 保留的开关
 

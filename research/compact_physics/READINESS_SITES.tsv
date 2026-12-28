@@ -1,0 +1,452 @@
+site	usda	default_soil	d2_soil	last_update	action	compact	strict	process_view	daily_ref	full_view	d9	prior_assessment	prior_remote	obstacle	next_step	old_year	old_doy	old_step	exit_clock	ice_on_exit	first_snow	layer	annual_trace_step	old_batch_equal	registered	assimilation	archive_context	read_2_35_50	native_2y_and_restart_1995_96	external_yearly_200	external_series_4	reader_daily_probe
+005.0-069.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+009.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+021.0-071.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+021.0-111.0	2	1	2	1	compact_labels	paired	passed	1	Windows	0	included	strict		daily_state_and_reader_verified	new_version_only									False	0	0	D5	1	unchecked	200	4	0
+023.0-111.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+025.0-109.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+029.0-073.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+031.0-073.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+067.0-115.0	2	1	2	0	pending	forward_only	unchecked	0		0	warm_profile			warm_profile	pair_and_collect	1962	12	29							0	0		0	unchecked			0
+067.0-117.0	3	0	3	0	isolate	leaf_exit	unchecked	0		0	warm_profile			leaf_floor	verify_depletion_and_recovery	1962	6	29	121296						0	0		0	unchecked			0
+067.0-119.0	2	0	2	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						753229	unchecked			0	0		0	unchecked			0
+069.0-115.0	3	0	3	0	isolate	leaf_exit	unchecked	0		0	leaf_floor			leaf_floor	verify_depletion_and_recovery	1968	118	48	128304						0	0		0	unchecked			0
+069.0-117.0	3	0	3	0	isolate	cold_exit	unchecked	0		0	warm_profile			soil_at_or_below_zero	validate_colder_soils	1961	52	26	17784	1					0	0		0	unchecked			0
+069.0-119.0	3	0	3	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						262861	unchecked			0	0		0	unchecked			0
+071.0-115.0	3	0	3	0	isolate	cold_exit	unchecked	0		0	warm_profile			soil_at_or_below_zero	validate_colder_soils	1961	53	25	17787	1					0	0		0	unchecked			0
+071.0-117.0	3	0	3	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						15277	unchecked			0	0		0	unchecked			0
+073.0-113.0	5	0	5	0	isolate	cold_exit	unchecked	0		0	warm_profile			soil_at_or_below_zero	validate_colder_soils	1962	6	20	55652	0					0	0		0	unchecked			0
+073.0-115.0	3	0	3	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						15313	unchecked			0	0		0	unchecked			0
+075.0-111.0	3	0	3	0	pending	forward_only	unchecked	0		0	warm_profile			warm_profile	pair_and_collect	1997	11	27							0	0		0	unchecked			0
+075.0-113.0	1	0	1	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						53293	unchecked			0	0		0	unchecked			0
+081.0-113.0	5	0	5	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						17965	unchecked			0	0		0	unchecked			0
+083.0-111.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+083.0-113.0	2	1	2	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						507661	unchecked			0	0		0	unchecked			0
+083.0-115.0	5	0	5	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						18001	unchecked			0	0		0	unchecked			0
+083.0-117.0	1	0	1	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						17953	unchecked			0	0		0	unchecked			0
+089.0-089.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+089.0-111.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+089.0-119.0	7	0	7	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						17965	unchecked			0	0		0	unchecked			0
+091.0-103.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+091.0-105.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+091.0-107.0	5	0		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+091.0-109.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+093.0-101.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+093.0-103.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+093.0-105.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+093.0-109.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+095.0-099.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+095.0-101.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+095.0-105.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+095.0-107.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+097.0-099.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+097.0-101.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+097.0-103.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+097.0-105.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+099.0-091.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+099.0-097.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+099.0-099.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+099.0-103.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+099.0-109.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+101.0-091.0	5	0	5	1	compact_labels	paired	passed	1	Windows	0	included	strict		daily_state_and_reader_verified	new_version_only									False	0	0	D5	1	unchecked	200	4	0
+101.0-093.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+101.0-097.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+101.0-099.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+101.0-109.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+101.0-111.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+101.0-113.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+101.0-115.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+101.0-117.0	2	1	2	1	full_daily	pair_failed	failed	0	Windows	0	included	strict		state	preserve_refusal										0	0		0	unchecked	200	4	0
+103.0-093.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+103.0-095.0	5	0	5	1	full_daily	untested	unchecked	0	Windows	0	included	strict		included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+103.0-097.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+103.0-099.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+103.0-107.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+103.0-109.0	5	0	5	1	full_daily	untested	unchecked	0	Linux	0	included	new_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+103.0-111.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+103.0-113.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+103.0-115.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+103.0-117.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+105.0-099.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+105.0-101.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+105.0-109.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+105.0-111.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+105.0-113.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+105.0-115.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+107.0-099.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+107.0-101.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+107.0-109.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+107.0-111.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+107.0-113.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+109.0-099.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+109.0-101.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+109.0-103.0	2	1		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+109.0-107.0	2	1	2	1	full_daily	untested	unchecked	0	Linux	0	included	legacy_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+109.0-109.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+109.0-111.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+115.0-123.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+117.0-099.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+119.0-099.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+121.0-103.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+129.0-089.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+131.0-089.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+131.0-091.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+133.0-089.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+135.0-087.0	3	0		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+135.0-089.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+137.0-087.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+139.0-071.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+139.0-087.0	1	0	1	0	pending	untested	unchecked	0		0	negative_gpp			negative_gpp	cold_pair_and_reader	1986	247	48							0	0		0	unchecked			0
+141.0-071.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+141.0-073.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+141.0-075.0	5	0	5	1	compact_labels	paired	passed	1	Windows	0	included	strict	platform control only	daily_state_and_reader_verified	new_version_only									False	0	0	D6	1	verified	200	4	0
+141.0-077.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+143.0-077.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+143.0-079.0	5	0	5	1	full_daily	untested	unchecked	0	Windows	0	included	strict		included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+167.0-097.0	3	0	3	1	full_daily	untested	unchecked	0	Windows	0	included	method		included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+167.0-099.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+169.0-095.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+169.0-097.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+171.0-095.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+173.0-095.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+175.0-095.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+177.0-095.0	3	0	3	1	full_daily	outside_panel	not_run	0	Windows	0	included	method		outside_panel	preserve_refusal										0	0		0	unchecked	200	4	0
+179.0-095.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+181.0-095.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+181.0-097.0	1	0	1	0	isolate	water_hold	unchecked	0		0	soil_balance			soil_balance	close_soil_ledger	1974	18						22		0	0		0	unchecked			0
+183.0-097.0	1	0	1	0	isolate	water_hold	unchecked	0		0	soil_balance			soil_balance	close_soil_ledger	1987	13						25		0	0		0	unchecked			0
+185.0-095.0	2	1		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+185.0-097.0	1	0		0	isolate	water_hold	unchecked	0		0	soil_balance			soil_balance	close_soil_ledger	1973	27						22		0	0		0	unchecked			0
+187.0-091.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+187.0-095.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+189.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+189.0-089.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+189.0-091.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+189.0-093.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+189.0-095.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+191.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+191.0-087.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+193.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+193.0-081.0	2	0	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+193.0-083.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+193.0-085.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+211.0-061.0	4	0	4	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1964									0	0		0	unchecked			0
+213.0-061.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+213.0-063.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+213.0-065.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+215.0-067.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+215.0-069.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+215.0-071.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+217.0-071.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+217.0-073.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+217.0-109.0	1	0	1	0	isolate	legacy_leaf_only	unchecked	0		0	leaf_floor			leaf_floor	verify_depletion_and_recovery	1969	81	48							0	0		0	unchecked			0
+219.0-073.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+219.0-079.0	2	0	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+219.0-081.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+219.0-083.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+219.0-085.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+219.0-087.0	3	0	3	1	full_daily	untested	unchecked	0	Windows	0	included	method		included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+219.0-105.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+219.0-107.0	3	0	3	0	isolate	leaf_exit	unchecked	0		0	leaf_floor			leaf_floor	verify_depletion_and_recovery	1971	160	48	182880						0	0		0	unchecked			0
+219.0-109.0	2	1	2	0	isolate	leaf_exit	unchecked	0		0	leaf_floor			leaf_floor	verify_depletion_and_recovery	1968	30	48	124080						0	0		0	unchecked			0
+221.0-067.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+221.0-073.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+221.0-075.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+221.0-077.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+221.0-079.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+221.0-087.0	1	0	1	0	full_daily	screen_failed	screen_failed	0	Windows	0	prior			soil_screen_daily_state	preserve_refusal										0	0		0	unchecked			1
+221.0-089.0	3	0	3	1	compact_labels	paired	passed	1	Windows	0	included	strict		daily_state_and_reader_verified	new_version_only									False	0	0	D5	1	unchecked			0
+221.0-105.0	3	0	3	0	isolate	leaf_exit	unchecked	0		0	leaf_floor			leaf_floor	verify_depletion_and_recovery	1975	7	48	245616						0	0		0	unchecked			0
+221.0-107.0	2	1	2	0	full_daily	leaf_exit	unchecked	0	Linux	0	leaf_floor		no compact	leaf_floor	verify_depletion_and_recovery	1968	309	48	137472						0	0		0	unchecked	200	4	0
+221.0-109.0	1	0	1	0	isolate	legacy_leaf_only	unchecked	0		0	leaf_floor			leaf_floor	verify_depletion_and_recovery	1968	278	48							0	0		0	unchecked			0
+223.0-067.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+223.0-069.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+223.0-073.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+223.0-077.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+223.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+223.0-089.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+223.0-101.0	5	0	5	0	isolate	leaf_exit	unchecked	0		0	leaf_floor			leaf_floor	verify_depletion_and_recovery	1969	183	48	148944						0	0		0	unchecked			0
+223.0-103.0	5	0	5	0	isolate	leaf_exit	unchecked	0		0	leaf_floor		not verified	leaf_floor	verify_depletion_and_recovery	1967	232	48	116256						0	0		0	unchecked			0
+223.0-105.0	1	0	1	0	isolate	legacy_leaf_only	unchecked	0		0	leaf_floor			leaf_floor	verify_depletion_and_recovery	1979	7	48							0	0		0	unchecked			0
+223.0-107.0	1	0	1	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						52213	unchecked			0	0		0	unchecked			0
+225.0-065.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+225.0-069.0	1	0		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+225.0-071.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+225.0-073.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+225.0-075.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+225.0-077.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+225.0-101.0	3	0	3	0	full_daily	leaf_exit	unchecked	0	Linux	0	leaf_floor		no compact	leaf_floor	verify_depletion_and_recovery	1966	7	48	87936						0	0		0	unchecked	200	4	0
+227.0-073.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+227.0-075.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+227.0-077.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+227.0-081.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+229.0-073.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+229.0-075.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+229.0-077.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+229.0-079.0	2	1		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+231.0-075.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+231.0-115.0	1	0	1	0	full_daily	cold_exit	unchecked	0	Linux	0	warm_profile		no compact	soil_at_or_below_zero	validate_colder_soils	1961	365	6	18438	1					0	0		0	unchecked	194	3	0
+231.0-117.0	2	1	2	0	isolate	leaf_exit	unchecked	0		0	warm_profile			leaf_floor	verify_depletion_and_recovery	1962	20	3	182832						0	0		0	unchecked			0
+233.0-115.0	2	1	2	0	isolate	leaf_exit	unchecked	0		0	warm_profile			leaf_floor	verify_depletion_and_recovery	1962	21	5	177936						0	0		0	unchecked			0
+235.0-115.0	1	0	1	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1961									0	0		0	unchecked			0
+235.0-117.0	5	0	5	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						124357	unchecked			0	0		0	unchecked			0
+237.0-115.0	1	0	1	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1961									0	0		0	unchecked			0
+237.0-117.0	1	0	1	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						53221	unchecked			0	0		0	unchecked			0
+239.0-113.0	1	0	1	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1973									0	0		0	unchecked			0
+239.0-115.0	5	0	5	0	full_daily	cold_exit	unchecked	0	Linux	0	warm_profile		no compact	soil_at_or_below_zero	validate_colder_soils	1961	352	4	18484	1					0	0		0	unchecked	200	4	1
+241.0-115.0	5	0	5	0	isolate	cold_exit	unchecked	0		0	warm_profile			soil_at_or_below_zero	validate_colder_soils	1961	38	3	18485	1					0	0		0	unchecked			0
+243.0-115.0	1	0	1	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1961									0	0		0	unchecked			0
+245.0-115.0	1	0	1	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1961									0	0		0	unchecked			0
+247.0-113.0	2	1	2	0	full_daily	pair_failed	failed	0	Windows	0	warm_profile			daily,state,liquid	preserve_refusal	1962	21	48							0	0		0	unchecked			1
+247.0-115.0	4	0	4	0	full_daily	cold_exit	unchecked	0	Linux	0	warm_profile		no compact	soil_at_or_below_zero	validate_colder_soils	1962	20	44	18533	0					0	0		0	unchecked	200	4	0
+249.0-111.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+249.0-113.0	3	0	3	0	compact_labels	paired	passed	1	Windows	0	prior			daily_state_and_reader_verified	new_version_only									no_prior	0	0	D6	1	verified	200	4	0
+249.0-115.0	3	0	3	0	isolate	cold_exit	unchecked	0		0	warm_profile		not verified	soil_at_or_below_zero	validate_colder_soils	1961	39	1	18483	0					0	0		0	unchecked			0
+251.0-111.0	4	0	4	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1974									0	0		0	unchecked			0
+251.0-113.0	4	0	4	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1962									0	0		0	unchecked			0
+253.0-089.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+253.0-105.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+253.0-107.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+253.0-109.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+253.0-111.0	3	0	3	0	full_daily	pair_failed	failed	0	Windows	0	warm_profile			daily,state	preserve_refusal	1973	28	4							0	0		0	unchecked			0
+253.0-113.0	3	0	3	0	isolate	cold_exit	unchecked	0		0	warm_profile			soil_at_or_below_zero	validate_colder_soils	1961	38	45	18527	0					0	0		0	unchecked			0
+255.0-101.0	2	1	2	0	full_daily	prior_hold	unchecked	0	Linux	0	prior	legacy_exploratory	alert	prior	resolve_prior_quarantine										0	0		0	unchecked	124	0	0
+255.0-103.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+255.0-105.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+257.0-101.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+259.0-101.0	3	0	3	1	full_daily	untested	unchecked	0	Windows	0	included	strict		included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+261.0-105.0	2	1	2	0	full_daily	pair_failed	failed	0	Windows	0	negative_gpp			daily	preserve_refusal	1979	96	48							0	0		0	unchecked			0
+261.0-107.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+263.0-107.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+267.0-109.0	2	1	2	0	pending	forward_only	unchecked	0		0	negative_gpp			negative_gpp	pair_and_collect	1985	129	48							0	0		0	unchecked			0
+267.0-111.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+267.0-113.0	3	0	3	0	isolate	cold_exit	unchecked	0		0	warm_profile			soil_at_or_below_zero	validate_colder_soils	1962	3	2	18290	1					0	0		0	unchecked			0
+269.0-111.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+269.0-113.0	5	0	5	0	pending	forward_only	unchecked	0		0	warm_profile			warm_profile	pair_and_collect	1962	14	47							0	0		0	unchecked			0
+273.0-097.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+273.0-101.0	2	1	2	0	full_daily	pair_failed	failed	0	Windows	0	negative_gpp			daily,state,liquid	preserve_refusal	1971	99	48							0	0		0	unchecked			1
+273.0-103.0	2	1	2	0	pending	forward_only	unchecked	0		0	negative_gpp			negative_gpp	pair_and_collect	1979	99	48							0	0		0	unchecked			0
+273.0-109.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+275.0-093.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+275.0-105.0	2	1	2	0	pending	forward_only	unchecked	0		0	negative_gpp			negative_gpp	pair_and_collect	2000	88	48							0	0		0	unchecked			0
+275.0-107.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+275.0-109.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+277.0-091.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+277.0-093.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+277.0-095.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+277.0-105.0	2	1	2	0	full_daily	prior_hold	unchecked	0	Linux	0	prior	legacy_exploratory	alert	prior	resolve_prior_quarantine										0	0		0	unchecked	138	0	0
+277.0-107.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+279.0-091.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+279.0-093.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+279.0-095.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+279.0-097.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+279.0-099.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+279.0-101.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+279.0-103.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+279.0-105.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+281.0-087.0	3	0	3	1	full_daily	outside_panel	not_run	0	Windows	0	included	method		outside_panel	preserve_refusal										0	0		0	unchecked	200	4	0
+281.0-089.0	4	0	4	0	full_daily	screen_failed	screen_failed	0	Windows	0	prior			soil_screen_rstruct	preserve_refusal										0	0		0	unchecked			0
+281.0-091.0	7	0	7	1	full_daily	untested	unchecked	0	Linux	0	included	new_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+281.0-093.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+281.0-095.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+281.0-097.0	3	0		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+281.0-099.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+281.0-103.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+283.0-085.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+283.0-089.0	4	0	4	1	compact_labels	paired	passed	1	Windows	0	included	strict		daily_state_and_reader_verified	new_version_only									False	0	0	D6	1	unchecked			0
+283.0-091.0	7	0	7	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+283.0-093.0	2	0	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+283.0-095.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+283.0-097.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+283.0-101.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+283.0-103.0	5	0	5	1	full_daily	untested	unchecked	0	Windows	0	included	method		included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+285.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+285.0-085.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+285.0-087.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+285.0-089.0	7	0	7	1	compact_labels	paired	passed	1	Windows	0	included	strict		daily_state_and_reader_verified	new_version_only									False	0	0	D5	1	unchecked	200	4	0
+285.0-091.0	2	1		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+285.0-099.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+285.0-101.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+285.0-109.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+287.0-083.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+287.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+287.0-087.0	1	0	1	1	full_daily	pair_failed	failed	0	Windows	0	included	method		state	preserve_refusal										0	0		0	unchecked			1
+287.0-093.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+287.0-099.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+287.0-101.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+287.0-107.0	4	0	4	1	full_daily	untested	unchecked	0	Linux	0	included	new_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+287.0-109.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+287.0-111.0	3	0	3	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						141829	unchecked			0	0		0	unchecked			0
+289.0-083.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-089.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-091.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-093.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-095.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-101.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-103.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-105.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-109.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+289.0-111.0	5	0	5	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						141829	unchecked			0	0		0	unchecked			0
+291.0-083.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+291.0-087.0	1	0	1	1	full_daily	untested	unchecked	0	Linux	0	included	new_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+291.0-089.0	4	0	4	1	full_daily	untested	unchecked	0	Linux	0	included	new_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+291.0-109.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+293.0-081.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+293.0-083.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+293.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+293.0-087.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+295.0-081.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+295.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+295.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+295.0-087.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+297.0-081.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+297.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+297.0-087.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+297.0-089.0	7	0	7	1	full_daily	outside_panel	not_run	0	Windows	0	included	method		outside_panel	preserve_refusal										0	0		0	unchecked	200	4	0
+299.0-071.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+299.0-081.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+299.0-085.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+299.0-087.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+299.0-089.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+299.0-101.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+299.0-103.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+299.0-105.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+299.0-107.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-071.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-079.0	2	1	2	0	pending	untested	unchecked	0		0	negative_gpp			negative_gpp	cold_pair_and_reader	1972	164	48							0	0		0	unchecked			0
+301.0-081.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-087.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-089.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-091.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-095.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+301.0-097.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+303.0-071.0	1	0	1	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1986									0	0		0	unchecked			0
+303.0-073.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+303.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+303.0-081.0	2	1	2	0	pending	untested	unchecked	0		0	negative_gpp			negative_gpp	cold_pair_and_reader	2007	258	48							0	0		0	unchecked			0
+303.0-085.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+303.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+303.0-089.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+303.0-091.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+303.0-097.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+303.0-099.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-073.0	1	0		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-075.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-081.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-089.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-091.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-093.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-097.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+305.0-099.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+307.0-075.0	1	0	1	1	full_daily	untested	unchecked	0	Linux	0	included	new_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+307.0-077.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+307.0-081.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+307.0-087.0	3	0	3	1	full_daily	untested	unchecked	0	Windows	0	included	method		included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+307.0-089.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+307.0-091.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+307.0-093.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+307.0-095.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+307.0-097.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+307.0-099.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+309.0-075.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+309.0-077.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+309.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+309.0-087.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+309.0-089.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+309.0-091.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+309.0-093.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+311.0-077.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+311.0-079.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+313.0-057.0	2	1		0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1961									0	0		0	unchecked			0
+313.0-077.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+313.0-079.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+315.0-057.0	1	0	1	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						498985	unchecked			0	0		0	unchecked			0
+315.0-075.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+315.0-077.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+315.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+315.0-097.0	2	1	2	1	full_daily	untested	unchecked	0	Linux	0	included	legacy_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+317.0-055.0	3	0	3	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1961									0	0		0	unchecked			0
+317.0-057.0	2	0	2	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						43417	unchecked			0	0		0	unchecked			0
+317.0-073.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+317.0-075.0	1	0	1	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+317.0-077.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+317.0-079.0	2	1	2	0	pending	untested	unchecked	0		0	negative_gpp			negative_gpp	cold_pair_and_reader	1999	221	48							0	0		0	unchecked			0
+319.0-055.0	2	0	2	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						9529	unchecked			0	0		0	unchecked			0
+319.0-057.0	3	0	3	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						9529	observed			0	0		0	unchecked			0
+319.0-073.0	2	0	2	1	full_daily	outside_panel	not_run	0	Windows	0	included	method		outside_panel	preserve_refusal										0	0		0	unchecked	52	0	0
+319.0-099.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+321.0-081.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+321.0-083.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+321.0-087.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+323.0-081.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+323.0-083.0	5	0	5	1	full_daily	outside_panel	not_run	0	Windows	0	included	method		outside_panel	preserve_refusal										0	0		0	unchecked	200	4	0
+323.0-087.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+325.0-051.0	2	0	2	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1961									0	0		0	unchecked			0
+325.0-081.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+325.0-083.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+325.0-085.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+325.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+325.0-103.0	2	1	2	1	full_daily	untested	unchecked	0	Linux	0	included	new_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+327.0-051.0	2	0	2	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						377545	unchecked			0	0		0	unchecked			0
+327.0-081.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+327.0-083.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+327.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+327.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+329.0-053.0	3	0	3	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						6073	observed			0	0		0	unchecked			0
+329.0-067.0	2	0	2	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1965									0	0		0	unchecked			0
+329.0-069.0	2	0	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+329.0-081.0	3	0		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+329.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+329.0-085.0	5	0	5	1	full_daily	untested	unchecked	0	Windows	0	included	method		included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+329.0-089.0	2	1	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+331.0-053.0	2	1	2	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1962									0	0		0	unchecked			0
+331.0-055.0	2	0	2	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1962									0	0		0	unchecked			0
+331.0-057.0	1	0	1	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1961									0	0		0	unchecked			0
+331.0-065.0	2	0	2	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1963									0	0		0	unchecked			0
+331.0-067.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+331.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+331.0-081.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+331.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+331.0-085.0	3	0	3	1	full_daily	untested	unchecked	0	Linux	0	included	new_exploratory	six daily fields within budget	included	cold_pair_and_reader										0	0		0	unchecked	200	4	0
+331.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+333.0-057.0	2	1	2	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1970									0	0		0	unchecked			0
+333.0-059.0	3	0	3	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1970									0	0		0	unchecked			0
+333.0-061.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+333.0-063.0	4	0	4	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+333.0-065.0	2	0	2	1	pending	untested	unchecked	0		0	included	legacy_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+333.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+333.0-081.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+333.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+333.0-087.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+335.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+335.0-083.0	3	0	3	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+335.0-085.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+337.0-081.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+337.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+339.0-081.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+339.0-083.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+341.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+341.0-081.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+343.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+345.0-069.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+345.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+347.0-067.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+347.0-069.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+347.0-073.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+347.0-079.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+349.0-073.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+353.0-055.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+355.0-053.0	5	0	5	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+355.0-055.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+357.0-051.0	1	0	1	0	isolate	forcing_refused	unchecked	0		0	snow_input			forcing	snow_capable_engine						744745	unchecked			0	0		0	unchecked			0
+357.0-053.0	2	1	2	0	pending	untested	unchecked	0		0	warm_profile			warm_profile	cold_pair_and_reader	1989									0	0		0	unchecked			0
+357.0-071.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+357.0-073.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+359.0-071.0	2	1		1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
+359.0-073.0	2	1	2	1	pending	untested	unchecked	0		0	included	new_exploratory		included	cold_pair_and_reader										0	0		0	unchecked			0
