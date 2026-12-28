@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from research.monthly_coarse_graining import forge_figure as figure
 from research.monthly_coarse_graining import forge_summary as summary
 from research.monthly_coarse_graining import forge_timing as timing
 
@@ -59,3 +60,22 @@ def test_annual_mean_over_sites_and_five_year_window():
     assert sum("net5_mae_BGB" in x for x in rows) == 46
     with pytest.raises(ValueError, match="development axes"):
         list(summary.years(physical[:1], simulated))
+
+
+def test_gain_figure_pairs_by_name_and_rejects_missing_sites():
+    annual, stations = [], []
+    for i, name in enumerate(figure.ENDPOINTS):
+        meta = dict(reference="compact", mode="strict", model=name)
+        annual.extend(
+            dict(**meta, year=y, common="2", scope="D10", mae_AGB="3", mae_BGB="1") for y in range(1961, 2011)
+        )
+        for site in ("a", "b") if i % 2 else ("b", "a"):
+            stations.append(
+                dict(**meta, site=site, common_D10="1", late_net_abs_AGB=str(int(site == "b")), late_net_abs_BGB="1")
+            )
+    ids, _, gain = figure.matched(annual, stations, "compact", "strict")
+    assert ids == ["a", "b"]
+    np.testing.assert_array_equal(gain["intraday-J"], gain["m96-J"])
+    stations[-1]["site"] = "c"
+    with pytest.raises(ValueError, match="unpaired predictions"):
+        figure.matched(annual, stations, "compact", "strict")
