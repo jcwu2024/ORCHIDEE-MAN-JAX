@@ -371,3 +371,19 @@ def test_report_round_trip_keeps_zero_control_key(tmp_path):
     reloaded = json.loads(resume.dump(runs))
     assert not first["bits_different"] and first == stream.compare(tmp_path, reloaded, 2)
     assert stream.compare(tmp_path, reloaded, 2)["zero_days"] == 0
+
+
+def test_daily_assets_header_rejects_truncation_or_extra_bytes():
+    import io
+
+    import numpy as np
+
+    from research.compact_physics.supply.receipts import daily_header
+
+    f = io.BytesIO()
+    np.save(f, np.zeros((365, 10), dtype="<f8"), allow_pickle=False)
+    b = f.getvalue()
+    daily_header(b)
+    for damaged in (b[:-1], b + b"!"):
+        with pytest.raises(ValueError, match="complete daily ledger"):
+            daily_header(damaged)
