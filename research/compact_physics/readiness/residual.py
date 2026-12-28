@@ -93,6 +93,16 @@ def observe(site, state, params, days):
     return jax.lax.scan(one, state, days)[1]
 
 
+def candidate_entries(site, state, params, days):
+    """Observe annual calls without substituting an isolated one-day executable."""
+
+    def one(c, day):
+        new, (daily, _, _, _, _) = phase_scan.advance(site, c, params, day)
+        return new, (daily, c, new)
+
+    return jax.lax.scan(one, state, days)[1]
+
+
 def inside(site, state, air):
     col = state.column
 
@@ -121,7 +131,7 @@ def decompose(site, state, air):
     col = state.column
 
     def one(c, row):
-        new, (_, ledger, _, _, extras) = phase_scan.interval(site, col.plant, col.inundation, c, row, observe=True)
+        new, (_, ledger, ice, _, extras) = phase_scan.interval(site, col.plant, col.inundation, c, row, observe=True)
         a, b = c[0].soil, new[0].soil
         flux = extras["transpir"]
         return new, dict(
@@ -136,9 +146,10 @@ def decompose(site, state, air):
             potential_in=c[0].humrel,
             transpir=flux,
             sink=transition.water.uptake(a.soil.us, flux),
+            ice=ice,
         )
 
-    return jax.lax.scan(one, (col.fast, state.liquid), air)[1]
+    return jax.lax.scan(one, (col.fast, state.liquid), air)
 
 
 def terms(site, x, k):
@@ -151,6 +162,10 @@ def terms(site, x, k):
     uptake = math.fsum(a["sink"])
     total = math.fsum((storage, -ground, a["ae"], uptake, c.runoff, c.drainage))
     return dict(
+        entering=a["entering"].tolist(),
+        exit=a["exit"].tolist(),
+        storage_weights=weights.tolist(),
+        layer_sink=a["sink"].tolist(),
         delta_storage=storage,
         ground=ground,
         evaporation=float(a["ae"]),
@@ -169,7 +184,7 @@ def terms(site, x, k):
 def single(case, info, fn):
     prior, days, key, pin = case.failed_year()
     site, params = case.start["site"], case.start["params"]
-    result, base, _ = compare(site, params, prior, days, fn)
+    result, base, candidate = compare(site, params, prior, days, fn)
     checked = result["old"]
     n = info["doy"]
     verify(
@@ -199,27 +214,52 @@ def single(case, info, fn):
     local, d0, d1 = compare(site, params, morning, block, fn)
     local["control"] = control.delta({k: v[n - 1 : n] for k, v in pkg.flatten(base).items()}, pkg.flatten(d0))
     result["day"] = local
-    error, traces = fn(inside, site, transition.warm_origin(morning), jax.tree.map(lambda x: x[0], block.air))
+    local["unified_control"] = control.delta(
+        {k: v[n - 1 : n] for k, v in pkg.flatten(candidate).items()}, pkg.flatten(d1)
+    )
+    if result["candidate"] != checked:
+        return result
+    # Require a fresh, bit-exact annual observer on the candidate itself. A one-day
+    # trace can change a carbon reduction. It is never the authority for this clock.
+    error, (observed, entries, exits) = fn(candidate_entries, site, transition.warm_origin(prior), params, days)
+    annual = result["annual_trace"] = dict(control=control.delta(prefix(candidate), prefix(observed)))
+    if error != ERROR or annual["control"]["bits_different"]:
+        return result
+    inlet, end = jax.tree.map(lambda x: x[n - 1], (entries, exits))
+    verify(int(inlet.clock) == int(morning.clock) and int(end.clock) == info["clock"], "annual inlet")
+    annual["dawn_delta"] = control.delta(pkg.flatten(transition.warm_origin(morning)), pkg.flatten(inlet))
+    air = jax.tree.map(lambda x: x[0], block.air)
+    error, traces = fn(inside, site, inlet, air)
     verify(error is None, "failed exchange")
     values = np.column_stack(traces)
     peaks = abs(values).max(axis=0)
+    annual["trace_peak_equal"] = bool(np.array_equal(peaks, [checked["peak"][k] for k in LIMITS]))
     positive = np.flatnonzero(abs(values[:, 0]) >= LIMITS["soil"])
-    matched = np.array_equal(peaks, [getattr(d1.ledger, k)[0] for k in LIMITS])
-    local["trace_peak_equal"] = bool(matched)
-    if not local["control"]["bits_different"] and matched and len(positive):
+    err, ((last, liquid), extra) = fn(decompose, site, inlet, air)
+    verify(err is None, "failed water observer")
+    obs = np.column_stack([getattr(extra["ledger"], name) for name in LIMITS])
+    annual["flux_control"] = control.delta(dict(residual=values), dict(residual=obs))
+
+    def terminal(f, v, i):
+        return pkg.flatten(dict(fast=f, liquid=v, frozen=i))
+
+    annual["exit_control"] = control.delta(
+        terminal(end.column.fast, end.liquid, end.frozen), terminal(last, liquid, extra["ice"][-1])
+    )
+    if (
+        annual["trace_peak_equal"]
+        and len(positive)
+        and not annual["flux_control"]["bits_different"]
+        and not annual["exit_control"]["bits_different"]
+    ):
         k = int(positive[0])
-        local.update(
+        annual.update(
             first_step=k + 1,
-            first_clock=int(morning.clock) + k + 1,
+            first_clock=int(inlet.clock) + k + 1,
             residual=float(values[k, 0]),
             above_limit_steps=(positive + 1).tolist(),
+            first_terms=terms(site, extra, k),
         )
-        err, extra = fn(decompose, site, transition.warm_origin(morning), jax.tree.map(lambda x: x[0], block.air))
-        verify(err is None, "failed water observer")
-        obs = np.column_stack([getattr(extra["ledger"], name) for name in LIMITS])
-        local["flux_control"] = control.delta(dict(residual=values), dict(residual=obs))
-        if not local["flux_control"]["bits_different"]:
-            local["first_terms"] = terms(site, extra, k)
     return result
 
 
@@ -240,7 +280,7 @@ def run(args, r):
         case, info = original(db, s, ledger)
         result = single(case, info, apply)
         r["sites"][s] = result
-        print(s, result["old"], result["candidate"], result.get("day", {}).get("first_step"), flush=True)
+        print(s, result["old"], result["candidate"], result.get("annual_trace", {}).get("first_step"), flush=True)
     db.finish()
 
 

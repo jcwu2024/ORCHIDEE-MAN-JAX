@@ -158,7 +158,7 @@ def run(args, r):
             v = water["sites"][s]
             verify(v["balance"] == x["old_pin"] and v["failure"] == x["d9_detail"], "unbound water hold")
             x["same_december_soil"] = v["candidate"]["largest_soil"]
-            x["same_morning_step"] = v.get("day", {}).get("first_step", "")
+            x["annual_trace_step"] = v.get("annual_trace", {}).get("first_step", "")
         verify(ledger[s]["last_update"] == x["last_update"], "epoch change")
         output.append(
             dict(
@@ -188,7 +188,7 @@ def run(args, r):
                 first_snow=x["first_snow_clock"],
                 layer=x["snow_layer"],
                 same_december_soil=x.get("same_december_soil", ""),
-                same_morning_step=x.get("same_morning_step", ""),
+                annual_trace_step=x.get("annual_trace_step", ""),
                 diagnostic=trial.get("report", x["early_pin"]),
                 screen=trial.get("screen", ""),
                 full_report=ref.get("reference", ""),

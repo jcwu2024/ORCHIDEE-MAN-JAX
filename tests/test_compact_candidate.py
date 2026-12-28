@@ -196,3 +196,31 @@ def test_only_absent_unscreened_history_can_use_the_verified_d9_plan():
     for wrong in (dict(plan, njsc="4"), dict(plan, vcmax25_mult="1.1"), dict(plan, arm="test")):
         with pytest.raises(ValueError, match="scope"):
             registry.nominal(row, past, wrong)
+
+
+def test_view_denies_any_cross_engine_substitution(monkeypatch, tmp_path):
+    from research.compact_physics.readiness import view
+
+    rows = {s: dict(action=s, full_view="0", process_view=str(int(s == "compact_labels"))) for s in decision.ACTIONS}
+    monkeypatch.setattr(view.source, "roster", lambda: rows)
+    monkeypatch.setattr(view, "routes", lambda root, pin: ({}, rows))
+    for site in rows:
+        if site != "full_daily":
+            with pytest.raises(ValueError, match="assigned daily"):
+                view.reference_days(tmp_path, None, site)
+        if site != "compact_labels":
+            for end in (1995, 2010):
+                with pytest.raises(ValueError, match="no qualified"):
+                    view.sample(tmp_path, None, site, last=end)
+    with pytest.raises(ValueError, match="scope"):
+        view.sample(tmp_path, None, "unseen", last=2010)
+    with pytest.raises(ValueError, match="horizon"):
+        view.sample(tmp_path, None, "compact_labels", last=2000)
+
+
+def test_diagnostic_soil_rejection_is_distinct_from_no_attempt():
+    f = dict(example(), engine="full_jax", pair="screen_failed", fallback_guard="True")
+    assert decision.classify(row(), f, daily())[:2] == ("full_daily", "screen_failed")
+    assert decision.classify(row(), dict(f, pair="not_run"), daily())[:2] == ("full_daily", "outside_panel")
+    with pytest.raises(ValueError, match="invalid negative"):
+        decision.classify(row(), dict(f, pair="passed"), daily())
