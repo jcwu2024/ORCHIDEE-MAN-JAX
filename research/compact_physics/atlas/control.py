@@ -37,6 +37,42 @@ def compare(ref, other):
     return dict(score=check, first_different=different, first_beyond=beyond)
 
 
+def changed_days(a, b):
+    """Keep every observed prefix discrepancy, including the signs of exact zeros."""
+    out = {}
+    for key, x in a.items():
+        y = b[key]
+        mask = x != y
+        if x.dtype.kind == "f":
+            mask = mask | (np.signbit(x) != np.signbit(y))
+        for j in np.flatnonzero(mask.reshape(len(x), -1).any(axis=1)):
+            stamp = str(int(a["clock"][j]))
+            row = out.setdefault(stamp, {})
+            row[key] = dict(plain=x[j].tolist(), observed=y[j].tolist())
+            if key in ("carbon.limit_n", "carbon.limit_w", "carbon.resource"):
+                row["limitation"] = [
+                    [float(values["carbon." + k][j]) for k in ("limit_w", "limit_n", "resource")] for values in (a, b)
+                ]
+    return out
+
+
+def direct_event(call, initial, days, saved, normal, met, i, error):
+    """Independently cut the original scan. Require the unobserved prefix, inlet and event to be bit exact."""
+    changes = {}
+    if i:
+        prefix = jax.tree.map(lambda x: x[:i], days)
+        problem, (state, temp) = call("plain", compact_model.integrate, initial, prefix)
+        verify(problem is None, "unobserved prefix already failed")
+        changes["previous_days"] = control.delta(pkg.flatten(jax.tree.map(lambda x: x[:i], normal)), pkg.flatten(temp))
+    else:
+        state = initial
+    changes["entry"] = control.delta(pkg.flatten(state), pkg.flatten(saved))
+    problem, (_, day) = call("plain", compact_model.integrate, state, met)
+    verify(problem == error, "different event on original prefix")
+    changes["event"] = control.delta(pkg.flatten(jax.tree.map(lambda x: x[i : i + 1], normal)), pkg.flatten(day))
+    return changes
+
+
 def one(db, folder, s, row, builds, cache):
     case = source.Input(db, s)
     saved, recorded = mechanism.observation(folder, case, row)
@@ -63,13 +99,21 @@ def one(db, folder, s, row, builds, cache):
     def before(daily):
         return pkg.flatten(jax.tree.map(lambda x: x[: i + 1], daily))
 
-    zero = control.delta(before(normal), before(watched))
+    ref, seen = before(normal), before(watched)
+    zero = control.delta(ref, seen)
     entry = control.delta(pkg.flatten(saved), pkg.flatten(jax.tree.map(lambda x: x[i], old)))
-    verify(not entry["bits_different"] and not zero["bits_different"], "instrumentation changed original prefix")
+    verify(not entry["bits_different"], "can no longer reproduce locator inlet")
+    differences = changed_days(ref, seen) if zero["bits_different"] else {}
+    # Do not certify a non-identical prefix. Recreate the unobserved prefix, state
+    # and actual failed day separately, retaining both outcomes in the report.
+    event = control.delta({k: x[-1:] for k, x in ref.items()}, {k: x[-1:] for k, x in seen.items()})
+    verify(not event["bits_different"], "locator changed the event")
     force = jax.tree.map(lambda x: x[i], f)
     if recorded is not None:
         verify(control.delta(pkg.flatten(force), pkg.flatten(recorded))["bits_different"] == 0, "plant forcing")
     met = jax.tree.map(lambda x: x[i : i + 1], days)
+    independent = direct_event(call, initial, days, saved, normal, met, i, e1) if differences else {}
+    verify(not any(x["bits_different"] for x in independent.values()), "inlet or event not recoverable")
     e3, (_, (daily, _, _, detail, _)) = call(
         "observe", partial(phase_scan.integrate, observe=True), transition.warm_origin(saved), met
     )
@@ -95,6 +139,10 @@ def one(db, folder, s, row, builds, cache):
         error=e3,
         step=through,
         prefix_control=zero,
+        prefix_exact=not bool(zero["bits_different"]),
+        changed_days=differences,
+        direct_cut=independent,
+        event_control=event,
         entry_control=entry,
         exchanges=checked,
         legacy_trigger_gpp=float(normal.obs[i, 0]) if row["kind"] != "transition" else None,
@@ -132,7 +180,16 @@ def run(args, record):
             "different local rerun",
         )
         record["sites"][s] = r
-        print(s, r["exchanges"]["score"]["beyond"], r["active_steps"], r["dry_daylight"], flush=True)
+        print(
+            s,
+            r["prefix_control"]["bits_different"],
+            r["event_control"]["bits_different"],
+            r["exchanges"]["score"]["beyond"],
+            r["active_steps"],
+            r["dry_daylight"],
+            flush=True,
+        )
+    record["nonidentical_prefixes"] = [s for s, x in record["sites"].items() if not x["prefix_exact"]]
     db.finish()
 
 

@@ -10,7 +10,7 @@ import numpy as np
 from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
-from .. import domain, experiment, scope, unified
+from .. import domain, experiment, phase_long, scope, unified
 from . import census, source
 
 CENSUS = "c0680e8add3d43e4ed4b476bab39575d7ccd8fb16e449fb427b0b8500c906628"
@@ -48,6 +48,27 @@ def probe(report):
         exit_step=index % 48 + 1,
         at_K=event.get("at_K", ""),
     )
+
+
+def negative_count(folder, physical, consumer):
+    """A withheld historical panel run has no consumer. Always read the actual signed daily series."""
+    obs = phase_long.read(folder / "physical/plain", physical["runs"]["plain"], "daily")["obs"]
+    verify(obs.shape == (18250, 6) and np.isfinite(obs).all(), "invalid daily record")
+    count = int(np.count_nonzero(obs[:, 0] < 0))
+    for receipt in (physical, consumer):
+        if receipt and "signed" in receipt:
+            verify(receipt["signed"]["counts"]["negative_gpp"] == count, "different signed count")
+    return count
+
+
+def profile_failures(pair):
+    """The early route code phase_state does not say which quantity was out of tolerance."""
+    counts = {
+        k: sum(row["failed"].get(k, {}).get("beyond", 0) for row in pair["phase_states"].values())
+        for k in ("liquid", "frozen")
+    }
+    verify(sum(counts.values()) == pair["phase_beyond"], "unclassified profile excess")
+    return counts
 
 
 def pair_summary(folder, pin, report, check, consumer):
@@ -98,6 +119,24 @@ def pair_summary(folder, pin, report, check, consumer):
     else:
         verify(consumer is None and check["fallback_blocks_labels"], "fallback supplied labels")
     daily = pair["daily"]
+    counts = profile_failures(pair)
+    issues = [x.reason for x in domain.pair_events(pair)] + [k for k, n in counts.items() if n]
+    onset = check["onset"]["first"] or {}
+    verify(
+        bool(issues) == (not ok) and onset.get("daily_index") == daily["first_failed_day"],
+        "incomplete gate description",
+    )
+    gates = dict(
+        route_codes=",".join(ev["reason"] for ev in report["events"]),
+        failed_checks=",".join(issues),
+        day_gate_first_year=onset.get("year", ""),
+        day_gate_first_doy=onset.get("day", ""),
+        day_gate_fields=",".join(onset.get("exceeded", [])),
+        liquid_exceedances=counts["liquid"],
+        ice_exceedances=counts["frozen"],
+        max_liquid_difference=pair["phase_max_abs"]["liquid"],
+        max_ice_difference=pair["phase_max_abs"]["frozen"],
+    )
     audit = physical["runs"]["plain"]["audit"]
     years = physical["runs"]["plain"]["years"]
     details = dict(
@@ -107,6 +146,7 @@ def pair_summary(folder, pin, report, check, consumer):
         report=pin,
         reference=report["reference"],
         engine=series.engine,
+        **gates,
         first_failed_day=daily["first_failed_day"],
         daily_max=daily["max_abs"],
         days_over=daily["over_days"],
@@ -144,13 +184,14 @@ def pair_summary(folder, pin, report, check, consumer):
         route="nominal_compact" if ok else "full_selected",
         compact_2010=1,
         paired="passed" if ok else "failed",
-        new_exit=",".join(ev["reason"] for ev in report["events"]),
+        new_exit=gates["failed_checks"],
+        **gates,
         labels="research_readback" if ok else "withheld",
         d9_prior_identical=old,
         checked_run=name,
         checked_pin=pin,
         lowest_K=audit["min_soil_K"],
-        negative_days=(consumer or physical)["signed"]["counts"]["negative_gpp"],
+        negative_days=negative_count(folder, physical, consumer),
         diagnostic_agb=check["compact"][0],
         diagnostic_bgb=check["compact"][1],
     )
@@ -261,6 +302,25 @@ def event_check(original, check, links, link):
     )
 
 
+def event_verified(check):
+    # Report the original zero-change result even when a separate exact event was recovered.
+    exact = not check["prefix_control"]["bits_different"]
+    proof = check["direct_cut"]
+    return (
+        exact == check["prefix_exact"]
+        and not check["entry_control"]["bits_different"]
+        and not check["event_control"]["bits_different"]
+        and bool(check["changed_days"]) != exact
+        and (
+            exact
+            or (
+                {"previous_days", "entry", "event"} == set(proof)
+                and not any(x["bits_different"] for x in proof.values())
+            )
+        )
+    )
+
+
 def run(args, record):
     db = source.Snapshot(args.root, record)
     base = args.root / source.OUT
@@ -288,6 +348,13 @@ def run(args, record):
     verify(bad == db.failed, "duplicate or missing failure")
     raw = link(["weather-01", WEATHER])["sites"]
     control = link(manifest["control"])["sites"]
+    depletion = link(manifest["support"]["limit"])
+    verify(
+        depletion["diagnostic"]
+        and not depletion["usable_for_restart"]
+        and set(depletion["sites"]) == {s for s in bad if rows[s]["kind"] == "zero"},
+        "depletion cases",
+    )
     verify(
         set(raw) == {s for s, r in rows.items() if "1" in (r["warn1961_1995"], r["warn1996_2010"])}
         and not set(raw).intersection(bad)
@@ -306,7 +373,7 @@ def run(args, record):
         )
         if s in bad:
             verify(
-                control[s]["clock"] == int(r["clock"]) and not control[s]["prefix_control"]["bits_different"],
+                control[s]["clock"] == int(r["clock"]) and event_verified(control[s]),
                 "event control",
             )
             r.update(
@@ -315,9 +382,23 @@ def run(args, record):
                 daylight=control[s]["daylight"],
                 dry_daylight=control[s]["dry_daylight"],
                 legacy_control_diff=control[s]["prefix_control"]["bits_different"],
+                legacy_prefix_exact=control[s]["prefix_exact"],
+                legacy_rechecked=bool(control[s]["direct_cut"]),
+                legacy_event_diff=control[s]["event_control"]["bits_different"],
                 unified_event_balance=control[s]["unified_balance"],
                 route="needs_full_check",
                 labels="none",
+            )
+        if s in depletion["sites"]:
+            test = depletion["sites"][s]
+            verify(
+                test["input"] == r["input"] and test["clock"] == int(r["clock"]) and not test["bad_projection"],
+                "depletion identity",
+            )
+            r.update(
+                isolated_days_to_limit=test["projection_exit"],
+                isolated_days_upper_bound=test["latest_exit_by_days"],
+                real_days_remaining=test["remaining_days"],
             )
         if s in raw:
             ev = raw[s]["first_snow"]
@@ -396,6 +477,22 @@ def run(args, record):
         rows[s].update(result)
         pairs.append(details)
     verify(set(bad) == screened | set(scope.ATLAS), "partial queue")
+    extra = link(manifest["thaw"])
+    extra_site = extra["site"]
+    verify(
+        extra_site == "253.0-111.0"
+        and extra["native"] == list(scope.ATLAS[extra_site])
+        and not extra["usable_for_restart"]
+        and extra["diagnostic"]
+        and not any(extra[k]["bits_different"] for k in ("native_control", "delta", "daily", "half")),
+        "hydro follow-up",
+    )
+    rows[extra_site].update(
+        hydro_recheck=manifest["thaw"][0],
+        hydro_recheck_pin=manifest["thaw"][1],
+        hydro_recheck_match=extra["clocks_match"]["hydro"],
+        hydro_recheck_halfhour_beyond=extra["half_hour"]["beyond"],
+    )
     failures = [rows[s] for s in bad]
     verify(all(r["new_exit"] for r in failures if r["route"] == "requires_full"), "missing domain exit")
     verify(
