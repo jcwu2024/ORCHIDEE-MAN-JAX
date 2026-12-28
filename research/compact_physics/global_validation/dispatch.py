@@ -32,11 +32,11 @@ N = 20
 LIMIT = 16200
 
 
-def resources(horizon):
-    pin = quota.capture(OUT, horizon, paired=True)
-    record, raw = quota.receipt(OUT, pin)
+def resources(horizon, *, output=OUT):
+    pin = quota.capture(output, horizon, paired=True)
+    record, raw = quota.receipt(output, pin)
     now = int(time.time())
-    actual = quota.capacity(record, raw, now=now, horizon=horizon, disk=os.statvfs(OUT))
+    actual = quota.capacity(record, raw, now=now, horizon=horizon, disk=os.statvfs(output))
     for key, budget in BUDGET.items():
         z = actual[key]
         verify(
@@ -62,13 +62,13 @@ def active(plan, screen):
     return {s: plan["sites"][s] for s, row in census.items() if row["route"] == "new"}
 
 
-def inputs(args):
+def inputs(args, *, worktree=WP, output=OUT):
     verify(
         platform.system() == "Linux"
-        and Path.cwd() == WP
-        and all(p.resolve() == p for p in (WP, TR, OUT))
+        and Path.cwd() == worktree
+        and all(p.resolve() == p for p in (worktree, TR, output))
         and os.sched_getaffinity(0) == {args.cpu}
-        and os.environ["ORCHIDEE_OUTPUT_ROOT"] == str(OUT)
+        and os.environ["ORCHIDEE_OUTPUT_ROOT"] == str(output)
         and os.environ["ORCHIDEE_DATA_ROOT"] == str(RT / "data"),
         "isolated remote process",
     )
