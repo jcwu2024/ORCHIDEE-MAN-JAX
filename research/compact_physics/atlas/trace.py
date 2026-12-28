@@ -33,14 +33,18 @@ def read_day(result):
     )
 
 
-def observe(original, start, stop, rows, *, inlets):
+def observe(original, start, stop, rows, *, inlets, monitor=None):
+    verify(not (inlets and monitor is not None), "choose one component observer")
+    if inlets:
+        monitor = inlet.monitored
+
     def save(clock, row):
         rows.append(dict(clock=int(clock), **{k: np.array(v, copy=True) for k, v in row.items()}))
 
     def wrap(*args, **kw):
         extra = {}
         target = "_runtime_next_state_from_components"
-        tap = patch.object(d, target, inlet.monitored(getattr(d, target), extra, kw)) if inlets else nullcontext()
+        tap = patch.object(d, target, monitor(getattr(d, target), extra, kw)) if monitor is not None else nullcontext()
         with tap:
             result = original(*args, **kw)
         state = result.next_state
@@ -71,7 +75,7 @@ def observe(original, start, stop, rows, *, inlets):
     return wrap
 
 
-def blocks(log, cfg, ctx, first, year, interval, *, expected=None, inlets=False):
+def blocks(log, cfg, ctx, first, year, interval, *, expected=None, inlets=False, monitor=None):
     """Read one block sequence without observations and again with the same physical return value."""
     start, stop = interval
     origin = (year - 1961) * 17520
@@ -96,7 +100,7 @@ def blocks(log, cfg, ctx, first, year, interval, *, expected=None, inlets=False)
     for trace in (False, True):
         fn = hybrid_block.evaluator(cfg, options, readout=read_day if trace else hybrid_run.daily)
         manager = (
-            patch.object(d, name, observe(getattr(d, name), start, stop, rows, inlets=inlets))
+            patch.object(d, name, observe(getattr(d, name), start, stop, rows, inlets=inlets, monitor=monitor))
             if trace
             else nullcontext()
         )
@@ -183,7 +187,7 @@ def run(args, record):
     print(case.site, row["clock"], record["native_day"], flush=True)
 
 
-def snow(args, record):
+def snow(args, record, *, monitor=None):
     """Original training-site cold start. No Compact or warm driver preprocessing."""
     db = source.Snapshot(args.root, record)
     s = args.case
@@ -211,7 +215,7 @@ def snow(args, record):
         old.fields_by_component["hydrol_previous_step_state"]["njsc"].ravel(), [int(db.train[s]["njsc"])]
     )
     start = (event["day"] - 2) * 48 + 1
-    fields = blocks(record, cfg, first.prepared_context, old, 1961, (start, start + 143))
+    fields = blocks(record, cfg, first.prepared_context, old, 1961, (start, start + 143), monitor=monitor)
     snow_steps = fields["clock"][fields["precip_snow"] > 0]
     verify(int(snow_steps[0]) == event["clock"], "weather onset")
     mass = (fields["exit_snowdz"] * fields["density"]).sum(axis=-1)

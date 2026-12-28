@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from research.compact_physics.atlas import edge
+from research.compact_physics.atlas import edge, edge_water
 
 
 def test_temperature_and_ice_masks_do_not_imply_each_other():
@@ -61,3 +61,22 @@ def test_boundary_tape_excludes_failed_day_ledger_and_later_steps(tmp_path):
         assert data["clock"][-1] == r["clock"] == 17520 + 99 and len(data["clock"]) == 99
         assert len(data["days"]) == 367 and r["pft14_first"] == r["clock"]
         assert not r["control"]["bits_different"]
+
+
+def test_water_branch_classifies_previous_temperature_and_measured_ice_separately():
+    t = np.full(11, 274.15)
+    mc = np.full(11, 0.08)
+    ice = np.zeros(11)
+    assert not edge_water.water_cases(t, mc, 0.065, ice)["thermo_all_liquid"]
+    t[:2] = [272.15, 273.24]
+    mc[:2] = 0.065 + 1e-8
+    a = edge_water.water_cases(t, mc, 0.065, ice)
+    assert a["thermo_layers"] == [1, 2] and a["thermo_all_liquid"]
+    mc[0] = 0.065
+    ice[0] = 1e-12
+    b = edge_water.water_cases(t, mc, 0.065, ice)
+    assert b["linear_layers"] == [1] and b["ice_layers"] == [1] and not b["thermo_all_liquid"]
+    with pytest.raises(ValueError, match="temperature lag"):
+        edge_water.replay(None, {"clock": np.array([17, 19])})
+    with pytest.raises(ValueError, match="invalid measured"):
+        edge_water.water_cases(t, mc[:-1], 0.065, ice)
