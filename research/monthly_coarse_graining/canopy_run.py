@@ -74,7 +74,7 @@ def validate(a):
             "single paid step only",
         )
     verify(re.fullmatch(r"check-[0-9]{2}", a.trial), "invalid rehearsal")
-    verify(Path.cwd() == RT / "worktrees" / data.TAG and pool.HERE.parents[1] == Path.cwd(), "checkout")
+    verify(Path.cwd() == RT / "worktrees" / (data.TAG + "-r2") and pool.HERE.parents[1] == Path.cwd(), "checkout")
     for folder in (RESULT, TRANSFER, TRANSFER / "tool", TRANSFER / "data", TRANSFER / "evidence"):
         verify(folder.is_dir() and folder.resolve() == folder, "aliased runtime")
     a.shards = SHARDS

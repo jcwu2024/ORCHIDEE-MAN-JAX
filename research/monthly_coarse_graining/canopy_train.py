@@ -11,7 +11,7 @@ from . import forge_pool as pool
 from . import forge_runtime as runtime
 from . import forge_train as fit
 from . import teacher50_store as store
-from .delivery_capture import verify
+from .delivery_capture import sha, verify
 from .fit_horizon import write
 from .training_timing import memory
 
@@ -189,7 +189,7 @@ def proof(p, opt, cfg, rows):
         next_sites=cfg["order"][len(rows)],
         seen=sum((r["sites"] for r in rows), []),
         seed=cfg["seed"],
-        order_sha256=data.hashlib.sha256(data.encoded(cfg["order"])).hexdigest(),
+        order_sha256=sha(data.encoded(cfg["order"])),
     )
 
 

@@ -13,7 +13,7 @@ umask 077
 rt=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime
 tag=hybrid-canopy-7fac24de
 tp=$rt/transfer/$tag
-wp=$rt/worktrees/$tag
+wp=$rt/worktrees/$tag-r2
 out=$rt/outputs/research/$tag
 deps=$rt/transfer/hybrid-batch-581e58bf
 py=$rt/outputs/reviews/c108-359-2y/compat-jax0101-v1/python

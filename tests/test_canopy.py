@@ -111,3 +111,17 @@ def test_reject_nonfinite_and_bad_counter():
         train.compare([np.nan], [0])
     with pytest.raises(AssertionError):
         train.compare([1], [1.000000001], exact=True)
+
+
+def test_pause_reports_same_next_group_with_restored_arrays(monkeypatch):
+    seed, order = pool.groups("F")
+    cfg = dict(seed=seed, order=order)
+    p = {"weights": np.arange(3, dtype=np.float64)}
+    opt = [np.array(1, dtype=np.int32), np.zeros(3)]
+    monkeypatch.setattr(ck, "adam_count", lambda moments: int(moments[0]))
+    state = train.proof(p, opt, cfg, [{"sites": order[0]}])
+    assert state["next_batch"] == 2 and state["next_sites"] == order[1]
+    assert state["adam"] == 1 and len(state["order_sha256"]) == 64
+    assert state == train.proof(p, [x.copy() for x in opt], cfg, [{"sites": order[0]}])
+    opt[1][0] = 1.0
+    assert state["optimizer"] != train.proof(p, opt, cfg, [{"sites": order[0]}])["optimizer"]

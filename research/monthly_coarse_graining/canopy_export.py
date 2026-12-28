@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import canopy_data as data
 from . import forge_pool as pool
-from .delivery_capture import verify
+from .delivery_capture import sha, verify
 
 
 def files(root):
@@ -62,10 +62,10 @@ def export(root, output):
             payload = (root / path).read_bytes()
             member = tarfile.TarInfo(field)
             member.size, member.mode = len(payload), 0o400
-            entries[field] = data.hashlib.sha256(payload).hexdigest()
+            entries[field] = sha(payload)
             tar.addfile(member, io.BytesIO(payload))
     with tarfile.open(output, "r") as tar:
-        readback = {p.name: data.hashlib.sha256(tar.extractfile(p).read()).hexdigest() for p in tar}
+        readback = {p.name: sha(tar.extractfile(p).read()) for p in tar}
     verify(readback == entries, "controls readback")
     print(pool.digest(output), output.stat().st_size, len(entries), flush=True)
 
