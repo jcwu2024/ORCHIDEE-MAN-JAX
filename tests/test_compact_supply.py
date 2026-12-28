@@ -164,30 +164,9 @@ def test_preflight_no_local_worker():
         remote.arguments(["sample", *flags, "--ready", "4" * 64])
 
 
-def test_preflight_limits_are_not_filesystem_free_space():
+def test_preflight_control_and_walltime():
     from research.compact_physics.supply import remote
 
-    live = dict(
-        used_kib=1,
-        limit_kib=4 * 2**20,
-        used_entries=1,
-        limit_entries=10000,
-        reserved_kib=0,
-        reserved_entries=0,
-        account="liwei",
-        grace_active=False,
-        raw_sha256="0" * 64,
-        observed_utc="2026-12-28T00:00:00Z",
-    )
-    assert remote.capacity(live)["free_entries"] == 9999
-    for worse in (
-        dict(used_kib=5 * 2**20),
-        dict(reserved_kib=3 * 2**20),
-        dict(grace_active=True),
-        dict(limit_entries=2000),
-    ):
-        with pytest.raises(ValueError):
-            remote.capacity({**live, **worse})
     r = dict(
         site=remote.PILOT[0],
         pair=dict(prefix_passed=True),

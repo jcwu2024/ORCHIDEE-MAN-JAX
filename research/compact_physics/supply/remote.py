@@ -1,12 +1,10 @@
 """Guarded preflight on Explore1000 only. This module never calls a scheduler."""
 
 import argparse
-import json
 import os
 import platform
 import re
 import sys
-import tempfile
 from pathlib import Path
 
 import psutil
@@ -16,10 +14,10 @@ from research.monthly_coarse_graining import teacher50_store as store
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
 from .. import phase_long
-from . import match, preflight, resume, stream
+from . import match, preflight, quota, resume, stream
 from . import portable as port
 
-RT = Path("/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime")
+RT = quota.RT
 LAUNCHER = "8bdd1c25aa519815b869671cd90749d1fe7b9907f4c675914e8e4195a12eb524"
 PILOT = port.PROFILES["pilot"][1]
 PACKAGES = {
@@ -32,22 +30,11 @@ PACKAGES = {
 }
 
 
-def capacity(a):
-    """The operator first records the live account quota. Never treat df or the D9 snapshot as that evidence."""
-    keys = ("used_kib", "limit_kib", "used_entries", "limit_entries", "reserved_kib", "reserved_entries")
-    verify(
-        all(type(a.get(k)) is int and a[k] >= 0 for k in keys)
-        and a.get("observed_utc")
-        and a.get("account") == "liwei"
-        and a.get("grace_active") is False
-        and a.get("raw_sha256")
-        and re.fullmatch("[a-f0-9]{64}", a["raw_sha256"]),
-        "incomplete account review",
-    )
-    kib = a["limit_kib"] - a["used_kib"] - a["reserved_kib"]
-    entries = a["limit_entries"] - a["used_entries"] - a["reserved_entries"]
-    verify(kib >= 2 * 2**20 and entries >= 2000, "insufficient shared quota or entries")
-    return dict(free_kib=kib, free_entries=entries)
+def capacity(out, token, stage):
+    """Recheck the operator's unmodified evidence, then sample live again, including after queue wait."""
+    report, raw = quota.receipt(out, token)
+    quota.authenticate(report, raw)
+    return quota.capture(out, 1200 if stage == "worker" else 900)
 
 
 def check_paths(args):
@@ -83,15 +70,7 @@ def check_paths(args):
     launcher = RT / "outputs/reviews/c108-359-2y/compat-jax0101-v1/python"
     port.decode(launcher, LAUNCHER)
     port.decode(Path(__file__).with_name("pilot.sh"), args.script)
-    cap = json.loads(port.decode(out / ("capacity-" + args.quota + ".json"), args.quota))
-    capacity(cap)
-    port.decode(out / ("quota-" + cap["raw_sha256"] + ".txt"), cap["raw_sha256"])
-    disk = os.statvfs(out)
-    verify(
-        disk.f_bavail * disk.f_frsize >= 2 * 2**30 and (not disk.f_files or disk.f_favail >= 2000), "filesystem space"
-    )
-    with tempfile.TemporaryDirectory(dir=out, prefix="scratch-") as tmp:
-        resume.write(Path(tmp) / "probe.json", dict(writable=True))
+    capacity(out, args.quota, args.stage)
     return tp, out
 
 

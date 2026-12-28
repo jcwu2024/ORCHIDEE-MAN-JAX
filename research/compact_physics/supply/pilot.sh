@@ -33,7 +33,7 @@ done
 printf '%s  %s\n' "$plan" "$tp/plan.json" "$script" "$tool" "$script" "$0" "$quota" "$out/capacity-$quota.json" \
     8bdd1c25aa519815b869671cd90749d1fe7b9907f4c675914e8e4195a12eb524 "$py" | sha256sum -c -
 [[ -x $py ]]
-args=()
+set --
 case $mode in
     check|sample|restart)
         [[ -z ${SLURM_JOB_ID:-} && $(hostname -s) =~ ^ibtest0[1-4]$ && $last =~ ^[0-9]{1,3}$ ]]
@@ -49,7 +49,7 @@ case $mode in
         fi
         [[ $SLURM_PROCID =~ ^[0-2]$ ]]
         cpu=$(awk '/Cpus_allowed_list/{split($2,a,/[-,]/);print a[1]}' /proc/self/status)
-        args=(--ready "$last")
+        set -- --ready "$last"
         ;;
     *) exit 2 ;;
 esac
@@ -76,4 +76,4 @@ export PYTHONPATH="$wp:$deps/optax028:$deps/modules:$deps/psutil-only"
 export GLIBC_TUNABLES="glibc.malloc.mmap_max=0:glibc.malloc.arena_max=2"
 unset XLA_FLAGS PJRT_NPROC JAX_DISABLE_JIT JAX_DEFAULT_MATMUL_PRECISION ORCHJAX_RETAIN_LOADED_LATER_BLOCK
 exec taskset -c "$cpu" "$py" -B -u -m research.compact_physics.supply.remote "$mode" --cpu "$cpu" \
-    --code "$rev" --pin "$plan" --script "$script" --quota "$quota" "${args[@]}"
+    --code "$rev" --pin "$plan" --script "$script" --quota "$quota" "$@"
