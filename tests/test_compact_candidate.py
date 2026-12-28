@@ -224,3 +224,67 @@ def test_diagnostic_soil_rejection_is_distinct_from_no_attempt():
     assert decision.classify(row(), dict(f, pair="not_run"), daily())[:2] == ("full_daily", "outside_panel")
     with pytest.raises(ValueError, match="invalid negative"):
         decision.classify(row(), dict(f, pair="passed"), daily())
+
+
+def test_solver_audit_distinguishes_drainage_and_correction():
+    from research.compact_physics.readiness import soil_terms
+
+    # Algebraic fixture. No model calls. Dr falls to zero but a nonzero error remains.
+    x = np.array([0.1, 0.25])
+    a = dict(e=np.array([0.0, -1.0]), f=np.array([1.0, 3.0]), g=np.array([1.0, 0.0]), rhs=np.array([0.35, 0.65]), x=x)
+    np.testing.assert_allclose(soil_terms.equation(**a), 0, atol=1e-15)
+    with pytest.raises(ValueError, match="tridiagonal"):
+        soil_terms.equation(**dict(a, e=np.ones(2)))
+    q = 2**-25
+    z = np.zeros_like(x)
+    p = dict(
+        free=1,
+        mask=1,
+        dt=1 / 48,
+        ice=z,
+        liquid=x - q,
+        mc=x - q,
+        a=48.0,
+        b=-48 * (x[-1] + q),
+        sink=z,
+        top=-q,
+        bin=8,
+        mcr=0.045,
+        used=x[-1],
+        k=48 * q,
+        k_eval=48 * q,
+        k_floor=q,
+        tri=x,
+        initial_drain=q,
+        check=2 * q,
+        correction=-q,
+        corrected=0,
+        tmci=x.sum() - 2 * q,
+        tmcf=x.sum(),
+        after_liquid=x,
+        after_routing=x,
+        final=x,
+        runoff0=0,
+        runoff=0,
+        drain=0,
+        **a,
+    )
+    d = soil_terms.audit(p, np.ones(2), q)
+    assert d["rejected"] and d["exhausted"] and d["implicit_drain"] == -q
+    assert d["ledger_minus_implicit"] == d["equation_error"] == d["check_error"] == 0
+    with pytest.raises(ValueError, match="warm mineral"):
+        soil_terms.audit(dict(p, ice=np.ones_like(x)), np.ones(2), q)
+
+
+def test_result_summary_requires_both_views_and_bound_signatures():
+    from research.compact_physics.readiness import summary
+
+    x = dict(diagnostic="pin", example_batch="batch", strict="passed", process_view="1")
+    view = dict(conditional="single", joint="batch")
+    check = dict(conditional=dict(values=1389261, fields=16), joint=dict(values=1742634, fields=158))
+    r = dict(source="pin", all_50=view, first_35=view, first_two=dict(check=check))
+    summary.confirm("A", x, r)
+    with pytest.raises(ValueError, match="incomplete"):
+        summary.confirm("A", x, dict(r, first_35=dict(joint="batch")))
+    with pytest.raises(ValueError, match="incomplete"):
+        summary.confirm("A", x, dict(r, all_50=dict(view, joint="different")))
