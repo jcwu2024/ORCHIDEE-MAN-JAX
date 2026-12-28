@@ -238,7 +238,9 @@ def budgets(result, summary):
         completed=len(complete),
         completed_no_ten=sum(r["integrated"] == "True" for r in needed),
         boundary_no_ten=sum(r["status"] in ("forcing_excluded", "physical_exit") for r in needed),
-        within_strict=manifest["decisions"]["full_strict_pass"],
+        within_strict=manifest["decisions"]["counts"]["strict"],
+        outputs_only=manifest["decisions"]["full_strict_pass"],
+        recheck_inputs_only=sum(r["needs_driver_resolution"] == "True" for r in rows),
         all=669,
     )
     return {k: project(n, result["daily"], result["windows"], result["compact"]) for k, n in groups.items()}

@@ -37,8 +37,9 @@ MARKS = [
     [("pass", "年均通过", BLUE, "o"), ("miss", "年均超限", WARM, "s"), ("na", "无全期结论", NEUTRAL, "o")],
     [
         ("strict", "严格通过", BLUE, "o"),
-        ("D7", "仅 D7 两项通过", "#A26312", "^"),
-        ("miss", "其余严格未过", WARM, "s"),
+        ("D7", "仅过 D7", "#A26312", "^"),
+        ("miss", "分离", WARM, "s"),
+        ("input", "驱动异", "#007160", "P"),
         ("partial", "仅六列", PLUM, "D"),
         ("na", "未能配对", NEUTRAL, "o"),
     ],
@@ -77,6 +78,10 @@ def groups(r):
         "no_current_full": "na",
         "": "na",
     }[r["pairs"]]
+    if r.get("needs_driver_resolution") == "True":
+        if c not in ("strict", "D7", "miss"):
+            raise ValueError("not a paired decision")
+        c = "input"
     if (a == "ran") != (b != "na") or (a != "ran" and c != "na"):
         raise ValueError("wrong annual comparison range")
     return a, b, c
@@ -104,8 +109,9 @@ def load(batch, summary):
     if (
         a["ran"] != stats["paper_compared"]
         or b["pass"] != stats["paper_pass"]
-        or c["strict"] != stats["full_strict_pass"]
-        or (c["strict"] + c["D7"] + c["miss"] != stats["full_strict_compared"])
+        or c["strict"] != stats["counts"]["strict"]
+        or c["input"] != stats["counts"]["mismatched_input"]
+        or (c["strict"] + c["D7"] + c["miss"] + c["input"] != stats["full_strict_compared"])
     ):
         raise ValueError("gate values")
     return info, land, x, y, category
@@ -155,9 +161,9 @@ def plot(batch, summary, destination, audit_scripts):
         ha="right",
         va="center",
     )
-    combined = (count["paper_compared"], count["paper_pass"], count["full_strict_pass"])
+    combined = (count["paper_compared"], count["paper_pass"], count["counts"]["strict"])
     denominators = (669, count["paper_compared"], count["full_strict_compared"])
-    captions = ("物理适用范围", "论文 Fortran 年均序列", "完整 JAX 日量和状态")
+    captions = ("物理适用范围", "论文 Fortran 年均序列", "完整 JAX 配对")
     boundaries = []
     for i, ax in enumerate(axes):
         ax.imshow(
@@ -240,7 +246,7 @@ def plot(batch, summary, destination, audit_scripts):
     fig.text(
         0.026,
         0.016,
-        "分数依次为双程完成、年均通过和严格通过的站数及各自分母。灰点缺少该项结论。按站计数，未作面积加权。",
+        "配对分母含首日驱动不一致的 5 站，分子要求驱动、日量及状态均通过。灰点缺少该项结论。按站计数，未作面积加权。",
         fontsize=6.7,
         color=GREY,
         ha="left",

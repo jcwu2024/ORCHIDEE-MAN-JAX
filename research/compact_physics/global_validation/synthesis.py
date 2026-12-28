@@ -17,7 +17,7 @@ import numpy as np
 
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
-from . import baseline, evidence, history, ledger, oracle, references
+from . import baseline, evidence, history, identity, ledger, oracle, references
 from . import inventory as inv
 
 HISTPIN = "4097b325d7e4028ddff253c3c14f64246630d3ad6a1f4abf03850f1bc680cdc3"
@@ -129,6 +129,8 @@ def use(r):
     if r["status"] != "completed":
         return r["status"]
     match = r["pairs"]
+    if r.get("needs_driver_resolution"):
+        return "weather_mismatch"
     if not r["paper_annual"]:
         return "paper_disagrees"
     if match == "divergence":
@@ -165,7 +167,7 @@ def enrich(r, d, f, older, views, legacy, full):
     r["old_obstacle"] = older[s]["obstacle"] if s in older else None
     r["reader_evidence"] = views.get(s)
     r["origin_for_current"] = ("full_research" if r["paper_full_annual"] else "diagnostic_only") if full else "absent"
-    r["strict_research_readback"] = bool(r["full_strict"] and s in views)
+    r["strict_research_readback"] = bool(r["simultaneous_strict"] and s in views)
     r["has_current_pair"] = bool(m)
     r["pair_has_paper_qualified_reference"] = bool(m and r["paper_full_annual"])
     r["scope_50y"] = "current_10" if r["full_fields"] == 10 else "current_6" if r["full_fields"] == 6 else "missing"
@@ -340,7 +342,11 @@ def describe(rows):
         full_10=sum(x["full_fields"] == 10 for x in rows),
         full_6=sum(x["full_fields"] == 6 for x in rows),
         n_strict=len(eligible),
-        strict=stats["full_strict_pass"],
+        strict_output_only=stats["full_strict_pass"],
+        n_same_input=sum(x["same_input_pair"] for x in eligible),
+        mismatched_input=sum(x["needs_driver_resolution"] for x in eligible),
+        strict=sum(x["simultaneous_strict"] for x in eligible),
+        same_input_D7=sum(x["simultaneous_d7"] for x in eligible),
         daily_10=sum(x["daily_ok"] for x in eligible),
         zero_flip_stations=sum(x["zero_flips"] > 0 for x in both),
         state_10=sum(x["bad_full_boundary"] == 0 for x in eligible),
@@ -353,7 +359,7 @@ def describe(rows):
         paper_max_abs_end_AGB=max((abs(x["paper_end_delta_AGB"]) for x in live), default=None),
         paper_max_abs_end_BGB=max((abs(x["paper_end_delta_BGB"]) for x in live), default=None),
         paper_and_D7=sum(x["paper_annual"] and x["d7_processes"] and x["d7_biomass"] for x in eligible),
-        paper_and_strict=sum(x["paper_annual"] and x["full_strict"] for x in eligible),
+        paper_and_strict=sum(x["paper_annual"] and x["simultaneous_strict"] for x in eligible),
         same_sign_2010=sum(not any(r["paper_growth_sign_flipped_" + k] for k in STOCK) for r in live),
         paper_end_above_1=sum(any(abs(x["paper_end_delta_" + k]) > 1 for k in STOCK) for x in live),
         previous_reader=sum(x["reader_evidence"] is not None for x in rows),
@@ -525,6 +531,20 @@ def totals(rows, all_data):
         Counter(f"{r['paper_C108']}/{r['paper_annual']}" for r in done if r["paper_C108"] is not None)
     )
     result["strict_by_native_paper"] = dict(Counter(f"{r['paper_full_annual']}/{r['pairs']}" for r in strict))
+    matched = [r for r in strict if r["same_input_pair"]]
+    result["identity"] = dict(
+        source=identity.PIN,
+        compared=len(strict),
+        aligned=len(matched),
+        first_day_mismatch={r["site"]: r["first_day_failed_years"] for r in strict if not r["same_input_pair"]},
+        classes=dict(Counter(r["pairs"] for r in matched)),
+        platforms=dict(Counter(r["platforms"] for r in matched)),
+        annual=dict(Counter(f"{r['paper_full_annual']}/{r['paper_annual']}" for r in matched)),
+        zero_mismatch=sum(r["zero_flips"] for r in matched),
+        daily_pass=sum(r["daily_ok"] for r in matched),
+        state_pass=sum(not r["bad_strict_state"] for r in matched),
+        joint=dict(Counter(f"day={r['daily_ok']}/boundary={not r['bad_strict_state']}" for r in matched)),
+    )
     result["closure_peaks"] = {}
     for key in ("soil", "canopy", "evaporation", "energy", "live_gC", "npp_gC"):
         if done:
@@ -601,9 +621,11 @@ def assemble(root, batch, watch, final):
     previous = history_arrays(batch)
     full = full_arrays(batch, p)
     older, views = old_batches(root)
+    drivers = identity.verified(batch)
     verify({r["site"] for r in rows if r["role"] == "train"} == set(older), "D9 legacy")
     for r in rows:
         s = r["site"]
+        identity.apply(r, drivers.get(s))
         enrich(r, checked.get(s, {}), refs[s], older, views, previous.get(s), full.get(s))
 
     def sequence(selection):
@@ -662,6 +684,7 @@ def summary(root, batch, path, dest, final=False, annual=True):
         if r["integrated"]
         and (
             not r["paper_annual"]
+            or r["needs_driver_resolution"]
             or r["pairs"] in ("divergence", "D7_biomass_only")
             or r["use"] == "partial_disagrees"
             or max(abs(r["paper_end_delta_" + k]) for k in STOCK) > 1
@@ -674,6 +697,7 @@ def summary(root, batch, path, dest, final=False, annual=True):
         )
     gaps = [r for r in rows if r["needs_daily_state_10"]]
     emit("reference-gaps.tsv", ledger.table(gaps))
+    emit("input-review.tsv", ledger.table([r for r in rows if r["needs_driver_resolution"]]))
     by_role = {}
     for role in ledger.ROLES:
         subset = [r for r in rows if r["role"] == role]

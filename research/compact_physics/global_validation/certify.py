@@ -154,6 +154,15 @@ def physical_rows(rows, plan, screen, items, final):
                 if r["full_strict"]:
                     ok = r["daily_ok"] == "True" and int(r["bad_full_boundary"]) == 0
                     verify(str(ok) == r["full_strict"], "strict recomputation")
+                    aligned = r["same_jan_forcing"] == "True"
+                    verify(
+                        r["same_jan_forcing"] in ("False", "True")
+                        and aligned == (int(r["first_day_failed_years"]) == 0)
+                        and str(aligned) == r["same_input_pair"]
+                        and str(ok and aligned) == r["simultaneous_strict"]
+                        and str(aligned and r["d7_biomass"] == r["d7_processes"] == "True") == r["simultaneous_d7"],
+                        "driver identity and output decision",
+                    )
             elif r["status"] == "physical_exit":
                 k = r["first_reason"]
                 verify(k and int(r["from_k"]) <= int(r["to_k"]), "missing event")
