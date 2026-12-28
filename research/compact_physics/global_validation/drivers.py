@@ -2,6 +2,7 @@
 
 import ast
 import hashlib
+import json
 import zipfile
 from dataclasses import asdict, replace
 from functools import lru_cache
@@ -93,8 +94,42 @@ def deck_for(rt, tr, row):
     return data
 
 
+TEMPLATES = "0cda370e43c405a79c663386087cd41db97a8b414914879dcc47aa60f9a0e668"
+
+
+@lru_cache(maxsize=1)
+def originals(rt):
+    entries = json.loads(inv.pinned(rt / "assets/teacher_669_a403cd3/asset_manifest.json", TEMPLATES))
+    rows = {r["landpoint_id"]: r["files"] for r in entries["landpoints"]}
+    verify(len(rows) == 669, "paper template population")
+    return rows
+
+
+def templates(rt, s, origin):
+    """Required by orchestration._read_reference_restart_template even on the fresh native path.
+
+    Copy only the three original paper template files. No history, teacher time series or
+    learned state. The actual empty column is built by bridge_cold_column.initialize.
+    """
+    ref = rt / "assets/teacher_669_a403cd3"
+    pins = {}
+    for owner in ("driver", "sechiba", "stomate"):
+        name = owner + "_start.nc"
+        item = originals(rt)[s][name]
+        src = ref / "landpoints" / s / "reference" / name
+        verify(
+            src == ref / item["path"] and src == src.resolve() and src.stat().st_size == item["bytes"],
+            "paper template origin",
+        )
+        data = inv.pinned(src, item["sha256"])
+        with (origin / name).open("xb") as h:
+            h.write(data)
+        pins[name] = item["sha256"]
+    return pins
+
+
 def prepare(rt, tr, row, temp, r, records, weather):
-    """No checkpoint file is available in the site-local reference folder. All three restart inputs are NONE."""
+    """Cold start with required reader templates. All three runtime restart inputs remain NONE."""
     s = row["site"]
     p = row["paper"]
     deck = deck_for(rt, tr, row)
@@ -105,6 +140,7 @@ def prepare(rt, tr, row, temp, r, records, weather):
         "reference path",
     )
     origin.mkdir(parents=True)
+    r.update(templates=templates(rt, s, origin), template_index=TEMPLATES)
     run = origin / "used_run.def"
     with run.open("xb") as h:
         h.write(deck)
