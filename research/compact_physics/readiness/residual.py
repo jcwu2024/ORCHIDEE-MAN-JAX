@@ -2,6 +2,8 @@
 
 import math
 from copy import copy
+from functools import partial
+from unittest.mock import patch
 
 import jax
 import numpy as np
@@ -52,7 +54,8 @@ def original(db, s, ledger):
     scoped = copy(db)
     scoped.failed = [s]
     scoped.rows = {s: {"physical-01": ["failed", row["detail"]], "input-01": ["closed", info["inputs"]]}}
-    case = source.Input(scoped, s)
+    with patch.object(source, "registration", partial(registry.registration, db.root)):
+        case = source.Input(scoped, s)
     verify(
         case.bad["reason"] == ERROR
         and case.bad["active"] == info["year"]

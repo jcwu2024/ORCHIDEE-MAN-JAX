@@ -106,7 +106,7 @@ def chain(root, s, path, pin, weather):
             and item["index"] == int(path.name[-2:]),
             "not a training chain",
         )
-    with source.registration(s):
+    with registry.registration(root, s):
         p, local = common.paper(root, s)
     verify(
         all(p[k] == proof[k] for k in ("parameter_readback", "arjv", "original_sha", "used_sha", "config", "restart")),

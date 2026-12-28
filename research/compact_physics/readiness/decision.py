@@ -164,6 +164,10 @@ def run(args, r):
             dict(
                 site=s,
                 usda=x["usda"],
+                d2_soil=x["d2_soil"],
+                default_soil=x["default_soil"],
+                prior_assessment=x["evidence"],
+                prior_remote=x["remote_review"],
                 last_update=x["last_update"],
                 action=action,
                 compact=state,

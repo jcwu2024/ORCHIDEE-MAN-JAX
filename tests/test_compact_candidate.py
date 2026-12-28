@@ -172,3 +172,27 @@ def test_exchange_inlet_is_not_the_exit():
     sample.target.qsurf = fields["qsurf"]
     with pytest.raises(AssertionError):
         windows.clock_check(fields, sample, days, incoming)
+
+
+def test_only_absent_unscreened_history_can_use_the_verified_d9_plan():
+    from research.compact_physics.readiness import registry
+
+    row = dict(site="A", role="train", njsc="1", historical_role="B", block_roles="C", longitude="X", latitude="Y")
+    plan = dict(
+        site="A",
+        candidate_split="train",
+        njsc="1",
+        arm="base",
+        years="1961-2010",
+        arjv_mode="fixed_at_base",
+        **{k + "_mult": "1" for k in registry.AXES},
+    )
+    past = dict(row, reference_njsc="", static_status="not_screened")
+    assert registry.nominal(row, past, plan) == ""
+    assert registry.nominal(row, dict(past, reference_njsc="1"), plan) == "1"
+    for wrong in (dict(past, reference_njsc="4"), dict(past, static_status="static_pass"), dict(past, site="B")):
+        with pytest.raises(ValueError, match="conflict"):
+            registry.nominal(row, wrong, plan)
+    for wrong in (dict(plan, njsc="4"), dict(plan, vcmax25_mult="1.1"), dict(plan, arm="test")):
+        with pytest.raises(ValueError, match="scope"):
+            registry.nominal(row, past, wrong)

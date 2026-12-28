@@ -11,9 +11,13 @@ from research.monthly_coarse_graining.delivery_capture import sha, verify
 
 from .. import experiment, transition
 from ..atlas import source
-from . import registry, residual
+from . import pilot, registry, residual
 
 DELIVERY = "96f74587ec05ad35ebdf79d4adf8ee95a7bb23c83e64a6ae0da3283f9cac423e"
+ASSESS = {
+    "283.0-089.0": "ba9a575072718d7bd470309e104255178a3de06f6b6554ffde6a00f89533993b",
+    "287.0-087.0": "0cc1d87e4fead1a1a3d7aae1dfa96234e82c39088826bf0ba9d59774effe747a",
+}
 HEAT = "new heat profile is outside warm branch"
 PLANT = "unsupported daily plant transition"
 SNOW = "warm no-snow forcing"
@@ -60,6 +64,7 @@ def flags(home, row):
         last_update=int(row["last_update"]),
         batch=row["batch"],
         evidence=row["evidence"],
+        remote_review=row["audit"],
         provider=row["provider"],
         prior_strict=row["paired_strict"],
         old_index=index,
@@ -72,6 +77,26 @@ def flags(home, row):
     path = home / "sites" / s
     if index:
         item = store.sealed(path / "index-01", index)[0]
+        category = old["index_category"] = item["category"]
+        if s in ASSESS:
+            # D9 atlas_ledger attaches a signed post-index assessment only to these two sites.
+            audit = store.sealed(home / "assess" / s, ASSESS[s])[0]
+            verify(
+                audit["site"] == s
+                and audit["njsc"] == item["njsc"]
+                and audit["through"] == 2010
+                and audit["protocol"] == source.PLAN
+                and audit["physics"] == source.PHYSICS
+                and audit["pins"]["pairs"] == pilot.TRIALS[s]
+                and audit["pins"]["index"] == index
+                and audit["pins"]["input"] == row["inputs"]
+                and str(audit["strict"]) == row["paired_strict"]
+                and category == "new_exploratory"
+                and audit["method_pass"],
+                "D9 final assessment " + s,
+            )
+            category = "strict" if audit["strict"] else "method"
+            old["assessment"] = ASSESS[s]
         verify(
             item["eligible"] == bool(old["last_update"])
             and item["role"] == "train"
@@ -82,7 +107,7 @@ def flags(home, row):
             and item["provider"] == old["provider"]
             and item["site"] == s
             and item["end_clock"] == 876000
-            and item["category"] == row["evidence"]
+            and category == row["evidence"]
             and item["batch"] == row["train_batch_hash"]
             and item["pins"]["inputs"] == row["inputs"],
             "D9 epoch link " + s,
@@ -140,7 +165,7 @@ def flags(home, row):
 
 
 def paper(root, s, original, r):
-    with source.registration(s):
+    with registry.registration(root, s):
         p, deck = common.paper(root, s)
     same = dict(
         original=p["original_sha"],
@@ -212,6 +237,8 @@ def run(args, r):
         row = dict(
             site=s,
             usda=int(x["soil"]),
+            d2_soil=registry.historical_classes(args.root)[s],
+            default_soil=x["default_soil"],
             block_lon=x["block_lon_index"],
             block_lat=x["block_lat_index"],
             **old,
