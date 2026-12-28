@@ -15,6 +15,9 @@ RT = Path("/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime")
 ACCOUNT = "liwei"
 RUN = {"kib": 2 * 2**20, "entries": 2000}
 DEPLOY = {"kib": 3 * 2**20, "entries": 8000}  # Includes RUN, plus checkout, mirror and transfer.
+# Eight full stations share one allocation. Bind the larger envelope in v3 receipts.
+PAIRED_RUN = {"kib": 6 * 2**20, "entries": 8000}
+PAIRED_DEPLOY = {"kib": 9 * 2**20, "entries": 15000}
 COMMAND = ("/usr/bin/lfs", "quota", "-u", ACCOUNT, str(RT))
 HEADER = "Filesystem kbytes quota limit grace files quota limit grace"
 
@@ -58,7 +61,7 @@ def dimension(fields, observed):
     )
 
 
-def snapshot(raw, observed, defaults, *, prepare=False):
+def snapshot(raw, observed, defaults, *, prepare=False, paired=False):
     """Bind the unmodified, non-human-readable (-h absent) account report to cluster time before lfs."""
     require(type(observed) is int and observed > 0, "invalid cluster timestamp")
     lines = raw.decode("ascii").strip().splitlines()
@@ -70,8 +73,10 @@ def snapshot(raw, observed, defaults, *, prepare=False):
     )
     row = " ".join(lines[2:]).split()
     require(len(row) == 9 and row[0] == str(RT), "need one quota row for runtime")
+    require(type(paired) is bool, "invalid budget profile")
+    deploy, run = (PAIRED_DEPLOY, PAIRED_RUN) if paired else (DEPLOY, RUN)
     return dict(
-        version=2,
+        version=3 if paired else 2,
         account=ACCOUNT,
         command=list(COMMAND),
         observed_epoch=observed,
@@ -80,7 +85,7 @@ def snapshot(raw, observed, defaults, *, prepare=False):
         kib=dimension(row[1:5], observed),
         entries=dimension(row[5:], observed),
         prepare=prepare,
-        project_budget=dict(DEPLOY if prepare else RUN),
+        project_budget=dict(deploy if prepare else run),
         default_grace_raw=defaults.decode("ascii"),
         default_grace_s=allowance(defaults),
     )
@@ -96,7 +101,7 @@ def authenticate(report, raw):
     observed = report["observed_epoch"]
     defaults = report["default_grace_raw"].encode("ascii")
     require(type(report["prepare"]) is bool, "bad capacity phase")
-    expected = snapshot(raw, observed, defaults, prepare=report["prepare"])
+    expected = snapshot(raw, observed, defaults, prepare=report["prepare"], paired=report["version"] == 3)
     require(encode(report) == encode(expected), "quota does not match raw evidence")
 
 
@@ -163,18 +168,18 @@ def receipt(out, pin):
     return report, src.read_bytes()
 
 
-def capture(out, horizon, *, prepare=False):
+def capture(out, horizon, *, prepare=False, paired=False):
     env = dict(os.environ, LC_ALL="C")
     observed = int(time.time())
     raw = subprocess.check_output(COMMAND, env=env, timeout=30)
     pin = digest(raw)
     defaults = subprocess.check_output(["/usr/bin/lfs", "quota", "-t", "-u", str(RT)], env=env, timeout=30)
     if prepare:
-        report = snapshot(raw, observed, defaults, prepare=True)
+        report = snapshot(raw, observed, defaults, prepare=True, paired=paired)
         capacity(report, raw, now=int(time.time()), horizon=horizon, disk=os.statvfs(out.parent))
         out.mkdir()
     publish(out / ("quota-" + pin + ".txt"), raw)
-    report = snapshot(raw, observed, defaults, prepare=prepare)
+    report = snapshot(raw, observed, defaults, prepare=prepare, paired=paired)
     buf = encode(report)
     token = digest(buf)
     publish(out / ("capacity-" + token + ".json"), buf)
