@@ -31,6 +31,60 @@ account for the annual discrepancies at `185.0-097.0`, `305.0-073.0` and
 `319.0-073.0`. The [083 comparison](pft14_growth_and_supply.md#how-long-did-a-single-root-adjustment-last-at-0830-1050)
 illustrates a case where the early improvement did not persist.
 
+## What happened when we followed the same intervention rule at more sites?
+
+Of the 68 unresolved sites after the first three explanations, 60 were
+available for this review. Eight were excluded by the data access
+boundary. We tested one change to soil water, its dry-state indicator
+or the root profile at 38 sites with suitable records. The intervention
+step and state differ by site. This was a targeted test of plausible
+causes, so the results do not estimate their frequency across all sites.
+
+| Outcome over 1961–2010 | Count |
+| --- | ---: |
+| Previously outside the annual tolerance, now within | 641 |
+| Outside in both runs | 2,323 |
+| Previously within, now outside | 484 |
+| Within in both runs | 4,152 |
+| Complete series passing both tests before → after | 33 → 31 of 152 |
+
+At eight sites the first failing year moved later or disappeared. Seven
+of those sites failed again before the end of 2010. At three other sites
+the first failure moved earlier. Only `315.0-057.0` met the full criteria
+above. With the three earlier explanations, this leaves **67 of 71
+exceptions open**. These experiments do not change the original 598
+passes or establish that every remaining difference is due to rounding.
+
+### Read and verify the site records
+
+Run `python docs/source_audits/pft14_disposition_check.py` with Python
+3.11 or later. The [checker](pft14_disposition_check.py) reads two small
+tables without model inputs.
+
+- The [site index](pft14_site_dispositions.csv) gives the first failure,
+  changed quantity and half-hour step, annual decisions, control type
+  and run-record digests. In each flag string the 50 characters after
+  `y` run from 1961 to 2010. A hexadecimal digit adds 1 for AGB, 2 for BGB,
+  4 for GPP and 8 for NPP outside tolerance. For example, `c` means
+  GPP and NPP. A dash marks an unscored year. A blank trial string
+  means no qualifying comparison was included.
+- The [series table](pft14_series_scores.csv) gives the signed error
+  sum, absolute reference sum and sums of squares. These suffice to
+  recompute 240 original and 164 diagnostic series scores. The checker
+  also recounts the annual decisions from the flags. Independent
+  recalculation of the individual annual errors requires the original
+  records, except for the worked example below.
+
+The 38 new comparisons include matched controls (`paired`), first-year
+checks repeated with the same program (`paired-recheck`) and a
+previously verified first year continued from its own checkpoint
+(`prior-control`). Where the program keys differed and a matching
+pair was unavailable (`different-keys`), the measured outcomes remain
+descriptive. The other 22 sites include three earlier studies with
+platform caveats (`prior-platforms`), a partial test at `085.0-105.0`
+covering 2004–2009 and 18 with no qualifying trial score. These 22
+sites are excluded from the intervention counts above.
+
 ## Why an almost zero root weight mattered at 315.0-057.0
 
 At the 46th half-hour of day 19 in 1991 (source step 526510), the soil
