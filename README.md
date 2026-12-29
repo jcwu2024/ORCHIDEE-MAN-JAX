@@ -52,8 +52,8 @@ and comparisons across the [669 sites](manifests/landpoints_669.json).
 
 | Experiment | Evidence |
 | --- | --- |
-| Forward simulation, 1961–2010 | 598 of 669 sites met the annual and time-series criteria for GPP, NPP and above- and belowground biomass. At three of the 71 sites outside tolerance, controlled tests showed how small floating-point differences near the wilting point changed root water uptake and amplified over time. The other 68 remain unresolved. |
-| [Year-end biomass and growth](docs/source_audits/pft14_growth_and_supply.md) | Among the 68 unresolved sites, JAX and Fortran gave opposite signs for the 2009–2010 change in aboveground or belowground biomass at 7 sites. This comparison uses stocks at consecutive year-ends. |
+| [Forward simulation, 1961–2010](docs/source_audits/pft14_whole_site.md) | 598 of 669 sites met the annual and time-series criteria for GPP, NPP and above- and belowground biomass. At four of the 71 sites outside tolerance, controlled tests traced the discrepancies to floating-point differences near the wilting point that changed root water uptake. The other 67 remain unresolved. |
+| [Year-end biomass and growth](docs/source_audits/pft14_growth_and_supply.md) | In an earlier review of 68 sites with discrepancies, JAX and Fortran gave opposite signs for the 2009–2010 change in aboveground or belowground biomass at 7 sites. This comparison uses stocks at consecutive year-ends. |
 | CPU differentiation | Four parameters and four annual outputs at one site, reverse-mode checks over short windows, and a two-day synthetic parameter update across three sites. |
 
 The forward comparison predates the gradient checks. [Methods and limitations](docs/validation.md)

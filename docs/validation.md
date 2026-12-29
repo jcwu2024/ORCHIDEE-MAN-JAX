@@ -32,8 +32,11 @@ roots and affected later carbon fluxes. At each site, restoring the
 measured root fractions once and letting the model evolve freely brought
 all affected annual values within tolerance. At 319, an independent
 [test of the preceding water update](source_audits/pft14_biomass_balance.md#following-single-interventions-to-2010)
-gave the same result. The original classifications remain unchanged.
-The causes at the other 68 sites remain unresolved.
+gave the same result. A [fourth test at 315.0-057.0](source_audits/pft14_whole_site.md)
+recomputed the root fractions on the same JAX water profile using
+separate rounding. Applying that vector once in 1991 resolved all 79
+annual discrepancies through 2010. The original classifications remain
+unchanged. The causes at the other 67 sites remain unresolved.
 
 The finer diagnostic limit, `2e-6 + 1e-7 × abs(F)`, highlights differences in
 individual fields for investigation. A diagnostic exceedance alone does not
@@ -60,8 +63,9 @@ differ between the simulations.
 **Annual mean biomass and net growth answer different questions.** At
 255.0-101.0 in 1990, both annual biomass means met their limits, yet
 the increase in aboveground biomass between successive year-ends was
-0.809 Mg dry matter ha⁻¹ greater in JAX. Among the 68 unresolved sites,
-seven had opposite signs for AGB or BGB growth in 2010. None of the 456
+0.809 Mg dry matter ha⁻¹ greater in JAX. Among the 68 sites under review
+before the fourth attribution, seven had opposite signs for AGB or BGB
+growth in 2010. None of the 456
 directly passing sites with eligible endpoint records showed that pattern
 in 2010. The [growth and water supply audit](source_audits/pft14_growth_and_supply.md)
 separates measured endpoints, conditional bounds and short process tests.

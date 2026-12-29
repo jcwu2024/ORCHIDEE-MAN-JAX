@@ -7,9 +7,10 @@ stock during the year. This audit uses the 1961–2010 CPU comparison at
 [`6a006d79`](https://github.com/jcwu2024/ORCHIDEE-MAN-JAX/commit/6a006d79808fc4a14f967239fd4938bc7e5ecbfe).
 It keeps the [original criteria](paper_scientific_acceptance_policy.md)
 and classifies sites using the unmodified runs. Of 669 sites, 598 passed
-directly. Three of the 71 exceptions have [whole-site evidence](pft14_biomass_balance.md#following-single-interventions-to-2010)
-for amplification near the wilting point. The following screen concerns
-the other **68 unresolved sites**, a subset selected for disagreement.
+directly. The initial review traced [three of the 71 exceptions](pft14_biomass_balance.md#following-single-interventions-to-2010)
+to amplification near the wilting point. This screen retains its original
+**68-site cohort** selected for disagreement. It includes `315.0-057.0`,
+which a [subsequent controlled experiment](pft14_whole_site.md) explained.
 
 ## Growth from year-end stocks
 
