@@ -130,14 +130,24 @@ def save(fig, base):
     plt.close(fig)
 
 
-def heading(fig, gate, title, subtitle):
+def heading(fig, gate, title, subtitle, *, trend=False):
     from matplotlib.lines import Line2D
 
     fig.text(0.029, 0.954, title, fontsize=11, weight="bold", va="center")
     fig.text(0.971, 0.954, GATES[gate], ha="right", va="center", fontsize=8, color=QUIET)
     fig.text(0.029, 0.902, subtitle, fontsize=7.5, color=QUIET, va="center")
     handles = [
-        Line2D([], [], label=label, color=color, marker=marker, markersize=4.2, lw=1.1, markeredgewidth=0)
+        Line2D(
+            [],
+            [],
+            label=label,
+            color=color,
+            marker=marker,
+            markersize=4.2,
+            lw=1.1,
+            markeredgewidth=0,
+            linestyle="--" if trend and marker == "D" else "-",
+        )
         for color, marker, label in STYLES.values()
     ]
     fig.legend(
@@ -154,7 +164,7 @@ def heading(fig, gate, title, subtitle):
 
 def curves(out, gate, ref, curve):
     import matplotlib.pyplot as plt
-    from matplotlib.ticker import MaxNLocator, PercentFormatter
+    from matplotlib.ticker import MaxNLocator, MultipleLocator, PercentFormatter
 
     fig, axes = plt.subplots(3, 2, figsize=(183 / 25.4, 170 / 25.4))
     fig.subplots_adjust(left=0.1, right=0.96, bottom=0.17, top=0.80, wspace=0.27, hspace=0.68)
@@ -163,6 +173,7 @@ def curves(out, gate, ref, curve):
         gate,
         "继续训练，开发站的生物量误差还会下降吗？",
         f"{REFS[ref]} 参照    |    两个网络、四个阶段均可比的 {curve['n']} 站    |    1961–2010 年",
+        trend=True,
     )
     labels = (
         "联合训练损失",
@@ -198,8 +209,10 @@ def curves(out, gate, ref, curve):
         ax.grid(axis="y", lw=0.45, color="#DDE5EA")
         ax.margins(y=0.18)
         if key == "success":
-            low, high = ax.get_ylim()
-            ax.set_ylim(min(low, 0.90), min(max(high, 0.97), 1.015))
+            # Keep both gates on the same scale. Integer labels require whole percentage steps.
+            rates = [v / 68 for r in curve["values"].values() for v in r["success"]]
+            ax.set_ylim(min(0.868, min(rates) - 0.01), max(0.972, max(rates) + 0.01))
+            ax.yaxis.set_major_locator(MultipleLocator(0.02))
             ax.yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     use = [" / ".join(map(str, curve["values"][a]["effective"])) for a in STYLES]
     fig.text(
@@ -236,7 +249,7 @@ def contrasts(out, gate, points_by_ref, limits):
         fig,
         gate,
         "训练方案的收益是否依赖个别开发站？",
-        "点为同站误差均值的变化，横线为每次去掉一站后的范围。负值表示改善。",
+        "点为同站平均绝对误差的变化，横线为每次去掉一站后的范围。负值表示改善。",
     )
     for j, (ax, (ref, rows)) in enumerate(zip(axes, points_by_ref.items(), strict=True)):
         ax.set_ylim(12.12, -0.96)

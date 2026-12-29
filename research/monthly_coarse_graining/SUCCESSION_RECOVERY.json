@@ -1,0 +1,100 @@
+{
+  "archive": {
+    "intraday-B": {
+      "bytes": 272621319,
+      "entries": 2,
+      "sha256": "cfd1023c8bd8df3e866eb97d732df5a43929510b709f97dcc251e80d6789489f"
+    },
+    "intraday-F2": {
+      "bytes": 269026788,
+      "entries": 2,
+      "sha256": "3efd8304c2ec724018b0246729e3656d82180b269657819655b6d4ed04ab3324"
+    },
+    "intraday-F3": {
+      "bytes": 270952466,
+      "entries": 2,
+      "sha256": "b1b378fe37c32f4015e169332a355a4c3c131213cdae63ef65f1ac8884952bba"
+    },
+    "intraday-S": {
+      "bytes": 268381497,
+      "entries": 2,
+      "sha256": "1e6b6acacd7a62de88affcdb71149947756e0e0ce87e213fc15e2089489a8946"
+    },
+    "m96-B": {
+      "bytes": 266761774,
+      "entries": 2,
+      "sha256": "f10a8ecc20c4109e36022a9c40318ded0e0ee444c9ef09d4c57d82d5bfe67bac"
+    },
+    "m96-F2": {
+      "bytes": 265994046,
+      "entries": 2,
+      "sha256": "c51ef8ba2ae40164b5bd03c9431136c425994f6e32d6bcdf6ff7248a463eae3e"
+    },
+    "m96-F3": {
+      "bytes": 265154184,
+      "entries": 2,
+      "sha256": "d5a3e2e0392a98792f0c94f5bdda2f4c05decdb201ddb503b3b48ddab37adfdd"
+    },
+    "m96-S": {
+      "bytes": 262142903,
+      "entries": 2,
+      "sha256": "50990b80b0d583686feccd5fbf00d391d991dbd42fff900595e483ad7b3f5caa"
+    },
+    "preflight": {
+      "bytes": 51139434,
+      "entries": 3,
+      "sha256": "3ad38adc6b8a211d6e5111f204f1f971c5757fffa7aca9016108da525e72a479"
+    },
+    "results": {
+      "bytes": 3108266,
+      "entries": 2,
+      "sha256": "bb4211bf57242104ce91c2edec2d21523dece11ff33502f8bb7c0ab9c7e3c0b4"
+    }
+  },
+  "budget": {
+    "actual_bill_cny": null,
+    "allocated_core_hours": 25.05666667,
+    "approved_cny": 2.55,
+    "cny_per_core_h": 0.05,
+    "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/transfer/hybrid-succession-67abc5fd",
+    "estimated_cny": 1.252833,
+    "jobs": [
+      {
+        "allocated_core_hours": 25.05666667,
+        "allocation": "billing=3,cpu=3,node=1",
+        "charged_cpus": 3,
+        "command": "sbatch --time=12:59:00 succession.sh",
+        "elapsed_s": 30068,
+        "end": "2026-12-29T10:19:35",
+        "estimated_cny": 1.252833,
+        "exit": "0:0",
+        "job": "17770537",
+        "limit": "12:59:00",
+        "node": "ibc11b08n21",
+        "partition": "cnall",
+        "peak_step_kib": 10213540,
+        "sacct_sha256": "27a621ace575591097760a16ebe6db770239b5512d256febbc9fdbdd83302b42",
+        "start": "2026-12-29T01:58:27",
+        "state": "COMPLETED",
+        "submit": "2026-12-29T01:58:27",
+        "total_cpu": "23:07:30",
+        "wait_s": 0
+      }
+    ]
+  },
+  "execution": "64bab151cfda74de488d7274cdedeb34c8aa968c",
+  "manifest": "10a2fbdac5a50c10bb5916967597db693ac2f2afe553a93058db5639594dcd45",
+  "support": {
+    "bytes": 3519913,
+    "sha256": "973926dfea7ee7db25f199fb8c9b22917fcfa14cfb9999b7f98b1c0fe4573cf4"
+  },
+  "tables": {
+    "SUCCESSION_CASES.tsv": "eafcb94fb77459042e36a1bd2599227667db099fc0afc270d8713d072587dc8a",
+    "SUCCESSION_CHANGES.tsv": "49e5a467e615bac88e6b0086d8ffd3632a6568048de0f2be8e19d04333461992",
+    "SUCCESSION_COVERAGE.tsv": "e67cc94ae8fb95c03734c2d0a76fe10ced781829b63482e2cc7b91bb455e6d0a",
+    "SUCCESSION_FAILURES.tsv": "1b7b41d07b5cf75938eee03d90e91f0fca817a1e7a097a8e4bfaa500990fa5ac",
+    "SUCCESSION_METRICS.tsv": "60f3f3f09b5d429b4baa5214fabc9803a3d3a08bcd78f2da9f0dad0da0afb604",
+    "SUCCESSION_TRAINING.tsv": "390c4be92b13f1244b45c9bf1cda05ac76581c9a1da07194a6a56da2b90a8e3f"
+  },
+  "verified_utc": "2026-12-29T02:47:47.726295+00:00"
+}

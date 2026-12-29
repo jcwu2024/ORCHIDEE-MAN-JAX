@@ -1,6 +1,14 @@
 # ORCHIDEE-MAN 高效可微混合模型研发
 
-## 当前进度　D11 固定 363 站长期训练
+## 当前进度　D12 训练时长与阶段对照
+
+**[D12 结果](SUCCESSION_RESULTS.md)**　363 站，M96 和日内注意力各完成第二、三轮 50 年续训、同机会两年对照和跳过短训对照。两种网络第三轮比第一轮的存量及后期增长误差均下降。保留两年联合训练再转 50 年长训。架构选择还需复验，150 个最终测试站继续封存。
+
+[逐站对照](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/succession_67abc5fd/compare.html) · [方案](SUCCESSION_PROTOCOL.md) · [训练曲线](E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/succession_67abc5fd/figure-02/strict-compact.pdf) · [结果索引](SUCCESSION_MANIFEST.json) · [复核与恢复](SUCCESSION_REPLAY.md) · [存储交接](SUCCESSION_STORAGE.md)
+
+[归档核对](SUCCESSION_RECOVERY.json)　N 盘 34 个文件共 2,198,812,376 字节。已从归档恢复训练状态，并用原评分和收据重建 6 张表及结果索引，7 个摘要全部一致。恢复前先用此记录核对说明包与分组清单。
+
+## D11 固定 363 站长期训练
 
 **[D11 结果](CANOPY_RESULTS.md)**　M96 和日内注意力分别从 [D10 两年端点](FORGE_RESULTS.md)接一轮连续 50 年训练，68 个空间开发站保持固定。两套网络的存量和增长误差都下降。注意力的后期净增长更接近物理参照，成功率没有提高。保留 [D9 历史基准](ATLAS_RESULTS.md)，最终 150 站继续封存。
 

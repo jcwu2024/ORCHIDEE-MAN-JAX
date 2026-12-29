@@ -40,7 +40,7 @@ footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;overflo
 <header>
 <small>ORCHIDEE-MAN　/　高效可微混合模型　/　D12　　1961–2010</small>
 <h1>训练方案怎样影响长期生物量？</h1>
-<p>固定 68 个空间开发站，全部从 1961 年冷启动，自主推演 50 年。每项误差只在同一批可比站上对照。最终测试站未启用。</p>
+<p>固定 68 个空间开发站。67 站从 1961 年冷启动，尝试自主推演 50 年。缺气象的 1 站计入失败。最终测试站未启用。</p>
 </header>
 <noscript>请启用浏览器的本地脚本，或直接查看 SUCCESSION_RESULTS.md。</noscript>
 <div class="filters">
@@ -72,7 +72,7 @@ footer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px;overflo
 <label>分项<select id="metric"></select></label>
 <label>浏览<select id="filter"><option value="all">全部 68 站</option><option value="watch">三个重点站</option><option value="matched">纳入配对</option><option value="excluded">未纳入配对</option></select></label>
 </div>
-<p class="note">重点站用圆点标记。筛选只影响下表。单侧运行成功但缺参照时也会保留原因。失败详情沿用原始记录。</p>
+<p class="note">重点站用圆点标记。筛选只影响下表。保留未配对原因。诊断的最早时钟可能早于原报错所指的时刻。</p>
 <div class="scroll" id="sites"></div>
 </section>
 <footer id="source"></footer>
@@ -124,7 +124,7 @@ function show(){
    let watch=watched.has(s),ok=common.has(s);
    if((filter==="watch"&&!watch)||(filter==="matched"&&!ok)||(filter==="excluded"&&ok))continue;
    const x=left[s],y=right[s],notes=[];
-   for(const [row,id] of [[x,"前"],[y,"后"]])if(row.rejection)notes.push(id+" "+row.rejection+(row.first_clock?" @ "+row.first_clock:""));
+   for(const [row,id] of [[x,"前"],[y,"后"]])if(row.rejection)notes.push(id+" "+row.rejection+(row.first_clock?"（最早时钟 "+row.first_clock+"）":""));
    if(x.missing)notes.push(x.missing);
    if(!ok&&!notes.length)notes.push("不在所选共同站内");
    line([s,x.soil||"—",both(x,y,k),both(x,y,h),ok?"配对":"未配对",[notes.join(" · ")||"—","reason"]],watch?"watch":"");

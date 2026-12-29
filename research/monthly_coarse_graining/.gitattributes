@@ -3,3 +3,4 @@
 *.csv text eol=lf
 # The offline viewer records the SHA-256 of its HTML template.
 growth_viewer.html text eol=lf
+succession_viewer.html text eol=lf

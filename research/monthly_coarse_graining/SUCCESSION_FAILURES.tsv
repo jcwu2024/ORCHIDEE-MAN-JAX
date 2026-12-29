@@ -1,0 +1,122 @@
+site	mode	model	reason	clock
+163.0-109.0	strict	D9-007	invalid predicted profile or root support at 290496 (`check` failed)	196656
+221.0-111.0	strict	D9-007	invalid predicted profile or root support at 207312 (`check` failed)	118032
+229.0-117.0	strict	D9-007	no weather	""
+323.0-077.0	strict	D9-007	unsupported plant transition at 293424 gpp=-0.0004998224471439516 (`check` failed)	293424
+325.0-075.0	strict	D9-007	unsupported plant transition at 715968 gpp=-8.114219862620978e-05 (`check` failed)	715968
+163.0-107.0	strict	intraday-B	invalid predicted profile or root support at 458352 (`check` failed)	369168
+163.0-109.0	strict	intraday-B	invalid predicted profile or root support at 230832 (`check` failed)	142272
+221.0-111.0	strict	intraday-B	invalid predicted profile or root support at 227472 (`check` failed)	137376
+229.0-117.0	strict	intraday-B	no weather	""
+163.0-105.0	strict	intraday-F1	unsupported plant transition at 739728 gpp=-2.2338242981073977e-05 (`check` failed)	739728
+163.0-107.0	strict	intraday-F1	invalid predicted profile or root support at 222288 (`check` failed)	132720
+163.0-109.0	strict	intraday-F1	invalid predicted profile or root support at 230400 (`check` failed)	141552
+221.0-111.0	strict	intraday-F1	invalid predicted profile or root support at 216912 (`check` failed)	125520
+229.0-117.0	strict	intraday-F1	no weather	""
+089.0-103.0	strict	intraday-F2	unsupported plant transition at 634320 gpp=-0.0018327733803303776 (`check` failed)	634320
+163.0-105.0	strict	intraday-F2	unsupported plant transition at 794640 gpp=-4.8291177889591345e-05 (`check` failed)	794640
+163.0-107.0	strict	intraday-F2	invalid predicted profile or root support at 370560 (`check` failed)	109008
+163.0-109.0	strict	intraday-F2	invalid predicted profile or root support at 230784 (`check` failed)	142080
+167.0-101.0	strict	intraday-F2	unsupported plant transition at 775920 gpp=-0.0001832921958957544 (`check` failed)	775920
+221.0-111.0	strict	intraday-F2	invalid predicted profile or root support at 221376 (`check` failed)	123120
+229.0-117.0	strict	intraday-F2	no weather	""
+259.0-099.0	strict	intraday-F2	unsupported plant transition at 862944 gpp=-0.001506771076225439 (`check` failed)	862944
+163.0-107.0	strict	intraday-F3	invalid predicted profile or root support at 458688 (`check` failed)	369312
+163.0-109.0	strict	intraday-F3	invalid predicted profile or root support at 232992 (`check` failed)	142128
+167.0-101.0	strict	intraday-F3	unsupported plant transition at 495648 gpp=-0.0005182489677648301 (`check` failed)	495648
+221.0-111.0	strict	intraday-F3	invalid predicted profile or root support at 211536 (`check` failed)	121296
+229.0-117.0	strict	intraday-F3	no weather	""
+163.0-107.0	strict	intraday-J	invalid predicted profile or root support at 351984 (`check` failed)	262656
+163.0-109.0	strict	intraday-J	invalid predicted profile or root support at 241680 (`check` failed)	142080
+221.0-111.0	strict	intraday-J	invalid predicted profile or root support at 223536 (`check` failed)	133344
+229.0-117.0	strict	intraday-J	no weather	""
+085.0-105.0	strict	intraday-S	unsupported plant transition at 125184 gpp=-0.0002780600174117705 (`check` failed)	125184
+089.0-103.0	strict	intraday-S	unsupported plant transition at 634320 gpp=-0.0016109111808586378 (`check` failed)	634320
+163.0-107.0	strict	intraday-S	invalid predicted profile or root support at 217344 (`check` failed)	127968
+163.0-109.0	strict	intraday-S	invalid predicted profile or root support at 230448 (`check` failed)	141552
+221.0-111.0	strict	intraday-S	invalid predicted profile or root support at 213168 (`check` failed)	123072
+229.0-117.0	strict	intraday-S	no weather	""
+163.0-107.0	strict	m96-B	invalid predicted profile or root support at 459504 (`check` failed)	370560
+163.0-109.0	strict	m96-B	invalid predicted profile or root support at 227712 (`check` failed)	137712
+229.0-117.0	strict	m96-B	no weather	""
+323.0-077.0	strict	m96-B	unsupported plant transition at 554112 gpp=-8.40352603020859e-05 (`check` failed)	554112
+325.0-075.0	strict	m96-B	unsupported plant transition at 536016 gpp=-5.229153818136206e-05 (`check` failed)	536016
+085.0-105.0	strict	m96-F1	unsupported plant transition at 861024 gpp=-0.0011106580235073328 (`check` failed)	861024
+089.0-103.0	strict	m96-F1	unsupported plant transition at 616800 gpp=-0.0028331243836922 (`check` failed)	616800
+163.0-107.0	strict	m96-F1	invalid predicted profile or root support at 379728 (`check` failed)	280272
+163.0-109.0	strict	m96-F1	invalid predicted profile or root support at 221040 (`check` failed)	130416
+221.0-111.0	strict	m96-F1	invalid predicted profile or root support at 219648 (`check` failed)	128208
+229.0-117.0	strict	m96-F1	no weather	""
+163.0-107.0	strict	m96-F2	invalid predicted profile or root support at 372528 (`check` failed)	283776
+163.0-109.0	strict	m96-F2	invalid predicted profile or root support at 232608 (`check` failed)	145152
+221.0-111.0	strict	m96-F2	invalid predicted profile or root support at 216864 (`check` failed)	126816
+229.0-117.0	strict	m96-F2	no weather	""
+259.0-097.0	strict	m96-F2	unsupported plant transition at 862992 gpp=-0.0007266479584024254 (`check` failed)	862992
+163.0-107.0	strict	m96-F3	invalid predicted profile or root support at 371184 (`check` failed)	281952
+163.0-109.0	strict	m96-F3	invalid predicted profile or root support at 232416 (`check` failed)	144864
+221.0-111.0	strict	m96-F3	invalid predicted profile or root support at 217104 (`check` failed)	127056
+229.0-117.0	strict	m96-F3	no weather	""
+259.0-097.0	strict	m96-F3	unsupported plant transition at 862992 gpp=-0.0006445205123808494 (`check` failed)	862992
+323.0-077.0	strict	m96-F3	unsupported plant transition at 589152 gpp=-5.877673410849357e-05 (`check` failed)	589152
+089.0-103.0	strict	m96-J	unsupported plant transition at 651840 gpp=-0.0035114679017577166 (`check` failed)	651840
+163.0-107.0	strict	m96-J	invalid predicted profile or root support at 458544 (`check` failed)	369264
+163.0-109.0	strict	m96-J	invalid predicted profile or root support at 231312 (`check` failed)	142992
+167.0-101.0	strict	m96-J	unsupported plant transition at 548160 gpp=-0.0002753586893967875 (`check` failed)	548160
+229.0-117.0	strict	m96-J	no weather	""
+327.0-073.0	strict	m96-J	unsupported plant transition at 730464 gpp=-0.0002142555263819515 (`check` failed)	730464
+085.0-105.0	strict	m96-S	unsupported plant transition at 773424 gpp=-0.0009251234229656601 (`check` failed)	773424
+089.0-103.0	strict	m96-S	unsupported plant transition at 844560 gpp=-0.0036104003164508444 (`check` failed)	844560
+163.0-107.0	strict	m96-S	invalid predicted profile or root support at 371808 (`check` failed)	283200
+163.0-109.0	strict	m96-S	invalid predicted profile or root support at 231264 (`check` failed)	142848
+221.0-111.0	strict	m96-S	invalid predicted profile or root support at 216000 (`check` failed)	126048
+229.0-117.0	strict	m96-S	no weather	""
+259.0-097.0	strict	m96-S	unsupported plant transition at 862992 gpp=-0.0006897042538041334 (`check` failed)	862992
+163.0-109.0	signed	D9-007	invalid predicted profile or root support at 290496 (`check` failed)	196656
+221.0-111.0	signed	D9-007	invalid predicted profile or root support at 207312 (`check` failed)	118032
+229.0-117.0	signed	D9-007	no weather	""
+163.0-107.0	signed	intraday-B	invalid predicted profile or root support at 458352 (`check` failed)	369168
+163.0-109.0	signed	intraday-B	invalid predicted profile or root support at 230832 (`check` failed)	142272
+221.0-111.0	signed	intraday-B	invalid predicted profile or root support at 227472 (`check` failed)	137376
+229.0-117.0	signed	intraday-B	no weather	""
+163.0-107.0	signed	intraday-F1	invalid predicted profile or root support at 222288 (`check` failed)	132720
+163.0-109.0	signed	intraday-F1	invalid predicted profile or root support at 230400 (`check` failed)	141552
+221.0-111.0	signed	intraday-F1	invalid predicted profile or root support at 216912 (`check` failed)	125520
+229.0-117.0	signed	intraday-F1	no weather	""
+163.0-107.0	signed	intraday-F2	invalid predicted profile or root support at 370560 (`check` failed)	281472
+163.0-109.0	signed	intraday-F2	invalid predicted profile or root support at 230784 (`check` failed)	142080
+221.0-111.0	signed	intraday-F2	invalid predicted profile or root support at 221376 (`check` failed)	123120
+229.0-117.0	signed	intraday-F2	no weather	""
+163.0-107.0	signed	intraday-F3	invalid predicted profile or root support at 458688 (`check` failed)	369312
+163.0-109.0	signed	intraday-F3	invalid predicted profile or root support at 232992 (`check` failed)	142128
+221.0-111.0	signed	intraday-F3	invalid predicted profile or root support at 211536 (`check` failed)	121296
+229.0-117.0	signed	intraday-F3	no weather	""
+163.0-107.0	signed	intraday-J	invalid predicted profile or root support at 351984 (`check` failed)	262656
+163.0-109.0	signed	intraday-J	invalid predicted profile or root support at 241680 (`check` failed)	142080
+221.0-111.0	signed	intraday-J	invalid predicted profile or root support at 223536 (`check` failed)	133344
+229.0-117.0	signed	intraday-J	no weather	""
+163.0-107.0	signed	intraday-S	invalid predicted profile or root support at 217344 (`check` failed)	127968
+163.0-109.0	signed	intraday-S	invalid predicted profile or root support at 230448 (`check` failed)	141552
+221.0-111.0	signed	intraday-S	invalid predicted profile or root support at 213168 (`check` failed)	123072
+229.0-117.0	signed	intraday-S	no weather	""
+163.0-107.0	signed	m96-B	invalid predicted profile or root support at 459504 (`check` failed)	370560
+163.0-109.0	signed	m96-B	invalid predicted profile or root support at 227712 (`check` failed)	137712
+229.0-117.0	signed	m96-B	no weather	""
+163.0-107.0	signed	m96-F1	invalid predicted profile or root support at 379728 (`check` failed)	280272
+163.0-109.0	signed	m96-F1	invalid predicted profile or root support at 221040 (`check` failed)	130416
+221.0-111.0	signed	m96-F1	invalid predicted profile or root support at 219648 (`check` failed)	128208
+229.0-117.0	signed	m96-F1	no weather	""
+163.0-107.0	signed	m96-F2	invalid predicted profile or root support at 372528 (`check` failed)	283776
+163.0-109.0	signed	m96-F2	invalid predicted profile or root support at 232608 (`check` failed)	145152
+221.0-111.0	signed	m96-F2	invalid predicted profile or root support at 216864 (`check` failed)	126816
+229.0-117.0	signed	m96-F2	no weather	""
+163.0-107.0	signed	m96-F3	invalid predicted profile or root support at 371184 (`check` failed)	281952
+163.0-109.0	signed	m96-F3	invalid predicted profile or root support at 232416 (`check` failed)	144864
+221.0-111.0	signed	m96-F3	invalid predicted profile or root support at 217104 (`check` failed)	127056
+229.0-117.0	signed	m96-F3	no weather	""
+163.0-107.0	signed	m96-J	invalid predicted profile or root support at 458544 (`check` failed)	369264
+163.0-109.0	signed	m96-J	invalid predicted profile or root support at 231312 (`check` failed)	142992
+229.0-117.0	signed	m96-J	no weather	""
+163.0-107.0	signed	m96-S	invalid predicted profile or root support at 371808 (`check` failed)	283200
+163.0-109.0	signed	m96-S	invalid predicted profile or root support at 231264 (`check` failed)	142848
+221.0-111.0	signed	m96-S	invalid predicted profile or root support at 216000 (`check` failed)	126048
+229.0-117.0	signed	m96-S	no weather	""

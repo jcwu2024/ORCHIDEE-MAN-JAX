@@ -49,6 +49,37 @@ conda run -n ORCJAX python -B -m "$package.succession_release"
 $env:MPLBACKEND = 'Agg'
 $env:MPLCONFIGDIR = Join-Path $copy 'mpl'
 $tools = 'C:/Users/admin/.codex/skills/nature-figure/scripts'
-$env:PYTHONPATH = $tools
+$env:PYTHONPATH = (Get-Location).Path + ';' + $tools
 conda run -n ORCJAX python -B -m "$package.succession_figure" --scores "$copy/review/results" --out "$copy/figures"
+conda run -n ORCJAX python -B -m "$package.succession_viewer" --scores "$copy/review/results" --out "$copy/compare.html"
 ```
+
+## 从归档重建交付表
+
+在登记的 Hybrid 工作树中执行上面的只读恢复。默认的 `succession_release` 核对 Git 中已有的 6 张表和索引。下面的可选步骤会在临时位置逐字节重建它们，只取说明包中的两份收据，不需要恢复 D11 的 29 GB 分片。先按交付记录核 `support.zip` 及各组清单摘要，不能只信归档自带的清单。
+
+```powershell
+$receipts = New-Item -ItemType Directory -Path "$copy/receipts" -ErrorAction Stop
+$tables = New-Item -ItemType Directory -Path "$copy/tables" -ErrorAction Stop
+$bundle = [IO.Compression.ZipFile]::OpenRead("$nas/support.zip")
+try {
+    foreach ($name in 'old-contrast.json','slurm-final.json') {
+        $entry = $bundle.GetEntry("evidence/receipts/$name")
+        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $receipts.FullName $name))
+    }
+} finally { $bundle.Dispose() }
+conda run -n ORCJAX python -B -m "$package.succession_release" --home "$copy" --dest $tables.FullName
+if ($LASTEXITCODE) { throw 'D12 release failed' }
+$items = @(Get-ChildItem -File -LiteralPath $tables.FullName)
+if ($items.Count -ne 7) { throw 'Incomplete D12 release' }
+foreach ($item in $items) {
+    $original = Join-Path 'research/monthly_coarse_graining' $item.Name
+    if ((Get-FileHash -LiteralPath $item.FullName).Hash -ne (Get-FileHash -LiteralPath $original).Hash) {
+        throw $item.Name
+    }
+}
+```
+
+复核时区分两类摘要。`start_weights` 和 `start_adam` 包括 JAX 树结构、叶类型、形状和内容，`restored.weights` 和 `restored.moments` 只对按顺序拼接的数组内容求摘要。跨阶段接续通过父签收、逐批检查点、原始优化器计数、配置及权重来源核对。两类摘要的计算口径不同。
+
+离线对照页从同一次正式评分读入，切换指标和站点筛选只改变显示。默认每对模型用各自共同成功站，查看换参照效应时选“两参照共有站”。“三模型共同站”只用于 D9 与同时期两个长期末步的同站复核。无论怎样筛选，都保留 68 站的成功分母。
