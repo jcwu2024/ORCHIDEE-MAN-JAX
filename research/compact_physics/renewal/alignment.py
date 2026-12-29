@@ -116,6 +116,29 @@ def state_match(native, first, jan, dec, use_records=None):
     )
 
 
+def earliest(full, history):
+    """First daily ten-field difference or GPP sign change, without attributing its cause."""
+    observed = history["days"]
+    over = np.any(abs(full - observed) > 1e-8, axis=1)
+    sign = np.sign(full[:, 0]) != np.sign(observed[:, 0])
+    which = np.flatnonzero(over | sign)
+    if not len(which):
+        return None
+    i = int(which[0])
+    return dict(
+        year=1961 + i // 365,
+        day=i % 365 + 1,
+        end=(i + 1) * 48,
+        sign_changed=bool(sign[i]),
+        flux_or_stock_over=bool(over[i]),
+        native=full[i].tolist(),
+        compact=observed[i].tolist(),
+        leaf_previous=float(history["carbon"][i - 1, 0]) if i else None,
+        vegetation=float(history["vegetation"][i]),
+        maintenance_uncut=bool(history["uncut"][i]),
+    )
+
+
 def pair(key, inputs, history, first, jan, dec, paper):
     meta, fields, full = independent(key)
     verify(meta["ledger"] == sha(full.tobytes()), "ledger signature")
@@ -149,6 +172,8 @@ def pair(key, inputs, history, first, jan, dec, paper):
         matched=all(checks.values()) and not gaps,
         use_budget=budget,
         growth=growth,
+        terminal_gap=(col[-1, 2:4] - full[-1, 2:4]).tolist(),
+        first_difference=earliest(full, history),
         full_paper=scientific,
         release=False,
     ), full

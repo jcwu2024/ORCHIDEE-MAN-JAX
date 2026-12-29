@@ -1,0 +1,329 @@
+"""Assemble research evidence only. Never register, select for training or issue a teacher.
+
+Inputs are the separately signed survey, cold label audit and native readback.
+The short windows are not additive to a model run. The original 95 rows are
+kept apart from two training controls and their four altered parameter arms.
+"""
+
+import argparse
+import csv
+import io
+import json
+import re
+from collections import Counter
+
+from research.monthly_coarse_graining.delivery_capture import sha, verify
+
+from . import cohort, judge, native_index, records
+
+OLD_FULL = "dca52ad5c0d73ebfd2511d595b72597391a184a9d29f841007721b90f7acaffa"
+DRAIN = "b34fb19465bdcfdc0739e06a09eba70a914770ae6a856924584da5f71c06ea89"
+STANDARDS = ("annual_pass", "series_pass", "paper_ok", "paired", "d7_same_input")
+
+
+def pinned(tag, key):
+    label, digest = tag.split(":")
+    verify(re.fullmatch(key + "-[0-9]{2}", label) and re.fullmatch("[0-9a-f]{64}", digest), "source")
+    folder = judge.ROOT / label
+    doc = records.data(folder / "report.json", digest)
+    verify(not doc["release"] and not doc["training"], "diagnostic only")
+    return folder, doc
+
+
+def table(path, token):
+    data = path.read_bytes()
+    verify(sha(data) == token, "table")
+    return csv.DictReader(io.StringIO(data.decode("utf-8")), delimiter="\t")
+
+
+def verified(folder, info):
+    entries = {}
+    for role in cohort.ROLES:
+        name = role + "/cases.json"
+        if name not in info["files"]:
+            continue
+        evidence = records.data(folder / name, info["files"][name])
+        for key, entry in evidence.items():
+            verify(key not in entries and cohort.roster()[key]["role"] == role, "role")
+            entries[key] = entry
+    rows = []
+    for source in ("stations.tsv", "controls.tsv"):
+        for row in table(folder / source, info["files"][source]):
+            key = row["key"]
+            case = cohort.roster()[key]
+            verify(
+                row["role"] == case["role"]
+                and row["group"] == case["group"]
+                and row["teacher"] == "False"
+                and (source == "controls.tsv") == (case["group"] == "control"),
+                "case",
+            )
+            r = entries.get(key, {})
+            verify((row.get("receipt") or None) == r.get("sealed"), "seal")
+            rows.append((row, r))
+    verify(len(rows) == 101 and {row["key"] for row, _ in rows} == set(cohort.roster()), "missing case")
+    return rows
+
+
+def forward(row):
+    if row["program"] == "physical_exit":
+        return "isolate_balance" if row["new_reason"] in ("bad_soil", "bad_snow", "bad_combined") else "isolate_physics"
+    if row["program"] != "complete":
+        return "unfinished"
+    if row["key"] in cohort.PERTURB:
+        return "perturbation_only"
+    if row["paper_ok"] != "True":
+        return "paper_departure"
+    if row["paired"] == "True":
+        return "paper_and_native"
+    if row.get("d7_same_input") == "True":
+        return "paper_and_d7_only"
+    if row["paired"] == "False":
+        return "paper_native_unresolved"
+    return "paper_only"
+
+
+def native_comparison(row, pair, prior):
+    """For full JAX versus the paper, compare to the old audited score too."""
+    key = row["key"]
+    score = pair["full_paper"]
+    historical = None
+    if row["group"] != "control":
+        r = prior[key]
+        verify(row["role"] == r["role"] in ("train", "dev") and row["usda"] == r["usda"], "historical role")
+        historical = (
+            int(r["annual"]) == score["annual"]
+            and int(r["series"]) == score["series"]
+            and r["first"] == row["native_onset"]
+            and r["first_fields"] == row["native_onset_fields"]
+            and r["passed"] == str(score["passed"])
+        )
+    worst = pair["states"]["worst"]
+    out = dict(
+        key=key,
+        role=row["role"],
+        platform=pair["platform"],
+        source=pair["reference"],
+        first_day_driver_years=len(pair["first_weather_differences"]),
+        driver_fields=",".join(sorted({k for fields in pair["first_weather_differences"].values() for k in fields})),
+        numeric=pair["numeric"],
+        paired=pair["matched"],
+        daily_over=pair["daily"]["over_days"],
+        daily_first=pair["daily"]["first_failed_day"],
+        gpp_sign_changes=pair["use_budget"]["signs"],
+        state_over=pair["states"]["over"],
+        mask_changes=pair["states"]["mask"],
+        peak_state=worst["worst"],
+        peak_year=worst["year"],
+        peak_scale=worst["scaled"],
+        d7_aligned=row["d7_same_input"],
+        compact_annual=row["annual_pass"],
+        compact_sequence=row["series_pass"],
+        full_annual=score["annual"] if score else None,
+        full_sequence=score["series"] if score else None,
+        compact_onset=row["paper_first"],
+        compact_fields=row["paper_first_fields"],
+        native_onset=row["native_onset"],
+        native_fields=row["native_onset_fields"],
+        historical_check=historical,
+    )
+    for i, name in enumerate(("AGB", "BGB")):
+        out.update(
+            {
+                name + "_end_gap": pair["terminal_gap"][i],
+                name + "_peak_dec_gap": pair["use_budget"]["changes"][1][i],
+                name + "_growth_gap_peak": pair["growth"]["1"]["peak"][i],
+                name + "_growth_sign_flips": pair["growth"]["1"]["signs_changed"][i],
+                name + "_net15_gap": pair["growth"]["15"]["effect_last"][i],
+                name + "_net49_gap": pair["growth"]["49"]["effect_last"][i],
+            }
+        )
+    return out
+
+
+def cold(row, label, readout, pair):
+    """Two full years only. Never fill missing fields from a different comparison."""
+    key = row["key"]
+    verify(
+        key in cohort.WITNESSES
+        and row["role"] == "train"
+        and label["receipt"] == row["receipt"]
+        and not label["teacher"],
+        "witness",
+    )
+    c = label.get("returned_cache") or {}
+    stats = dict(
+        key=key,
+        d10_cache=c.get("samples") == 901550,
+        switch=label["switch_exact"],
+        prefix=label["prefix_exact"],
+        snow_input=c.get("raw_snow_steps"),
+        layer_steps=label.get("snow_layer"),
+        network_snow=c.get("network_snow_channel"),
+        continuous_reference=False,
+        supervision_ok=None,
+        teacher=False,
+    )
+    if key in (cohort.WARM, cohort.NATURAL):
+        original = label["independent"]
+        years = [original]
+        stats["reference"] = original["reference"]["platform"]
+        stats["driver_first_day_mismatches"] = sum(int(year) < 1963 for year in pair["first_weather_differences"])
+        stats["daily_over"] = label["days_vs_native"]["over_days"]
+        stats["zero_day_mismatch"] = label["days_vs_native"]["zero_mismatch"]
+    else:
+        cases = [v for v in readout["checks"].values() if v["site"] == key and not v["pilot"] and not v["late"]]
+        if not cases:
+            return stats
+        (trial,) = cases
+        verify(
+            trial["compact"] == row["receipt"]
+            and trial["ctrl_exact"]
+            and trial["resumed"]["clock"] == 17520
+            and set(trial["coverage"]) == {"1961", "1962"},
+            "two-year pairing",
+        )
+        years = [trial["coverage"][str(i)] for i in (1961, 1962)]
+        verify(all(x["observer"] and x["days"]["days"] == 365 for x in years), "missing control")
+        stats["reference"] = "Linux"
+        stats["driver_first_day_mismatches"] = 0  # confirm_read.native_record verifies the forcing digests directly
+        stats["daily_over"] = sum(z["days"]["over_days"] for z in years)
+        stats["zero_day_mismatch"] = sum(z["days"]["zero_mismatch"] for z in years)
+    checks = [y["supervision"] for y in years]
+    verify(all(x["fields"] == 15 for x in checks) and sum(x["samples"] for x in checks) == 901550, "full supervision")
+    process = [y["process"] for y in years]
+    verify(sum(x["n"] for x in process) == 35040, "diagnostic duration")
+    stats.update(
+        continuous_reference=True,
+        samples=sum(x["samples"] for x in checks),
+        supervision_over=sum(x["beyond"] for x in checks),
+        supervision_ok=not any(x["beyond"] for x in checks),
+        process_over=sum(x["over"] for x in process),
+        mismatched_processes=",".join(sorted({k for x in process for k, v in x["fields"].items() if v["over"]})),
+    )
+    return stats
+
+
+def failures(row, record, systems):
+    z = record["exit"]
+    v = z.get("terms", {})
+    out = dict(
+        key=row["key"],
+        role=row["role"],
+        year=z.get("year"),
+        day=z.get("day"),
+        step=z.get("step"),
+        k=z["k"],
+        reason=z["reason"],
+        through=row["through"],
+        last_safe=row.get("last_safe"),
+        soil=v.get("soil_balance"),
+        snow=v.get("snow_balance"),
+        combined=v.get("combined_balance"),
+    )
+    if row["key"] in systems and "bottom_a" in v:
+        old = systems[row["key"]]
+        out.update(
+            old_exact_k=old["k"],
+            same_k=z["k"] == old["k"],
+            implicit=v["implicit"],
+            corrected=v["corrected"],
+            before=v["bottom_in"],
+            after=v["bottom_after"],
+            zero=-v["bottom_b"] / v["bottom_a"] if v["bottom_a"] else None,
+            old_full_fixed_matrix=old["full_jax"]["implicit"],
+            old_fortran_fixed_matrix=old["fortran"]["implicit"],
+        )
+    return out
+
+
+def assemble(args):
+    folder, info = pinned(args.survey, "survey")
+    _, prefix = pinned(args.labels, "labels")
+    _, readout = pinned(args.readout, "readout")
+    verify(info["roster"] == cohort.ROSTER and prefix["trial"] == info["batches"]["probes-01"], "study")
+    keys = set(native_index.CASES) - {cohort.WARM, cohort.NATURAL, cohort.PLUS}
+    reference = {
+        r["site"]: r
+        for r in table(native_index.OLD / "review/final/annual-errors.tsv", OLD_FULL)
+        if r["site"] in keys and r["model"] == "full"
+    }
+    verify(set(reference) == keys and len(reference) == 7, "allowed references")
+    matrices = records.data(judge.ROOT / "matrix-01/systems.json", DRAIN)["sites"]
+    routes, pairs, stops, short = [], [], [], []
+    for row, record in verified(folder, info):
+        key = row["key"]
+        pair = record.get("pair")
+        if pair:
+            pairs.append(native_comparison(row, pair, reference))
+        item = None
+        if key in prefix["checks"]:
+            item = cold(row, prefix["checks"][key], readout, pair)
+            short.append(item)
+        if row["group"] == "control":
+            continue
+        if "exit" in record:
+            stops.append(failures(row, record, matrices))
+        measure = record.get("observed", {})
+        pools = measure.get("pools", {})
+        routes.append(
+            dict(
+                site=key,
+                role=row["role"],
+                group=row["group"],
+                original=row["previous"],
+                status=row["program"],
+                through=row["through"],
+                reason=row["new_reason"],
+                exit_k=row["exit_k"],
+                **{k: row[k] for k in STANDARDS},
+                forward=forward(row),
+                reference_50y=row["full_available"],
+                swe_steps=row.get("snow_steps"),
+                ice_boundaries=row.get("hydro_ice_dec"),
+                tiny_days=pools.get("tiny_days"),
+                absent_days=pools.get("zero_days"),
+                first_regain=pools.get("recovery_zero"),
+                tiny_to_ge_1e_8=pools.get("tiny_to_green"),
+                d10_2y=item["d10_cache"] if item else None,
+                native_2y=item["supervision_ok"] if item and item["continuous_reference"] else None,
+                labels_50y=False,
+                teacher=False,
+                job=row.get("job"),
+                receipt=row.get("receipt"),
+            )
+        )
+    summary = dict(
+        survey=args.survey,
+        labels=args.labels,
+        readout=args.readout,
+        prior=OLD_FULL,
+        systems=DRAIN,
+        boundary=dict(Counter(x["forward"] for x in routes)),
+        cold_samples=len(short),
+        raw_cache=sum(x["d10_cache"] for x in short),
+        continuous_reference=sum(x["continuous_reference"] for x in short),
+        independent_15=sum(x["supervision_ok"] is True for x in short),
+        release=False,
+        training=False,
+        assimilation=False,
+        gradient=False,
+    )
+    print(json.dumps(summary))
+    if args.write:
+        verify(re.fullmatch("decision-[0-9]{2}", args.write), "output")
+        out = judge.ROOT / args.write
+        verify(out.resolve() == out, "archive")
+        out.mkdir()
+        for name, rows in (("sites", routes), ("pairs", pairs), ("exits", stops), ("windows", short)):
+            judge.table(out / (name + ".tsv"), rows)
+        summary["files"] = {p.name: sha(p.read_bytes()) for p in out.glob("*.tsv")}
+        print("decision", records.write(out / "report.json", records.encode(summary)))
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    for k in ("survey", "labels", "readout"):
+        cli.add_argument(k, help="folder:sha256 of the signed report")
+    cli.add_argument("--write")
+    assemble(cli.parse_args())

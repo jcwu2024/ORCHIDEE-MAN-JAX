@@ -739,3 +739,52 @@ def test_returned_prefix_preserves_phase_and_exposes_missing_input_channel():
     weather[..., 8] = met[..., 8]
     with pytest.raises(AssertionError):
         exchanged(case, z, side)
+
+
+def test_recovery_does_not_authorize_a_teacher_or_mix_pilot_with_native():
+    from research.compact_physics.renewal import decision
+
+    key = "319.0-057.0"
+    row = dict(key=key, role="train", program="complete", paper_ok="True", paired="", receipt="X")
+    assert decision.forward(row) == "paper_only"
+    assert decision.forward(dict(row, program="short")) == "unfinished"
+    assert decision.forward(dict(row, program="physical_exit", new_reason="bad_snow")) == "isolate_balance"
+    assert decision.forward(dict(row, paired="True", paper_ok="False")) == "paper_departure"
+    assert decision.forward(dict(row, paired="False", d7_same_input="True")) == "paper_and_d7_only"
+    label = dict(teacher=False, receipt="X", returned_cache=dict(samples=901550), switch_exact=True, prefix_exact=True)
+    cases = dict(checks={"cold": dict(pilot=True, site=key)})
+    sample = decision.cold(row, label, cases, None)
+    assert sample["d10_cache"] and not sample["continuous_reference"] and sample["supervision_ok"] is None
+    assert not sample["teacher"]
+    native = dict(pilot=False, site=key, late=False, ctrl_exact=True, compact="X", resumed=dict(clock=17520))
+    fields = dict(fields=15, samples=450775, beyond=0)
+    y = dict(
+        observer=True,
+        days=dict(days=365, over_days=0, zero_mismatch=0),
+        supervision=fields,
+        process=dict(n=17520, over=1, fields={"soilflx": dict(over=1)}),
+    )
+    cases["checks"]["snow319"] = dict(native, coverage={"1961": y, "1962": dict(y)})
+    r = decision.cold(row, label, cases, None)
+    assert r["supervision_ok"] and r["process_over"] == 2 and not r["teacher"]
+    fields["samples"] -= 1
+    with pytest.raises(ValueError, match="full supervision"):
+        decision.cold(row, label, cases, None)
+
+
+def test_first_ten_column_difference_keeps_a_subthreshold_sign_flip():
+    import numpy as np
+
+    from research.compact_physics.renewal.alignment import earliest
+
+    native = np.zeros((366, 10))
+    history = dict(
+        days=native.copy(), carbon=np.ones((366, 21)), vegetation=np.full(366, 0.5), uncut=np.zeros(366, bool)
+    )
+    assert earliest(native, history) is None
+    native[365, 0] = 5e-9
+    event = earliest(native, history)
+    assert event["end"] == 17568 and event["year"] == 1962 and event["day"] == 1
+    assert event["sign_changed"] and not event["flux_or_stock_over"]
+    history["days"][364, 1] = -1.1e-8
+    assert earliest(native, history)["end"] == 17520
