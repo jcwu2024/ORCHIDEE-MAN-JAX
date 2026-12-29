@@ -11,6 +11,18 @@ from research.compact_physics import activity
 from research.compact_physics.winter import column, forcing
 
 
+def test_baseline_compares_flat_daily_fields_without_renaming_or_losing_bits():
+    data = {"carbon.gpp": np.array([0.0]), "obs": np.zeros((1, 6))}
+    a = column.baseline_fields(data, terminal={"x": np.array([1.0])})
+    b = column.baseline_fields(data, terminal={"x": np.array([1.0])})
+    assert set(a) == {"carbon.gpp", "obs", "terminal.x"}
+    assert column.control.delta(a, b)["bits_different"] == 0
+    b["carbon.gpp"] = -b["carbon.gpp"]
+    assert column.control.delta(a, b)["bits_different"] == 1
+    with pytest.raises(ValueError):
+        column.baseline_fields(a, terminal={"x": np.zeros(1)})
+
+
 def test_window_coverage():
     for name, (end, a, b) in column.WINDOWS.items():
         spans = list(column.checkpoints((a - 1) // 48, b // 48, end))

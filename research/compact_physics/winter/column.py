@@ -37,6 +37,13 @@ def bitwise(a, b):
     return control.delta(pkg.flatten(a), pkg.flatten(b))
 
 
+def baseline_fields(daily, **states):
+    """Daily fields already have dotted paths. Never flatten those paths twice."""
+    values = pkg.flatten(states)
+    verify(daily.keys().isdisjoint(values), "duplicate comparison fields")
+    return {**daily, **values}
+
+
 def save(out, log, name, values):
     path = out / (name + ".npz")
     pin = store.saved(path, values)
@@ -164,8 +171,8 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
             )
         except domain.OutOfDomain as exc:
             log["original_rejections"].append(asdict(exc.event))
-    common = dict(
-        daily=fields,
+    common = baseline_fields(
+        fields,
         terminal=strip(end),
         first=strip(initial),
         annual={"y" + str(y): strip(q) for y, q in annual.items()},
@@ -193,7 +200,7 @@ def experiment(name, out, start, days, log, *, baseline=False):
     current = run(name, out, start, days, log, invoke)
     if baseline:
         old = run(name, out, start, days, log.setdefault("old", {}), invoke, legacy=True)
-        log["old_vs_new"] = bitwise(old, current)
+        log["old_vs_new"] = control.delta(old, current)
     calls = timing["calls"]
     timing["elapsed"] = {
         k: dict(count=len(rows), wall_s=sum(t["wall_s"] for t in rows), cpu_s=sum(t["cpu_s"] for t in rows))
