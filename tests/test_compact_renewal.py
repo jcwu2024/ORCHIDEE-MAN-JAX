@@ -779,6 +779,46 @@ def test_recovery_does_not_authorize_a_teacher_or_mix_pilot_with_native():
         decision.cold(row, label, cases, None)
 
 
+def test_endpoint_response_is_a_change_from_each_own_nominal_not_a_gradient():
+    import numpy as np
+
+    from research.compact_physics.renewal import alignment, cohort, decision
+
+    p = {k: None for k in ("initial", "materials", "weather", "effective", "date0", "deck", "salinity", "tide", "arjv")}
+    p.update(site=cohort.NATURAL, parameters=[10.0, 1.0, 0.1, 12.0])
+    key = cohort.PLUS
+    a = np.zeros((18250, 10))
+    base = dict(input=p, native=a + 10, compact=a + 1)
+    a[-1, 2:4] = [-2, 3]
+    arm = dict(input=dict(p, parameters=[11.0, 1.0, 0.1, 12.0]), native=a + 10, compact=2 * a + 1)
+    pair = dict(platform="Windows", first_day_driver_years=1, paired=False)
+    source = [dict(key=k, **pair) for k in (key, cohort.NATURAL)]
+    x, y = decision.responses({key: alignment.parameter_effect(key, base, arm)}, source)
+    assert x["native_terminal_delta"] == -2 and x["compact_terminal_delta"] == -4
+    assert y["native_net15_delta"] == 3 and y["net15_delta_error"] == 3
+    assert not x["gradient"] and not y["arm_paired"] and x["base_driver_years_different"] == 1
+
+
+def test_foliage_zero_and_micro_stock_differ_even_with_the_same_inactive_canopy():
+    import numpy as np
+
+    from research.compact_physics.renewal.alignment import leaf_comparison
+
+    carbon = np.zeros((3, 21))
+    carbon[:, 0] = [0, 4.0e-308, 1e-8]
+    carbon[2, 17] = 1.0
+    view = {"column.plant." + k: np.zeros(3) for k in ("lai", "veget", "vcmax")}
+    view["column.plant.carbon"] = carbon
+    other = {k: v.copy() for k, v in view.items()}
+    other["column.plant.carbon"][1, 0] = 0
+    result = leaf_comparison(view, other)
+    assert result["tiny"] == dict(native=1, compact=0, mismatch_years=[1962])
+    assert result["empty"] == dict(native=1, compact=2, mismatch_years=[1962])
+    assert result["stock_without_cohorts"]["mismatch_years"] == [1962]
+    assert result["inactive"] == dict(native=3, compact=3, mismatch_years=[])
+    assert not result["no_area"]["mismatch_years"]
+
+
 def test_descriptive_drainage_difference_never_substitutes_a_native_reference():
     from research.compact_physics.renewal.decision import failures
 

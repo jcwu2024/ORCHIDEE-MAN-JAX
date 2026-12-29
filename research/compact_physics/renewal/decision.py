@@ -127,6 +127,21 @@ def native_comparison(row, pair, prior):
         native_fields=row["native_onset_fields"],
         historical_check=historical,
     )
+    for when, flags in pair["states"]["leaf_endpoints"].items():
+        for name, event in flags.items():
+            out[f"{when}_{name}_mismatches"] = len(event["mismatch_years"])
+    first = pair.get("first_difference")
+    if first:
+        out.update(
+            first_daily_year=first["year"],
+            first_daily_doy=first["day"],
+            leaf_before_daily_gap=first["leaf_previous"],
+            sign_changed_at_first_daily_gap=first["sign_changed"],
+            native_gpp=first["native"][0],
+            compact_gpp=first["compact"][0],
+            native_maintenance=first["native"][4],
+            compact_maintenance=first["compact"][4],
+        )
     for i, name in enumerate(("AGB", "BGB")):
         out.update(
             {
@@ -255,6 +270,39 @@ def failures(row, record, systems):
     return out
 
 
+def responses(effects, pairs):
+    """Signed differences from each implementation's own baseline, with provenance."""
+    by_key = {p["key"]: p for p in pairs}
+    for key, data in effects.items():
+        nominal = data["site"]
+        verify(key in cohort.PERTURB and nominal == key.split("-vc")[0], "control identity")
+        base, treatment = by_key[nominal], by_key[key]
+        for i, pool in enumerate(("AGB", "BGB")):
+            row = dict(
+                key=key,
+                pool=pool,
+                multiplier=data["multiplier"],
+                vcmax25=data["input_vcmax25"],
+                reference_platform=treatment["platform"],
+                base_driver_years_different=base["first_day_driver_years"],
+                arm_driver_years_different=treatment["first_day_driver_years"],
+                base_paired=base["paired"],
+                arm_paired=treatment["paired"],
+                terminal_delta_error=data["terminal_error"][i],
+                net15_delta_error=data["net15_error"][i],
+                response_sign_changes=data["annual_sign_mismatch"][i],
+                growth_response_sign_changes=data["growth_sign_mismatch"][i],
+                peak_annual_error=data["annual_response_peak_error"][i],
+                peak_growth_error=data["annual_growth_peak_error"][i],
+                gradient=False,
+            )
+            for model in ("compact", "native"):
+                values = data[model][pool]
+                for metric in ("terminal", "net15", "net49", "growth_peak"):
+                    row[model + "_" + metric + "_delta"] = values[metric]
+            yield row
+
+
 def assemble(args):
     folder, info = pinned(args.survey, "survey")
     _, prefix = pinned(args.labels, "labels")
@@ -307,6 +355,10 @@ def assemble(args):
                 absent_days=pools.get("zero_days"),
                 first_regain=pools.get("recovery_zero"),
                 tiny_to_ge_1e_8=pools.get("tiny_to_green"),
+                positive_leaf_no_area_days=pools.get("positive_leaf_zero_area_days"),
+                inactive_nonzero_gpp_days=pools.get("inactive_gpp_nonzero"),
+                unfoliated_turnover_gC_m2=pools.get("zero_inlet_turnover"),
+                unfoliated_mortality_gC_m2=pools.get("zero_inlet_death"),
                 d10_2y=item["d10_cache"] if item else None,
                 native_2y=item["supervision_ok"] if item and item["continuous_reference"] else None,
                 labels_50y=False,
@@ -338,7 +390,14 @@ def assemble(args):
         out = judge.ROOT / args.write
         verify(out.resolve() == out, "archive")
         out.mkdir()
-        for name, rows in (("sites", routes), ("pairs", pairs), ("exits", stops), ("windows", short)):
+        effects = list(responses(info["parameter_effects"], pairs))
+        for name, rows in (
+            ("sites", routes),
+            ("pairs", pairs),
+            ("exits", stops),
+            ("windows", short),
+            ("responses", effects),
+        ):
             judge.table(out / (name + ".tsv"), rows)
         summary["files"] = {p.name: sha(p.read_bytes()) for p in out.glob("*.tsv")}
         print("decision", records.write(out / "report.json", records.encode(summary)))

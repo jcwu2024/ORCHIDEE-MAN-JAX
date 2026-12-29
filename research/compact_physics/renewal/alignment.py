@@ -64,6 +64,40 @@ def use_view(states):
     return years
 
 
+def leaf_flags(view):
+    """Read the stored state, not an inferred live/dead flag or a predicted LAI."""
+    carbon = view["column.plant.carbon"]
+    leaf = carbon[:, 0]
+    canopy = {k: view["column.plant." + k] for k in ("lai", "veget", "vcmax")}
+    verify(
+        carbon.shape == (len(leaf), 21)
+        and all(a.shape == leaf.shape for a in canopy.values())
+        and np.isfinite(leaf).all()
+        and (leaf >= 0).all(),
+        "leaf endpoints",
+    )
+    return dict(
+        empty=leaf == 0,
+        tiny=(leaf > 0) & (leaf < 1e-8),
+        inactive=canopy["lai"] <= 0.01,
+        no_area=canopy["veget"] == 0,
+        no_vcmax=canopy["vcmax"] == 0,
+        stock_without_cohorts=(leaf > 0) & (carbon[:, 17:].sum(1) == 0),
+    )
+
+
+def leaf_comparison(native, actual):
+    left, right = map(leaf_flags, (native, actual))
+    return {
+        k: dict(
+            native=int(a.sum()),
+            compact=int(right[k].sum()),
+            mismatch_years=(1961 + np.flatnonzero(a != right[k])).tolist(),
+        )
+        for k, a in left.items()
+    }
+
+
 def state_match(native, first, jan, dec, use_records=None):
     compare_first = dict(**by_stage(first, "step"), liquid=first["liquid"], frozen=first["ice"])
     cold = annual.pairs.state_score(annual.row(by_stage(native, "first"), 0), compare_first)
@@ -74,8 +108,10 @@ def state_match(native, first, jan, dec, use_records=None):
     count = cold["samples"]
     over = cold["beyond"]
     states = []
+    leaf = {}
     for kind, view, which in (("jan", jan, "first"), ("dec", dec, "last")):
         source = by_stage(native, kind)
+        leaf[kind] = leaf_comparison(source, view)
         for i in range(len(view["column.clock"])):
             ref = {which + "." + k: v[i] for k, v in source.items()}
             row, errors = paired.endpoints(1961 + i, which, ref, annual.row(view, i))
@@ -109,6 +145,7 @@ def state_match(native, first, jan, dec, use_records=None):
         failed=failed,
         mask=sum(v["root_mask_changes"] for v in states),
         state_events=events,
+        leaf_endpoints=leaf,
         maximum={k: max(v["err_" + k] for v in states) for k in paired.KEPT},
         dec_stock_abs=high.max(0).tolist(),
         worst_stock=[int(1961 + worst[0]), int(worst[1])],
