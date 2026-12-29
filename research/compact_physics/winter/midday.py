@@ -65,10 +65,26 @@ def decode(fields, clock, prototype):
     return state, prefix
 
 
+def cuts(mass, ends, first_k, last_k):
+    """Select the prescribed event, not other storms in the 28-day execution block."""
+    clock = np.asarray(ends)[:, None] - 47 + np.arange(48)
+    verify(clock.shape == mass.shape and np.isfinite(mass).all(), "snow timeline")
+    inside = (clock >= first_k) & (clock <= last_k)
+    np.testing.assert_array_equal(clock[inside], np.arange(first_k, last_k + 1))
+    active = np.argwhere(inside & (mass > 0))
+    verify(
+        len(active) > 1 and active[0, 0] == active[-1, 0] and np.all(np.diff(active[:, 1]) == 1),
+        "expected one short intraday event in target window",
+    )
+    verify(0 < active[0, 1] and active[-1, 1] < 47, "need both clear and snowy steps within one day")
+    return active, clock[(mass > 0) & ~inside]
+
+
 def audit(out, log, first, invoke, site, params, data, daily, trace):
     mass = np.asarray(trace["snow_mass"])
-    active = np.argwhere(mass > 0)
-    verify(len(active) > 1 and active[0, 0] == active[-1, 0], "expected short intraday event")
+    _, first_k, last_k = column.WINDOWS[log["arm"]]
+    active, other_clocks = cuts(mass, data.end_clock, first_k, last_k)
+    log["other_snow_steps_in_block"] = other_clocks.tolist()
     i = int(active[0, 0])
     verify(i + 1 < len(data.end_clock), "need the following day")
     day = jax.tree.map(lambda v: np.asarray(v[i]), data)

@@ -152,6 +152,19 @@ def test_prefix_is_mandatory_and_clock_bound(monkeypatch):
         midday.decode(data, 9529, state)
 
 
+def test_snow_restart_cuts_respect_source_window_and_keep_other_snow():
+    ends = np.arange(198, 226) * 48
+    m = np.zeros((28, 48))
+    m[1, 24:47] = 0.1
+    m[12, 1] = 0.01
+    events, other = midday.cuts(m, ends, 9457, 9600)
+    np.testing.assert_array_equal(events[[0, -1]], [[1, 24], [1, 46]])
+    np.testing.assert_array_equal(other, [48 * 209 + 2])
+    m[1, 29] = 0.0
+    with pytest.raises(ValueError, match="one short"):
+        midday.cuts(m, ends, 9457, 9600)
+
+
 def test_supply_ledger_counts_depletion_once_and_detects_double_count():
     # 0.10 mm snow lost to melt, 0.03 to sublimation. Demand exceeds
     # snow by 0.02, already included in the 0.05 tile charge.
