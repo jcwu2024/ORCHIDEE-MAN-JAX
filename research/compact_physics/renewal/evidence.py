@@ -27,6 +27,77 @@ def longest(mask):
     return dict(n=len(pairs), length=int(right - left), first=int(left) + 1, last=int(right))
 
 
+def recovery(ice, positive, outlet, blocked, *, ambiguous=None):
+    """Count clear intervals, never treating ambiguous exit as established thaw."""
+    after = []
+    ends = spans(ice)
+    starts = np.flatnonzero(positive)
+    skipped = 0
+    for j, (lo, hi) in enumerate(ends):
+        end = min(len(ice), hi + 48, ends[j + 1, 0] if j + 1 < len(ends) else len(ice))
+        if ambiguous is not None:
+            gap = first(ambiguous[hi:end])
+            if gap:
+                end = hi + gap - 1
+        pos = starts.searchsorted(hi)
+        if hi == end:
+            skipped += 1
+            continue
+        uptake = int(starts[pos]) + 1 if pos < len(starts) and starts[pos] < end else None
+        out = first(outlet[hi:end])
+        after.append(
+            dict(
+                ice_first=int(lo) + 1,
+                last_ice=int(hi),
+                clear=int(hi) + 1,
+                steps=int(hi - lo),
+                block=int(blocked[lo:hi].sum()),
+                blocked_next_no_flux=int((blocked[lo:hi] & ~positive[lo + 1 : hi + 1]).sum()),
+                supply=out + int(hi) if out else None,
+                clear_steps=int(end - hi),
+                uptake=uptake,
+            )
+        )
+    return dict(
+        intervals=len(after),
+        skipped=skipped,
+        with_uptake=sum(row["uptake"] is not None for row in after),
+        with_block=sum(row["block"] > 0 for row in after),
+        with_block_then_uptake=sum(row["block"] > 0 and row["uptake"] is not None for row in after),
+        longest=max(after, key=lambda row: row["steps"]) if after else None,
+        examples=[row for row in after if row["block"]][:8],
+    )
+
+
+def phase_check(total, liquid, frozen, mcr):
+    """A diagnostic null for hydrol_soil 6316–6328. Never change recorded water.
+
+    The refreshed post-solve diagnostic need not equal the entering fraction.
+    Only a same-layer witness is counted here. No mass tolerance is introduced.
+    """
+    verify(total.shape == liquid.shape == frozen.shape and total.shape[-1] == 11, "liquid section")
+    verify(total.dtype == liquid.dtype == frozen.dtype == np.float64 and 0 < mcr < 1, "water units")
+    gap = total > liquid
+    null = np.minimum(total, mcr + (total - mcr))
+    supported = (null > liquid) & (frozen > 0)
+
+    def steps(mask):
+        return int(mask.any(-1).sum())
+
+    return dict(
+        entries=total.size,
+        different=int(gap.sum()),
+        raw=steps(gap),
+        same_layer=steps(gap & (frozen > 0)),
+        corroborated=steps(supported),
+        matches_zero_fraction=steps(gap & (liquid == null)),
+        not_explained=steps(gap & (liquid != null) & (frozen == 0)),
+        live_equals_null=bool(np.array_equal(liquid, null)),
+        largest=float((total - liquid).max()),
+        refresh=float(frozen.max()),
+    )
+
+
 def episodes(h):
     """Find a necessary same-state difference, then inspect subsequent *actual* flux."""
     word = h["bits"].ravel()
@@ -51,9 +122,18 @@ def episodes(h):
     # naturally occurring zeros before the freeze or long after it to freezing.
     blocked = ice & ~outlet & lifted
     mask = flag("no_ice_new_layer")
+    # 'actual_ice' in the archived bit stream is defined ONLY by mc > mcl.
+    # A nonzero gap can also be reproduced by the zero-fraction arithmetic.
+    # The bit stream resolves half-hours, not co-location within a layer.
+    fraction = flag("hydro_fraction")
+    joint = ice & fraction
     result = {}
     for name, arr in (
         ("hydro_ice", ice),
+        ("concurrent", joint),
+        ("concurrent_supply_block", joint & blocked),
+        ("concurrent_root_loss", joint & mask),
+        ("concurrent_uptake", joint & positive),
         ("layer", snow),
         ("below_zero", flag("below_zero")),
         ("deep_ice", flag("deep_ice")),
@@ -66,37 +146,8 @@ def episodes(h):
         result[name] = dict(steps=int(arr.sum()), first_k=first(arr), **longest(arr))
     # Report subsequent observations through 48 half-hours, before any renewed ice.
     # These are readback descriptors. There is no threshold on success.
-    after = []
-    ends = spans(ice)
-    starts = np.flatnonzero(positive)
-    for j, (lo, hi) in enumerate(ends):
-        end = min(len(word), hi + 48, ends[j + 1, 0] if j + 1 < len(ends) else len(word))
-        pos = starts.searchsorted(hi)
-        if hi == end:
-            continue
-        uptake = int(starts[pos]) + 1 if pos < len(starts) and starts[pos] < end else None
-        out = first(outlet[hi:end])
-        after.append(
-            dict(
-                ice_first=int(lo) + 1,
-                last_ice=int(hi),
-                clear=int(hi) + 1,
-                steps=int(hi - lo),
-                block=int(blocked[lo:hi].sum()),
-                blocked_next_no_flux=int((blocked[lo:hi] & ~positive[lo + 1 : hi + 1]).sum()),
-                supply=out + int(hi) if out else None,
-                clear_steps=int(end - hi),
-                uptake=uptake,
-            )
-        )
-    result["after"] = dict(
-        intervals=len(after),
-        with_uptake=sum(row["uptake"] is not None for row in after),
-        with_block=sum(row["block"] > 0 for row in after),
-        with_block_then_uptake=sum(row["block"] > 0 and row["uptake"] is not None for row in after),
-        longest=max(after, key=lambda row: row["steps"]) if after else None,
-        examples=[row for row in after if row["block"]][:8],
-    )
+    result["after"] = recovery(ice, positive, outlet, blocked)
+    result["after_joint"] = recovery(joint, positive, outlet, blocked, ambiguous=ice ^ fraction)
     for k in (
         "solid_input",
         "liquid_snow",
@@ -162,6 +213,9 @@ def december(h, dec, log):
     mass = dec["pack.snow"][:, 0]
     full = gap.max(1) > 0
     extra = dec["frozen"].max(1) > 0
+    total = dec["column.fast.soil.soil.mc"]
+    mcr = log["input"]["materials"]["mcr"]
+    cold = ((np.minimum(total, mcr + (total - mcr)) > dec["liquid"]) & (dec["frozen"] > 0)).any(1)
     alt = dec["active.altmax"][:, 0, 1]
     np.testing.assert_array_equal(mass, h["swe_end"][364::365])
     np.testing.assert_array_equal(alt, h["altmax"][364::365])
@@ -178,13 +232,17 @@ def december(h, dec, log):
         y = 1961 + i
         d = (i + 1) * 365
         replay = log["restarts"].get(str(y))
+        # hydrol_var_init excludes the surface node. ALT=0 does not crop.
+        count = 10 if alt[i] == 0 else int((zz[1:] < alt[i]).sum())
+        verify(count == h["roots_first"][d], "annual root geometry")
         if full[i] or mass[i] > 0 or y in (1961, 1990, 1995, 2009):
             verify(replay and replay["bits_different"] == 0, "missing witnessed handoff")
         result.append(
             dict(
                 year=y,
                 gap=bool(full[i]),
-                actual=bool(full[i] and extra[i]),
+                actual=bool(cold[i]),
+                joint=bool(full[i] and extra[i]),
                 aux=bool(extra[i]),
                 water_mm=float(h["ice_end"][d - 1]),
                 swe_mm=float(mass[i]),
@@ -193,6 +251,7 @@ def december(h, dec, log):
                 altmax=float(alt[i]),
                 depth_limits=bool(0 < alt[i] <= zz[-1]),
                 roots_last=int((dec["column.fast.soil.soil.roots"][i] > 0).sum()),
+                roots_expected=count,
                 roots_first=int(h["roots_first"][d]),
                 supply_last=float(h["supply_end"][d - 1]),
                 supply_after=float(h["supply_after"][d]),

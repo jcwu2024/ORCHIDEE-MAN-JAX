@@ -19,7 +19,7 @@ from .. import native_cycle, native_targets
 from ..supply import observe
 from ..winter import compare, paired, review
 from ..winter import records as winter
-from . import alignment, cohort, judge, records
+from . import alignment, cohort, evidence, judge, records
 
 SNOW = {"319.0-057.0": "column-full-snow319", "329.0-053.0": "column-full-snow329"}
 BASE = {cohort.WARM: "column-warm", cohort.NATURAL: "column-natural", **SNOW}
@@ -243,7 +243,7 @@ def readout(site, data, prior):
         measurement=judge.label_status(home, m),
         snow_input=int((x["precip_snow"] > 0).sum()),
         snow_layer=int((x["snowdz"] > 0).any(-1).sum()),
-        ice=int((x["mc"] > x["liquid"]).any(-1).sum()),
+        ice=evidence.phase_check(x["mc"], x["liquid"], x["frozen"], m["input"]["materials"]["mcr"]),
         min_leaf=float(z["carbon"][:, 0].min()),
     )
     if site in BASE:
@@ -292,7 +292,9 @@ def main(args):
             days=z.get("days"),
             snow_input=z.get("snow_input"),
             snow_layer=z.get("snow_layer"),
-            ice=z.get("ice"),
+            gap_steps=z.get("ice", {}).get("raw"),
+            joint_steps=z.get("ice", {}).get("same_layer"),
+            corroborated=z.get("ice", {}).get("corroborated"),
             ref_start=proc.get("first"),
             ref_end=proc.get("last"),
             fields=vals.get("fields"),

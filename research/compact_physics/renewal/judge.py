@@ -202,24 +202,63 @@ def observation_line(row, stats):
         first_tiny_day=pools["first_tiny"],
         true_zero_day=pools["first_zero"],
         zero_recovery_day=pools["recovery_zero"],
-        actual_ice_steps=ep["hydro_ice"]["steps"],
-        ice_peak_mm=stats["ice_mm"],
+        mc_gap_steps=ep["hydro_ice"]["steps"],
+        gap_only=ep["gap_only"],
+        fraction_only=ep["aux_only"],
+        concurrent_ice_steps=ep["concurrent"]["steps"],
+        longest_concurrent_steps=ep["concurrent"]["length"],
+        gap_peak_mm=stats["ice_mm"],
         hydro_ice_dec=len([v for v in stats["ice_years"] if v["actual"]]),
+        snow_ice_dec=len([v for v in stats["ice_years"] if v["actual"] and v["swe_mm"] > 0]),
+        dry_ice_dec=len([v for v in stats["ice_years"] if v["actual"] and v["swe_mm"] == 0]),
         snow_input_steps=ep["solid_input"]["steps"],
         snow_steps=ep["layer"]["steps"],
         swe_peak_mm=stats["swe_mm"],
         snow_dec=len(stats["snow_years"]),
         refreeze_steps=ep["refreeze"]["steps"],
         alt_clip=len(stats["alt_years"]),
-        ice_supply_loss=ep["supply_block"]["steps"],
-        no_ice_root_gain=ep["local_root_loss"]["steps"],
+        supply_reopenings=stats["resupply"],
+        ice_supply_loss=ep["concurrent_supply_block"]["steps"],
+        no_ice_root_gain=ep["concurrent_root_loss"]["steps"],
         local_h_max=stats["max_supply_gain"],
-        uptake_after_thaw=ep["after"]["with_uptake"],
+        uptake_after_joint=ep["after_joint"]["with_uptake"],
+        block_then_uptake=ep["after_joint"]["with_block_then_uptake"],
         min_altmax=stats["minimum_alt"],
         step_uptake_error=stats["uptake_error"],
         combined_mm=stats["water_max"],
         energy=stats["closure"]["energy"],
         restarted=len(stats["restarted"]),
+    )
+
+
+def deviations(days, paper, score):
+    """Keep onset, point failures and sequence failures distinct under the original gates."""
+    means = oracle.year_means(days)
+    delta = means - paper
+    tolerance = 1e-5 + 1e-3 * abs(paper)
+    ratios = abs(delta) / tolerance
+    mask = abs(delta) > tolerance
+    years = np.flatnonzero(mask.any(axis=1))
+    onset = int(years[0] + 1961) if len(years) else None
+    fields = oracle.FIELDS
+    bad = (np.abs(score["bias"]) > 1e-3) | (np.asarray(score["nrmse"]) > 1e-3)
+    verify(
+        score["first"] == onset and 200 - int(mask.sum()) == score["annual"] and 4 - int(bad.sum()) == score["series"],
+        "paper gates",
+    )
+    i, j = np.unravel_index(ratios.argmax(), ratios.shape)
+    return dict(
+        first=onset,
+        first_fields=",".join(fields[k] for k in np.flatnonzero(mask[years[0]])) if onset else "",
+        n_years=int(len(years)),
+        last15=int((years >= 35).sum()),
+        series_fields=",".join(fields[k] for k in np.flatnonzero(bad)),
+        worst_year=int(1961 + i),
+        worst_field=fields[j],
+        ratio=float(ratios[i, j]),
+        gap=float(delta[i, j]),
+        expected=float(paper[i, j]),
+        threshold=float(tolerance[i, j]),
     )
 
 
@@ -307,6 +346,9 @@ def assess(key, entry, plan, papers):
                 paper_BGB_gap=z[-1, 1] - ends[-1, 1],
             )
             record["paper"] = score
+            detail = deviations(h["days"], paper, score)
+            record["annual_errors"] = detail
+            row.update({"paper_" + name: value for name, value in detail.items()})
         if key in alignment.KEYS:
             pair, ref = alignment.pair(key, m["input"], h, read("first"), jan, dec, paper)
             record["pair"] = pair
@@ -322,7 +364,15 @@ def assess(key, entry, plan, papers):
                 numeric=pair["numeric"],
                 biomass_budget=pair["use_budget"]["biomass"],
                 process_budget=pair["use_budget"]["processes"],
+                same_first_drivers=pair["calendar_match"],
+                d7_same_input=bool(
+                    pair["calendar_match"] and pair["use_budget"]["biomass"] and pair["use_budget"]["processes"]
+                ),
             )
+            if paper is not None:
+                base = deviations(ref, paper, pair["full_paper"])
+                record["native_annual_errors"] = base
+                row.update(native_onset=base["first"], native_onset_fields=base["first_fields"])
             if case["group"] == "control":
                 trial = dict(native=ref, compact=h["days"], input=m["input"])
     w = label_status(home, m)
@@ -346,21 +396,31 @@ def counts(rows):
         completed=yes("complete"),
         paper_checked=sum(row["paper_ok"] is not None for row in rows),
         paper=yes("paper_ok"),
+        annual_200=sum(row["annual_pass"] == 200 for row in rows),
+        sequences_4=sum(row["series_pass"] == 4 for row in rows),
         full_available=yes("full_available"),
         judged=sum(row["paired"] is not None for row in rows),
         daily=yes("daily_ok"),
         numeric=yes("numeric"),
         paired=yes("paired"),
+        aligned=yes("same_first_drivers"),
+        d7_aligned=yes("d7_same_input"),
         biomass_budget=yes("biomass_budget"),
         process_budget=yes("process_budget"),
         d10=yes("read_2yr"),
         d10_exact=yes("label_zero"),
         released=yes("teacher"),
         snow=yes("snow_steps"),
-        ice=yes("actual_ice_steps"),
+        gap=yes("mc_gap_steps"),
+        ice=yes("concurrent_ice_steps"),
         ice_dec=yes("hydro_ice_dec"),
+        ice_dec_without_snow=yes("dry_ice_dec"),
+        ice_dec_with_snow=yes("snow_ice_dec"),
+        active_layer_limits=yes("alt_clip"),
         snow_dec=yes("snow_dec"),
         supply_loss=yes("ice_supply_loss"),
+        local_and_then_flow=yes("block_then_uptake"),
+        layer_loss=yes("no_ice_root_gain"),
         min_leaf=yes("first_tiny_day"),
         zero_leaf=yes("true_zero_day"),
         negative=yes("neg_gpp"),

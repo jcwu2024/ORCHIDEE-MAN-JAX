@@ -312,6 +312,9 @@ def test_observed_ice_is_not_an_auxiliary_fraction_or_a_prior_zero():
     put("in_snow", [2])
     result = evidence.episodes(dict(bits=bits.reshape(1, 48), clock=np.array([48])))
     assert result["aux_only"] == 1 and result["gap_only"] == 2
+    assert result["concurrent"]["steps"] == 3
+    assert result["concurrent_supply_block"]["steps"] == 0
+    assert result["after_joint"]["with_block_then_uptake"] == 0
     assert result["supply_block"]["steps"] == 1
     assert result["after"]["with_block_then_uptake"] == 1
     assert result["after"]["intervals"] == 2
@@ -437,3 +440,67 @@ def test_research_biomass_and_process_budgets_are_separate_from_strict_equivalen
     rows[0]["err_column.fast.qsurf"] = 2.0e-7
     budget = a.eco_handoff.budget(x, y, dict(pair, annual=a.use_view(rows)))
     assert budget["biomass"] and not budget["processes"]
+
+
+def test_source_order_top_layer_diagnostic_is_confined_to_cold_no_throughflow():
+    import numpy as np
+
+    from research.compact_physics.renewal import switch
+
+    row = {
+        k: np.array([[v]])
+        for k, v in dict(
+            snowliq=4.486355957131025e-7, snowtemp=272.7326345312762, snowrho=119.7416382, snowdz=0.00157787
+        ).items()
+    }
+    result = switch.refreeze_layer(row, 0)
+    assert result["liquid_limited"] and abs(result["raw"]) < 1e-18 and result["top"] >= 0
+    for key, val in (("snowtemp", 273.2), ("snowliq", -1e-7), ("snowliq", 1e-4), ("snowdz", 0.0)):
+        with pytest.raises(ValueError):
+            switch.refreeze_layer({**row, key: np.array([[val]])}, 0)
+
+
+def test_scientific_onset_includes_all_fields_and_separates_point_and_series():
+    import numpy as np
+
+    from research.compact_physics.renewal import judge
+
+    d = np.ones((18250, 10))
+    p = np.ones((50, 4))
+
+    def evaluate():
+        score = judge.oracle.original_score(judge.oracle.year_means(d), p)
+        return judge.deviations(d, p, score)
+
+    assert evaluate()["first"] is None
+    d[365:730, [1, 2]] += 0.002
+    result = evaluate()
+    assert result["first"] == 1962 and result["first_fields"] == "AGB,NPP"
+    assert not result["series_fields"] and not result["last15"]
+    d[-365:, 3] += 0.04
+    result = evaluate()
+    assert result["n_years"] == 2 and result["last15"] == 1 and result["worst_year"] == 2010
+    assert result["series_fields"] == result["worst_field"] == "BGB"
+
+
+def test_gap_does_not_imply_hydrological_ice_in_a_warm_soil():
+    import numpy as np
+
+    from research.compact_physics.renewal import evidence
+
+    total = np.full((2, 11), 0.12432160626307869)
+    mcr = 0.057
+    liquid = np.minimum(total, mcr + (total - mcr))
+    frozen = np.zeros_like(liquid)
+    before = liquid.copy()
+    check = evidence.phase_check(total, liquid, frozen, mcr)
+    assert check["raw"] == 2 and check["different"] == 22
+    assert check["live_equals_null"] and not check["corroborated"]
+    np.testing.assert_array_equal(before, liquid)
+    frozen[1, 3] = 0.2
+    liquid[1, 7] -= 0.0002
+    check = evidence.phase_check(total, liquid, frozen, mcr)
+    assert check["same_layer"] == 1 and not check["corroborated"] and check["not_explained"] == 1
+    frozen[1, 7] = 0.03
+    check = evidence.phase_check(total, liquid, frozen, mcr)
+    assert check["corroborated"] == 1 and not check["not_explained"]
