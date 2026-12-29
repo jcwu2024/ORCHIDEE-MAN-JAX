@@ -52,6 +52,7 @@ def chain(home, start, days, log, mode):
         dict(**daily, **phase_long.split(edge)),
         extra,
         (cold.column, first.column, checkpoints["d730"].column),
+        first,
     )
 
 
@@ -62,14 +63,22 @@ def balance(z, x, site, initial, days):
         return observe.flat(z[k])
 
     t = flat("transpir")
-    clocks = np.arange(1, len(t) + 1)
+    clocks = int(initial.clock) + np.arange(1, len(t) + 1)
     cold = initial.fast.soil
+    for k in ("humrel", "qsurf"):
+        np.testing.assert_array_equal(flat(k)[1:], a["exit_" + k][:-1])
+        np.testing.assert_array_equal(a["exit_" + k][47::48], z["next_" + k])
+    np.testing.assert_array_equal(a["previous_mc"][0], cold.soil.mc)
+    np.testing.assert_array_equal(a["previous_mc"][1:], a["mc"][:-1])
+    np.testing.assert_array_equal(a["store_in"][0], cold.store)
+    np.testing.assert_array_equal(a["store_in"][1:], a["store_out"][:-1])
+    np.testing.assert_array_equal(a["previous_snow"][1:], a["snow_mass"][:-1])
     np.testing.assert_array_equal(a["us_in"][0], cold.soil.us)
     np.testing.assert_array_equal(a["us_in"][1:], a["us"][:-1])
     for k, v in (("us", "us"), ("roots", "roots"), ("mc", "moisture"), ("store_out", "store")):
         np.testing.assert_array_equal(a[k][47::48], z[v])
     # New Year rebuilds root geometry but carries the previous US.
-    eq = clocks[1:] != 17521
+    eq = (clocks[1:] - 1) % 17520 != 0
     np.testing.assert_array_equal(a["roots_in"][1:][eq], a["roots"][:-1][eq])
     report = water.partition(
         t, a["rootsink"], a["us_in"], flat("humrel"), a["area"], roots=a["roots_in"], outgoing=a["us"], compact=True
@@ -113,8 +122,8 @@ def run(home, start, days, log):
     n = 730
     days = annual.frame(days, 0, n)
     report = log["witness"] = dict(days=n, registered=False, training=False, labels_ready=False)
-    plain, _, _, _ = chain(home, start, days, log, "plain")
-    observed, labels, extra, states = chain(home, start, days, log, "witness")
+    plain, _, _, _, _ = chain(home, start, days, log, "plain")
+    observed, labels, extra, states, prototype = chain(home, start, days, log, "witness")
     report["control"] = control.delta(plain, observed)
     verify(len(labels) == 54, "mother schema")
     z = records.save(home, log, "mother", labels)
@@ -156,3 +165,4 @@ def run(home, start, days, log):
     )
     if log["key"] == cohort.WARM:
         report["vs_full"] = match.probe_delta(DATA, z, {k: x[k][365:] for k in observe.SIDE})
+    return prototype

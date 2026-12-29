@@ -318,3 +318,22 @@ def test_scoring_uses_endpoints_and_counts_one_true_zero():
     z = evidence.pool_log(dict(carbon=stocks, days=days, vegetation=np.array([1.0, 1.0e-12, 0.0])))
     assert z["first_tiny"] == 2 and z["first_zero"] == 3 and z["tiny_days"] == 1
     assert z["zero_days"] == 1 and z["end_stems"][2] == 21.0
+
+
+def test_decline_window_selection_uses_measured_leaf_stock_not_area_or_status():
+    import numpy as np
+
+    from research.compact_physics.renewal import continuation
+
+    x = np.ones(4 * 365)
+    assert continuation.select(x) == {}
+    x[730:] = 1e-10
+    assert continuation.select(x) == {1963: ["tiny"]}
+    x[1095:] = 0
+    assert continuation.select(x) == {1963: ["tiny"], 1964: ["absent"]}
+    x[850:] = 0
+    assert continuation.select(x) == {1963: ["tiny", "absent"]}
+    assert continuation.select(x[:730], pilot=True) == {1962: ["readback"]}
+    x[-1] = -1
+    with pytest.raises(ValueError, match="leaf series"):
+        continuation.select(x)

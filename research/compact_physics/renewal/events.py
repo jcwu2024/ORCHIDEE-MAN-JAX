@@ -63,6 +63,18 @@ TERMS = (
     "evap_balance",
 )
 SIDE = (
+    # Independent outlet checks, including the historic warm-station heat
+    # residual. Keep outside the 54 mother and 15 supervision fields.
+    "temperature",
+    "pcapa_en",
+    "soilcap",
+    "soilflx",
+    "frozen",
+    "exit_humrel",
+    "exit_qsurf",
+    "store_in",
+    "previous_mc",
+    "bare_charge",
     "rootsink",
     "transpot",
     "area",

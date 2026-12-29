@@ -15,7 +15,7 @@ import numpy as np
 from research.monthly_coarse_graining.delivery_capture import verify
 
 from ..supply import quota, remote
-from . import annual, cohort, events, records, schedule, witness
+from . import annual, cohort, continuation, events, records, schedule, witness
 
 BASE = quota.RT / "outputs/research/compact-renew-7ad17f81"
 
@@ -76,7 +76,9 @@ def attempt(home, key, spec, meta, assets, deadline):
             try:
                 if spec["scope"] != "pilot":
                     verify(deadline - time.time() > 520, "insufficient room for readout")
-                witness.run(home, start, days, log)
+                prototype = witness.run(home, start, days, log)
+                if log["input"]["group"] == "leaf":
+                    continuation.replay(home, log, start, days, prototype)
             except Exception:
                 log["observation_failure"] = traceback.format_exc()
                 print("readout", key, log["observation_failure"], flush=True)
@@ -114,6 +116,7 @@ def read_rank(base, rank, spec, code):
             and log["status"] == "probe"
             and log["witness"]["read_ok"]
             and log["witness"]["unchanged"]
+            and log["late"]["1962"]["exact"]
             and not log["witness"]["vs_panel"]["bits_different"],
             "pilot verification",
         )
