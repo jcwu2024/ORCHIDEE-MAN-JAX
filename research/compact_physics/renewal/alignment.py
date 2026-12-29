@@ -9,6 +9,7 @@ import numpy as np
 from research.monthly_coarse_graining import bridge_cold_audit as audit
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
+from .. import eco_handoff
 from ..global_validation import oracle
 from ..winter import annual, paired
 from . import cohort, native_index, perturbed
@@ -47,7 +48,23 @@ def by_stage(data, name):
     return {k.removeprefix(name + "."): v for k, v in data.items() if k.startswith(name + ".")}
 
 
-def state_match(native, first, jan, dec):
+def use_view(states):
+    """Inputs to the original biomass/flux budget. Keep both thermal slots and phase fields in the scaled maximum."""
+    years = {}
+    for row in states:
+        january = row["role"] == "first"
+        part = "january" if january else "state"
+        entry = years.setdefault(row["year"], {})
+        verify(part not in entry and row["role"] in ("first", "last"), "annual endpoint")
+        entry[part] = dict(
+            absolute={(key if january else path): row["err_" + path] for key, (path, _) in eco_handoff.LIMITS.items()},
+            max_scaled=row["scaled"],
+        )
+    verify(set(years) == set(range(1961, 2011)) and all(len(v) == 2 for v in years.values()), "endpoint coverage")
+    return years
+
+
+def state_match(native, first, jan, dec, use_records=None):
     compare_first = dict(**by_stage(first, "step"), liquid=first["liquid"], frozen=first["ice"])
     cold = annual.pairs.state_score(annual.row(by_stage(native, "first"), 0), compare_first)
     verify(cold["samples"] == 413, "cold projection")
@@ -68,6 +85,8 @@ def state_match(native, first, jan, dec):
             over += row["over"]
             states.append(row)
     verify(count == 47113 and len(states) == 100, "annual endpoints")
+    if use_records is not None:
+        use_records["annual"] = use_view(states)
     carbon = dec["column.plant.carbon"]
     raw = native["dec.column.plant.carbon"]
     high = np.abs(carbon - raw)
@@ -105,7 +124,9 @@ def pair(key, inputs, history, first, jan, dec, paper):
     np.testing.assert_allclose(col[0, 7], full[0, 7], rtol=0, atol=1e-12)
     compare = paired.summary(full, col)
     day = audit.ten(full, col)
-    state = state_match(fields, first, jan, dec)
+    usage = dict(daily=day)
+    state = state_match(fields, first, jan, dec, usage)
+    budget = eco_handoff.budget(full, col, usage)
     growth = paired.growth(full, col)
     scientific = None if key in cohort.PERTURB else oracle.original_score(oracle.year_means(full), paper)
     checks = dict(
@@ -126,6 +147,7 @@ def pair(key, inputs, history, first, jan, dec, paper):
         checks=checks,
         numeric=all(checks.values()),
         matched=all(checks.values()) and not gaps,
+        use_budget=budget,
         growth=growth,
         full_paper=scientific,
         release=False,

@@ -320,6 +320,8 @@ def assess(key, entry, plan, papers):
                 native_paper=pair["full_paper"]["passed"] if pair["full_paper"] else None,
                 first_weather_diffs=len(pair["first_weather_differences"]),
                 numeric=pair["numeric"],
+                biomass_budget=pair["use_budget"]["biomass"],
+                process_budget=pair["use_budget"]["processes"],
             )
             if case["group"] == "control":
                 trial = dict(native=ref, compact=h["days"], input=m["input"])
@@ -327,6 +329,10 @@ def assess(key, entry, plan, papers):
     if w:
         record["readout"] = w
         row.update(read_2yr=w["read"], label_zero=w["unchanged"] and w["prefix_exact"])
+    if "late" in m:
+        record["late"] = m["late"]
+        row["late_observed"] = len(m["late"])
+        row["late_exact"] = sum(v["exact"] for v in m["late"].values())
     return row, record, list(stocks(row, ref, h, paper, ends)), [dict(key=key, **v) for v in links], trial
 
 
@@ -345,6 +351,8 @@ def counts(rows):
         daily=yes("daily_ok"),
         numeric=yes("numeric"),
         paired=yes("paired"),
+        biomass_budget=yes("biomass_budget"),
+        process_budget=yes("process_budget"),
         d10=yes("read_2yr"),
         d10_exact=yes("label_zero"),
         released=yes("teacher"),

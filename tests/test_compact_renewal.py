@@ -389,3 +389,26 @@ def test_surface_flux_pair_retains_historic_steps_independently_of_cold_day():
     observed = heat_detail(trace, data)
     assert observed["over"] == 3 and observed["after_establishment"] == 2
     assert [v["k"] for v in observed["original_pair"] if v["over"]] == [18791, 18792]
+
+
+def test_research_biomass_and_process_budgets_are_separate_from_strict_equivalence():
+    import numpy as np
+
+    from research.compact_physics.renewal import alignment as a
+
+    rows = [
+        dict(year=year, role=k, scaled=2.0, **{"err_" + n: 1e-9 for n in a.paired.KEPT})
+        for year in range(1961, 2011)
+        for k in ("first", "last")
+    ]
+    with pytest.raises(ValueError, match="coverage"):
+        a.use_view(rows[:-1])
+    x = np.zeros((18250, 10))
+    y = x.copy()
+    y[-1, 2] = 2.0e-7
+    pair = dict(daily=a.audit.ten(x, y), annual=a.use_view(rows))
+    budget = a.eco_handoff.budget(x, y, pair)
+    assert not pair["daily"]["passed"] and budget["biomass"] and budget["processes"]
+    rows[0]["err_column.fast.qsurf"] = 2.0e-7
+    budget = a.eco_handoff.budget(x, y, dict(pair, annual=a.use_view(rows)))
+    assert budget["biomass"] and not budget["processes"]
