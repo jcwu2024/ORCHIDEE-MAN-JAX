@@ -14,6 +14,8 @@ from collections import Counter
 
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
+from ..winter import annual
+from ..winter import records as winter
 from . import cohort, judge, native_index, records
 
 OLD_FULL = "dca52ad5c0d73ebfd2511d595b72597391a184a9d29f841007721b90f7acaffa"
@@ -192,7 +194,9 @@ def cold(row, label, readout, pair):
         original = label["independent"]
         years = [original]
         stats["reference"] = original["reference"]["platform"]
-        stats["driver_first_day_mismatches"] = sum(int(year) < 1963 for year in pair["first_weather_differences"])
+        mismatch = {y: fields for y, fields in pair["first_weather_differences"].items() if int(y) < 1963}
+        stats["driver_first_day_mismatches"] = len(mismatch)
+        stats["driver_details"] = ",".join(sorted(y + "/" + k for y, fields in mismatch.items() for k in fields))
         stats["daily_over"] = label["days_vs_native"]["over_days"]
         stats["zero_day_mismatch"] = label["days_vs_native"]["zero_mismatch"]
     else:
@@ -226,6 +230,88 @@ def cold(row, label, readout, pair):
         mismatched_processes=",".join(sorted({k for x in process for k, v in x["fields"].items() if v["over"]})),
     )
     return stats
+
+
+def prefix_time(calls, mode):
+    """Keep only the two cold years, excluding builds and separate decline years."""
+    group = [v for v in calls if v["kernel"].startswith(mode + "-") and v["clock"] <= 35040]
+    verify([v["clock"] for v in group] == [48, 17520, 35040], "cold calls")
+    return {mode + "_" + k: sum(v[k] for v in group) for k in ("wall_s", "cpu_s")}
+
+
+def sample_cost(row, item, label):
+    """Only observations that went through both reader views in the actual trial."""
+    key = row["key"]
+    verify(key in cohort.WITNESSES and row["role"] == "train" and row["label"] == "probes-01", "sample scope")
+    home = judge.ROOT / "results/probes-01/train" / key
+    m, pin = records.read(home, row["code"], key, "probes", tables=False)
+    q = m["witness"]
+    cached = label["returned_cache"]
+    verify(
+        pin == row["receipt"] == label["receipt"]
+        and item["d10_cache"]
+        and q["read_ok"]
+        and label["rank_check"]
+        and (cached["fields"], cached["first_clock"], cached["last_clock"]) == (15, 1, 35040)
+        and set(cached["fingerprints"]) == {"conditional", "joint"}
+        and cached["fingerprints"] == q["prefix"]["fingerprints"]
+        and not q["registered"]
+        and not q["labels_ready"]
+        and not q["training"],
+        "reader",
+    )
+    if key in winter.CYCLE:
+        # Verify the two observing-arm years directly, independently of the
+        # first-day digest comparison for the fifty-year reference.
+        meta = records.data(judge.ROOT.parent / winter.U / f"cycle-{key}-01/run.json", winter.CYCLE[key])
+        verify(meta["site"] == key and label["independent"]["reference"]["pin"] == winter.CYCLE[key], "cycle")
+        gaps = {}
+        for year in (1961, 1962):
+            source = m["input"]["weather"][year - 1961]
+            reference = meta["observe"][str(year)]["forcing"]
+            verify(source["original_sha"] == reference["forcing_sha256"], "cycle input")
+            fields = annual.meteorology(source, dict(reference, year=year))
+            if fields:
+                gaps[str(year)] = fields
+        detail = ",".join(sorted(y + "/" + k for y, fields in gaps.items() for k in fields))
+        verify(
+            len(gaps) == item["driver_first_day_mismatches"] and detail == item["driver_details"],
+            "different first-day records",
+        )
+    b = q["balance"]
+    costs = judge.cost(m)
+    sizes = label["measurement"]["bytes"]
+    verify(b["n"] == 35040 and b["values"] == 35040 * 11 and q["days"] == 730, "layer coverage")
+    return dict(
+        key=key,
+        switch_values=q["control"]["values"],
+        switch_bits=q["control"]["bits_different"],
+        prefix_values=q["vs_panel"]["values"],
+        prefix_bits=q["vs_panel"]["bits_different"],
+        uptake_values=b["values"],
+        grid_peak_mm=b["grid_residual"],
+        layer_peak_mm=b["layer_residual"],
+        root_proxy_over_steps=b["root_proxy"]["above_1e_minus_8"],
+        exit_us_over_steps=b["wrong_time"]["above_1e_minus_8"],
+        transpir_mm=b["transpir_mm"],
+        transpot_mm=b["energy_factors"]["potential_mm"],
+        transpot_negative=b["energy_factors"]["negative"],
+        beta_product_error=b["energy_factors"]["max_product_error"],
+        gate_disagrees=b["gate_disagrees"],
+        disabled_flow=b["disabled_with_flow"],
+        energy_peak=b["energy_peak"],
+        water_peak_mm=b["errors"]["total"],
+        mother_bytes=sizes["mother"],
+        side_bytes=sizes["side"],
+        d10_bytes=q["prefix"]["bytes"],
+        **prefix_time(m["calls"], "plain"),
+        **prefix_time(m["calls"], "witness"),
+        **{
+            mode + "_" + col: costs[mode][col]
+            for mode in ("plain", "witness")
+            for col in ("builds", "lower_s", "compile_s")
+        },
+    )
 
 
 def failures(row, record, systems):
@@ -316,7 +402,7 @@ def assemble(args):
     }
     verify(set(reference) == keys and len(reference) == 7, "allowed references")
     matrices = records.data(judge.ROOT / "matrix-01/systems.json", DRAIN)["sites"]
-    routes, pairs, stops, short = [], [], [], []
+    routes, pairs, stops, short, timing = [], [], [], [], []
     for row, record in verified(folder, info):
         key = row["key"]
         pair = record.get("pair")
@@ -325,6 +411,13 @@ def assemble(args):
         item = None
         if key in prefix["checks"]:
             item = cold(row, prefix["checks"][key], readout, pair)
+            if item["d10_cache"] and prefix["checks"][key]["rank_check"]:
+                timing.append(sample_cost(row, item, prefix["checks"][key]))
+            item["same_input_15"] = (
+                item["driver_first_day_mismatches"] == 0 and item["supervision_ok"]
+                if item["continuous_reference"]
+                else None
+            )
             short.append(item)
         if row["group"] == "control":
             continue
@@ -361,6 +454,8 @@ def assemble(args):
                 unfoliated_mortality_gC_m2=pools.get("zero_inlet_death"),
                 d10_2y=item["d10_cache"] if item else None,
                 native_2y=item["supervision_ok"] if item and item["continuous_reference"] else None,
+                same_input_15_2y=item["same_input_15"] if item else None,
+                process_over_2y=item.get("process_over") if item else None,
                 labels_50y=False,
                 teacher=False,
                 job=row.get("job"),
@@ -378,6 +473,7 @@ def assemble(args):
         raw_cache=sum(x["d10_cache"] for x in short),
         continuous_reference=sum(x["continuous_reference"] for x in short),
         independent_15=sum(x["supervision_ok"] is True for x in short),
+        same_input_15=sum(x["same_input_15"] is True for x in short),
         missing_solid_input=sum(x["conditional_snow_missing"] is True for x in routes),
         release=False,
         training=False,
@@ -396,6 +492,7 @@ def assemble(args):
             ("pairs", pairs),
             ("exits", stops),
             ("windows", short),
+            ("sample_cost", timing),
             ("responses", effects),
         ):
             judge.table(out / (name + ".tsv"), rows)

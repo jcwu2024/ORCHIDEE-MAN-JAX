@@ -924,3 +924,40 @@ def test_185_same_clock_and_failure_replay_keeps_three_distinct_positional_syste
     result = drain.describe(entry)
     assert result["after"] < result["zero"] < result["before"]
     assert result["implied"] == -0.5 / 48 and result["sink_sum"] == 11
+
+
+def test_cold_timing_excludes_other_modes_and_the_two_standalone_decline_windows():
+    from research.compact_physics.renewal.decision import prefix_time
+
+    def call(k, mode="witness"):
+        return dict(kernel=mode + "-tables-365", clock=k, wall_s=2.0, cpu_s=1.5)
+
+    rows = [call(48), call(48, "plain"), call(17520), call(35040), call(140160), call(227760)]
+    assert prefix_time(rows, "witness") == dict(witness_wall_s=6.0, witness_cpu_s=4.5)
+    with pytest.raises(ValueError, match="cold calls"):
+        prefix_time(rows + [call(35040)], "witness")
+    with pytest.raises(ValueError, match="cold calls"):
+        prefix_time(rows, "plain")
+
+
+def test_cycle_readout_separates_shortwave_hash_and_label_equality():
+    from research.compact_physics.renewal import cohort, decision
+
+    row = dict(key=cohort.WARM, role="train", receipt="p")
+    label = dict(
+        teacher=False,
+        receipt="p",
+        returned_cache=dict(samples=901550),
+        switch_exact=True,
+        prefix_exact=True,
+        independent=dict(
+            reference=dict(platform="Windows"),
+            supervision=dict(fields=15, samples=901550, beyond=0),
+            process=dict(n=35040, over=0, fields={}),
+        ),
+        days_vs_native=dict(over_days=0, zero_mismatch=0),
+    )
+    scores = dict(first_weather_differences={"1962": ["swdown"], "1963": ["swdown"]})
+    report = decision.cold(row, label, {}, scores)
+    assert report["driver_first_day_mismatches"] == 1 and report["driver_details"] == "1962/swdown"
+    assert report["supervision_ok"] and not report["teacher"]
