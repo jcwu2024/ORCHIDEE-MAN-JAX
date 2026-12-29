@@ -23,6 +23,7 @@ WINDOWS = {
     "natural": (421, 17377, 18912),
     "neighbor": (421, 17377, 18912),
     "cross": (421, 17233, 19104),
+    "repeat": (421, 17233, 19104),
     "plus": (10978, 525457, 525744),
     "snow319": (225, 9457, 9600),
     "snow329": (141, 6001, 6144),
@@ -79,13 +80,14 @@ def join(parts):
     return {k: np.concatenate([p[k] for p in parts]) for k in parts[0]}
 
 
-def start_arm(invoke, start, days, *, legacy):
+def start_arm(invoke, start, days, *, legacy, capture=False):
     site, params, seed, column = (start[k] for k in ("site", "params", "seed", "column"))
     origin = transition.warm_origin(column) if legacy else activity.origin(site, column)
     day = jax.tree.map(lambda a: a[0], days)
     args = jax.device_put((site, origin, params, seed, day))
-    state, (daily, _, _, _, _) = invoke("cold_old" if legacy else "cold", phase_scan.first, args)
-    return jax.device_get(state), jax.tree.map(lambda a: np.asarray(a)[None], daily)
+    state, (daily, _, _, _, step) = invoke("cold_old" if legacy else "cold", phase_scan.first, args)
+    pair = jax.device_get(state), jax.tree.map(lambda a: np.asarray(a)[None], daily)
+    return (*pair, jax.device_get(step)) if capture else pair
 
 
 def checkpoints(start_day, stop_day, end_day):

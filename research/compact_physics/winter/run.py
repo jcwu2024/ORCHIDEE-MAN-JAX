@@ -17,9 +17,9 @@ from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
 from ..supply import quota, remote
-from . import column, forcing
+from . import after, column, forcing
 
-BASE = quota.RT / "outputs/research/compact-winter-99dea913"
+BASE = quota.RT / "outputs/research/compact-thaw-99dea913"
 
 
 def encode(x):
@@ -44,7 +44,11 @@ def load(folder, code, arm):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("arm", choices=[*forcing.POINTS, "full-probe", "full-cross", "full-snow319", "full-snow329"])
+    native_cases = ("probe", "cross", "neighbor", "repeat", "snow319", "snow329")
+    suffix_cases = ("resume", *("tail-" + k for k in after.CASES))
+    parser.add_argument(
+        "arm", choices=[*forcing.POINTS, *("full-" + k for k in native_cases), *suffix_cases, "matched", "grain"]
+    )
     parser.add_argument("label")
     parser.add_argument("code")
     parser.add_argument("action", choices=["measure", "read"])
@@ -84,12 +88,29 @@ def main():
         log["runtime"] = remote.environment()
         log["input"] = {}
         with tempfile.TemporaryDirectory(dir=folder) as temp:
-            case = "cross" if arm == "full-probe" else arm.removeprefix("full-")
-            years = 31 if case == "plus" else (1 if case.startswith("snow") else 2)
+            if arm in suffix_cases:
+                case, years = ("natural" if arm == "resume" else arm.removeprefix("tail-")), 50
+            else:
+                case = {"full-probe": "cross", "matched": "warm", "grain": "snow319"}.get(
+                    arm, arm.removeprefix("full-")
+                )
+                years = 31 if case == "plus" else (1 if case.startswith("snow") else 2)
             with forcing.bind(case, Path(temp), log["input"], years=years) as (start_state, days, ctx):
                 log["prepared"] = time.monotonic() - start[0]
                 print(arm, "input ready", log["input"]["reset_steps"][0], log["prepared"], flush=True)
-                if arm.startswith("full-"):
+                log["input"] = json.loads(encode(log["input"]))
+                log["january"] = start_state["january"]
+                if arm == "grain":
+                    from . import grain
+
+                    grain.audit(folder, start_state, days, log)
+                elif arm == "matched":
+                    from . import matched
+
+                    matched.warm(folder, start_state, days, log)
+                elif arm in suffix_cases:
+                    after.extend(folder, start_state, days, log, pilot=arm == "resume")
+                elif arm.startswith("full-"):
                     from . import native
 
                     native.full(folder, ctx, days, log, probe=arm == "full-probe", snow=case.startswith("snow"))

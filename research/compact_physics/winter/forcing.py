@@ -28,6 +28,7 @@ POINTS = {
     "natural": "249.0-113.0",
     "neighbor": "249.0-115.0",
     "cross": "249.0-113.0",
+    "repeat": "249.0-113.0",
     "plus": "249.0-113.0",
     "snow319": "319.0-057.0",
     "snow329": "329.0-053.0",
@@ -44,6 +45,25 @@ def transpose(base, donor):
         q[-24:] = b[60:84]
         if name in ("Rainf", "Snowf"):
             verify(not a[-24:].any() and not q[-24:].any(), "wet donor or recipient")
+        verify(np.isfinite(q).all(), name)
+        fields[name] = q
+    return replace(base, **fields)
+
+
+def repeat_cold(base):
+    """Move D21–23 to D1–3. DIM2 starts from record four of the NEW year.
+
+    Repeating D21 keeps that sample equal to the end of the transposed
+    December, without overriding any step of the source interpolator.
+    """
+    fields = {}
+    for name in source.RAW:
+        a = np.asarray(getattr(base, name))
+        verify(a.shape == (1460, 1, 1), name)
+        q = a.copy()
+        q[:12] = a[80:92]
+        if name in ("Rainf", "Snowf"):
+            verify(not a[:12].any() and not q[:12].any(), "wet January donor or recipient")
         verify(np.isfinite(q).all(), name)
         fields[name] = q
     return replace(base, **fields)
@@ -67,8 +87,10 @@ def bind(name, temp, log, *, years=2):
         @lru_cache(maxsize=3)
         def select(config, year, indices):
             base = original(config, year, indices)
-            if name == "cross" and year == 1961:
+            if name in ("cross", "repeat") and year == 1961:
                 return transpose(base, original(config, 1962, indices))
+            if name == "repeat" and year == 1962:
+                return repeat_cold(base)
             return base
 
         raw_year = source.raw_year
@@ -78,13 +100,17 @@ def bind(name, temp, log, *, years=2):
             # NetCDF endpoints. Only the private in-memory DIM2 view changes.
             with patch.object(dm, "_read_forcing_land_cache", original):
                 raw = raw_year(ctx, year, records)
-            if name == "cross" and year == 1961:
-                log["unaltered_raw"] = drivers.arrays_sha(raw)
+            december = name in ("cross", "repeat") and year == 1961
+            if december or (name == "repeat" and year == 1962):
+                log["unaltered_raw" if december else "january_raw"] = drivers.arrays_sha(raw)
                 indices = tuple(map(tuple, ctx.first_step_bundle.domain.forcing_indices_zero_based))
                 altered = select(str(Path(ctx.config_path).resolve()), year, indices)
                 for key in source.RAW:
                     array = np.asarray(getattr(altered, key)).reshape(365, 4)
-                    np.testing.assert_array_equal(raw[key][:-6], array[:-6])
+                    stable = slice(None, -6) if december else slice(3, None)
+                    np.testing.assert_array_equal(raw[key][stable], array[stable])
+                    if not december:
+                        np.testing.assert_array_equal(raw[key][20:23], array[:3])
                     raw[key] = array
             return raw
 
@@ -92,7 +118,7 @@ def bind(name, temp, log, *, years=2):
             start, ctx, payload = drivers.cold_inputs(RT, TR, row, temp, log)
             verify(ctx.hydrol_humcste[13] == 0.8 and ctx.hydrol_ok_leak and not ctx.hydrol_ok_pc, "root controls")
             binding = driver._source_clock_setup(ctx).runtime.binding
-            pieces = []
+            pieces, manifests = [], []
             log["weather"] = []
             for entry, raw, part in islice(weather(ctx, payload, records), years):
                 log["weather"].append(
@@ -106,8 +132,17 @@ def bind(name, temp, log, *, years=2):
                         snow=float(part["precip_snow"].sum()),
                     )
                 )
+                manifests.append({k: entry[k] for k in ("year", "co2", "first_forcing")})
                 pieces.append(part)
             verify(len(pieces) == years, "missing driver years")
+            if name == "repeat":
+                # readdim2.f90:1424–1444 and 1552–1556. Do not force an
+                # artificial continuous value: check the unmodified operator.
+                for k in ("temp_air", "qair", "u", "v", "lwdown"):
+                    last = pieces[0][k][-1, -1]
+                    jan = pieces[1][k][0]
+                    np.testing.assert_array_equal(last, jan[-1])
+                    np.testing.assert_array_equal((jan[11] - last) * (1 / 12) + last, jan[0])
             data = source.join(pieces)
             for k in source.STATIC:
                 np.testing.assert_array_equal(data[k], getattr(payload, k))
@@ -122,7 +157,7 @@ def bind(name, temp, log, *, years=2):
             log.update(
                 parameters=params.tolist(),
                 arjv=float(start["site"].arjv),
-                intervention=name == "cross",
+                intervention=name in ("cross", "repeat"),
                 dz_mm=np.asarray(start["site"].water.dz).tolist(),
                 znh_m=(np.asarray(start["site"].water.zz) / 1000).tolist(),
                 executed=dict(log["effective"], VCMAX25=float(params[0])),
@@ -130,7 +165,7 @@ def bind(name, temp, log, *, years=2):
             options = snow.optics(ctx.run_def_values)
             log["optics"] = {k: np.asarray(v).tolist() for k, v in options["albedo"].items()}
             log["optics"]["snowcri_alb"] = options["cri"]
-            yield dict(start, params=params, optics=options), days, ctx
+            yield dict(start, params=params, optics=options, january=manifests), days, ctx
 
 
 def unpack(data, binding):

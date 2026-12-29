@@ -279,6 +279,7 @@ def full(folder, ctx, days, log, *, probe=False, snow=False):
         log["audit"] = hybrid_run.audit(np.vstack((first_day, values))[:, :10], 0.0)
         column.save(folder, log, "sample", dict(**fields, daily=values))
         return
+    _, window_first, window_last = column.WINDOWS[opts["name"]]
     parts = []
     captured = []
     dec = restored = None
@@ -321,7 +322,15 @@ def full(folder, ctx, days, log, *, probe=False, snow=False):
         for watch, tag in ((False, "plain"), (True, "watch")):
             native_cycle.release()
             carry, table = blocks(
-                cfg, first, year, days, r[tag], watch=watch, rows=captured, span=(17233, 19104), count=count
+                cfg,
+                first,
+                year,
+                days,
+                r[tag],
+                watch=watch,
+                rows=captured,
+                span=(window_first, window_last),
+                count=count,
             )
             outputs.append(table)
             if year == 1961 and watch:
@@ -346,7 +355,7 @@ def full(folder, ctx, days, log, *, probe=False, snow=False):
         )
         native_cycle.release()
     trace = native_capture.stack(captured)
-    np.testing.assert_array_equal(trace["clock"], np.arange(17233, 19105))
+    np.testing.assert_array_equal(trace["clock"], np.arange(window_first, window_last + 1))
     daily = np.concatenate(parts)
     log["audit"] = hybrid_run.audit(daily[:, :10], 0.0)
     log["ctrl_exact"] = True

@@ -8,7 +8,20 @@ import pytest
 
 from jax_orchidee.driver.domain import PaperPointForcingCache
 from research.compact_physics import activity, snow
-from research.compact_physics.winter import column, compare, forcing, midday
+from research.compact_physics.winter import (
+    after,
+    annual,
+    clocks,
+    column,
+    compare,
+    effects,
+    findings,
+    forcing,
+    longterm,
+    matched,
+    midday,
+    thermal,
+)
 
 
 def test_baseline_compares_flat_daily_fields_without_renaming_or_losing_bits():
@@ -32,6 +45,32 @@ def test_window_coverage():
         assert any(lo * 48 < b <= hi * 48 and seen for lo, hi, seen in spans)
 
 
+@pytest.mark.parametrize("name", after.CASES)
+def test_suffix_binds_its_own_cold_prefix_and_year(name):
+    x = dict(site="249.0-113.0", name=name, weather=[dict(year=y) for y in range(1961, 2011)], parameters=[1.0])
+    prior = dict(
+        input=dict(x, weather=x["weather"][: 31 if name == "plus" else 2]),
+        arm=name,
+        finished=True,
+        code=after.PRIOR,
+        ctrl_exact=True,
+        release=False,
+    )
+    n = after.bind(prior, x)
+    steps = after.suffix(n, after.END)
+    assert n == column.WINDOWS[name][0] and sum(hi - lo for lo, hi in steps) == after.END - n
+    assert any(lo == 35 * 365 and hi == lo + 28 for lo, hi in steps)
+    assert all(hi - lo in (28, 1) and lo // 365 == (hi - 1) // 365 for lo, hi in steps)
+    with pytest.raises(ValueError, match="span"):
+        after.suffix(n + 1, after.END)
+    for key, bad in (("site", "249.0-115.0"), ("name", "warm"), ("parameters", [1.1])):
+        with pytest.raises(ValueError):
+            after.bind(prior, dict(x, **{key: bad}))
+    for key, bad in (("finished", False), ("code", "legacy"), ("ctrl_exact", False)):
+        with pytest.raises(ValueError):
+            after.bind(dict(prior, **{key: bad}), x)
+
+
 def test_move_keeps_the_forcing_vector_together_and_rejects_precipitation():
     def example(offset):
         fields = {k: (np.arange(1460.0) + offset + i)[:, None, None] for i, k in enumerate(forcing.source.RAW)}
@@ -43,6 +82,14 @@ def test_move_keeps_the_forcing_vector_together_and_rejects_precipitation():
     for k in forcing.source.RAW:
         np.testing.assert_array_equal(getattr(r, k)[-24:], getattr(b, k)[60:84])
         np.testing.assert_array_equal(getattr(r, k)[:-24], getattr(a, k)[:-24])
+    jan = forcing.repeat_cold(b)
+    for k in forcing.source.RAW:
+        np.testing.assert_array_equal(getattr(r, k)[-1], getattr(jan, k)[3])
+        np.testing.assert_array_equal(getattr(jan, k)[:12], getattr(b, k)[80:92])
+        np.testing.assert_array_equal(getattr(jan, k)[12:], getattr(b, k)[12:])
+    b.Rainf[91] = 0.002
+    with pytest.raises(ValueError, match="wet January"):
+        forcing.repeat_cold(b)
     assert a.Tair[-1].item() == 1459
     b.Snowf[64] = 0.001
     with pytest.raises(ValueError):
@@ -227,3 +274,162 @@ def test_small_daily_zero_change_and_exact_event_do_not_hide_inside_tolerance():
     k = np.array([48, 49])
     assert compare.compare(np.array([0, 1]), np.array([0, 2]), k)["first"] == 49
     assert compare.compare(np.zeros(2), np.array([1e-8, 1.01e-8]), k)["first"] == 49
+
+
+def test_thermal_account_distinguishes_skin_cap_storage_and_rain_heat():
+    # Empty column at equilibrium, then an isolated rain heat input.
+    keys = (
+        "snow_mass melt subsinksoil vevapsno potential_sub maxmass soilcap_in soilflx_in "
+        "netrad sensible latent_flux temp_sol_add phpsnow pgflux surfheat_incr coldcont_incr "
+        "snowflx uncovered_flx soilflx snowcap uncovered_cap soilcap cover precip_snow rain"
+    )
+    x = {name: np.zeros(3) for name in keys.split()}
+    for name in "skin_in skin_begin skin_energy temp_air gtemp surface".split():
+        x[name] = np.full(3, 274.15)
+    x.update(clock=np.arange(1, 4), frozen=np.zeros((3, 11)), temperature=np.full((3, 32), 274.15))
+    for name in "previous_snowdz snowdz density snowtemp snowliq snowheat melt_by_layer refreeze_by_layer".split():
+        x[name] = np.zeros((3, 3))
+    x["rain"][1] = 0.1
+    x["pgflux"][1] = x["phpsnow"][1] = 0.1 * 4218 / 1800
+    assert thermal.heat(x)["energy_checks"]
+    x["phpsnow"][1] = 0
+    assert not thermal.heat(x)["energy_checks"]
+    x["phpsnow"][1] = x["pgflux"][1]
+    x["snowdz"][1, 0] = 0.004
+    assert thermal.heat(x)["branch_errors"]["skin"] == 1
+    x["surface"][1] = 273.15
+    assert thermal.heat(x)["energy_checks"]
+    x["skin_begin"][2] = x["surface"][1]
+    assert thermal.heat(x)["branch_errors"]["retained_energy_temperature"] == 1
+
+
+def test_carry_bytes_and_no_carbon_injection_at_year_two():
+    a = np.zeros((3, 2), dtype=float)
+    b = a.copy()
+    b[1, 0] = -0.0
+    assert clocks.spans(np.arange(17520, 17523), clocks.changed(a, b)) == [[17521, 17521]]
+    x = np.zeros((366, 10))
+    x[0, 7] = 1.0
+    x[:, 6] = 1.0
+    assert findings.budget(x)["all_ok"]
+    x[-1, 6] += 0.01
+    assert not findings.budget(x)["all_ok"]
+    x[-1, 7] = 0.01
+    with pytest.raises(ValueError, match="carbon source"):
+        findings.budget(x)
+
+
+def test_matched_lag_uses_midnight_then_every_preceding_step():
+    clock = np.arange(1, 145).reshape(3, 48)
+    values = (clock, {"layer": np.stack([clock + j for j in range(3)], axis=-1)})
+    first = (np.array(0), {"layer": np.arange(3)})
+    for i in (0, 1, 2):
+        previous, detail = matched.lag(values, i, first)
+        np.testing.assert_array_equal(previous, clock[i] - 1)
+        np.testing.assert_array_equal(detail["layer"], previous[:, None] + np.arange(3))
+
+
+def test_prefix_december_index_includes_all_years_and_detects_gaps():
+    stamps = {"y1962.column.clock": np.array(35040), "y1961.column.clock": np.array(17520)}
+    assert [int(row["column.clock"]) for row in after.decembers(stamps, 758)] == [17520, 35040]
+    with pytest.raises(ValueError, match="prefix years"):
+        after.decembers(stamps, 30 * 365 + 28)
+
+
+def test_january_observer_compares_to_live_run_and_never_injects(monkeypatch):
+    states = []
+
+    def read(fields, clock, prototype):
+        states.append((clock, fields["sample"].item()))
+        return 0
+
+    def inspect(state, lo, hi):
+        assert hi == lo + 1
+        return {"sample": np.array(-4.0)}, {"obs": np.ones((1, 6))}, {}, {"edge": np.array([hi])}
+
+    monkeypatch.setattr(activity, "restore", read)
+    controls = {}
+    initial = {"sample": np.array(12.0)}
+    early = [dict(sample=np.array(17.0))]
+    later = [dict(sample=np.array(25.0)), dict(sample=np.array(28.0))]
+    days = dict(obs=np.ones((3 * 365, 6)))
+    after.january(inspect, initial, early, later, [dict(edge=np.array(731))], days, controls)
+    assert controls["january_exact"] and states == [(17520, 17.0), (35040, 25.0)]
+    days["obs"][365, 0] = 1 + 1e-12
+    after.january(inspect, initial, early, later, [dict(edge=np.array(731))], days, controls)
+    assert not controls["january_exact"]
+    assert controls["january_controls"]["1962"]["bits_different"] == 1
+    assert days["obs"][365, 0] > 1
+    assert states[2:] == states[:2]
+
+
+def test_snow_gone_uses_preceding_top_and_drainage_not_internal_melt():
+    x = {k: np.zeros(3) for k in "previous_snow snow_mass precip_snow pgflux grndflux maxmass melt melt_heat".split()}
+    x.update(clock=np.array([1, 2, 3]), snowtemp=np.full((3, 3), 272.15))
+    x.update({k: np.zeros((3, 3)) for k in ("percolation", "excess", "snowheat")})
+    x["precip_snow"][1] = 0.1
+    x["snow_mass"][1] = x["previous_snow"][2] = 0.09
+    x["percolation"][1, 2] = x["melt"][1] = 0.01
+    x["snowheat"][1] = [-2700.0, -2750.0, -3550.0]
+    x["pgflux"][2] = 7.0
+    x["grndflux"][2] = 2.0
+    x["melt"][2] = 0.09
+    test = thermal.disappearance(x)
+    assert test["ok"] and test["removed"] == [[3, 3]]
+    assert test["fresh_enthalpy_J_m2"] == pytest.approx(-33580.6)
+    x["melt"][1] += 1.0e-6
+    assert not thermal.disappearance(x)["ok"]
+    x["melt"][1] = 0.01
+    x["grndflux"][2] = 7.0
+    assert not thermal.disappearance(x)["ok"]
+
+
+def test_ice_mass_requires_true_mc_mcl_difference_at_midnight_and_byte_match():
+    k = np.array([17520, 17521])
+    mat = np.full((2, 11), 0.12)
+    x = dict(
+        clock=k,
+        mc=mat.copy(),
+        previous_mc=mat.copy(),
+        liquid=mat.copy(),
+        previous_liquid=mat.copy(),
+        us=mat.copy(),
+        us_in=mat.copy(),
+        frozen=np.ones_like(mat) * 0.1,
+        temperature=np.full((2, 32), 274.15),
+    )
+    grid = NS(dlh=np.full(11, 0.1), znh=np.arange(11) * 0.1)
+    assert not effects.ice(x, grid)["boundaries"][0]["joint"]
+    x["liquid"][0, 0] -= 0.001
+    with pytest.raises(ValueError, match="handoff"):
+        effects.ice(x, grid)
+    x["previous_liquid"][1] = x["liquid"][0]
+    ice = effects.ice(x, grid)
+    assert ice["boundaries"][0]["joint"]
+    assert ice["boundaries"][0]["mass_mm"] == pytest.approx(0.1)
+    assert ice["positive"][17520]["hours"] == 0.5
+
+
+def test_first_forcing_and_separate_grid_charge_at_annual_review():
+    d = dict(year=1996, co2=361.2, first_forcing={str(k): "abc" for k in range(14)})
+    assert annual.meteorology(d, d) == []
+    assert annual.meteorology(d, dict(d, first_forcing={**d["first_forcing"], "9": "B"})) == ["9"]
+    with pytest.raises(ValueError, match="CO2"):
+        annual.meteorology(d, dict(d, co2=359.52))
+    s = {"column.plant.firstcall_season": False, "column.fast.soil.ae": 1.6, "pack.ae_ns": np.array([0.5])}
+    assert annual.projection(s)["column.fast.soil.ae"] == 0.5
+    assert s["column.fast.soil.ae"] == 1.6
+
+
+def test_long_effect_both_engines_use_own_original_and_net_start():
+    v = np.ones((18250, 10))
+    step = 2 * (np.arange(18250) // 365)
+    stock, growth = longterm.stocks(v + step[:, None])
+    np.testing.assert_array_equal(stock[-1], [99, 99])
+    np.testing.assert_array_equal(growth[1:, :], 2)
+    base = dict(table=v, reference=v * 10, dec=[{"column.fast.humrel": np.array(0.3)}] * 50)
+    arm = dict(base, table=v + step[:, None] + 0.25, reference=v * 10 + step[:, None] + 0.25)
+    score = longterm.effect(base, arm, reference=True)
+    assert score["peak_response_error"] == [0, 0] and score["net_response"] == [98, 98]
+    arm["table"][-1, 2] += 0.1
+    assert longterm.effect(base, arm, reference=True)["peak_response_error"][0] == pytest.approx(0.1)
