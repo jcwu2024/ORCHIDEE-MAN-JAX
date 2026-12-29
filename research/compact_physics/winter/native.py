@@ -90,7 +90,7 @@ def observe_snow(row, inputs):
     )
 
 
-def observed(original, rows, lo, hi, *, snow=False):
+def observed(original, rows, lo, hi, *, snow=False, writer=None):
     """Capture both sides of the actual water solve, not an inferred uptake from nroot."""
 
     def save(row):
@@ -121,8 +121,11 @@ def observed(original, rows, lo, hi, *, snow=False):
                 observe_snow(row, inputs)
             return call(**inputs)
 
-        with patch.object(d, outlet, harvest):
+        with patch.object(d, outlet, harvest), writer() if writer else nullcontext({}) as tap:
             result = original(*args, **kw)
+        if writer:
+            verify("post_liq" in tap and "read_liq" in tap, "no writer data")
+            row.update({"tap_" + k: v for k, v in tap.items()})
         if snow:
             # The driver sends the same forcing to HYDROL and the STOMATE
             # entry (orchestration.py:7438,6938). HYDROL's reduced soil
@@ -183,7 +186,7 @@ def verify_weather(series, days, offset, count):
     )
 
 
-def blocks(cfg, first, year, days, record, *, watch, rows, span, count, snow=False):
+def blocks(cfg, first, year, days, record, *, watch, rows, span, count, snow=False, writer=None):
     ctx, state = first.prepared_context, first.day_end_state
     data, options = hybrid_block.admit(cfg, ctx, state, year, count)
     offset = (year - 1961) * 365 + 1
@@ -191,7 +194,11 @@ def blocks(cfg, first, year, days, record, *, watch, rows, span, count, snow=Fal
     data = jax.block_until_ready(jax.device_put(data))
     carry = data.state
     fn = hybrid_block.evaluator(cfg, options, readout=reading if watch else hybrid_run.daily)
-    manager = patch.object(d, HOOK, observed(getattr(d, HOOK), rows, *span, snow=snow)) if watch else nullcontext()
+    manager = (
+        patch.object(d, HOOK, observed(getattr(d, HOOK), rows, *span, snow=snow, writer=writer))
+        if watch
+        else nullcontext()
+    )
     series = []
     record.update(digests=[], timing=[])
     for i in range(0, count, 28):
@@ -210,12 +217,13 @@ def blocks(cfg, first, year, days, record, *, watch, rows, span, count, snow=Fal
     return carry, np.concatenate(series)
 
 
-def full(folder, ctx, days, log, *, probe=False, snow=False):
+def full(folder, ctx, days, log, *, probe=False, snow=False, writer=None):
     """Unobserved forward, observed blocks and an independent readback at December."""
     cfg = ctx.config_path
     t0 = perf_counter()
     first, log["origin"] = bridge_cold_native.first_day(cfg, ctx, folder)
     opts = log["input"]
+    winter = opts["name"] == "shift089"
     verify(
         native_return.effective(first.prepared_context, opts["parameters"], opts["arjv"]) == opts["effective"],
         "effective parameters",
@@ -240,6 +248,7 @@ def full(folder, ctx, days, log, *, probe=False, snow=False):
                 span=(lo, hi),
                 count=end - 1,
                 snow=True,
+                writer=writer,
             )
             runs.append(values[:, :10])
             if not watch:
@@ -271,6 +280,7 @@ def full(folder, ctx, days, log, *, probe=False, snow=False):
             span=(49, 96),
             count=28,
             snow=True,
+            writer=writer,
         )
         decoded = native_capture.restart(result, folder, "restart", log)
         verify(int(decoded.source_clock_runtime.last_applied_istp) == 1392, "probe clock")
@@ -295,7 +305,7 @@ def full(folder, ctx, days, log, *, probe=False, snow=False):
             dest = []
             for previous, watch in ((dec, False), (restored, True)):
                 manager = (
-                    patch.object(d, HOOK, observed(getattr(d, HOOK), captured, 17521, 17568))
+                    patch.object(d, HOOK, observed(getattr(d, HOOK), captured, 17521, 17568, snow=winter))
                     if watch
                     else nullcontext()
                 )
@@ -310,6 +320,13 @@ def full(folder, ctx, days, log, *, probe=False, snow=False):
                 dest.append(record)
                 print("full annual", watch, len(captured), flush=True)
             first = dest[0]
+            if winter:
+                forcing = d._paper_compiled_forcing_day(
+                    first.prepared_context, year=year, start_tstep=0, steps_per_stomate=48
+                )
+                verify_weather(forcing, days, 365, 1)
+                hybrid_run.check_year(forcing, year, log["january"][1]["co2"])
+                r["first_weather_exact"] = True
             first_day = np.asarray(reading(first))
             np.testing.assert_array_equal(first_day, np.asarray(reading(dest[1])))
             r["annual"] = native_capture.packet_control(first.day_end_state, dest[1].day_end_state)
@@ -331,6 +348,7 @@ def full(folder, ctx, days, log, *, probe=False, snow=False):
                 rows=captured,
                 span=(window_first, window_last),
                 count=count,
+                snow=winter,
             )
             outputs.append(table)
             if year == 1961 and watch:

@@ -32,7 +32,23 @@ POINTS = {
     "plus": "249.0-113.0",
     "snow319": "319.0-057.0",
     "snow329": "329.0-053.0",
+    "shift089": "089.0-119.0",
 }
+
+
+def snow_boundary(base, donor, year):
+    """Move 089's adjacent D5–15 weather across the break, retaining all nine inputs."""
+    verify(year in (1961, 1962), "two-year diagnostic only")
+    dst, src = (slice(-24, None), slice(16, 40)) if year == 1961 else (slice(20), slice(40, 60))
+    fields = {}
+    for name in source.RAW:
+        a, b = np.asarray(getattr(base, name)), np.asarray(getattr(donor, name))
+        verify(a.shape == b.shape == (1460, 1, 1), name)
+        v = a.copy()
+        v[dst] = b[src]
+        verify(np.isfinite(v).all() and (name != "Snowf" or v[dst].sum() > 0), "missing wet storm")
+        fields[name] = v
+    return replace(base, **fields)
 
 
 def transpose(base, donor):
@@ -87,6 +103,8 @@ def bind(name, temp, log, *, years=2, sunlight=None):
         @lru_cache(maxsize=3)
         def select(config, year, indices):
             base = original(config, year, indices)
+            if name == "shift089":
+                return snow_boundary(base, original(config, 1962, indices), year)
             if name in ("cross", "repeat") and year == 1961:
                 return transpose(base, original(config, 1962, indices))
             if name == "repeat" and year == 1962:
@@ -100,16 +118,23 @@ def bind(name, temp, log, *, years=2, sunlight=None):
             # NetCDF endpoints. Only the private in-memory DIM2 view changes.
             with patch.object(dm, "_read_forcing_land_cache", original):
                 raw = raw_year(ctx, year, records)
-            december = name in ("cross", "repeat") and year == 1961
-            if december or (name == "repeat" and year == 1962):
+            december = name in ("cross", "repeat", "shift089") and year == 1961
+            if december or (name in ("repeat", "shift089") and year == 1962):
                 log["unaltered_raw" if december else "january_raw"] = drivers.arrays_sha(raw)
                 indices = tuple(map(tuple, ctx.first_step_bundle.domain.forcing_indices_zero_based))
                 altered = select(str(Path(ctx.config_path).resolve()), year, indices)
                 for key in source.RAW:
                     array = np.asarray(getattr(altered, key)).reshape(365, 4)
-                    stable = slice(None, -6) if december else slice(3, None)
+                    stable = slice(None, -6) if december else slice(5 if name == "shift089" else 3, None)
                     np.testing.assert_array_equal(raw[key][stable], array[stable])
-                    if not december:
+                    if name == "shift089":
+                        study = original(str(Path(ctx.config_path).resolve()), 1962, indices)
+                        source_values = np.asarray(getattr(study, key)).reshape(365, 4)
+                        if december:
+                            np.testing.assert_array_equal(source_values[4:10], array[-6:])
+                        else:
+                            np.testing.assert_array_equal(source_values[10:15], array[:5])
+                    elif not december:
                         np.testing.assert_array_equal(raw[key][20:23], array[:3])
                     raw[key] = array
             return raw
@@ -164,7 +189,7 @@ def bind(name, temp, log, *, years=2, sunlight=None):
             log.update(
                 parameters=params.tolist(),
                 arjv=float(start["site"].arjv),
-                intervention=name in ("cross", "repeat"),
+                intervention=name in ("cross", "repeat", "shift089"),
                 dz_mm=np.asarray(start["site"].water.dz).tolist(),
                 znh_m=(np.asarray(start["site"].water.zz) / 1000).tolist(),
                 executed=dict(log["effective"], VCMAX25=float(params[0])),

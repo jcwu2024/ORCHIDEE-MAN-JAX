@@ -211,3 +211,35 @@ def test_recorded_empty_cohort_does_not_remove_positive_stock():
     assert not decline.occupied(a.at[0].set(1e-80), no_area=True)
     assert not decline.occupied(a.at[17].set(0.85), no_area=True)
     assert not decline.occupied(a.at[0].set(np.finfo(float).tiny / decline.SLA * 2), no_area=True)
+
+
+def test_089_only_relocates_nine_raw_vectors_and_preserves_december_january_edges():
+    from dataclasses import make_dataclass
+
+    import numpy as np
+
+    from research.compact_physics.winter import column, forcing
+
+    names = forcing.source.RAW
+    sample = make_dataclass("Raw", [*names, "height"])
+
+    def year(offset):
+        return sample(*[np.arange(1460).reshape(-1, 1, 1) + offset + i for i in range(9)], height=offset)
+
+    dec, jan = year(1), year(2800)
+    first = forcing.snow_boundary(dec, jan, 1961)
+    second = forcing.snow_boundary(jan, jan, 1962)
+    for k in names:
+        a, b = getattr(first, k), getattr(second, k)
+        src = getattr(jan, k)
+        np.testing.assert_array_equal(a[:-24], getattr(dec, k)[:-24])
+        np.testing.assert_array_equal(b[20:], src[20:])
+        np.testing.assert_array_equal(np.concatenate([a[-24:], b[:20]]), src[16:60])
+        assert not np.shares_memory(a, getattr(dec, k)) and not np.shares_memory(b, src)
+    assert first.height == 1 and second.height == 2800
+    assert column.WINDOWS["shift089"] == (421, 17233, 19104)
+    assert forcing.POINTS["shift089"] == "089.0-119.0"
+    with pytest.raises(ValueError, match="wet storm"):
+        forcing.snow_boundary(dec, replace(jan, Snowf=jan.Snowf * 0), 1961)
+    with pytest.raises(ValueError, match="two-year"):
+        forcing.snow_boundary(dec, jan, 1963)

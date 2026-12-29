@@ -338,15 +338,18 @@ def late_windows(natural, cross):
                 )
 
 
-def first_packet(parent, continuation, tail):
+def first_packet(parent, continuation, tail, prefix=chain.CROSS):
     """Input restricted to a program-created file pinned by the original commit."""
     path = parent.home / "step1.pkl"
     source = ROOT / path
+    label, pin = {
+        chain.CROSS: ("study-full-cross", "15b8f50016b074247b4473fa776e468871042a7e2f0ef6ae225601e9127276f4"),
+        chain.REPEAT: ("follow-full-repeat", "49c8930565d26dc25873760911a61b9320d3308d69d8fe516241e102d6ff3e5e"),
+    }[prefix]
     require(
         parent.archive.folder == ROOT
-        and parent.label == "study-full-cross"
-        and parent.meta["origin"]["first_half_hour_sha"]
-        == "15b8f50016b074247b4473fa776e468871042a7e2f0ef6ae225601e9127276f4"
+        and parent.label == label
+        and parent.meta["origin"]["first_half_hour_sha"] == pin
         and source == source.resolve(strict=True),
         "native cold-start source",
     )
@@ -486,9 +489,9 @@ def effects(cross, natural):
     )
 
 
-def measure(archive, data, m, parent, tail, c):
+def measure(archive, data, m, parent, tail, c, prefix=chain.CROSS):
     """Use the verified parent first step and only freshly exported native endpoints."""
-    chain.parent_inputs(parent.meta["input"], m["input"])
+    chain.parent_inputs(parent.meta["input"], m["input"], prefix)
     require(
         m["input"] == tail.meta["input"]
         and m["january"] == tail.meta["january"]
@@ -496,7 +499,7 @@ def measure(archive, data, m, parent, tail, c):
         and m["runtime"]["launcher"] == tail.meta["runtime"]["launcher"],
         "intervention, calendar or environment",
     )
-    first = first_packet(parent, m, tail)
+    first = first_packet(parent, m, tail, prefix)
     samples = sum(v["samples"] for v in first.values())
     require(samples == 413, "origin scope")
     over = sum(v["beyond"] for v in first.values())
