@@ -202,7 +202,9 @@ def intervention(timer, key, fn, args, result, year, parallel, n, truth):
     other, t = timer.run(key, fn, (*args[:-2], 0.0, args[-1]))
     err, valid, loss, end, parts, stats, control = other
     verify(not any(step.reasons(err, valid, parallel, n)), "failed zero-change control")
-    verify(difference(end, result[3])["maximum"] == 0 and np.array_equal(stats, result[5]), "changed forward")
+    # The ecosystem state includes boolean masks. Test equality directly for all dtypes.
+    jax.tree.map(np.testing.assert_array_equal, jax.device_get(end), jax.device_get(result[3]))
+    np.testing.assert_array_equal(stats, result[5])
     anchor, reference = args[3:5]
     change = np.asarray(stats[..., 2:4] - anchor)
     target = np.asarray(truth - reference)
