@@ -29,19 +29,58 @@ def lanes(backend, lane, host):
     raise ValueError("test nodes only")
 
 
+def reserved(env, host, key, lane):
+    """Only the separate one-card, fixed-size Slurm measurement; never used to dispatch."""
+    if env.get("SAPLING_RESERVED") != "1":
+        if env.get("SLURM_JOB_ID"):
+            raise ValueError("test nodes only")
+        return None
+    if not (
+        key == "trio-gpu-all-90"
+        and lane == "all"
+        and env.get("SAPLING_ENV") == "gpu"
+        and env.get("SLURM_JOB_PARTITION") == "gnall"
+        and re.fullmatch(r"ibc13b0[23]n[0-9]{2}", host)
+        and host != "ibc13b02n04"
+        and all(env.get(k, "").isdigit() for k in ("SLURM_JOB_ID", "SLURM_STEP_ID"))
+        and not env.get("SLURM_ARRAY_TASK_ID")
+        and env.get("SLURM_JOB_NUM_NODES") == "1"
+        and env.get("SLURM_NTASKS") == "1"
+        and env.get("SLURM_CPUS_PER_TASK") == "2"
+        and all(re.fullmatch("[0-7]", env.get(k, "")) for k in ("CUDA_VISIBLE_DEVICES", "SAPLING_GPU_INDEX"))
+    ):
+        raise ValueError("not the single D14 timing allocation")
+    return {
+        k: env[k]
+        for k in (
+            "SLURM_JOB_ID",
+            "SLURM_JOB_PARTITION",
+            "SAPLING_GPU_INDEX",
+            "SLURM_CPUS_PER_TASK",
+            "SLURM_STEP_ID",
+            "CUDA_VISIBLE_DEVICES",
+        )
+    }
+
+
 def run(key, lane):
     backend = os.environ["SAPLING_ENV"]
     host = socket.gethostname().split(".")[0]
-    seeds = lanes(backend, lane, host)
+    allocation = reserved(os.environ, host, key, lane)
+    if allocation:
+        available = sorted(os.sched_getaffinity(0))
+        os.sched_setaffinity(0, {available[0]})
+        allocation["affinity"] = available
+    seeds = list(CONTROL) if allocation else lanes(backend, lane, host)
     parallel = backend == "gpu"
     if (
-        os.getenv("SLURM_JOB_ID")
-        or len(os.sched_getaffinity(0)) != 1
+        len(os.sched_getaffinity(0)) != 1
+        or (not allocation and key.endswith("-90"))
         or not re.fullmatch("trio-" + backend + "-" + lane + "-[0-9]{2}", key)
     ):
-        raise ValueError("dedicated free probe only")
+        raise ValueError("probe identity")
     if parallel and (
-        os.getenv("CUDA_VISIBLE_DEVICES") not in ("0", "1")
+        (not allocation and os.getenv("CUDA_VISIBLE_DEVICES") not in ("0", "1"))
         or os.getenv("XLA_PYTHON_CLIENT_PREALLOCATE") != "false"
         or float(os.environ["XLA_CLIENT_MEM_FRACTION"]) > 0.25
     ):
@@ -72,8 +111,9 @@ def run(key, lane):
     from research.monthly_coarse_graining.delivery_capture import verify
     from research.monthly_coarse_graining.joint_common import fingerprint
 
-    work = plan.TP.with_name(plan.TAG + "-trio")
-    folder = plan.OUT.with_name(plan.TAG + "-trio")
+    suffix = "-gn" if allocation else "-trio"
+    work = plan.TP.with_name(plan.TAG + suffix)
+    folder = plan.OUT.with_name(plan.TAG + suffix)
     dest = folder / key
     verify(
         Path.cwd() == plan.WP == plan.pool.HERE.parents[1] == Path(jax_orchidee.__file__).resolve().parents[1]
@@ -136,6 +176,8 @@ def run(key, lane):
             ready=READY,
         ),
     )
+    if allocation:
+        r["runtime"]["allocation"] = allocation
     print("starting", backend, r["runtime"]["pid"], seeds, r["runtime"]["device"], flush=True)
     try:
         from research.monthly_coarse_graining import (

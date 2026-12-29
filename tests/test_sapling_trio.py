@@ -8,6 +8,40 @@ import pytest
 from research.monthly_coarse_graining import sapling_trio_check as trio
 
 
+def test_only_one_scheduled_card_and_one_separate_attempt():
+    reserve = trio.trio.reserved
+    e = dict(
+        SAPLING_RESERVED="1",
+        SAPLING_ENV="gpu",
+        SLURM_JOB_PARTITION="gnall",
+        SLURM_JOB_ID="123",
+        SLURM_STEP_ID="0",
+        SLURM_JOB_NUM_NODES="1",
+        SLURM_NTASKS="1",
+        SLURM_CPUS_PER_TASK="2",
+        SAPLING_GPU_INDEX="6",
+        CUDA_VISIBLE_DEVICES="0",
+    )
+    args = ("ibc13b03n04", "trio-gpu-all-90", "all")
+    assert reserve(e, *args)["SAPLING_GPU_INDEX"] == "6"
+    assert reserve({}, "ibtest01", "trio-cpu-43-01", "43") is None
+    for k, x in (
+        ("SLURM_JOB_ID", ""),
+        ("SLURM_JOB_PARTITION", "cnall"),
+        ("CUDA_VISIBLE_DEVICES", "1,2"),
+        ("SLURM_CPUS_PER_TASK", "8"),
+        ("SLURM_ARRAY_TASK_ID", "0"),
+        ("SAPLING_RESERVED", "0"),
+    ):
+        with pytest.raises(ValueError):
+            reserve(e | {k: x}, *args)
+    for host in ("ibtest01", "ibc13b02n04", "cln01"):
+        with pytest.raises(ValueError):
+            reserve(e, host, *args[1:])
+    with pytest.raises(ValueError):
+        reserve(e, args[0], "trio-gpu-all-01", "all")
+
+
 def test_three_parallel_cpu_steps_are_not_a_serial_baseline():
     items = [
         dict(
