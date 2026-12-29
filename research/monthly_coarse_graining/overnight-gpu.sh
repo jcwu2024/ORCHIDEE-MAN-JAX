@@ -6,6 +6,7 @@
 #SBATCH --cpus-per-task=2
 #SBATCH --gres=gpu:1
 #SBATCH --time=00:14:00
+#SBATCH --deadline=2026-12-30T04:55:00
 #SBATCH --no-requeue
 #SBATCH --output=gpu-trio-%j.out
 #SBATCH --error=gpu-trio-%j.err
