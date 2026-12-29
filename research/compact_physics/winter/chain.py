@@ -8,6 +8,8 @@ The original native 57-day overlap is checked *before* leaving that window.
 import json
 import os
 import time
+from dataclasses import dataclass
+from pathlib import Path
 from unittest.mock import patch
 
 import jax
@@ -37,6 +39,24 @@ PREFIX_CODE = "320bd8b362763a2fcb1b9a5c5630852155e4689f"
 STEP1 = "4b63bd7b0302641d17918277e3e06a4b6ddbd315be6b0356db646741c299de15"
 RESTART = "4bce5dbb1aaab2b60e5027fcf7265e8d42738f33f912228df3b17ed4355dd058"
 END = "fd1b4d822f4d85cbed069311f4210dd362b952eb93a6f1b5ee2b981f282410c7"
+
+
+@dataclass(frozen=True)
+class Prefix:
+    name: str
+    folder: Path
+    code: str
+    receipt: str
+
+
+# Identical December bytes, distinct January weather, prefix states and daily values.
+CROSS = Prefix("cross", PARENT, PREFIX_CODE, PIN)
+REPEAT = Prefix(
+    "repeat",
+    RT / "outputs/research/compact-thaw-99dea913/follow-full-repeat",
+    "b02413aaaf7665dad47ce88e46c9b07828116a68",
+    "8fb93fb08761bcaf52929bdf9d0ced0ecadb5351a5615726721fed1b003288fc",
+)
 
 
 def equal(u, v, reason):
@@ -76,13 +96,15 @@ def packet_key(p, year, day):
     return digest_state(p)
 
 
-def parent_inputs(old, now):
+def parent_inputs(old, now, prefix=CROSS, *, years=50):
     weather = now["weather"]
     verify(
-        now["site"] == "249.0-113.0"
-        and now["name"] == "cross"
+        prefix in (CROSS, REPEAT)
+        and years in (2, 50)
+        and now["site"] == "249.0-113.0"
+        and now["name"] == old["name"] == prefix.name
         and now["intervention"]
-        and [row["year"] for row in weather] == list(range(1961, 2011))
+        and [row["year"] for row in weather] == list(range(1961, 1961 + years))
         and not any(row["snow"] for row in weather)
         and now["executed"] == old["effective"]
         and {k: now[k] for k in old if k != "weather"} == {k: v for k, v in old.items() if k != "weather"}
@@ -91,16 +113,17 @@ def parent_inputs(old, now):
     )
 
 
-def origin(ctx, folder, log):
-    files = [PARENT / name for name in ("run.json", "receipt", "restart.npz", "daily.npz", "cold.npz")]
+def origin(ctx, folder, log, prefix=CROSS, *, years=50):
+    verify(prefix in (CROSS, REPEAT), "unknown native prefix")
+    files = [prefix.folder / name for name in ("run.json", "receipt", "restart.npz", "daily.npz", "cold.npz")]
     verify(all(f.resolve(strict=True) == f for f in files), "parent links")
     raw = files[0].read_bytes()
-    verify(sha(raw) == files[1].read_text().strip() == PIN, "changed full-JAX prefix")
+    verify(sha(raw) == files[1].read_text().strip() == prefix.receipt, "changed full-JAX prefix")
     m = json.loads(raw)
     verify(
-        m["code"] == PREFIX_CODE
-        and m["folder"] == str(PARENT)
-        and m["arm"] == "full-cross"
+        m["code"] == prefix.code
+        and m["folder"] == str(prefix.folder)
+        and m["arm"] == "full-" + prefix.name
         and m["finished"]
         and m["ctrl_exact"]
         and not m["release"]
@@ -110,8 +133,8 @@ def origin(ctx, folder, log):
         and m["1961"]["plain"]["digests"][-1] == m["1961"]["watch"]["digests"][-1] == END,
         "native anchor",
     )
-    parent_inputs(m["input"], log["input"])
-    log["prefix"] = dict(receipt=PIN, code=PREFIX_CODE, december=m["restart"], folder=str(PARENT))
+    parent_inputs(m["input"], log["input"], prefix, years=years)
+    log["prefix"] = dict(receipt=prefix.receipt, code=prefix.code, december=m["restart"], folder=str(prefix.folder))
     daily = pkg.read_npz(files[3], m["files"]["daily"])["days"]
     verify(daily.shape == (422, 10) and hybrid_run.audit(daily, 0.0) == m["audit"], "native prefix")
     original = bridge_cold_native.packet
@@ -370,9 +393,9 @@ def seal(folder, log, info, table, dawn, end, previous_live):
     return dec
 
 
-def extend(folder, ctx, days, log):
+def extend(folder, ctx, days, log, prefix=CROSS):
     config = ctx.config_path
-    m, daily, cold, dec = origin(ctx, folder, log)
+    m, daily, cold, dec = origin(ctx, folder, log, prefix)
     log["years"] = {}
     info = dict(year=1961, first=log["cold_day"], final=END, prior=None, digests=m["1961"]["plain"]["digests"])
     dec = seal(folder, log, info, daily[:365], cold, d.fast_state_from_previous_packet(dec), 0.0)
@@ -409,17 +432,21 @@ def extend(folder, ctx, days, log):
     log["audit"] = hybrid_run.audit(np.concatenate(history), 0.0)
     log["complete_50"] = log["through"] == 2010
     log["journal"] = sha((folder / "years.jsonl").read_bytes())
-    check(folder, log)
+    check(folder, log, prefix)
 
 
-def verified_days(folder, log):
+def verified_days(folder, log, prefix=CROSS):
     """Check each seal and cursor before an in-runtime or cross-host audit."""
     raw = (folder / "years.jsonl").read_bytes()
     rows = [json.loads(line) for line in raw.splitlines()]
     verify(
         sha(raw) == log["journal"]
         and log["ctrl_exact"]
-        and log["prefix"]["receipt"] == PIN
+        and prefix in (CROSS, REPEAT)
+        and log["prefix"]["receipt"] == prefix.receipt
+        and log["prefix"]["code"] == prefix.code
+        and log["prefix"]["folder"] == str(prefix.folder)
+        and log["input"]["name"] == prefix.name
         and log["complete_50"] == (log["through"] == 2010)
         and 1962 <= log["through"] <= 2010
         and [r["year"] for r in rows] == list(range(1961, log["through"] + 1)),
@@ -455,7 +482,7 @@ def verified_days(folder, log):
     return total
 
 
-def check(folder, log):
-    total = verified_days(folder, log)
+def check(folder, log, prefix=CROSS):
+    total = verified_days(folder, log, prefix)
     verify(log["audit"] == hybrid_run.audit(total, 0.0), "full readback")
     print("native chain read", log["through"], log["complete_50"], log["audit"]["endpoint"], flush=True)
