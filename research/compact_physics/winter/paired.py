@@ -204,6 +204,140 @@ def compartments(natural, cross):
     ), rows
 
 
+def growth(base, other):
+    """Changes between true annual endpoints. Exclude the establishment year."""
+    require(base.shape == other.shape == (18250, 10), "50-year growth")
+    a, b = (v[364::365, 2:4] for v in (base, other))
+    out = {}
+    for span in (1, 5, 15, 49):
+        x, y = (v[span:] - v[:-span] for v in (a, b))
+        out[str(span)] = dict(
+            intervals=len(x),
+            last_from=2010 - span,
+            last_to=2010,
+            base_last=x[-1].tolist(),
+            other_last=y[-1].tolist(),
+            effect_last=(y[-1] - x[-1]).tolist(),
+            peak=abs(y - x).max(0).tolist(),
+            signs_changed=(np.sign(y) != np.sign(x)).sum(0).tolist(),
+        )
+    return out
+
+
+def periods(d):
+    """Partition one within-engine weather response, without attributing it to ice."""
+    require(d.shape == (18250, 10), "50-year response")
+
+    def stop(year):
+        return (year - 1960) * 365
+
+    cuts = [0, 359, 365, 730, stop(1995), stop(2008), stop(2009), stop(2010)]
+    labels = ["before", "six_days", "1962", "1963_1995", "1996_2008", "2009", "2010"]
+    out = {}
+    for label, lo, hi in zip(labels, cuts[:-1], cuts[1:], strict=True):
+        z = d[lo:hi].sum(0)
+        prev = d[lo - 1] if lo else np.zeros(10)
+        stock = d[hi - 1] - prev
+        residual = stock[6] - (z[1] + z[7] - z[8] - z[9])
+        out[label] = dict(
+            first=lo + 1,
+            last=hi,
+            days=hi - lo,
+            GPP=float(z[0]),
+            NPP=float(z[1]),
+            maintenance=float(z[4]),
+            growth_respiration=float(z[5]),
+            establishment=float(z[7]),
+            mortality=float(z[8]),
+            turnover=float(z[9]),
+            live_change=float(stock[6]),
+            live_residual=float(residual),
+            AGB_change=float(stock[2]),
+            BGB_change=float(stock[3]),
+            AGB_end=float(d[hi - 1, 2]),
+            BGB_end=float(d[hi - 1, 3]),
+        )
+    return out
+
+
+def long_response(natural, cross):
+    """The matched cold pair and the two within-engine contrasts have different comparators."""
+    result = {"cold_pair": growth(cross["reference"], cross["table"])}
+    for tag, key in (("compact", "table"), ("full", "reference")):
+        a, b = natural[key], cross[key]
+        result[tag] = dict(growth=growth(a, b), periods=periods(b - a))
+    return result
+
+
+def late_windows(natural, cross):
+    """Look back around the largest year-end response, using actual calendar halves.
+
+    Only the ten daily columns have an independent full-JAX record.
+    Biomass and the masks are exits. Positive roots do not measure uptake.
+    """
+    for year in (2008, 2009, 2010):
+        start = (year - 1961) * 365
+        for first, last in [(1, 181), (182, 365)]:
+            sl = slice(start + first - 1, start + last)
+            a, b = natural["daily"], cross["daily"]
+            roots, other = (v["roots"][sl] > 0 for v in (a, b))
+            counts = [v["ledger.water_available"][sl] for v in (a, b)]
+            require(roots.shape == other.shape == (last - first + 1, 11), "window")
+            for tag, inputs, mask, lit in zip(
+                ("source", "cold"), (natural, cross), (roots, other), counts, strict=True
+            ):
+                x = inputs["daily"]
+                measured, ref = inputs["table"][sl], inputs["reference"][sl]
+                np.testing.assert_array_equal(measured, x["days"][sl])
+                np.testing.assert_array_equal(x["ledger.active_roots"][sl], mask.sum(1))
+
+                def nodes(row):
+                    return ",".join(str(i + 1) for i in np.flatnonzero(row))
+
+                def total(z, j):
+                    return float(z[:, j].sum())
+
+                prev = inputs["dec"][year - 1962]
+                beginning = inputs["dawn"]
+                us = prev["column.fast.soil.soil.us"]
+                supply = prev["column.fast.humrel"]
+                require(abs(us.sum() - supply) < 1e-8, "December root supply")
+                require(int(prev["column.clock"]) == start * 48, "December predecessor")
+                require(int(beginning["column.clock"][year - 1961]) == (start + 1) * 48, "January endpoint")
+                yield dict(
+                    year=year,
+                    first=first,
+                    last=last,
+                    weather=tag,
+                    compact_gpp=total(measured, 0),
+                    full_gpp=total(ref, 0),
+                    compact_npp=total(measured, 1),
+                    full_npp=total(ref, 1),
+                    compact_agb=measured[-1, 2],
+                    full_agb=ref[-1, 2],
+                    compact_bgb=measured[-1, 3],
+                    full_bgb=ref[-1, 3],
+                    compact_zero_days=int((measured[:, 0] == 0).sum()),
+                    full_zero_days=int((ref[:, 0] == 0).sum()),
+                    compact_minimum_temperature_K=x["ledger.heat_min"][sl].min(),
+                    compact_mean_vegstress=x["carbon.growth_water"][sl].mean(),
+                    compact_water_below_n_days=int((x["carbon.limit_w"][sl] < x["carbon.limit_n"][sl]).sum()),
+                    compact_sunlit_supply_intervals=int(lit.sum()),
+                    compact_count_disagrees_days=int((counts[0] != counts[1]).sum()),
+                    compact_root_mask_disagrees_days=int((roots != other).any(1).sum()),
+                    compact_first_exit_nodes=nodes(mask[0]),
+                    compact_last_exit_nodes=nodes(mask[-1]),
+                    compact_days_same_nodes_as_first=int((mask == mask[0]).all(1).sum()),
+                    compact_previous_dec_nodes=nodes(prev["column.fast.soil.soil.roots"] > 0),
+                    compact_previous_dec_altmax_m=float(prev["active.altmax"][0, 1]),
+                    compact_previous_dec_humrel=float(supply),
+                    compact_previous_dec_lai=float(prev["column.plant.lai"]),
+                    compact_previous_dec_vcmax=float(prev["column.plant.vcmax"]),
+                    compact_jan1_exit_humrel=float(beginning["column.fast.humrel"][year - 1961]),
+                    compact_dec_lai=float(inputs["dec"][year - 1961]["column.plant.lai"]),
+                )
+
+
 def first_packet(parent, continuation, tail):
     """Input restricted to a program-created file pinned by the original commit."""
     path = parent.home / "step1.pkl"
@@ -224,6 +358,45 @@ def first_packet(parent, continuation, tail):
         "cold digest",
     )
     return annual.at(first, tail.read("step1"), step=True)
+
+
+def transferred(total, m):
+    """Independent audit of the byte-identical days on a different host.
+
+    Linux checks the original one-call audit twice. Keep the Windows one-call
+    discrepancy, even when another reduction order reproduces every stored sum.
+    A blocked sum is a witness, not evidence of the native internal loop size.
+    """
+    n = len(m["years"])
+    require(total.shape == (365 * n, 10) and total.dtype == np.float64, "native days")
+    for i in range(n):
+        start = i * 365
+        live = total[start - 1, 6] if start else 0.0
+        row = chain.hybrid_run.audit(total[start : start + 365], live)
+        require(row == m["years"][str(1961 + i)]["audit"], "annual native readback")
+    single = chain.hybrid_run.audit(total, 0.0)
+    block = 8192
+    sums = {}
+    for name, values in zip(chain.hybrid_run.FIELDS, total.T, strict=True):
+        if name in single["sums"]:
+            acc = 0.0
+            for j in range(0, len(values), block):
+                acc += float(values[j : j + block].sum())
+            sums[name] = acc
+    expected = m["audit"]
+    require(dict(single, sums=sums) == expected, "blocked native readback")
+    return dict(
+        native_numpy=m["runtime"]["runtime"]["packages"]["numpy"],
+        reader_numpy=np.__version__,
+        annual_exact=n,
+        daily_bytes_sha256=digest(total.tobytes()),
+        one_call_exact=single == expected,
+        native=expected,
+        one_call=single,
+        one_call_minus_native={k: x - expected["sums"][k] for k, x in single["sums"].items()},
+        blocked_exact=True,
+        block_rows=block,
+    )
 
 
 def load_progress(archive, new, old):
@@ -260,8 +433,13 @@ def load_progress(archive, new, old):
     archive.read(data / "years.jsonl", m["journal"])
     archive.read(data / "step1.pkl", m["origin"]["first_half_hour_sha"])
     archive.read(data / "overlap.npz", m["files"]["overlap"])
-    chain.check(root, m)
-    return data, m
+    lines = archive.read(WINTER / "site" / (new["label"] + ".log"), new["native_log"]).splitlines()
+    marker = f"native chain read {m['through']} {m['complete_50']} ".encode()
+    require(
+        sum(line.startswith(marker) for line in lines) == 2 and lines[-1].startswith(b"verified chain "),
+        "missing native one-call and separate receipt checks",
+    )
+    return data, m, transferred(chain.verified_days(root, m), m)
 
 
 def when(day):
@@ -376,7 +554,7 @@ def study(archive, new):
     runs = review.load(archive, dict(old, runs={k: old["runs"][k] for k in labels}))
     parent, prefix, tail, base, control = [runs[k] for k in labels]
     prefix.match(parent)
-    data, m = load_progress(archive, new, old)
+    data, m, transfer = load_progress(archive, new, old)
     c, cm = longterm.integrity(prefix, tail)
     december = []
 
@@ -407,6 +585,7 @@ def study(archive, new):
     return (
         dict(
             evidence=new,
+            transfer=transfer,
             original_index=OLD,
             original_report=REPORT,
             seals=archive.pins,
@@ -415,6 +594,7 @@ def study(archive, new):
             observed_checks=all(checks.values()),
             cold=match,
             weather_effect=effects(c, natural),
+            long_response=long_response(natural, c) if match["complete"] else None,
             compartments=breakdown,
             original_rejections=cm["original_rejections"],
             compact_closure=cm["closure"],
@@ -429,6 +609,7 @@ def study(archive, new):
         rows,
         states,
         pools,
+        list(late_windows(natural, c)) if match["complete"] else [],
     )
 
 
@@ -440,7 +621,7 @@ def main():
     archive = Records(args.compact_outputs.resolve(strict=True))
     require(archive.folder == ROOT, "untrusted output tree")
     new = json.loads(Path(__file__).with_name("ANCHOR.json").read_bytes())
-    report, years, states, pools = study(archive, new)
+    report, years, states, pools, late = study(archive, new)
     raw = review.encode(report)
     if args.write:
         require(re.fullmatch(r"paired-[0-9]{2}", args.write), "paired folder")
@@ -449,7 +630,9 @@ def main():
         folder.mkdir()
         with (folder / "report.json").open("xb") as handle:
             handle.write(raw)
-        for name, rows in (("yearly", years), ("states", states), ("pools", pools)):
+        for name, rows in (("yearly", years), ("states", states), ("pools", pools), ("late", late)):
+            if not rows:
+                continue
             with (folder / (name + ".tsv")).open("x", encoding="utf8", newline="") as stream:
                 w = csv.DictWriter(stream, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
                 w.writeheader()

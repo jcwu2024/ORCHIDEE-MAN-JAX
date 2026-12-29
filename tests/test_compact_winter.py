@@ -901,6 +901,91 @@ def test_pool_response_keeps_fruit_and_reserve_out_of_biomass_but_in_live_carbon
         paired.compartments(a, b)
 
 
+def test_cross_host_readback_cannot_accept_changed_total_or_changed_year():
+    days = np.zeros((18250, 10))
+    days[:, 0] = days[:, 4] = 0.5
+    year = chain.hybrid_run.audit(days[:365], 0.0)
+    log = dict(
+        years={str(y): {"audit": year} for y in range(1961, 2011)},
+        runtime={"runtime": {"packages": {"numpy": "2.2.6"}}},
+        audit=chain.hybrid_run.audit(days, 0.0),
+    )
+    a = paired.transferred(days, log)
+    assert a["annual_exact"] == 50 and a["blocked_exact"] and a["one_call_exact"]
+    old = log["audit"]["sums"]["GPP"]
+    log["audit"]["sums"]["GPP"] = np.nextafter(old, np.inf)
+    with pytest.raises(ValueError, match="blocked native readback"):
+        paired.transferred(days, log)
+    log["audit"]["sums"]["GPP"] = old
+    days[364, [0, 4]] -= 0.25
+    days[365, [0, 4]] += 0.25
+    assert chain.hybrid_run.audit(days, 0.0) == log["audit"]
+    with pytest.raises(ValueError, match="annual native readback"):
+        paired.transferred(days, log)
+
+
+def test_long_growth_uses_1995_endpoint_and_annual_differences_do_not_include_build_up():
+    baseline = np.zeros((18250, 10))
+    d = baseline.copy()
+    d[359:, [2, 3, 6]] = [0.5, 0.5, 50.0]
+    d[359, 1] = 50.0
+    d[35 * 365 :, [2, 3, 6]] = [1.5, 0.5, 100.0]
+    d[35 * 365, 1] = 50.0
+    g = paired.growth(baseline, d)
+    assert g["15"]["last_from"] == 1995 and g["15"]["effect_last"] == [1.0, 0.0]
+    assert g["49"]["effect_last"] == [1.0, 0.0] and g["5"]["intervals"] == 45
+    assert g["1"]["signs_changed"] == [1, 0]
+    timeline = paired.periods(d)
+    assert sum(v["days"] for v in timeline.values()) == 18250
+    assert timeline["before"]["live_change"] == 0 and timeline["six_days"]["live_change"] == 50.0
+    assert timeline["1996_2008"]["AGB_change"] == 1.0
+    assert timeline["2010"]["AGB_change"] == 0 and timeline["2010"]["AGB_end"] == 1.5
+    assert not any(z["live_residual"] for z in timeline.values())
+    with pytest.raises(ValueError, match="50-year"):
+        paired.growth(baseline, d[:-1])
+
+
+def test_late_record_can_distinguish_equal_root_counts_and_equal_light_with_different_layers():
+    def columns(layer):
+        data = np.ones((18250, 10))
+        roots = np.zeros((18250, 11))
+        roots[:, layer] = 1.0
+        daily = {"days": data, "roots": roots}
+        for key in (
+            "ledger.water_available",
+            "ledger.active_roots",
+            "ledger.heat_min",
+            "carbon.growth_water",
+            "carbon.limit_w",
+            "carbon.limit_n",
+        ):
+            daily[key] = np.ones(len(data))
+        end = {
+            "column.plant.lai": 0.2,
+            "column.plant.vcmax": 50.0,
+            "column.fast.soil.soil.roots": roots[0],
+            "column.fast.soil.soil.us": roots[0] / 2,
+            "column.fast.humrel": 0.5,
+            "active.altmax": np.ones((1, 2)),
+        }
+        dec = [{**end, "column.clock": j * 17520} for j in range(1, 51)]
+        dawn = {"column.clock": 48 + 17520 * np.arange(50), "column.fast.humrel": np.ones(50)}
+        return dict(daily=daily, table=data, reference=data, dec=dec, dawn=dawn)
+
+    rows = list(paired.late_windows(columns(10), columns(9)))
+    assert len(rows) == 12 and sum(r["compact_gpp"] for r in rows) == 6 * 365
+    assert rows[4]["year"] == 2009 and rows[4]["last"] == 181
+    assert rows[6]["first"] == 182 and rows[6]["compact_root_mask_disagrees_days"] == 184
+    assert rows[6]["compact_count_disagrees_days"] == 0
+    assert rows[6]["compact_last_exit_nodes"] == "11" and rows[7]["compact_last_exit_nodes"] == "10"
+    assert rows[7]["compact_days_same_nodes_as_first"] == 184
+    assert rows[7]["compact_previous_dec_humrel"] == 0.5 and rows[7]["compact_jan1_exit_humrel"] == 1.0
+    early = columns(10)
+    early["dawn"]["column.clock"] -= 1
+    with pytest.raises(ValueError, match="January endpoint"):
+        list(paired.late_windows(early, columns(9)))
+
+
 def test_layer_check_keeps_root_memory_without_inventing_water_or_top_uptake():
     incoming = np.ones((1, 11)) / 11.0
     liquid = np.full_like(incoming, 0.0651)

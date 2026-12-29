@@ -412,7 +412,8 @@ def extend(folder, ctx, days, log):
     check(folder, log)
 
 
-def check(folder, log):
+def verified_days(folder, log):
+    """Check each seal and cursor before an in-runtime or cross-host audit."""
     raw = (folder / "years.jsonl").read_bytes()
     rows = [json.loads(line) for line in raw.splitlines()]
     verify(
@@ -450,6 +451,11 @@ def check(folder, log):
         prior = row["final"]
     total = np.concatenate(history)
     equal(total[365:422], pkg.read_npz(folder / "overlap.npz", log["files"]["overlap"])["days"], "overlap drift")
-    verify(log["audit"] == hybrid_run.audit(total, 0.0), "full readback")
     verify(sha((folder / "step1.pkl").read_bytes()) == log["origin"]["first_half_hour_sha"], "cold file")
+    return total
+
+
+def check(folder, log):
+    total = verified_days(folder, log)
+    verify(log["audit"] == hybrid_run.audit(total, 0.0), "full readback")
     print("native chain read", log["through"], log["complete_50"], log["audit"]["endpoint"], flush=True)
