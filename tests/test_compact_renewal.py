@@ -1081,3 +1081,47 @@ def test_disconnected_decline_years_require_own_calendar_and_stock_signatures():
             confirm_read.decline_readback(1968, segment, states, dict(entry, **change), None)
     with pytest.raises(AssertionError):
         confirm_read.decline_readback(1968, segment, states, entry, None)
+
+
+def test_supervision_failures_can_follow_subthreshold_nodal_water_without_changing_the_gate():
+    import numpy as np
+
+    from research.compact_physics.renewal import departures as d
+
+    dz = np.arange(11, dtype=np.float64)
+    p = dict(mcw_mineral=0.057, mcf_mineral=0.071, mcs_mineral=0.41)
+    cfg = dict(materials=p, dz_mm=dz.tolist())
+    liq = np.full((2, 11), 0.064)
+    trial = liq.copy()
+    trial[1, 0] += 1.0e-9
+    np.testing.assert_allclose(d.layers(liq, dz), np.tile((dz + np.r_[dz[1:], 0]) * 0.032, (2, 1)))
+    a, b = (d.wetness(x, dz, p) for x in (liq, trial))
+    np.testing.assert_allclose(a, 0.5)
+    assert not d.failures(liq, trial).any()
+    z = dict(liquid=liq, clock=np.array([48, 49]))
+    summary, rows = d.profile_trace("shumdiag", z, a, dict(liquid=trial), b, cfg)
+    assert [(row["level"], row["k"]) for row in rows] == [(1, 49)]
+    assert summary["interior_cells"] == 1 and summary["changed_failure_mask"] == 0
+    assert summary["unbounded_slope"] == pytest.approx(1 / 0.014)
+    assert summary["unbounded_gap_error"] < 1e-14
+    b[1, :] = 0
+    ambiguous, rows = d.profile_trace("shumdiag", z, a, dict(liquid=trial), b, cfg)
+    assert ambiguous["unknown_cells"] == 11 and all(r["reread_compact"] is None for r in rows)
+
+
+def test_temperature_read_checks_actual_layer_and_source_phase():
+    import numpy as np
+
+    from research.compact_physics.renewal import departures as d
+
+    x = np.full((2, 32), 300.0)
+    y = x.copy()
+    y[0, 10] += 1e-7
+    y[1, 11] += 1e-7
+    raw = dict(clock=np.array([17520, 17521]), temperature=x)
+    cfg = dict(materials={}, dz_mm=[])
+    info, rows = d.profile_trace("stempdiag", raw, x[:, :11], dict(temperature=y), y[:, :11], cfg)
+    assert len(rows) == 1 and (rows[0]["level"], rows[0]["k"]) == (11, 17520)
+    assert info["compact_read_error"] == 0
+    other, _ = d.profile_trace("stempdiag", raw, x[:, :11], dict(temperature=y), y[::-1, :11], cfg)
+    assert other["changed_failure_mask"] and other["compact_reread_over"]
