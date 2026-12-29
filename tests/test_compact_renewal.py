@@ -504,3 +504,25 @@ def test_gap_does_not_imply_hydrological_ice_in_a_warm_soil():
     frozen[1, 7] = 0.03
     check = evidence.phase_check(total, liquid, frozen, mcr)
     assert check["corroborated"] == 1 and not check["not_explained"]
+
+
+def test_gone_reads_depth_and_preserves_the_failed_water_balance():
+    import numpy as np
+
+    from research.compact_physics.renewal.snow_loss import gone_read
+
+    row = dict(
+        in_snowrho=np.full(3, 160.0),
+        in_snowdz=np.array([1e-8, 0.0, 0.0]),
+        out_snowrho=np.full(3, 160.0),
+        out_snowdz=np.zeros(3),
+        out_snowmelt=0.0,
+        snow_balance=-1.6e-6,
+    )
+    result = gone_read(row)
+    assert result["tiny"] and result["source_melt"] == 0.0
+    assert result["source_residual"] == result["local"]
+    assert abs(result["local"]) > 1e-8 and abs(result["unexplained"]) < 1e-20
+    assert row["in_snowdz"][0] == 1e-8
+    for depth in (0.0, np.nextafter(1e-8, np.inf)):
+        assert not gone_read(dict(row, in_snowdz=np.array([depth, 0, 0])))["tiny"]
