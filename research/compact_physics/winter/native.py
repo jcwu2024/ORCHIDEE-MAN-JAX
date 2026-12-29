@@ -39,7 +39,6 @@ def observe_snow(row, inputs):
         skin_energy=e.payload["temp_sol_new"][0],
         skin_begin=t["temp_sol_beg"][0],
         rain=m["precip_rain"][0],
-        precip_snow=m["precip_snow"][0],
         temp_air=e.payload["temp_air"][0],
         previous_snow=x["snow"][0],
         previous_snowdz=x["snowdz"][0],
@@ -124,6 +123,11 @@ def observed(original, rows, lo, hi, *, snow=False):
 
         with patch.object(d, outlet, harvest):
             result = original(*args, **kw)
+        if snow:
+            # The driver sends the same forcing to HYDROL and the STOMATE
+            # entry (orchestration.py:7438,6938). HYDROL's reduced soil
+            # inputs retain the melt but omit snowfall (hydrol.py:10018).
+            row["precip_snow"] = result.entry_payload["precip_snow"][0]
         packet = result.next_state
         state = packet.fields_by_component
         before = kw["previous_state"]

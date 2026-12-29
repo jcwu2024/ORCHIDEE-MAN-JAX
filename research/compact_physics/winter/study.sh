@@ -30,7 +30,15 @@ printf '%s  %s\n' "$pin" "$probe/run.json" "$pilot_pin" "$pilot/run.json" \
   "$(sha256sum "$tool" | cut -d' ' -f1)" "$0" | sha256sum -c --quiet -
 [[ $(cat "$probe/receipt") == "$pin" && $(cat "$pilot/receipt") == "$pilot_pin" ]]
 grep -Fq "\"code\": \"$rev\"" "$probe/run.json"
-grep -Fq "\"code\": \"$rev\"" "$pilot/run.json"
+# Compact pilot predates only the independent full-JAX observer fix.
+compact_rev=c677cdd97e072d9e05c629a1fda75dd94a098d64
+grep -Fq "\"code\": \"$compact_rev\"" "$pilot/run.json"
+(
+    cd "$wp"
+    git merge-base --is-ancestor "$compact_rev" "$rev"
+    expected=$(printf 'research/compact_physics/winter/%s\n' native.py study.sh)
+    [[ $(git diff --name-only "$compact_rev" "$rev") == "$expected" ]]
+)
 grep -Fq '"ctrl_exact": true' "$pilot/run.json"
 grep -Fq '"arm": "snow319"' "$pilot/run.json"
 grep -Fq '"arm": "full-probe"' "$probe/run.json"
