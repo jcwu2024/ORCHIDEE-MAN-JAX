@@ -66,6 +66,11 @@ directly passing sites with eligible endpoint records showed that pattern
 in 2010. The [growth and water supply audit](source_audits/pft14_growth_and_supply.md)
 separates measured endpoints, conditional bounds and short process tests.
 
+At [083.0-105.0](source_audits/pft14_growth_and_supply.md#how-long-did-a-single-root-adjustment-last-at-0830-1050),
+restoring the Fortran root weights once in 1975 brought all four annual
+indicators within tolerance through 1990. GPP and NPP diverged again
+in 1991. This partial recovery leaves the 50-year comparison unresolved.
+
 ## Derivative checks
 
 The derivative experiments used a later revision,

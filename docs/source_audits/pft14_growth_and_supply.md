@@ -182,6 +182,68 @@ The relevant native routines are `hydrol_soil` (hydrol.f90, lines
 [DIFFUCO](../../jax_orchidee/sechiba/diffuco.py) and the
 [carbon kernels](../../jax_orchidee/stomate/carbon_kernels.py).
 
+## How long did a single root adjustment last at 083.0-105.0?
+
+In 1975, JAX and Fortran first differed in which layers had positive root
+weights on day 138 (half-hour step 251877). In the Fortran run, layers
+8–11 were at the wilting point and retained their previous weights.
+In JAX, water in layers 9–11 was just above this threshold, leaving
+layer 8 with zero weight. On day 153, both profiles had water available
+in layer 8. Only the Fortran run passed a positive water supply factor
+to photosynthesis at step 252619. Given the same recorded inputs, both
+root routines selected the same active layers and agreed on the supply
+threshold at all 17,520 steps of 1975. In the replay, 80 individual
+weights differed from the native record by more than the component
+tolerance. These differences were consistent with the precision of the
+text inputs. The first arithmetic cause of the water difference remains
+unknown.
+
+Both JAX runs started from the same historical state at the end of 1974.
+At the end of day 141 of 1975 (step 252048), we replaced four root
+weights in one run with the simultaneous Fortran values. Each run then
+carried its own state forward without further adjustments. We used the
+same [JAX source tree](https://github.com/jcwu2024/ORCHIDEE-MAN-JAX/tree/a944bcf6c8d677bf47e7bc95792ad61b48978304/jax_orchidee)
+on Windows for 1975–1976 and on Linux from 1977, with CPU float64
+and seven-day blocks. The control reproduced all 68 historical annual
+decisions through 1991. Its largest absolute difference from the
+historical annual values was below 8.3 × 10⁻¹¹ in the respective units.
+At the end of 1991, 144 of 369 state arrays in the control differed from
+the historical JAX record. The maximum liquid water difference in the
+active soil column was 6.56 × 10⁻¹⁴ m³ m⁻³.
+
+**All 46 annual discrepancies in 1975–1990 fell within tolerance after
+the adjustment.** The other 18 values remained within tolerance.
+Both fluxes exceeded their limits in 1991, the first such year after
+the adjustment. The paired run stopped there as specified in advance.
+
+| Growth in 1991 (Mg dry matter ha⁻¹) | Fortran balance range | Control | Adjusted |
+| --- | ---: | ---: | ---: |
+| AGB | 1.49690 to 1.51105 | 1.49098 | 1.45734 |
+| BGB | 0.36098 to 0.36100 | 0.35903 | 0.34781 |
+
+The [paired differences](pft14_083_root_pair.csv) give signed annual
+errors divided by their original limits. Absolute values above one
+exceed tolerance. The growth columns give signed errors in Mg dry
+matter ha⁻¹ using measured year-ends in 1975–1976 and the conditional
+balance bounds above thereafter. Compare the two absolute errors at
+the same bound, first low to low and then high to high. An improvement
+at both ends holds for every common reference between them. By this
+test the adjustment improved yearly AGB growth in 10 of 16 years through
+1990 and BGB growth in all 16. The other six AGB comparisons were
+indeterminate. In 1991 both growth errors increased, although both
+annual mean biomass values remained within tolerance.
+
+In 1991 the adjusted run had very small positive GPP on days 114–115
+and the control had zero. The adjusted run recorded 2.153 g C m⁻² of
+PFT area more maintenance respiration over these two days. Together
+they contributed −2.153 of the −2.591 g C m⁻² annual NPP difference
+**between the two JAX runs**. Only annual Fortran means were available
+for that year. The daily comparison cannot identify which run matched
+the native process. In the original 2010 comparison, JAX lost both
+aboveground and belowground biomass while Fortran gained both. The
+paired experiment ended too early to assess this sign reversal or
+growth from 1995 to 2010. The site remains among the 68 unresolved cases.
+
 ## Recalculate the summaries
 
 Run the following from the repository root with Python 3.11 or later.
