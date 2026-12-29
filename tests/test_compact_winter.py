@@ -11,6 +11,7 @@ from research.compact_physics import activity, snow
 from research.compact_physics.winter import (
     after,
     annual,
+    chain,
     clocks,
     column,
     compare,
@@ -735,3 +736,54 @@ def test_response_comparison_freezes_the_whole_weather_history_and_other_paramet
     runs["cross"].meta["input"]["arjv"] += 1
     with pytest.raises(ValueError, match="parameters"):
         contrast.verify_history(runs)
+
+
+def test_native_restart_decodes_every_dynamic_leaf_and_fails_closed():
+    template = dict(total=np.zeros(11), liquid=np.zeros(11), clock=np.int64(48))
+    end = dict(total=np.arange(11.0), liquid=np.arange(11.0) - 1e-12, clock=np.int64(17520))
+    raw = chain.native_capture.freeze(end)
+    packet = chain.unpack(template, raw)
+    for k, v in end.items():
+        chain.equal(packet[k], v, "restart")
+    with pytest.raises(ValueError, match="wrong restart keys"):
+        chain.unpack(template, dict(raw, extra=raw["leaf0"]))
+    with pytest.raises(ValueError, match="wrong restart layout"):
+        chain.unpack(template, dict(raw, leaf0=raw["leaf0"][:-1]))
+    with pytest.raises(ValueError, match="wrong restart layout"):
+        chain.unpack(template, dict(raw, leaf1=raw["leaf1"].astype("i2")))
+
+
+def test_native_prefix_uses_only_the_six_day_intervention():
+    weather = [dict(year=y, snow=0, half=str(y)) for y in range(1961, 2011)]
+    old = dict(
+        site="249.0-113.0", name="cross", intervention=True, effective=dict(arjv=2.66270949721), weather=weather[:2]
+    )
+    now = dict(old, executed=old["effective"], weather=weather)
+    chain.parent_inputs(old, now)
+    for modified in (
+        dict(name="repeat"),
+        dict(site="249.0-115.0"),
+        dict(executed=dict(arjv=3.0)),
+        dict(weather=weather[:-1]),
+        dict(weather=[dict(weather[0], half="different"), *weather[1:]]),
+        dict(weather=[*weather[:-1], dict(weather[-1], snow=0.0001)]),
+    ):
+        with pytest.raises(ValueError, match="changed parent conditions"):
+            chain.parent_inputs(old, dict(now, **modified))
+
+
+def test_native_overlap_requires_day_one_and_two_full_blocks_before_continuing(tmp_path):
+    parent = {"1962": dict(annual=dict(actual="a"), plain=dict(digests=["b", "c"]))}
+    info = dict(first="a", digests=["b", "c"])
+    old = np.zeros((422, 10))
+    values = [old[365], old[366:394], old[394:]]
+    for bad in (dict(info, first="b"), dict(info, digests=["b", "d"])):
+        with pytest.raises(ValueError, match="prefix states"):
+            chain.overlap({}, bad, values, parent, old, tmp_path)
+    with pytest.raises(ValueError, match="prefix days"):
+        chain.overlap({}, info, values, parent, -old, tmp_path)
+    log = {}
+    chain.overlap(log, info, values, parent, old, tmp_path)
+    assert log["ctrl_exact"] and log["overlap"]["end"] == 422 * 48
+    with pytest.raises(FileExistsError):
+        chain.overlap({}, info, values, parent, old, tmp_path)

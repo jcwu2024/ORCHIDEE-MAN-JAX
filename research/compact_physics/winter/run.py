@@ -55,6 +55,7 @@ def main():
             "matched",
             "grain",
             *solar.FRESH,
+            "chain",
         ],
     )
     parser.add_argument("label")
@@ -72,11 +73,17 @@ def main():
         "compute nodes only",
     )
     verify(BASE.resolve() == BASE and Path.cwd().resolve() == Path(__file__).resolve().parents[3], "working tree")
-    verify(job or arm not in ("sun-natural", "sun-plus", "sun-cross", "tail-repeat"), "long study requires Slurm")
+    verify(
+        job or arm not in ("sun-natural", "sun-plus", "sun-cross", "tail-repeat", "chain"), "long study requires Slurm"
+    )
     folder = BASE / args.label
     verify(folder.resolve() == folder, "unexpected run path")
     if args.action == "read":
         info = load(folder, code, arm)
+        if arm == "chain":
+            from . import chain
+
+            chain.check(folder, info)
         print("verified", arm, info["files"], info.get("ctrl_exact"), flush=True)
         return
     start = time.monotonic(), time.process_time()
@@ -93,11 +100,14 @@ def main():
         finished=False,
     )
     try:
-        log["capacity"] = quota.capture(folder, 7200 if job else 1200, paired=True)
+        horizon = 9000 if arm == "chain" else (7200 if job else 1200)
+        log["capacity"] = quota.capture(folder, horizon, paired=True)
         log["runtime"] = remote.environment()
         log["input"] = {}
         with tempfile.TemporaryDirectory(dir=folder) as temp:
-            if arm in solar.FRESH:
+            if arm == "chain":
+                case, years = "cross", 50
+            elif arm in solar.FRESH:
                 case, years = solar.FRESH[arm], (2 if arm == "sun-warm" else 50)
             elif arm in suffix_cases:
                 case, years = ("natural" if arm == "resume" else arm.removeprefix("tail-").removeprefix("sun-")), 50
@@ -112,7 +122,11 @@ def main():
                 print(arm, "input ready", log["input"]["reset_steps"][0], log["prepared"], flush=True)
                 log["input"] = json.loads(encode(log["input"]))
                 log["january"] = start_state["january"]
-                if arm in solar.FRESH:
+                if arm == "chain":
+                    from . import chain
+
+                    chain.extend(folder, ctx, days, log)
+                elif arm in solar.FRESH:
                     column.experiment(
                         case,
                         folder,

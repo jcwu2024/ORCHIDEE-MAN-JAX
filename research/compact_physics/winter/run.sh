@@ -32,6 +32,7 @@ if [[ $arm == tail-* || $arm == resume || $arm == sun-* ]]; then
 fi
 hostname; date -Is; uptime; free -m; grep Cpus_allowed_list /proc/self/status
 if [[ -z ${SLURM_JOB_ID:-} ]]; then
+    [[ $arm != chain ]]
     [[ $(hostname -s) =~ ^ibtest0[1-4]$ && $arm != plus && $arm != tail-* && ( $arm != full-* || $arm == full-probe ) ]]
     [[ $arm != sun-* || $arm == sun-check || $arm == sun-warm ]]
 else
