@@ -11,7 +11,7 @@ from pathlib import Path
 import numpy as np
 
 from ..global_validation.domain_readback import require
-from . import clocks, effects, findings, thermal
+from . import clocks, effects, findings, radiation, thermal
 from .compare import balance, peak, strict
 from .records import WINTER, FileSet, Records, join
 
@@ -212,6 +212,7 @@ def diagnose(run, prior, full):
                 snow_clock=b["thermal"]["spans"] == analysis["thermal"]["spans"],
             )
             analysis["windows_snow_diagnostic"] = strict(run)
+            analysis["surface_storage"] = thermal.storage_comparison(x, full.read("window"))
         if tag == "neighbor":
             analysis["windows_to_first_crossing"] = strict(run)
     if tag == "natural":
@@ -287,6 +288,11 @@ def additional(sims, metadata):
 
     if "matched" in metadata:
         result["warm"] = effects.fixed(get("warm"), sims[metadata["matched"]])
+    result["radiation"] = {
+        arm: radiation.check(get(arm), sims.get(metadata.get("tails", {}).get(arm)))
+        for arm in ("warm", "natural", "plus")
+        if arm in metadata["arms"]
+    }
     if "grain" in metadata:
         result["grain"] = effects.grain(get("snow319"), sims[metadata["grain"]], get("snow319", "full"))
     if "repeat" in metadata["arms"]:

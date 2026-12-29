@@ -6,6 +6,48 @@ from .clocks import spans
 from .compare import peak
 
 
+def storage_comparison(x, ref):
+    """Separate the THERMOSOIL_ENERGY write from the flux read next step.
+
+    The storage increment is C_in*(T_solved-T_begin), in J m-2. The
+    decomposition uses only recorded operands and keeps a residual term.
+    Do not replace this pointwise test with a test on the difference / dt.
+    """
+    k = x["clock"]
+    np.testing.assert_array_equal(k, ref["clock"])
+    dx = x["skin_energy"] - x["skin_begin"]
+    dr = ref["skin_energy"] - ref["skin_begin"]
+    dtemp = ref["soilcap_in"] * (dx - dr)
+    dcap = (x["soilcap_in"] - ref["soilcap_in"]) * dx
+    delta = x["surfheat_incr"] - ref["surfheat_incr"]
+    diff = delta + (x["coldcont_incr"] - ref["coldcont_incr"])
+    other = diff - dtemp - dcap
+    bad = abs(delta) > 1e-8 + 1e-10 * abs(ref["surfheat_incr"])
+    snow = (x["previous_snow"] > 0) | (x["snow_mass"] > 0)
+    samples = [
+        dict(
+            clock=int(k[i]),
+            pack=bool(snow[i]),
+            storage_J_m2=float(delta[i]),
+            cold_J_m2=float(diff[i] - delta[i]),
+            delta_T_gap_K=float(dx[i] - dr[i]),
+            from_delta_T_J_m2=float(dtemp[i]),
+            from_capacity_J_m2=float(dcap[i]),
+            residual_J_m2=float(other[i]),
+            next_flux_in_gap_W_m2=float(x["soilflx_in"][i + 1] - ref["soilflx_in"][i + 1]) if i + 1 < len(k) else None,
+        )
+        for i in np.flatnonzero(bad)
+    ]
+    return dict(
+        exceeding=samples,
+        with_snow=int((bad & snow).sum()),
+        without_snow=int((bad & ~snow).sum()),
+        peak_residual_J_m2=peak(other),
+        energy_equivalent_W_m2=peak(diff) / 1800.0,
+        direct_annual_balance=False,
+    )
+
+
 def disappearance(x):
     """Reconstruct the thin-pack removal test and drainage at measured event times.
 

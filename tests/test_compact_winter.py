@@ -20,6 +20,7 @@ from research.compact_physics.winter import (
     longterm,
     matched,
     midday,
+    radiation,
     thermal,
 )
 
@@ -446,6 +447,38 @@ def test_first_forcing_and_separate_grid_charge_at_annual_review():
     s = {"column.plant.firstcall_season": False, "column.fast.soil.ae": 1.6, "pack.ae_ns": np.array([0.5])}
     assert annual.projection(s)["column.fast.soil.ae"] == 0.5
     assert s["column.fast.soil.ae"] == 1.6
+
+
+def test_shortwave_gate_tracks_activation_even_below_pointwise_tolerance():
+    x = np.array([400.0, 1e-8])
+    y = np.nextafter(x, np.inf)
+    report = radiation.profile(np.arange(10, 12), x, y)
+    assert report["over"] == 0 and report["differing"] == 2
+    assert report["first_changed"] == 10 and report["activation_switches"] == 1
+    with pytest.raises(ValueError, match="radiation clocks"):
+        radiation.profile(np.array([10, 12]), x, y)
+
+
+def test_energy_increment_is_tested_as_written_and_keeps_its_native_units():
+    a = np.zeros(2)
+    ref = dict(
+        clock=np.array([1, 2]),
+        skin_energy=np.array([274.0, 274.0]),
+        skin_begin=np.array([274.0, 274.0]),
+        soilcap_in=np.full(2, 1e5),
+        surfheat_incr=a,
+        coldcont_incr=a,
+        soilflx_in=a,
+        snow_mass=a,
+        previous_snow=a,
+    )
+    x = dict(ref, skin_energy=ref["skin_energy"] + 1e-11, snow_mass=np.array([0.0, 0.1]))
+    x["surfheat_incr"] = x["soilcap_in"] * (x["skin_energy"] - x["skin_begin"])
+    record = thermal.storage_comparison(x, ref)
+    assert record["with_snow"] == record["without_snow"] == 1
+    assert record["energy_equivalent_W_m2"] < 1e-8
+    assert record["peak_residual_J_m2"] == 0
+    assert record["exceeding"][-1]["next_flux_in_gap_W_m2"] is None
 
 
 def test_long_effect_both_engines_use_own_original_and_net_start():
