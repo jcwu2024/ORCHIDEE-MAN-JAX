@@ -961,3 +961,17 @@ def test_cycle_readout_separates_shortwave_hash_and_label_equality():
     report = decision.cold(row, label, {}, scores)
     assert report["driver_first_day_mismatches"] == 1 and report["driver_details"] == "1962/swdown"
     assert report["supervision_ok"] and not report["teacher"]
+
+
+def test_missing_linux_control_ticket_cannot_duplicate_a_measured_case_or_reset_budget(monkeypatch):
+    from research.compact_physics.renewal import onsite
+
+    spec = onsite.ticket("f" * 64)
+    assert set(spec["inputs"]) == {"warm", "natural"}
+    assert spec["before"] == 149436 and spec["maximum"] == 16800
+    assert not spec["release"] and spec["before"] + spec["maximum"] <= 216000
+    with pytest.raises(ValueError):
+        onsite.ticket("incomplete")
+    monkeypatch.setitem(onsite.windows.SOURCES, "warm", onsite.ORIGINS["warm"])
+    with pytest.raises(ValueError, match="already"):
+        onsite.ticket("f" * 64)
