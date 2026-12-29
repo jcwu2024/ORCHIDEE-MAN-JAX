@@ -582,6 +582,56 @@ def test_gap_does_not_imply_hydrological_ice_in_a_warm_soil():
     assert check["corroborated"] == 1 and not check["not_explained"]
 
 
+def test_natural_window_distinguishes_ice_thaw_uptake_and_a_second_freeze():
+    import numpy as np
+
+    from research.compact_physics.renewal import natural
+
+    n = 6
+    x = {
+        k: np.zeros(n)
+        for k in (
+            "precip_snow",
+            "melt",
+            "vevapsno",
+            "soil_balance",
+            "combined_balance",
+            "energy_balance",
+            "snow_balance",
+            "gpp",
+        )
+    }
+    x.update(
+        clock=np.arange(17521, 17521 + n),
+        mc=np.full((n, 11), 0.22),
+        entering=np.zeros((n, 11)),
+        previous_mc=np.full((n, 11), 0.22),
+        previous_liquid=np.full((n, 11), 0.22),
+        area=np.ones(n),
+        rootsink=np.zeros((n, 11)),
+        snowdz=np.zeros((n, 3)),
+        exit_humrel=np.ones(n),
+        total_h=np.ones(n),
+    )
+    for field in ("roots", "roots_in", "total_roots", "us", "total_us"):
+        x[field] = np.ones((n, 11))
+    x["entering"][[0, 4], 0] = 0.1
+    x["liquid"] = 0.02 + (1 - x["entering"]) * (x["mc"] - 0.02)
+    x["previous_liquid"][0, 0] = 0.2
+    x["rootsink"][[2, 5], 0] = 0.1
+    x["exit_humrel"][0] = 0
+    x["gpp"][1] = 1.0
+    cfg = dict(mcr=0.02, dz_mm=[0.0] + [2.0] * 10)
+    s = natural.thaw(x, cfg)
+    assert s["step1_co_located"] and s["ice_steps"] == 2 and s["frozen_cutoff"] == 1
+    assert s["first_clear"] == 17522 and s["next_not_clear"] == 17525
+    assert s["positive_after"] == 17523 and s["clear_mm"] == 0.1 and s["total_mm"] == 0.2
+    x["rootsink"][2] = 0
+    assert natural.thaw(x, cfg)["positive_after"] is None
+    x["entering"][0] = 0
+    assert not natural.thaw(x, cfg)["step1_co_located"]
+
+
 def test_gone_reads_depth_and_preserves_the_failed_water_balance():
     import numpy as np
 
