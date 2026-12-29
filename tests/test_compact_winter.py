@@ -177,8 +177,12 @@ def test_midday_continuation_calls_physics_only_on_missing_slots(n):
         return state + row, (make(-row), row)
 
     with jax.disable_jit():
-        rows = midday.jnp.arange(1, 49)
-        (end, frozen), output = midday.continue_day(interval, rows[:n].sum(), rows[n - 1], make(rows[:n]), rows)
+        rows = midday.jnp.arange(1.0, 49.0)
+        (end, frozen), output = midday.continue_day(
+            interval, rows[:n].sum(), rows[n - 1], make(rows[:n]), rows, midday.jnp.asarray(n)
+        )
+        with pytest.raises(midday.checkify.JaxRuntimeError, match="bad prefix"):
+            midday.continue_day(interval, rows[:n].sum(), rows[n - 1], make(rows[:n]), rows, midday.jnp.asarray(n - 1))
     assert calls == list(range(n + 1, 49))
     assert end == rows.sum() and frozen == 48
     np.testing.assert_array_equal(output.gpp, np.r_[np.arange(1, n + 1), -np.arange(n + 1, 49)])

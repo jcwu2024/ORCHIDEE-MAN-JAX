@@ -18,28 +18,34 @@ from .. import activity, phase_scan
 from . import column
 
 
-def continue_day(step, carry, frozen, prefix, rows):
-    """One ordinary 48-slot loop, even for a cut just before midnight.
+def continue_day(step, carry, frozen, prefix, rows, start):
+    """Run only the missing slots, from the saved clock to midnight.
 
-    For completed slots read only the saved STOMATE integrands. The column
-    and last ice diagnostic stay at the checkpoint until its successor.
-    No earlier physics is re-evaluated and no synthetic weather is appended.
+    Keep a dynamic loop even for the final interval. No branch inside its
+    body and no update to the checkpoint before the first actual step.
+    Unwritten integrands are explicitly invalid and never passed to physics.
+    This is a restart diagnostic, not a reverse-mode training primitive.
     """
-    n = prefix.gpp.shape[0]
 
-    def select(pair, row):
-        i, weather = row
+    def pending(v):
+        empty = jnp.full((48 - v.shape[0], *v.shape[1:]), jnp.nan, dtype=v.dtype)
+        return jnp.concatenate((v, empty))
 
-        def load():
-            return pair, jax.tree.map(lambda v: jax.lax.dynamic_index_in_dim(v, i, keepdims=False), prefix)
+    def advance(i, state):
+        physical, _, inputs = state
+        row = jax.tree.map(lambda a: jax.lax.dynamic_index_in_dim(a, i, keepdims=False), rows)
+        next_state, (flux, ice) = step(physical, row)
 
-        def execute():
-            new, (flux, ice) = step(pair[0], weather)
-            return (new, ice), flux
+        def write(a, v):
+            return jax.lax.dynamic_update_index_in_dim(a, v, i, axis=0)
 
-        return jax.lax.cond(i < n, load, execute)
+        return next_state, ice, jax.tree.map(write, inputs, flux)
 
-    return jax.lax.scan(select, (carry, frozen), (jnp.arange(48), rows))
+    checkify.check((start == prefix.gpp.shape[0]) & (start > 0) & (start < 48), "bad prefix")
+    end, ice, values = jax.lax.fori_loop(start, 48, advance, (carry, frozen, jax.tree.map(pending, prefix)))
+    for a in values:
+        checkify.check(jnp.all(jnp.isfinite(a)), "missing half hour")
+    return (end, ice), values
 
 
 def tail(site, state, params, prefix, air, snowfall, dayno, clock):
@@ -67,7 +73,7 @@ def tail(site, state, params, prefix, air, snowfall, dayno, clock):
         return (pair, active), (forcing, ice)
 
     carry = ((col.fast, state.liquid, state.pack), state.active)
-    (last, ice), inputs = continue_day(advance, carry, state.frozen, prefix, (air, snowfall, dayno))
+    (last, ice), inputs = continue_day(advance, carry, state.frozen, prefix, (air, snowfall, dayno), state.clock % 48)
     ((fast, liquid, pack), active) = last
     plant, diag = negative_gpp.carbon_step(col.plant, inputs, params, site.geometry)
     checkify.check(diag.valid & (jnp.abs(diag.balance) < 1e-8), "resumed carbon")
