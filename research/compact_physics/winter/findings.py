@@ -125,7 +125,7 @@ def controls(run):
             require(not delta["bits_different"], "full readout")
             return len(one["plain"]["digests"])
 
-        if run.arm in ("full-cross", "full-repeat", "full-neighbor"):
+        if run.arm in ("full-cross", "full-repeat", "full-neighbor", "full-warm"):
             require(m["restart"]["clock"] == 17520 and m["1962"]["annual"]["identical"], "annual")
             return dict(cold_day_once=True, blocks=sum(native(m[k]) for k in ("1961", "1962")), annual=17520)
         return dict(cold_day_once=True, blocks=native(m))

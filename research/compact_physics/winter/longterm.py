@@ -174,10 +174,12 @@ def integrity(prev, run):
     )
 
 
-def evaluate(prefix, run):
+def evaluate(prefix, run, *, observe_december=None):
     data, report = integrity(prefix, run)
     if run.arm in ("tail-natural", "tail-plus", "resume"):
-        full, comparison = annual.check(run, data["dec"], data["dawn"], data["table"])
+        full, comparison = annual.check(
+            run, data["dec"], data["dawn"], data["table"], observe_december=observe_december
+        )
         report["native"] = comparison
         data["reference"] = full[: len(data["table"])]
         report["checks"].update(

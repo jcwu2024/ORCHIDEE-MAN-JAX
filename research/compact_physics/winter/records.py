@@ -92,6 +92,7 @@ class FileSet:
             "full-probe": "cross",
             "resume": "natural",
             "matched": "warm",
+            "legacy-warm": "warm",
             "grain": "snow319",
             "sun-check": "natural",
             "sun-warm": "warm",

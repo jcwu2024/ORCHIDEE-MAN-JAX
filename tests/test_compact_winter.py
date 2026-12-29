@@ -19,14 +19,19 @@ from research.compact_physics.winter import (
     effects,
     findings,
     forcing,
+    layer_check,
     longterm,
     matched,
     midday,
+    paired,
+    phase_check,
     radiation,
     review,
+    snow_check,
     solar,
     thermal,
     viewer,
+    warm_check,
 )
 
 
@@ -787,3 +792,227 @@ def test_native_overlap_requires_day_one_and_two_full_blocks_before_continuing(t
     assert log["ctrl_exact"] and log["overlap"]["end"] == 422 * 48
     with pytest.raises(FileExistsError):
         chain.overlap({}, info, values, parent, old, tmp_path)
+
+
+def test_native_long_score_keeps_endpoint_flux_and_zero_gates_separate():
+    raw = np.zeros((730, 10))
+    raw[0, 7] = 1.0
+    raw[:, 6] = 1.0
+    raw[:, 2:4] = (0.4, 0.6)
+    assert paired.summary(raw, raw)["daily_ok"]
+    altered = raw.copy()
+    altered[729, 0] = 1e-12
+    result = paired.summary(raw, altered)
+    assert not result["daily_ok"] and result["score"]["zero_gpp_errors"] == 1
+    assert result["score"]["over"] == 0 and result["full_budget"]["all_ok"]
+    altered[651, 6] += 1.1e-8
+    result = paired.summary(raw, altered)
+    assert result["by_field"]["biomass"]["first"] == 652
+    assert not result["compact_budget"]["all_ok"]
+    with pytest.raises(ValueError, match="annual overlap"):
+        paired.summary(raw, altered[1:])
+    with pytest.raises(ValueError, match="annual overlap"):
+        paired.summary(raw[:-1], altered[:-1])
+
+
+def test_winter_contrast_uses_each_weather_control_and_never_counts_initial_stock_as_growth():
+    raw = np.zeros((1095, 10))
+    raw[:, 2:4] = (10.0, 5.0)
+    cold = raw[:730].copy()
+    cold[364:, 2:4] += (2, 1)
+    cold[365:, 2:4] += (-3, -4)
+    cold[365, 0] += 1
+    full = dict(reference=raw, table=raw + 1)
+    paired_cold = dict(reference=cold, table=cold + 1)
+    findings = paired.effects(paired_cold, full)
+    assert not any(findings["daily_error_peak"]) and not any(findings["annual_sign_changes"])
+    assert findings["full"]["response"]["terminal"] == [-1.0, -3.0]
+    assert findings["full"]["response"]["net"] == [-3.0, -4.0]
+    assert findings["full"]["events"]["different_zero_gpp"]["first"] == dict(year=1962, doy=1)
+    assert not findings["compact"]["events"]["different_zero_gpp"]["days"]
+    rows = list(paired.yearly(full, paired_cold, 1962))
+    assert rows[0]["full_cold_AGB_increment"] == "" and rows[1]["full_cold_AGB_increment"] == -3.0
+    assert rows[1]["compact_response_BGB"] == -3.0 and rows[1]["response_error_BGB"] == 0.0
+    with pytest.raises(ValueError, match="unmatched years"):
+        paired.responses(cold, raw)
+
+
+def test_layer_integration_reaches_the_next_node_even_when_ice_and_positive_roots_are_disjoint():
+    dz = np.ones(11)
+    total = np.full((4, 11), 0.09)
+    liquid = total.copy()
+    liquid[[0, 3], 3] -= 0.01
+    roots = np.zeros_like(total)
+    roots[:, 4:6] = 0.5
+    delta = effects.integrated(total - liquid, dz)
+    np.testing.assert_allclose(delta[0, 2:5], [0.00125, 0.0075, 0.00125])
+    np.testing.assert_allclose(delta.sum(1), [0.01, 0, 0, 0.01])
+    y, _ = layer_check.factors(liquid, dz, roots, 3)
+    supply = np.vstack((y["us"][3], y["us"][:-1]))
+    tr = np.arange(1.0, 5.0)
+    x = dict(
+        **y,
+        clock=np.arange(17519, 17523),
+        roots_in=roots,
+        mc=total,
+        liquid=liquid,
+        us_in=supply,
+        humrel=supply.sum(1),
+        transpir=tr,
+        gpp=tr,
+        rootsink=layer_check.split(supply, tr),
+    )
+    z = layer_check.audit(x, dz, 3)
+    assert z["ice_steps"] == z["zero_control"] == 2
+    a, b = z["episodes"]
+    assert a["nodes"] == "4" and a["integrated_layers"] == "3,4,5"
+    assert a["actual_uptake_layers"] == "5,6" and a["uptake_indexed_on_icy_node_mm"] == 0
+    assert a["uptake_in_ice_adjacent_layer_mm"] > 0 and a["next_sink_clock"] == 17520
+    assert a["total_H"] == pytest.approx(a["direct_H"] + a["weight_H"])
+    assert a["thaw_steps_observed"] == 2 and a["thawed_uptake_mm"] == pytest.approx(5.0)
+    assert b["thaw_steps_observed"] == 0 and b["thawed_uptake_mm"] is None
+    assert not b["next_demand_steps"] and b["max_next_sink_change_mm"] is None
+    x["exit_humrel"][-1] = 0.0
+    with pytest.raises(ValueError, match="unexplained root or supply"):
+        layer_check.audit(x, dz, 3)
+
+
+def test_pool_response_keeps_fruit_and_reserve_out_of_biomass_but_in_live_carbon():
+    def pair(amount):
+        values = np.arange(1.0, 13.0)
+        values[5:8] += amount
+        table = np.zeros((365, 10))
+        table[-1, [2, 3, 6]] = [0.02 * (1 + 2 + 4 + 9 + 10 + 11 + 12), 0.02 * (3 + 5 + 6 + amount), 78 + 3 * amount]
+        return dict(
+            reference=table,
+            table=table.copy(),
+            native_dec=[values],
+            dec=[{"column.plant.carbon": np.r_[values, np.ones(9)]}],
+        )
+
+    a, b = pair(0.0), pair(-2.0)
+    r, details = paired.compartments(a, b)
+    assert len(details) == 12 and r["pool_response_error_peak_gC_m2"] == 0
+    assert details[5]["pool"] == "ROOT" and details[5]["component"] == "BGB"
+    assert details[5]["full_contribution_Mg_ha"] == pytest.approx(-0.04)
+    assert details[6]["compact_response_gC_m2"] == -2.0 and details[7]["compact_contribution_Mg_ha"] == ""
+    b["table"][-1, 6] -= 1.0
+    with pytest.raises(ValueError, match="incorrect biomass"):
+        paired.compartments(a, b)
+
+
+def test_layer_check_keeps_root_memory_without_inventing_water_or_top_uptake():
+    incoming = np.ones((1, 11)) / 11.0
+    liquid = np.full_like(incoming, 0.0651)
+    y, _ = layer_check.factors(liquid, np.ones(11), incoming, 3)
+    np.testing.assert_array_equal(y["roots"], incoming)
+    assert not y["us"].any() and y["exit_humrel"][0] == 0
+    z, _ = layer_check.factors(liquid * 2, np.ones(11), incoming, 3)
+    assert z["roots"][0, 0] == 0.0
+    np.testing.assert_allclose(z["roots"][0, 1:], 0.1)
+    with pytest.raises(ValueError, match="mineral"):
+        layer_check.factors(liquid, np.ones(11), incoming, 0)
+
+
+def test_snow_clamp_preserves_the_previous_solver_temperature_in_the_heat_increment():
+    x = dict(
+        clock=np.array([48, 49, 50]),
+        skin_energy=np.array([274.15, 273.15, 272.15]),
+        surface=np.array([273.15, 273.15, 272.15]),
+        skin_begin=np.array([273.15, 274.15, 273.15]),
+        skin_in=np.array([273.15, 273.15, 273.15]),
+        soilcap_in=np.full(3, 3600.0),
+        soilflx_in=np.zeros(3),
+        netrad=np.array([2.0, 0.0, -2.0]),
+        latent_flux=np.zeros(3),
+        sensible=np.zeros(3),
+        surfheat_incr=np.array([3600.0, -3600.0, -3600.0]),
+        coldcont_incr=np.zeros(3),
+    )
+    _, a = snow_check.references(x)
+    assert a["affected"] == [[49, 49]] and a["apparent_gap_W_m2"] == 2.0
+    assert a["unexplained_W_m2"] == 0 and not a["total_enthalpy_qualified"]
+    x["skin_begin"][1] = 273.15
+    with pytest.raises(ValueError, match="thermal state"):
+        snow_check.references(x)
+
+
+def test_profile_control_keeps_both_thermal_slots_and_propagates_boundary_downward():
+    offsets = np.zeros((31, 2))
+    offsets[0, 1] = 2.0
+    weights = np.full((31, 2), 0.5)
+    a = snow_check.soil_profile(offsets, weights, 2.0, 0.75, 276.0)
+    b = snow_check.soil_profile(offsets, weights, 2.0, 0.75, 272.0)
+    np.testing.assert_array_equal(a[0], [209.0, 209.0])
+    np.testing.assert_array_equal(a[1], [104.5, 106.5])
+    np.testing.assert_array_equal((a - b)[:, 1], 3.0 * 0.5 ** np.arange(32))
+
+
+def test_phase_control_refuses_other_stations_and_cannot_gain_snow_or_active_state():
+    with pytest.raises(ValueError, match="bounded historical control"):
+        column.run("natural", None, None, None, {}, None, legacy=True, warm_replay=True)
+    with pytest.raises(ValueError, match="bounded historical control"):
+        column.run("warm", None, None, None, {}, None, legacy=False, warm_replay=True)
+    with pytest.raises(ValueError, match="warm control"):
+        column.historical_warm(None, None, None, dict(input=dict(site="249.0-113.0")))
+
+
+def test_thermal_phase_endpoints_have_latent_capacity_even_at_zero_thermal_ice():
+    temp = np.full((2, 32), 273.15)
+    temp[0, :4] = [np.nextafter(272.15, 0), 272.15, 274.15, np.nextafter(274.15, 300)]
+    ice, latent = phase_check.heat(temp, np.full_like(temp, 0.2))
+    np.testing.assert_array_equal(ice[0, :4], [1, 1, 0, 0])
+    np.testing.assert_allclose(latent[0, :4], [0, 33360000, 33360000, 0])
+    assert np.all(ice[1] == 0.5) and np.all(latent[1, :11] > 0) and not latent[:, 11:].any()
+
+
+def test_frozen_depth_and_saturation_use_different_layers_and_normalizers():
+    dh = np.arange(1.0, 12.0)
+    water = np.full((2, 11), 0.205)
+    water[1, -1] = 0.41
+    temp = np.full_like(water, 275.0)
+    temp[:, 0] = 271.0
+    corrected, raw, mean, saturation, linear = phase_check.corrected(temp, water, dh, 3)
+    np.testing.assert_array_equal(raw[:, 0], 1)
+    assert not raw[:, 1:].any() and not linear.any()
+    np.testing.assert_allclose(mean, 1 / 66)
+    np.testing.assert_allclose(saturation, 0.5)
+    np.testing.assert_allclose(corrected[:, 0], 1 / (66 * 4))
+    temp[:, 0] = 273.15
+    water[:, 0] = [0.065, 0.065 + 1e-8]
+    _, raw, _, _, linear = phase_check.corrected(temp, water, dh, 3)
+    np.testing.assert_array_equal(linear[:, 0], [True, False])
+    assert raw[0, 0] == 0.5 and raw[1, 0] == 0
+    with pytest.raises(ValueError, match="scope"):
+        phase_check.corrected(temp, water, dh, 2)
+
+
+def test_old_thermal_profile_supplies_water_on_full_pft_and_only_to_its_own_depth():
+    ptn = np.full((1, 1, 32, 2), 999.0)
+    ptn[0, 0, :, 1] = np.arange(32.0) + 270.0
+    znh = np.arange(11.0) / 5.0
+    znt = np.arange(32.0) / 5.0
+    znt[0] = 0.05
+    znt[10] = 1.95
+    t = phase_check.inlet_temperature(ptn, znh, znt)
+    np.testing.assert_allclose(t[0, [0, 1, 10]], [270.5, 271.5, 280.0])
+    with pytest.raises(ValueError, match="inverted"):
+        phase_check.inlet_temperature(ptn, znh[::-1], znt)
+
+
+def test_warm_heat_reports_both_original_and_new_exceedances_in_native_units():
+    k = np.arange(18788, 18794)
+    base = np.array([0.0, 0.0, 0.0, 100.0, 0.0, 100.0])
+    old = base + np.array([0.0, 1.1e-8, 0.0, 2.4e-8, 0.0, 1.9e-8])
+    new = base + np.array([0.0, 0.0, 0.0, 2.5e-8, -1.1e-8, 0.0])
+    z, rows = warm_check.flux(k, *[dict(soilflx=a) for a in (base, old, new)])
+    assert z["shared"] == [18791] and z["new_only"] == [18792] and z["old_only"] == [18789]
+    assert z["over_current"] == z["over_legacy"] == 2
+    assert [r["k"] for r in rows] == [18789, 18791, 18792]
+    assert rows[1]["tolerance"] == 2e-8
+    assert rows[1]["new_minus_old"] == new[3] - old[3]
+    assert rows[2]["new_over"] and not rows[2]["old_over"]
+    (z,) = warm_check.common_view(k[1:], dict(clock=k, moisture=np.ones((6, 11))))
+    assert z["mc"].shape == (5, 11)
+    with pytest.raises(AssertionError):
+        warm_check.common_view(k, dict(clock=np.delete(k, 2)))

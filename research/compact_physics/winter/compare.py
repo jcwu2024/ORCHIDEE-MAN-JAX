@@ -218,7 +218,7 @@ def strict(run, full=None):
         run.match(full)
         native = full.read("daily")
         days = native["days"]
-        annual = arm in ("cross", "repeat", "neighbor")
+        annual = arm in ("cross", "repeat", "neighbor", "warm")
         view = join([full.read("steps-1961"), full.read("steps-1962")]) if annual else full.read("window")
         np.testing.assert_array_equal(view["clock"], obs["clock"])
         result["full_water"] = balance(view, weights, view.get("rain", obs["rain"]))

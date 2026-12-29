@@ -44,7 +44,7 @@ def load(folder, code, arm):
 
 def main():
     parser = argparse.ArgumentParser()
-    native_cases = ("probe", "cross", "neighbor", "repeat", "snow319", "snow329")
+    native_cases = ("probe", "cross", "neighbor", "repeat", "snow319", "snow329", "warm")
     suffix_cases = ("resume", *("tail-" + k for k in after.CASES), "tail-repeat", "sun-cross")
     parser.add_argument(
         "arm",
@@ -53,6 +53,7 @@ def main():
             *("full-" + k for k in native_cases),
             *suffix_cases,
             "matched",
+            "legacy-warm",
             "grain",
             *solar.FRESH,
             "chain",
@@ -74,7 +75,8 @@ def main():
     )
     verify(BASE.resolve() == BASE and Path.cwd().resolve() == Path(__file__).resolve().parents[3], "working tree")
     verify(
-        job or arm not in ("sun-natural", "sun-plus", "sun-cross", "tail-repeat", "chain"), "long study requires Slurm"
+        job or arm not in ("sun-natural", "sun-plus", "sun-cross", "tail-repeat", "chain", "full-warm"),
+        "long study requires Slurm",
     )
     folder = BASE / args.label
     verify(folder.resolve() == folder, "unexpected run path")
@@ -112,7 +114,7 @@ def main():
             elif arm in suffix_cases:
                 case, years = ("natural" if arm == "resume" else arm.removeprefix("tail-").removeprefix("sun-")), 50
             else:
-                case = {"full-probe": "cross", "matched": "warm", "grain": "snow319"}.get(
+                case = {"full-probe": "cross", "matched": "warm", "grain": "snow319", "legacy-warm": "warm"}.get(
                     arm, arm.removeprefix("full-")
                 )
                 years = 31 if case == "plus" else (1 if case.startswith("snow") else 2)
@@ -126,6 +128,8 @@ def main():
                     from . import chain
 
                     chain.extend(folder, ctx, days, log)
+                elif arm == "legacy-warm":
+                    column.historical_warm(folder, start_state, days, log)
                 elif arm in solar.FRESH:
                     column.experiment(
                         case,

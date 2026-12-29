@@ -79,7 +79,7 @@ def meteorology(a, native):
     return [k for k in x if x[k] != y[k]]
 
 
-def check(run, december, dawn, table):
+def check(run, december, dawn, table, *, observe_december=None):
     m = run.meta
     opts = m["input"]
     require(
@@ -118,7 +118,12 @@ def check(run, december, dawn, table):
             loc["origin"] = at(start, origin, step=True)
         loc["january"] = at(packet(data, path, raw, "day1"), row(dawn, i))
         if i < len(december):
-            loc["december"] = at(packet(data, path, raw, "final"), december[i])
+            last = packet(data, path, raw, "final")
+            loc["december"] = at(last, december[i])
+            if observe_december is not None:
+                # Reuse the authenticated complete-JAX packet. Never hand out
+                # the state itself, mutate it or inject it into the other run.
+                observe_december(y, np.array(last.fields_by_component[pairs.SLOW]["biomass"][0, 13, :, 0], copy=True))
         for k, v in (("day1", raw["first_sha"]), ("final", raw["final"])):
             if k == "day1" or i < len(december):
                 seals[str(y) + "-" + k] = v

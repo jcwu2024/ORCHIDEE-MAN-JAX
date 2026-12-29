@@ -54,7 +54,11 @@ def save(out, log, name, values):
 
 def restore(out, log, name, state, prototype):
     fields = save(out, log, name, pkg.flatten(state))
-    other = activity.restore(fields, int(state.clock), prototype)
+    if isinstance(prototype, transition.Phase):
+        # Historical replay only. Never upgrade a legacy inlet to activity.State.
+        other = transition.Phase(**pkg.rebuild(fields))
+    else:
+        other = activity.restore(fields, int(state.clock), prototype)
     exact = bitwise(state, other)
     verify(not exact["bits_different"], "restart bytes")
     log.setdefault("restores", {})[name] = exact
@@ -103,7 +107,9 @@ def strip(state):
     return transition.Phase(state.column, state.liquid, state.frozen)
 
 
-def run(name, out, start, days, log, invoke, *, legacy=False, carry_days=None):
+def run(name, out, start, days, log, invoke, *, legacy=False, carry_days=None, warm_replay=False):
+    if warm_replay:
+        verify(legacy and name == "warm" and carry_days is None, "bounded historical control")
     end_day, first_k, last_k = WINDOWS[name]
     if carry_days is not None:
         verify(
@@ -159,7 +165,7 @@ def run(name, out, start, days, log, invoke, *, legacy=False, carry_days=None):
         if carry_days is not None and lo % 365 == 0:
             starts.append({k: np.asarray(v[0]) for k, v in pkg.flatten(plain[3]).items()})
         annual_control = carry_days is not None and lo in (365, 730, 30 * 365, 35 * 365, 49 * 365)
-        if (window or annual_control) and not legacy:
+        if (window or annual_control) and (not legacy or warm_replay):
             # Both comparisons have exactly the same before-state. The main
             # trajectory always continues from its own unobserved integration.
             fn = partial(phase_scan.integrate, observe=True, snapshots=snow_case)
@@ -176,7 +182,10 @@ def run(name, out, start, days, log, invoke, *, legacy=False, carry_days=None):
             controls.append(check)
             captured = jax.device_get(detail)
             if window:
-                windows.append(trace({k: v for k, v in captured.items() if k != "snapshot"}, batch, first_k, last_k))
+                # The legacy scan has no snow field. Record the *actual* forcing
+                # after checking it above, including for the zero-snow control.
+                weather = subset(days, lo, hi) if warm_replay else batch
+                windows.append(trace({k: v for k, v in captured.items() if k != "snapshot"}, weather, first_k, last_k))
             if snow_case and captured["snow_mass"].max() > 0:
                 verify(midday_inputs is None, "expected one event block")
                 midday_inputs = (batch, plain[1], captured)
@@ -220,8 +229,9 @@ def run(name, out, start, days, log, invoke, *, legacy=False, carry_days=None):
         first=strip(initial),
         annual={"y" + str(y): strip(q) for y, q in annual.items()},
     )
-    if not legacy:
-        log["snow_maxima_after_first_day"] = maxima
+    if not legacy or warm_replay:
+        if not legacy:
+            log["snow_maxima_after_first_day"] = maxima
         watched = join(windows)
         np.testing.assert_array_equal(watched["clock"], np.arange(first_k, last_k + 1))
         log["ctrl_exact"] = all(not row[k]["bits_different"] for row in controls for k in ("watch", "reload"))
@@ -276,3 +286,11 @@ def experiment(name, out, start, days, log, *, baseline=False, carry_days=None):
     print(
         name, "controls", log["ctrl_exact"], "old changes", log.get("old_vs_new", {}).get("bits_different"), flush=True
     )
+
+
+def historical_warm(out, start, days, log):
+    """Observe the pre-extension phase interface independently from the empty column."""
+    verify(log["input"]["site"] == "141.0-075.0" and log["input"]["name"] == "warm", "warm control")
+    invoke = physical.Kernels(log.setdefault("compact", dict(njsc=int(start["site"].heat.njsc[0]))))
+    run("warm", out, start, days, log, invoke, legacy=True, warm_replay=True)
+    verify(log["ctrl_exact"] and len(log["controls"]) == 3, "historical observer or restart")

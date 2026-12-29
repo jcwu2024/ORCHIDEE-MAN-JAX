@@ -180,6 +180,14 @@ def retained_liquid(x, njsc):
     )
 
 
+def integrated(water, dz):
+    """HYDROL 6473–6535, both adjacent faces enter each interior layer."""
+    v = np.zeros_like(water)
+    v[:, 1:] = dz[1:] * (3 * water[:, 1:] + water[:, :-1]) / 8
+    v[:, :-1] += dz[1:] * (3 * water[:, :-1] + water[:, 1:]) / 8
+    return v
+
+
 def water_access(x, grid, njsc):
     """Check stored masks without a hydrology solve or a counterfactual trajectory.
 
@@ -195,10 +203,7 @@ def water_access(x, grid, njsc):
     require(1 <= njsc <= len(USDA_MCW) and mc.shape == (len(k), 11) and dz.shape == (11,), "water grid")
 
     def layer(a):
-        v = np.zeros_like(a)
-        v[:, 1:] = dz[1:] * (3 * a[:, 1:] + a[:, :-1]) / 8
-        v[:, :-1] += dz[1:] * (3 * a[:, :-1] + a[:, 1:]) / 8
-        return v
+        return integrated(a, dz)
 
     wilt = layer(np.full_like(mc, USDA_MCW[njsc - 1]))
     gap = layer(x["liquid"]) - wilt

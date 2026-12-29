@@ -140,7 +140,7 @@ def native(run):
         budget=findings.budget(run.read("daily")["days"]),
     )
     tag = run.arm.removeprefix("full-")
-    if tag in ("cross", "repeat", "neighbor"):
+    if tag in ("cross", "repeat", "neighbor", "warm"):
         w = join([run.read("steps-1961"), run.read("steps-1962")])
     else:
         w = run.read("window")
