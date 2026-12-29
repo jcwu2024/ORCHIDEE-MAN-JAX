@@ -1,0 +1,46 @@
+# D14 · 核验原始更新和恢复评估表
+
+[最初小样](SAPLING_PROTOCOL.md) · [正式对照](SAPLING_OVERNIGHT.md) · [D13 对照来源](REPLICATE_REPLAY.md)
+
+## 执行记录
+
+- 正式训练和同入口演练固定在 `b95c57ea90cfd3a25f1c911770b70e5c7f540c06`，物理树 `6219279e75803ed1d36847771e56e18689a55001`。签收与统计代码随交付另存。沿用 D11 的 108 份输入分片、参照和 D10 归一化。43 号来自 D11 的 F1，17 和 71 号来自 D13 的四份 F1。17 号注意力与 43 号 M96 从 Adam 90 起，其余从 91 起。
+- 服务器根为 `/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime`，实验名 `hybrid-sapling-8b333478`。检出、启动和结果目录分别为根下 `worktrees`、`transfer`、`outputs/research` 加实验名。登记项 `hybrid_sapling_8b333478` 仅用于免费小样，`hybrid_sapling_8b333478_overnight` 单列正式工作。导入使用独立的 `refs/experiments/hybrid-sapling-8b333478/v01` 到 `v04`，不改在用的 D13 分支路由。运行树依赖 `deployment/repository.git/objects`，沿用 D13 的两项 CRLF 处理。
+- 免费测试节点用 `bash overnight-cpu.sh check check-01 16 18`，演练独立保存在 `check-01`。正式入口 `sbatch overnight-cpu.sh`，作业 `17784394`，`cpu-01` 是正式输出。每个模型依次 G2 训练、G2 评价、G3 训练、G3 评价。调度日志的 F2/F3 是复用原站序的内部标记，`outcome-*.json` 的 `keys` 将其映射到 G2/G3。用退出码和签收摘要一起判断完成。
+- 当批状态文件写入并回读后才签收 `fit/batch-NNN.json`。恢复时从第一批查链并核站序、标签、有效时钟及 Adam 计数。下一批接上最后一次已签收的权重和矩。每条线的 G3 都以本线已签收 G2 为父。已完成的评价按模型和站的摘要复用，不能把演练末步并入。恢复计算仍需按原作业终态、资源与剩余额度单独核清。
+
+## 本机只读复核
+
+归档位置 `N:/jcwu/ORCHIDEE-MAN-JAX/hybrid-sapling-8b333478`。先核对本轮恢复索引和各组清单。对照组用 D13 已核的 `summary`，若离线则从 D13 支持包按 [恢复说明](REPLICATE_REPLAY.md) 取回。下列命令仅核对摘要、已存数组与已评分表，不训练或模拟。使用本分支的交付版本和新的独立临时目录。
+
+```powershell
+$env:ORCHIDEE_HYBRID_CAMPAIGN = 'atlas_f5e254c1'
+$env:PYTHONPATH = (Get-Location).Path
+$env:JAX_PLATFORMS = 'no_local_device'
+$env:OPENBLAS_NUM_THREADS = '1'
+$pkg = 'research.monthly_coarse_graining'
+$nas = 'N:/jcwu/ORCHIDEE-MAN-JAX/hybrid-sapling-8b333478'
+$old = 'E:/ORCHIDEE-MAN-JAX/outputs/research/monthly_coarse_graining/replicate_18ece7ee/summary'
+$copy = Join-Path $env:TEMP ("sapling-" + [guid]::NewGuid())
+$groups = @('preflight')
+foreach ($e in @(2,3)) {
+    foreach ($s in @(43,17,71)) {
+        foreach ($arm in @('m96','intraday')) { $groups += "s$s-$arm-G$e" }
+    }
+}
+$groups += 'results'
+conda run -n ORCJAX python -B -m "$pkg.sapling_restore" --nas "$nas" --target "$copy/review" @groups
+conda run -n ORCJAX python -B -m "$pkg.sapling_tables" --old "$old" --review "$copy/review" --dest "$copy/summary"
+```
+
+`sapling_restore` 从独立包读取每条 91 批记录、最终权重和一二阶矩、所有站的评价凭据。它用保存的年末值复算每五年的增量和 Huber 项并查日历，只核对已接受的批次。所有被拒批保留原因。D11 的 `transport/data/shards.json` 用于核查各站输入来源。
+
+若需重建小样计时及小型交付表，将经 `inventory.json` 核验的 `support.zip` 内 `remote`、`logs`、`receipts` 放进上述独立目录。支持包的 `tools/v01.bundle` 含完整执行历史起点，`v02` 和 `v03` 为增量，`v04.bundle` 另在 preflight 包旁。保留 `age-50-01` 的布尔差分检查错误及修复后 `age-50-02`，不把失败重记成通过。
+
+```powershell
+New-Item -ItemType Directory -Path "$copy/tables"
+conda run -n ORCJAX python -B -m "$pkg.sapling_timing" "$copy" "$copy/performance"
+conda run -n ORCJAX python -B -m "$pkg.sapling_release" --home "$copy" --dest "$copy/tables"
+```
+
+`fixed` 为同一轮两种损失、两架构、三个起点共 12 个端点的共同站。各轮分别求交。`pair` 只对同架构、同初始化、同轮数的两个端点求交。`both=1` 再限有两种物理参照的站。成功率始终以 68 为分母。`delta` 为 G 减 F 的平均绝对误差差，负值表示改善。站点成功和失败按两个入口分别看。训练损失定义变了，不把其数值直接横比。末年、滚动五年和后 15 年指标含义沿用 D13，训练期的十个不重叠窗口与评价时的滚动窗口分开。
