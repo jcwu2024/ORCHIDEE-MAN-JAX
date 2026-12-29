@@ -49,3 +49,17 @@ def test_growth_budget():
 def test_small_probe_bounds(bad):
     with pytest.raises(SystemExit):
         parse(["demo", "measure", *bad.split()])
+
+
+def test_passage_and_actual_update_bounds():
+    assert parse("pair cycle --phase P --origin random --passage --years 10 --growth --prefetch".split()).repeat == 0
+    assert parse("long cycle --phase F --years 50".split()).phase == "F"
+    for args in (
+        "--phase J --years 1",
+        "--phase F --years 5",
+        "--phase A --years 50 --sites 8",
+        "--phase P --years 5 --passage",
+        "--phase A --years 4 --growth",
+    ):
+        with pytest.raises(SystemExit):
+            parse(["fail", "cycle", *args.split()])

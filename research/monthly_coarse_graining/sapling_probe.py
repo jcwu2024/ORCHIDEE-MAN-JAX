@@ -17,7 +17,7 @@ CPU_START = time.process_time()
 def parse(args=None):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("key")
-    p.add_argument("task", choices=["prepare", "measure"])
+    p.add_argument("task", choices=["prepare", "measure", "cycle"])
     p.add_argument("--arm", choices=["m96", "intraday", "wide", "wideatt"], default="intraday")
     p.add_argument("--origin", choices=["J", "random"], default="J")
     p.add_argument("--mapping", choices=["original", "single", "vmap"], default="single")
@@ -29,6 +29,8 @@ def parse(args=None):
     p.add_argument("--growth", action="store_true")
     p.add_argument("--tail", action="store_true")
     p.add_argument("--strict", action="store_true")
+    p.add_argument("--prefetch", action="store_true")
+    p.add_argument("--passage", action="store_true")
     a = p.parse_args(args)
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,42}", a.key):
         p.error("unique probe name")
@@ -42,15 +44,28 @@ def parse(args=None):
         p.error("only previously verified endpoints")
     if a.strict and a.phase != "eval":
         p.error("strict supplement is for evaluation")
-    if a.growth and (a.mapping == "original" or a.phase not in ("A", "F") or a.years % 5):
+    if a.growth and (a.mapping == "original" or (a.phase not in ("A", "F") and not a.passage) or a.years % 5):
         p.error("five-year endpoint")
     if not (1 <= a.sites <= 16 and 1 <= a.years <= 50 and a.sites * len(a.seeds) <= 32):
         p.error("small sample bounds")
     if a.task == "measure":
+        if a.passage or a.prefetch:
+            p.error("cycle options")
         if a.phase == "P" or not 1 <= a.repeat <= 4 or a.years > ({"J": 2, "A": 5, "F": 5, "eval": 5}[a.phase]):
             p.error("short repeated measurements only")
         if a.phase == "A" and a.mapping == "original":
             p.error("no old A")
+    else:
+        a.repeat = 0
+        if a.mapping == "original" or a.phase == "eval" or a.sites * len(a.seeds) * a.years > 200:
+            p.error("one bounded data batch")
+        if a.phase == "P" and a.origin != "random":
+            p.error("P starts at random weights")
+        if a.passage:
+            if a.phase != "P" or a.years not in (5, 10) or a.sites > 4 or len(a.seeds) > 2:
+                p.error("short P, J, A, F passage")
+        elif a.years not in {"P": (1, 2, 5), "J": (2,), "A": (5, 10, 50), "F": (50,)}[a.phase]:
+            p.error("incomplete cycle")
     return a
 
 
@@ -156,7 +171,12 @@ def enter(a):
             r["parameters"] = plan.SIZES[a.arm][2]
             rows, r["batch"] = io.read_once(catalog, index, a.phase, a.sites, a.tail)
             print("loaded", r["batch"]["sites"], r["batch"]["read_s"], flush=True)
-            bench.measure(a, dest, r, rows, weights, catalog)
+            if a.task == "cycle":
+                from . import sapling_cycle
+
+                sapling_cycle.run(a, dest, r, rows, weights, catalog, index)
+            else:
+                bench.measure(a, dest, r, rows, weights, catalog)
         r.update(wall_s=time.time() - START, cpu_s=time.process_time() - CPU_START)
         print("completed", a.key, store.seal(dest, r), r["wall_s"], flush=True)
     except BaseException as e:
