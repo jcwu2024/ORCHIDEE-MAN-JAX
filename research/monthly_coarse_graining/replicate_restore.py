@@ -7,6 +7,8 @@ import json
 import tarfile
 from pathlib import Path
 
+import numpy as np
+
 from . import canopy_closeout
 from . import canopy_data as data
 from . import forge_pool as pool
@@ -138,6 +140,33 @@ def parent(base, cfg, group, pre):
         verify(pre["starts"][group] == [cfg["start_weights"], cfg["start_adam"]], "different rehearsed start")
 
 
+def training_summary(rows, numpy_version):
+    """Match the compute node's 2.2.6 float64 reduction, including its last short buffer.
+
+    The 18,150 P losses span more than one 8,192-element reduce buffer.
+    A single np.mean in 2.4.6 need not add them in the same order. Keep exact
+    comparison to the original signature, never change the optimization trace.
+    """
+    summary = train.fit.summarize(rows)
+    if numpy_version == "2.2.6" and summary["mean_loss"] is not None:
+        x = np.array(
+            [
+                event["loss"][j]
+                for row in rows
+                for j in range(len(row["sites"]))
+                for event in row["records"]
+                if event["updated"]
+            ],
+            dtype=np.float64,
+        )
+        if x.size > 8192:
+            total = 0.0
+            for i in range(0, x.size, 8192):
+                total += float(np.add.reduce(x[i : i + 8192]))
+            summary["mean_loss"] = total / x.size
+    return summary
+
+
 def epoch(read, base, group, record, index, selected):
     lane, seed, arm, key = rx.EPOCHS[group]
     pre = json.loads((base / "preflight/verified.json").read_bytes())
@@ -189,7 +218,7 @@ def epoch(read, base, group, record, index, selected):
             verify(row["state"] == rows[-1]["state"], "rejected batch changed state")
         link = sha(raw)
         rows.append(row)
-    summary = train.fit.summarize(rows)
+    summary = training_summary(rows, cfg["platform"]["numpy"])
     verify(
         summary == fit["summary"]
         and summary["seen"] == 363

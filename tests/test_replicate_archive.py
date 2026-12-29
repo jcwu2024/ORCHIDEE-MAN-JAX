@@ -6,6 +6,36 @@ import tarfile
 import pytest
 
 from research.monthly_coarse_graining import replicate_receive as rx
+from research.monthly_coarse_graining import replicate_restore as restore
+
+
+def test_pretraining_summary_preserves_cluster_reduce_order():
+    # NumPy 2.2.6, float(np.mean((np.arange(18150)%7+1.)/7)).hex() on test03.
+    # The 2.4.6 unbuffered mean of the same vector is one ULP smaller.
+    slots = [
+        dict(
+            updated=True,
+            attempted=True,
+            begin=365 * k + 1,
+            end=365 * (k + 1),
+            loss=[((j * 50 + k) % 7 + 1) / 7 for j in range(363)],
+        )
+        for k in range(50)
+    ]
+    row = dict(
+        sites=list(range(363)),
+        records=slots,
+        batch=1,
+        updates=50,
+        wall_s=0.0,
+        cpu_s=0.0,
+        read_s=0.0,
+        peak={"peak_mib": 0.0},
+    )
+    totals = restore.training_summary([row], "2.2.6")
+    assert totals["mean_loss"].hex() == "0x1.248f30d495f61p-1"
+    assert totals["full_update"] == 363 and totals["station_days"] == 18150 * 365
+    assert totals["step"] == totals["opportunities"] == 50
 
 
 def test_archive_groups():
