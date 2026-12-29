@@ -128,7 +128,7 @@ def templates(rt, s, origin):
     return pins
 
 
-def prepare(rt, tr, row, temp, r, records, weather):
+def cold_inputs(rt, tr, row, temp, r):
     """Cold start with required reader templates. All three runtime restart inputs remain NONE."""
     s = row["site"]
     p = row["paper"]
@@ -184,6 +184,11 @@ def prepare(rt, tr, row, temp, r, records, weather):
         salinity=float(np.asarray(payload.salinity).item()),
     )
     start = pkg.rebuild(fields)
+    return start, ctx, payload
+
+
+def prepare(rt, tr, row, temp, r, records, weather):
+    start, ctx, payload = cold_inputs(rt, tr, row, temp, r)
     r["stage"] = "weather"
     parts, years = [], []
     events = {}

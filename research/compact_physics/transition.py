@@ -298,7 +298,7 @@ def heat(site, state, moist, surface, pb):
     return new, q.getdiff
 
 
-def annual(site, state, pb):
+def annual(site, state, pb, *, roots=None):
     """Restore the source firstcall with the actual liquid profile, never a thawed substitute."""
     col = state.column
     fast = col.fast
@@ -310,7 +310,7 @@ def annual(site, state, pb):
         ),
         **site.aeration,
     ).control_inudate[0]
-    soil = fast.soil.soil._replace(roots=site.initial_roots)
+    soil = fast.soil.soil._replace(roots=site.initial_roots if roots is None else roots)
     _, _, moist = diagnostics(site, soil.mc, state.liquid, soil.roots, jnp.asarray(False))
     st = site.heat
     t = fast.thermal

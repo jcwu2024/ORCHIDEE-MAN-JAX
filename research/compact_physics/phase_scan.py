@@ -15,6 +15,7 @@ from research.monthly_coarse_graining import compact_model as model
 from research.monthly_coarse_graining import compact_prepare as cp
 from research.monthly_coarse_graining import negative_gpp
 
+from . import activity
 from . import transition as tr
 
 
@@ -106,13 +107,20 @@ def interval(site, plant, inundation, carry, air, *, observe):
 def advance(site, state, params, day, *, seed=None, observe=False, labels=False):
     """One daily STOMATE step after the 48 physical half-hours."""
     first = seed is not None
+    tracked = isinstance(state, activity.State)
+    if tracked != isinstance(day, activity.Days):
+        raise ValueError("active-layer carry and source calendar must travel together")
+    if tracked:
+        checkify.check(jnp.all(day.precip_snow == 0), "unsupported snowfall")
+        checkify.check(jnp.all((day.dayno >= 1) & (day.dayno <= 361)), "invalid soilcarbon source day")
     if first:
         cold.check_origin(state.column, day)
         air = cold.first_wind(day.air)
     else:
         checkify.check(state.clock + 48 == day.end_clock, "non-consecutive source clock")
         checkify.check(day.new_year == (state.clock % 17520 == 0), "annual reset clock")
-        state = jax.lax.cond(day.new_year, lambda q: tr.annual(site, q, day.air.pb[0]), lambda q: q, state)
+        annual = activity.annual if tracked else tr.annual
+        state = jax.lax.cond(day.new_year, lambda q: annual(site, q, day.air.pb[0]), lambda q: q, state)
         air = day.air
     col = state.column
     checkify.check(cp.w.texture_matches(site.water, site.heat.njsc), "mismatched soil texture")
@@ -127,10 +135,41 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False)
     )
 
     def step(carry, row):
-        nxt, outputs = interval(site, col.plant, col.inundation, carry, row, observe=observe or labels)
-        return nxt, (*outputs, nxt if first else None)
+        pair, active = carry
+        atmosphere, dayno = row
+        nxt, outputs = interval(site, col.plant, col.inundation, pair, atmosphere, observe=observe or labels)
+        if tracked:
+            active = activity.update(site, nxt[0].thermal.ptn, active, dayno)
+            if observe:
+                previous = pair[0]
+                outputs[-1].update(
+                    active_layer=active,
+                    dayno=dayno,
+                    previous_mc=previous.soil.soil.mc,
+                    previous_liquid=pair[1],
+                    roots_in=previous.soil.soil.roots,
+                    us_in=previous.soil.soil.us,
+                    wet_long=nxt[0].thermal.shum_ngrnd_permalong,
+                    wet_in=previous.thermal.shum_ngrnd_permalong,
+                    previous_ptn=previous.thermal.ptn,
+                    exit_humrel=nxt[0].humrel,
+                    exit_qsurf=nxt[0].qsurf,
+                    soil_balance=outputs[1].soil,
+                    energy_balance=outputs[1].energy,
+                    evap_balance=outputs[1].evaporation,
+                    canopy_balance=outputs[1].canopy,
+                    store_in=previous.soil.store,
+                    store_out=nxt[0].soil.store,
+                    ae=nxt[0].soil.ae,
+                    runoff=outputs[1].runoff,
+                    drainage=outputs[1].drainage,
+                    rootsink=cp.w.uptake(previous.soil.soil.us, outputs[-1]["transpir"]),
+                )
+        return (nxt, active), (*outputs, nxt if first else None)
 
-    (fast, liq), (forcing, ledger, ice, stats, detail, history) = jax.lax.scan(step, (col.fast, state.liquid), air)
+    carry = ((col.fast, state.liquid), state.active if tracked else None)
+    rows = (air, day.dayno if tracked else None)
+    ((fast, liq), active), (forcing, ledger, ice, stats, detail, history) = jax.lax.scan(step, carry, rows)
     if first:
         checkify.check(jnp.all(forcing.gpp == 0), "cold GPP before establishment")
         plant, c, obs = cold.establish(col.plant, seed, forcing, params, site.geometry)
@@ -164,7 +203,9 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False)
         col.inundation,
         day.end_clock,
     )
-    end = tr.Phase(cp.Column(fast, plant, col.inundation, day.end_clock), liq, ice[-1])
+    end = state._replace(column=cp.Column(fast, plant, col.inundation, day.end_clock), liquid=liq, frozen=ice[-1])
+    if tracked:
+        end = end._replace(active=active)
     extrema = {k: jnp.max(v) for k, v in stats.items()}
     extrema.update(
         min_surface=jnp.min(stats["surface"]),
