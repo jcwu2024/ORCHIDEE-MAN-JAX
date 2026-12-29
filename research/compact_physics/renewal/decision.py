@@ -85,6 +85,38 @@ def forward(row):
     return "paper_only"
 
 
+def endpoint_summary(row, record):
+    """Keep the four original tests, December biomass, and changes on distinct scales."""
+    if row["program"] != "complete":
+        verify("paper" not in record and not row["paper_ok"], "prefix is not a fifty-year test")
+        return {}
+    score = record["paper"]
+    counts = dict(zip(judge.oracle.FIELDS, score["annual_by_field"], strict=True))
+    verify(sum(counts.values()) == int(row["annual_pass"]) and str(score["passed"]) == row["paper_ok"], "paper score")
+    errors = [k for k, n in counts.items() if n < 50]
+    details = dict(
+        annual_over_fields=",".join(errors),
+        annual_biomass_over=bool(set(errors).intersection(("AGB", "BGB"))),
+        **{
+            k: row[k]
+            for k in ("paper_first", "paper_first_fields", "paper_series_fields", "paper_n_years", "paper_last15")
+        },
+    )
+    for i, k in enumerate(("AGB", "BGB")):
+        details.update(
+            {
+                k + "_annual_over": 50 - counts[k],
+                k + "_peak_mean_gap": score["peak_signed"][i],
+                k + "_peak_mean_year": score["year"][i],
+                k + "_dec2010": row[k],
+                k + "_dec2010_gap": row["paper_" + k + "_gap"],
+                k + "_net15": row["delta15_" + k],
+                k + "_net49": row["net49_" + k],
+            }
+        )
+    return details
+
+
 def native_comparison(row, pair, prior):
     """For full JAX versus the paper, compare to the old audited score too."""
     key = row["key"]
@@ -158,7 +190,7 @@ def native_comparison(row, pair, prior):
     return out
 
 
-def cold(row, label, readout, pair):
+def cold(row, label, readout, pair, *, linux=False):
     """Two full years only. Never fill missing fields from a different comparison."""
     key = row["key"]
     verify(
@@ -190,7 +222,7 @@ def cold(row, label, readout, pair):
         supervision_ok=None,
         teacher=False,
     )
-    if key in (cohort.WARM, cohort.NATURAL):
+    if key in (cohort.WARM, cohort.NATURAL) and not linux:
         original = label["independent"]
         years = [original]
         stats["reference"] = original["reference"]["platform"]
@@ -215,6 +247,10 @@ def cold(row, label, readout, pair):
         verify(all(x["observer"] and x["days"]["days"] == 365 for x in years), "missing control")
         stats["reference"] = "Linux"
         stats["driver_first_day_mismatches"] = 0  # confirm_read.native_record verifies the forcing digests directly
+        stats["native_receipt"] = trial["receipt"]
+        stats["native_job"] = readout["jobs"][trial["key"]]
+        stats["heat_clocks"] = ",".join(str(k) for y in years for k in y["process"]["heat_clocks"])
+        stats["mask_changes"] = sum(sum(y["signs"].values()) for y in years)
         stats["daily_over"] = sum(z["days"]["over_days"] for z in years)
         stats["zero_day_mismatch"] = sum(z["days"]["zero_mismatch"] for z in years)
     checks = [y["supervision"] for y in years]
@@ -226,7 +262,12 @@ def cold(row, label, readout, pair):
         samples=sum(x["samples"] for x in checks),
         supervision_over=sum(x["beyond"] for x in checks),
         supervision_ok=not any(x["beyond"] for x in checks),
+        same_input_15=stats["driver_first_day_mismatches"] == 0 and not any(x["beyond"] for x in checks),
         process_over=sum(x["over"] for x in process),
+        process_values=sum(x["values"] for x in process),
+        process_events=sum(sum(x["events"].values()) for x in process),
+        differing_events=",".join(sorted({k for x in process for k, n in x["events"].items() if n})),
+        process_fields=",".join(sorted(set.intersection(*(set(x["fields"]) for x in process)))),
         mismatched_processes=",".join(sorted({k for x in process for k, v in x["fields"].items() if v["over"]})),
     )
     return stats
@@ -402,7 +443,7 @@ def assemble(args):
     }
     verify(set(reference) == keys and len(reference) == 7, "allowed references")
     matrices = records.data(judge.ROOT / "matrix-01/systems.json", DRAIN)["sites"]
-    routes, pairs, stops, short, timing = [], [], [], [], []
+    routes, pairs, stops, short, same_platform, timing = [], [], [], [], [], []
     for row, record in verified(folder, info):
         key = row["key"]
         pair = record.get("pair")
@@ -413,12 +454,11 @@ def assemble(args):
             item = cold(row, prefix["checks"][key], readout, pair)
             if item["d10_cache"] and prefix["checks"][key]["rank_check"]:
                 timing.append(sample_cost(row, item, prefix["checks"][key]))
-            item["same_input_15"] = (
-                item["driver_first_day_mismatches"] == 0 and item["supervision_ok"]
-                if item["continuous_reference"]
-                else None
-            )
             short.append(item)
+            # These are second comparisons of the same outputs. The first
+            # two comparisons on Windows stay in windows.tsv and are never
+            # counted as Linux. No additional sampling cost is incurred here.
+            same_platform.append(cold(row, prefix["checks"][key], readout, pair, linux=True))
         if row["group"] == "control":
             continue
         if "exit" in record:
@@ -436,14 +476,20 @@ def assemble(args):
                 reason=row["new_reason"],
                 exit_k=row["exit_k"],
                 **{k: row[k] for k in STANDARDS},
+                **endpoint_summary(row, record),
                 forward=forward(row),
                 reference_50y=row["full_available"],
+                daily_ok=row["daily_ok"],
+                state_over=row["state_over"],
+                actual_restarts=row.get("restarted"),
                 input_snow_50y_mm=row.get("input_snow_50y_mm"),
                 first_snow_year=row.get("first_snow_year"),
                 conditional_snow_missing=(int(row["input_snow_years"]) > 0 if row.get("input_snow_years") else None),
                 valid_snow_input_steps=row.get("snow_input_steps"),
                 swe_steps=row.get("snow_steps"),
                 ice_boundaries=row.get("hydro_ice_dec"),
+                snow_boundaries=row.get("snow_dec"),
+                valid_negative_gpp_days=row.get("neg_gpp"),
                 tiny_days=pools.get("tiny_days"),
                 absent_days=pools.get("zero_days"),
                 first_regain=pools.get("recovery_zero"),
@@ -454,8 +500,9 @@ def assemble(args):
                 unfoliated_mortality_gC_m2=pools.get("zero_inlet_death"),
                 d10_2y=item["d10_cache"] if item else None,
                 native_2y=item["supervision_ok"] if item and item["continuous_reference"] else None,
-                same_input_15_2y=item["same_input_15"] if item else None,
+                same_input_15_2y=item.get("same_input_15") if item else None,
                 process_over_2y=item.get("process_over") if item else None,
+                process_events_2y=item.get("process_events") if item else None,
                 labels_50y=False,
                 teacher=False,
                 job=row.get("job"),
@@ -469,11 +516,23 @@ def assemble(args):
         prior=OLD_FULL,
         systems=DRAIN,
         boundary=dict(Counter(x["forward"] for x in routes)),
+        departures_with_annual_biomass=sum(x.get("annual_biomass_over") is True for x in routes),
         cold_samples=len(short),
         raw_cache=sum(x["d10_cache"] for x in short),
         continuous_reference=sum(x["continuous_reference"] for x in short),
         independent_15=sum(x["supervision_ok"] is True for x in short),
-        same_input_15=sum(x["same_input_15"] is True for x in short),
+        same_input_15=sum(x.get("same_input_15") is True for x in short),
+        linux=dict(
+            samples=len(same_platform),
+            paired=sum(x["continuous_reference"] for x in same_platform),
+            passed_15=sum(x.get("same_input_15") is True for x in same_platform),
+            passed_daily=sum(x.get("daily_over") == x.get("zero_day_mismatch") == 0 for x in same_platform),
+            numeric_process_ok=sum(x.get("process_over") == 0 for x in same_platform),
+            event_masks_ok=sum(x.get("process_events") == x.get("mask_changes") == 0 for x in same_platform),
+            observed_process_ok=sum(
+                x.get("process_over") == x.get("process_events") == x.get("mask_changes") == 0 for x in same_platform
+            ),
+        ),
         missing_solid_input=sum(x["conditional_snow_missing"] is True for x in routes),
         release=False,
         training=False,
@@ -492,6 +551,7 @@ def assemble(args):
             ("pairs", pairs),
             ("exits", stops),
             ("windows", short),
+            ("linux", same_platform),
             ("sample_cost", timing),
             ("responses", effects),
         ):

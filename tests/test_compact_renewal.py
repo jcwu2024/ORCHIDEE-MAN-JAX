@@ -759,21 +759,40 @@ def test_recovery_does_not_authorize_a_teacher_or_mix_pilot_with_native():
     assert decision.forward(dict(row, paired="True", paper_ok="False")) == "paper_departure"
     assert decision.forward(dict(row, paired="False", d7_same_input="True")) == "paper_and_d7_only"
     label = dict(teacher=False, receipt="X", returned_cache=dict(samples=901550), switch_exact=True, prefix_exact=True)
-    cases = dict(checks={"cold": dict(pilot=True, site=key)})
+    cases = dict(checks={"cold": dict(pilot=True, site=key)}, jobs={"snow319": "42"})
     sample = decision.cold(row, label, cases, None)
     assert sample["d10_cache"] and not sample["continuous_reference"] and sample["supervision_ok"] is None
     assert not sample["teacher"]
-    native = dict(pilot=False, site=key, late=False, ctrl_exact=True, compact="X", resumed=dict(clock=17520))
+    native = dict(
+        pilot=False,
+        site=key,
+        late=False,
+        ctrl_exact=True,
+        compact="X",
+        resumed=dict(clock=17520),
+        key="snow319",
+        receipt="native",
+    )
     fields = dict(fields=15, samples=450775, beyond=0)
     y = dict(
         observer=True,
         days=dict(days=365, over_days=0, zero_mismatch=0),
         supervision=fields,
-        process=dict(n=17520, over=1, fields={"soilflx": dict(over=1)}),
+        signs=dict(roots=0),
+        process=dict(
+            n=17520,
+            values=17520,
+            over=1,
+            fields={"soilflx": dict(over=1)},
+            heat_clocks=[61],
+            events={"root_active": 0, "snow_layer": 1},
+        ),
     )
     cases["checks"]["snow319"] = dict(native, coverage={"1961": y, "1962": dict(y)})
     r = decision.cold(row, label, cases, None)
     assert r["supervision_ok"] and r["process_over"] == 2 and not r["teacher"]
+    assert r["process_events"] == 2 and r["differing_events"] == "snow_layer"
+    assert r["native_job"] == "42" and r["same_input_15"] and r["process_fields"] == "soilflx"
     fields["samples"] -= 1
     with pytest.raises(ValueError, match="full supervision"):
         decision.cold(row, label, cases, None)
@@ -953,7 +972,7 @@ def test_cycle_readout_separates_shortwave_hash_and_label_equality():
         independent=dict(
             reference=dict(platform="Windows"),
             supervision=dict(fields=15, samples=901550, beyond=0),
-            process=dict(n=35040, over=0, fields={}),
+            process=dict(n=35040, values=70080, over=0, fields={}, events={}),
         ),
         days_vs_native=dict(over_days=0, zero_mismatch=0),
     )
@@ -961,6 +980,9 @@ def test_cycle_readout_separates_shortwave_hash_and_label_equality():
     report = decision.cold(row, label, {}, scores)
     assert report["driver_first_day_mismatches"] == 1 and report["driver_details"] == "1962/swdown"
     assert report["supervision_ok"] and not report["teacher"]
+    assert not report["same_input_15"]
+    absent = decision.cold(row, label, {"checks": {}}, scores, linux=True)
+    assert not absent["continuous_reference"] and absent["supervision_ok"] is None
 
 
 def test_missing_linux_control_ticket_cannot_duplicate_a_measured_case_or_reset_budget(monkeypatch):
@@ -975,3 +997,87 @@ def test_missing_linux_control_ticket_cannot_duplicate_a_measured_case_or_reset_
     monkeypatch.setitem(onsite.windows.SOURCES, "warm", onsite.ORIGINS["warm"])
     with pytest.raises(ValueError, match="already"):
         onsite.ticket("f" * 64)
+
+
+def test_control_record_requires_binding_exact_restart_read_and_matching_job(tmp_path):
+    from research.compact_physics.renewal import confirm_read, onsite, records
+
+    directory = tmp_path / "warm"
+    directory.mkdir()
+    m = dict(
+        job="95",
+        charged_or_reserved_before=onsite.BEFORE,
+        input=dict(site="141.0-075.0"),
+        january=[1, 2],
+        compact_trial=onsite.ORIGINS["warm"][1],
+    )
+    proof = dict(**onsite.ticket("3" * 64), checks=dict(warm=onsite.binding(m)), receipt="2" * 64)
+    pin = records.write(directory / "run.json", records.encode(m))
+    (directory / "receipt").write_text(pin)
+    log = tmp_path / "warm.log"
+    line = f"control complete warm {pin} {proof['receipt']}\n"
+    log.write_text(line)
+    assert confirm_read.control_record(tmp_path, "95", "warm", proof) == pin
+    for job, token, output in (
+        ("95", proof, line + line),
+        ("94", proof, line),
+        ("95", dict(proof, checks={"warm": "d" * 64}), line),
+        ("95", proof, "finished\n"),
+    ):
+        log.write_text(output)
+        with pytest.raises(ValueError, match="control completion"):
+            confirm_read.control_record(tmp_path, job, "warm", token)
+
+
+def test_separate_paper_means_from_endpoints_and_isolate_prefixes():
+    from research.compact_physics.renewal import decision
+
+    row = dict(program="physical_exit", paper_ok="")
+    assert not decision.endpoint_summary(row, {})
+    with pytest.raises(ValueError, match="prefix"):
+        decision.endpoint_summary(row, {"paper": {}})
+    row.update(
+        program="complete",
+        annual_pass="197",
+        paper_ok="False",
+        paper_first="1971",
+        paper_first_fields="GPP",
+        paper_series_fields="NPP",
+        paper_n_years="2",
+        paper_last15="0",
+    )
+    for name in ("AGB", "BGB"):
+        row.update({name: "25", "delta15_" + name: "2", "net49_" + name: "21", "paper_" + name + "_gap": "0.5"})
+    score = dict(
+        passed=False,
+        annual_by_field=[50, 50, 49, 48],
+        peak_signed=[-0.001, 0.002, 0.1, 0.1],
+        year=[2008, 1965, 1971, 1973],
+    )
+    data = decision.endpoint_summary(row, {"paper": score})
+    assert data["annual_over_fields"] == "GPP,NPP" and not data["annual_biomass_over"]
+    assert data["AGB_peak_mean_gap"] == -0.001 and data["AGB_dec2010_gap"] == "0.5"
+    assert data["BGB_net15"] == "2" and data["BGB_net49"] == "21"
+    score["annual_by_field"] = [49, 50, 49, 49]
+    assert decision.endpoint_summary(row, {"paper": score})["annual_biomass_over"]
+
+
+def test_disconnected_decline_years_require_own_calendar_and_stock_signatures():
+    import numpy as np
+
+    from research.compact_physics.renewal import confirm_read, records
+
+    states = {"column.clock": np.arange(1, 14) * 17520}
+
+    def tick(i):
+        return records.tree_signature({k: v[i] for k, v in states.items()})
+
+    segment = {"clock": 48 * np.arange(1, 366), **{str(i): None for i in range(53)}}
+    entry = dict(year=1968, initial=tick(6), final=tick(7), zero_seed=True)
+    with pytest.raises(ValueError, match="decline year"):
+        confirm_read.decline_readback(1973, segment, states, entry, None)
+    for change in (dict(initial=tick(11)), dict(final=tick(12)), dict(zero_seed=False)):
+        with pytest.raises(ValueError, match="decline boundaries"):
+            confirm_read.decline_readback(1968, segment, states, dict(entry, **change), None)
+    with pytest.raises(AssertionError):
+        confirm_read.decline_readback(1968, segment, states, entry, None)
