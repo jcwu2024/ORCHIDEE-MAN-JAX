@@ -107,12 +107,26 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
     log["legacy"] = legacy
     check_days = np.arange(1, end_day + 1)
     np.testing.assert_array_equal(pro.end_clock[:end_day], 48 * check_days)
+    log["original_forcing"] = [
+        asdict(event)
+        for event in domain.forcing_events(
+            days.end_clock[:end_day, None] - 47 + np.arange(48),
+            days.air.temp_air[:end_day],
+            days.precip_snow[:end_day],
+        )
+    ]
     if legacy:
         verify(not days.precip_snow[:end_day].any(), "historical path needs no snow")
+    else:
+        site = start["site"]
+        start = dict(start, site=site._replace(snow=dict(site.snow, optics=start["optics"])))
     initial, first = start_arm(invoke, start, pro, legacy=legacy)
     site, params, state = jax.device_put((start["site"], start["params"], initial))
     history, windows, annual, controls = [pkg.flatten(first)], [], {}, []
     isolated = None
+    snow_case = name.startswith("snow")
+    midday_inputs = None
+    maxima = dict(snow_balance=0.0, total_balance=0.0, snow_depth=0.0)
     before = perf_counter()
     for lo, hi, window in checkpoints((first_k - 1) // 48, last_k // 48, end_day):
         log["location"] = [48 * lo + 1, 48 * hi]
@@ -121,12 +135,15 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
         args = (site, state, params, jax.device_put(batch))
         end, (daily, stats, edges, _, _) = invoke(key, phase_scan.integrate, args)
         plain = jax.device_get((end, daily, stats, edges))
+        if not legacy:
+            for k in maxima:
+                maxima[k] = max(maxima[k], float(plain[2][k].max()))
         verify(int(end.clock) == hi * 48, "lost step")
         history.append(pkg.flatten(plain[1]))
         if window and not legacy:
             # Both comparisons have exactly the same before-state. The main
             # trajectory always continues from its own unobserved integration.
-            fn = partial(phase_scan.integrate, observe=True)
+            fn = partial(phase_scan.integrate, observe=True, snapshots=snow_case)
             got, (v, s, e, detail, _) = invoke("watch" + str(hi - lo), fn, args)
             check = dict(first=lo * 48 + 1, last=hi * 48)
             a = dict(end=plain[0], days=plain[1], stats=plain[2], boundary=plain[3])
@@ -138,7 +155,11 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
                 dict(**b, trace=detail), dict(end=repeat, days=v, stats=s, boundary=e, trace=detail2)
             )
             controls.append(check)
-            windows.append(trace(jax.device_get(detail), batch, first_k, last_k))
+            captured = jax.device_get(detail)
+            windows.append(trace({k: v for k, v in captured.items() if k != "snapshot"}, batch, first_k, last_k))
+            if snow_case and captured["snow_mass"].max() > 0:
+                verify(midday_inputs is None, "expected one event block")
+                midday_inputs = (batch, plain[1], captured)
             if name == "natural" and lo == 365:
                 unchanged = dict(end=got, daily=b["days"], detail=detail)
                 isolated = (site, state, params, args[-1], fn, invoke, unchanged)
@@ -163,6 +184,8 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
     log["audit"] = cold.audit("physical", fields, initial.column, end.column, amount)
     log["controls"] = controls
     log["original_rejections"] = []
+    low_days = np.flatnonzero(fields["ledger.heat_min"] <= 273.15)
+    log["original_soil_intervals"] = [[int(i * 48 + 1), int((i + 1) * 48)] for i in low_days]
     for y, q in annual.items():
         i = y - 1961
         try:
@@ -178,6 +201,7 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
         annual={"y" + str(y): strip(q) for y, q in annual.items()},
     )
     if not legacy:
+        log["snow_maxima_after_first_day"] = maxima
         watched = join(windows)
         np.testing.assert_array_equal(watched["clock"], np.arange(first_k, last_k + 1))
         log["ctrl_exact"] = all(not row[k]["bits_different"] for row in controls for k in ("watch", "reload"))
@@ -186,6 +210,15 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
         save(out, log, "end", pkg.flatten(end))
         if annual:
             save(out, log, "years", pkg.flatten({"y" + str(y): q for y, q in annual.items()}))
+        if snow_case:
+            from . import midday
+
+            verify(midday_inputs is not None, "no snow event in requested window")
+            log["location"] = "midday snow restart"
+            log["in_snow"] = midday.audit(out, log, initial, invoke, site, params, *midday_inputs)
+            log["ctrl_exact"] &= all(
+                not row[k]["bits_different"] for row in log["in_snow"] for k in ("continuous", "reload", "decoded")
+            )
     if isolated is not None:
         from . import roots
 

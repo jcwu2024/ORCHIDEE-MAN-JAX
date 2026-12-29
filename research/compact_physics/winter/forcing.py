@@ -16,7 +16,7 @@ from research.monthly_coarse_graining import compact_driver as cd
 from research.monthly_coarse_graining import teacher50_source as source
 from research.monthly_coarse_graining.delivery_capture import verify
 
-from .. import activity
+from .. import activity, snow
 from ..global_validation import drivers
 from ..global_validation import inventory as inv
 from ..supply.quota import RT
@@ -119,8 +119,18 @@ def bind(name, temp, log, *, years=2):
             if name == "plus":
                 verify(params[0] == 55.9375, "unmatched VCMAX25")
                 params[0] *= 1.1
-            log.update(parameters=params.tolist(), arjv=float(start["site"].arjv), intervention=name == "cross")
-            yield dict(start, params=params), days, ctx
+            log.update(
+                parameters=params.tolist(),
+                arjv=float(start["site"].arjv),
+                intervention=name == "cross",
+                dz_mm=np.asarray(start["site"].water.dz).tolist(),
+                znh_m=(np.asarray(start["site"].water.zz) / 1000).tolist(),
+                executed=dict(log["effective"], VCMAX25=float(params[0])),
+            )
+            options = snow.optics(ctx.run_def_values)
+            log["optics"] = {k: np.asarray(v).tolist() for k, v in options["albedo"].items()}
+            log["optics"]["snowcri_alb"] = options["cri"]
+            yield dict(start, params=params, optics=options), days, ctx
 
 
 def unpack(data, binding):

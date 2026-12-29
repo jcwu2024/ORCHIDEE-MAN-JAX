@@ -1,19 +1,20 @@
 #!/usr/bin/env bash
-#SBATCH -J cwcarry
+#SBATCH -J cwcolumn
 #SBATCH -p cnall
 #SBATCH --nodes=1
 #SBATCH --ntasks=2
 #SBATCH --cpus-per-task=1
 #SBATCH --time=01:30:00
 #SBATCH --no-requeue
-#SBATCH --output=carry-%j.out
-#SBATCH --error=carry-%j.err
+#SBATCH --output=column-%j.out
+#SBATCH --error=column-%j.err
 # One offline allocation. The controller never submits, cancels or retries.
 set -euo pipefail
 umask 077
-[[ $# == 4 ]]
-mode=$1 rev=$2 probe=$3 pin=$4
+[[ $# == 6 ]]
+mode=$1 rev=$2 probe=$3 pin=$4 pilot=$5 pilot_pin=$6
 [[ $rev =~ ^[a-f0-9]{40}$ && $probe =~ ^probe-[0-9][0-9]$ && $pin =~ ^[a-f0-9]{64}$ ]]
+[[ $pilot =~ ^snow319-[0-9][0-9]$ && $pilot_pin =~ ^[a-f0-9]{64}$ ]]
 rt=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime
 tag=compact-winter-99dea913
 out=$rt/outputs/research/$tag
@@ -25,16 +26,24 @@ tool=$bin/study.sh
   cd "$wp"
   [[ $(git rev-parse HEAD) == "$rev" && -z $(git status --porcelain --untracked-files=all) ]]
 )
-printf '%s  %s\n' "$pin" "$probe/run.json" e8573e98623fa7f8ac63709b9d26a9a168a03136f5abada9db4125a11a36a208 cross-02/run.json \
+printf '%s  %s\n' "$pin" "$probe/run.json" "$pilot_pin" "$pilot/run.json" \
   "$(sha256sum "$tool" | cut -d' ' -f1)" "$0" | sha256sum -c --quiet -
-[[ $(cat "$probe/receipt") == "$pin" && $(cat cross-02/receipt) == e8573e98623fa7f8ac63709b9d26a9a168a03136f5abada9db4125a11a36a208 ]]
+[[ $(cat "$probe/receipt") == "$pin" && $(cat "$pilot/receipt") == "$pilot_pin" ]]
+grep -Fq "\"code\": \"$rev\"" "$probe/run.json"
+grep -Fq "\"code\": \"$rev\"" "$pilot/run.json"
+grep -Fq '"ctrl_exact": true' "$pilot/run.json"
+grep -Fq '"arm": "snow319"' "$pilot/run.json"
+grep -Fq '"arm": "full-probe"' "$probe/run.json"
+full=(full-snow319 full-snow329)
+compact=(snow329 warm natural cross neighbor plus)
 bash -n "$bin/run.sh"
 if [[ $mode == check ]]; then
     [[ -z ${SLURM_JOB_ID:-} ]]
-    for arm in full-cross warm natural neighbor plus cross; do
-        [[ ! -e "study-$arm" ]]
+    [[ ! -e column-claim ]]
+    for arm in "${full[@]}" "${compact[@]}"; do
+        [[ ! -e "column-$arm" && ! -e "column-$arm.log" ]]
     done
-    sha256sum "$tool" "$bin/run.sh" "$probe/run.json" cross-02/run.json
+    sha256sum "$tool" "$bin/run.sh" "$probe/run.json" "$pilot/run.json"
     exit 0
 fi
 [[ ${SLURM_JOB_ID:-} =~ ^[0-9]+$ && $SLURM_JOB_PARTITION == cnall && -z ${SLURM_ARRAY_TASK_ID:-} ]]
@@ -42,20 +51,20 @@ fi
 if [[ $mode == run ]]; then
     date -Is; hostname; uptime; free -m
     awk '/MemAvailable/{exit ($2 < 24000000)}' /proc/meminfo
-    mkdir study-claim
+    mkdir column-claim
     exec srun --nodes=1 --ntasks=2 --cpus-per-task=1 --exact --cpu-bind=cores --kill-on-bad-exit=0 --wait=5400 \
-        bash "$tool" worker "$rev" "$probe" "$pin"
+        bash "$tool" worker "$rev" "$probe" "$pin" "$pilot" "$pilot_pin"
 fi
 [[ $mode == worker && $SLURM_PROCID =~ ^[01]$ ]]
 cpu=$(awk '/Cpus_allowed_list/{split($2,v,/[-,]/);print v[1]}' /proc/self/status)
 if [[ $SLURM_PROCID == 0 ]]; then
-    arms=(full-cross)
+    arms=("${full[@]}")
 else
-    arms=(warm natural neighbor plus cross)
+    arms=("${compact[@]}")
 fi
 rc=0
 for arm in "${arms[@]}"; do
-    dir=study-$arm
+    dir=column-$arm
     printf 'starting %s %s %s %s\n' "$SLURM_JOB_ID" "$SLURM_PROCID" "$arm" "$(date -Is)"
     if [[ -e $dir || -e $dir.log ]]; then
         echo "refused duplicate $dir"

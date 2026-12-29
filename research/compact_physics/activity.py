@@ -16,6 +16,7 @@ from jax_orchidee.stomate.soilcarbon_kernels import AltCalcDocResult, altcalc_do
 from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining.delivery_capture import verify
 
+from . import snow
 from . import transition as tr
 
 
@@ -24,6 +25,7 @@ class State(NamedTuple):
     liquid: object
     frozen: object
     active: AltCalcDocResult
+    pack: snow.Pack
 
     @property
     def clock(self):
@@ -50,7 +52,7 @@ def origin(site, column):
     phase = tr.warm_origin(column)
     # Imposed PFT14 and PFT1 have altmax=0 at the no-restart plant entry.
     active = initialize(site, column.fast.thermal.ptn, jnp.zeros((1, 2), dtype=jnp.float64))
-    return State(*phase, active)
+    return State(*phase, active, snow.origin(site, column))
 
 
 def update(site, ptn, state, dayno):
@@ -95,21 +97,28 @@ def annual_roots(site, maximum):
 
 def annual(site, state, pb):
     """Rebuild the root geometry, retain US, HUMREL and the actual MC/MCL pair."""
+    checkify.check(
+        jnp.all(state.pack.snow == 0) & jnp.all(state.pack.snowdz == 0),
+        "snow-covered annual firstcall requires independent validation",
+    )
     alt = state.active.altmax
     roots = annual_roots(site, alt[0, 1])
     refreshed = tr.annual(site, state, pb, roots=roots)
     return refreshed._replace(active=initialize(site, refreshed.column.fast.thermal.ptn, alt))
 
 
-def restore(fields, clock, prototype):
+def restore(fields, clock, prototype, *, within_day=False):
     """Decode an authenticated numeric checkpoint against the bound cold schema."""
     schema = pkg.flatten(prototype)
-    verify(set(fields) == set(schema) and clock > 0 and clock % 48 == 0, "restart schema or clock")
+    verify(set(fields) == set(schema) and clock > 0 and bool(clock % 48) == within_day, "restart schema or clock")
     for k, a in fields.items():
         verify(a.shape == schema[k].shape and a.dtype == schema[k].dtype and np.isfinite(a).all(), "schema " + k)
-    phase = pkg.rebuild({k: v for k, v in fields.items() if not k.startswith("active.")})
+    phase = pkg.rebuild({k: v for k, v in fields.items() if not k.startswith(("active.", "pack."))})
     active = AltCalcDocResult(*(fields["active." + k] for k in AltCalcDocResult._fields))
-    state = State(**phase, active=active)
+    pack = snow.Pack(*(fields["pack." + k] for k in snow.Pack._fields))
+    state = State(**phase, active=active, pack=pack)
+    verify(bool(snow.consistent(pack, state.column.fast.surface)), "snow layers or cover")
+    np.testing.assert_array_equal(pack.gtemp, state.column.fast.thermal.ptn[:, 0, 1])
     mc = state.column.fast.soil.soil.mc
     verify(
         int(state.clock) == clock

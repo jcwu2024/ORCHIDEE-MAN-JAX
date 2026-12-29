@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 from jax_orchidee.driver.domain import PaperPointForcingCache
-from research.compact_physics import activity
-from research.compact_physics.winter import column, forcing
+from research.compact_physics import activity, snow
+from research.compact_physics.winter import column, compare, forcing, midday
 
 
 def test_baseline_compares_flat_daily_fields_without_renaming_or_losing_bits():
@@ -86,3 +86,108 @@ def test_altcalc_last_thawed_node_and_each_day_two_reset():
         np.testing.assert_array_equal(jan.altmax, z[2])
         np.testing.assert_array_equal(jan.alt, 0)
         np.testing.assert_array_equal(jan.altmax_ind, 3)
+
+
+def test_snow_optics_use_the_two_selected_deck_rows():
+    values = {
+        "TCST_SNOWA": "10",
+        "CONDVEG_SNOWA": "1e20",
+        "MIN_WIND": "0.1",
+        "ALB_ICE__00001": "0.6",
+        "ALB_ICE__00002": "0.2",
+        "SNOWCRI_ALB": "10",
+    }
+    for name in ("ALB_LEAF", "SNOWA_AGED", "SNOWA_DEC"):
+        for band in ("VIS", "NIR"):
+            values[f"{name}_{band}__00001"] = "0.45"
+            values[f"{name}_{band}__00014"] = "0.0"
+    result = snow.optics(values)
+    np.testing.assert_array_equal(result["albedo"]["snowa_dec_vis"], [0.45, 0.0])
+    assert result["cri"] == 10
+    with pytest.raises(ValueError):
+        snow.optics(dict(values, CONDVEG_SNOWA="0.8"))
+
+
+def test_snow_mass_and_cover_are_restart_constraints_and_skin_uses_current_layers():
+    with jax.disable_jit():
+        initial = snow.hy.explicitsnow_initialize_zero_state(kjpindex=1)
+        site = NS(snow={k: getattr(initial, k) for k in snow.LAYERS} | {"optics": {}})
+        pack = snow.origin(site, NS(fast=NS(soil=NS(ae=0.0))))
+        bare = NS(frac_snow_veg=np.zeros(1), frac_snow_nobio=np.zeros((1, 1)))
+        assert snow.consistent(pack, bare)
+        np.testing.assert_array_equal(pack.gtemp, 0.0)
+        assert snow.skin(np.asarray(274.0), pack) == 274
+        layers = pack._replace(snowdz=np.array([[0.001, 0.0, 0.0]]), snow=np.array([0.05]))
+        frac = snow.cv.condveg_frac_snow(
+            snow=layers.snow,
+            snow_nobio=layers.snow_nobio,
+            snowrho=layers.snowrho,
+            snowdz=layers.snowdz,
+            ok_explicitsnow=True,
+        )
+        assert snow.consistent(layers, frac)
+        assert not snow.consistent(layers, bare)
+        assert not snow.consistent(layers._replace(snow=layers.snow * 2), frac)
+        assert snow.skin(np.asarray(274.0), layers) == 273.15
+        assert snow.skin(np.asarray(272.0), layers) == 272
+
+
+def test_prefix_is_mandatory_and_clock_bound(monkeypatch):
+    state = {"x": np.ones(1)}
+
+    def restored(values, clock, prototype, *, within_day=False):
+        assert values.keys() == state.keys() and within_day
+        return state
+
+    monkeypatch.setattr(activity, "restore", restored)
+    data = {"state.x": state["x"]}
+    for i, k in enumerate(midday.cp.c.CompactCarbonForcing._fields):
+        data["prefix." + k] = np.ones((25,) if i < 3 else (25, 11))
+    _, flux = midday.decode(data, 9529, state)
+    assert flux.stempdiag.shape == (25, 11)
+    with pytest.raises(ValueError, match="partial day"):
+        midday.decode(data, 9530, state)
+    data["prefix.gpp"][0] = np.nan
+    with pytest.raises(ValueError, match="partial day"):
+        midday.decode(data, 9529, state)
+
+
+def test_supply_ledger_counts_depletion_once_and_detects_double_count():
+    # 0.10 mm snow lost to melt, 0.03 to sublimation. Demand exceeds
+    # snow by 0.02, already included in the 0.05 tile charge.
+    x = {k: np.zeros(1) for k in "wet transpir runoff drainage store_in store_out precip_snow rain".split()}
+    x.update(mc=np.array([[0.15]]), previous_mc=np.array([[0.10]]), rootsink=np.zeros((1, 1)))
+    x.update(
+        {
+            k: np.array([v])
+            for k, v in dict(
+                ground=0.10,
+                melt=0.10,
+                snow_mass=0.0,
+                previous_snow=0.13,
+                vevapsno=0.03,
+                ae=0.05,
+                potential_sub=0.05,
+                subsinksoil=0.02,
+                bare_charge=0.03,
+            ).items()
+        }
+    )
+    assert max(map(abs, compare.balance(x, np.ones(1)).values())) < 1e-15
+    x["bare_charge"] = x["ae"]
+    changed = compare.balance(x, np.ones(1))
+    assert changed["combined"] == pytest.approx(0.02)
+    assert changed["soil"] < 1e-15
+
+
+def test_small_daily_zero_change_and_exact_event_do_not_hide_inside_tolerance():
+    a = np.zeros((730, 10))
+    b = a.copy()
+    b[1, 0] = -1e-17
+    b[364, 2] = 5e-9
+    day = compare.daily(a, b, 1)
+    assert day["over"] == 0 and day["zero_gpp_errors"] == 1
+    assert day["annual"]["growth_peak"] == [5e-9, 0]
+    k = np.array([48, 49])
+    assert compare.compare(np.array([0, 1]), np.array([0, 2]), k)["first"] == 49
+    assert compare.compare(np.zeros(2), np.array([1e-8, 1.01e-8]), k)["first"] == 49

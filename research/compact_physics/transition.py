@@ -1,4 +1,4 @@
-"""Snow-free, single-tile CWRR binding to the complete JAX phase kernels.
+"""Single-tile CWRR binding to the complete JAX phase kernels.
 
 The two fractions are different diagnostics. HYDROL uses the incoming thermal
 profile and its own layer grid, twice at the same temperature. THERMOSOIL
@@ -18,6 +18,8 @@ from jax_orchidee.sechiba import thermosoil as th
 from research.monthly_coarse_graining import compact_prepare as cp
 from research.monthly_coarse_graining import compact_water as water
 from research.monthly_coarse_graining.delivery_capture import verify
+
+from . import snow as explicit
 
 FLAGS = dict(
     OK_FREEZE=True,
@@ -147,7 +149,7 @@ def diagnostics(site, mc, liquid, roots, under):
     return stress, shum.shumdiag[0], thermal
 
 
-def solve(site, fast, previous_liquid, flux, *, observe=None):
+def solve(site, fast, previous_liquid, flux, *, observe=None, snow_step=None, ae_ns=None):
     """Bind the active mineral tile to both original HYDROL solves, without other tiles."""
     cfg = site.water
     s = fast.soil
@@ -158,9 +160,12 @@ def solve(site, fast, previous_liquid, flux, *, observe=None):
     zero = jnp.zeros_like(one)
     mcr = one * water._threshold(hy.USDA_MCR, index, mc.dtype)
     mcs = one * water._threshold(hy.USDA_MCS, index, mc.dtype)
-    store, _, ground = water.interception(cfg, s, flux)
+    store, _, throughfall = water.interception(cfg, s, flux)
+    # hydrol_canop 4992–5117. Melt is added *after* interception, once.
+    ground = throughfall if snow_step is None else throughfall + snow_step.snow_state.tot_melt[0]
     bare = 1.0 - flux.veget
-    ae = water.split_evaporation(s, flux.bare, bare)
+    previous = s if ae_ns is None else s._replace(ae=ae_ns[0])
+    ae = water.split_evaporation(previous, flux.bare, bare)
     sink = water.uptake(s.soil.us, flux.transpir)
     if observe is not None:
         observe.update(rootsink=sink, ground=ground)
@@ -168,7 +173,7 @@ def solve(site, fast, previous_liquid, flux, *, observe=None):
     normal = hy.hydrol_soil_tile_explicit_step(
         water2infilt=zero,
         ae_ns_tile=ae[None],
-        subsinksoil=zero,
+        subsinksoil=zero if snow_step is None else snow_step.subsinksoil,
         precisol_ns_tile=ground[None],
         reinfiltration_soil=zero,
         is_crop_soil=False,
@@ -229,11 +234,16 @@ def solve(site, fast, previous_liquid, flux, *, observe=None):
         tmc, dummy.tmc[0, 0], dummy.flux_bottom[0, 0], flux.potential, bare, litter, wilt, residual, under
     )
     soil = water.Soil(total, stress.nroot[0, 1], stress.us[0, 1])
-    column = water.WaterState(soil, store, limit, ae)
+    # hydrol_soil 5843. This is the actual charge, including depletion.
+    # Retain the tile flux and the subsequent grid-level AE separately.
+    charge = normal.surface.ae_ns[0] if snow_step is not None else ae
+    column = water.WaterState(soil, store, limit, charge)
     runoff, drain = result.ru_ns_final[0], result.dr_ns_final[0]
-    net = ground - ae
+    net = ground - charge
     balance = jnp.dot(water.weights(cfg.dz), total - mc) - net + sink.sum() + runoff + drain
-    canopy = store - s.store + flux.wet + ground - flux.rain
+    canopy = store - s.store + flux.wet + throughfall - flux.rain
+    if snow_step is not None and observe is not None:
+        observe.update(throughfall=throughfall, bare_charge=ae)
     checkify.check(
         jnp.all((total > 0) & (liquid > 0) & (liquid <= total) & jnp.isfinite(total))
         & jnp.isfinite(limit)
@@ -254,7 +264,7 @@ def solve(site, fast, previous_liquid, flux, *, observe=None):
     )
 
 
-def heat(site, state, moist, surface, pb):
+def heat(site, state, moist, surface, pb, *, pack=None, cover=None, observe=None):
     """thermosoil_main 893–913, 995–1032. Keep both PFT slots even at zero bare area."""
     s = site.heat
     mask = jnp.ones((1, 2), dtype=bool)
@@ -270,19 +280,28 @@ def heat(site, state, moist, surface, pb):
         state=old,
         **moist._asdict(),
         **s._asdict(),
-        **site.snow,
+        **(site.snow if pack is None else {k: getattr(pack, k) for k in explicit.LAYERS}),
         temp_sol_new=surface[None],
         temp_sol_new_pft=jnp.broadcast_to(surface, (1, 2)),
         pb=pb[None],
         lambda_thermal=s.znt[0] * s.dz1[0],
-        frac_snow_veg=zero,
-        frac_snow_nobio=zero[:, None],
+        frac_snow_veg=zero if cover is None else cover.frac_snow_veg,
+        frac_snow_nobio=zero[:, None] if cover is None else cover.frac_snow_nobio,
         totfrac_nobio=zero,
         ok_laidev=jnp.zeros(2, dtype=bool),
         veget_mask_2d=mask,
         shum_ngrnd_permalong_previous=state.shum_ngrnd_permalong,
     )
     q = r.step
+    if observe is not None:
+        observe.update(
+            snowcap=q.coef.snowcap[0],
+            snowflx=q.coef.snowflx[0],
+            uncovered_cap=q.coef.soil.soilcap[0],
+            uncovered_flx=q.coef.soil.soilflx[0],
+            surfheat_incr=q.energy.surfheat_incr[0],
+            coldcont_incr=q.energy.coldcont_incr[0],
+        )
     new = cp.t.CompactHeatState(
         **{k: getattr(r.next_state, k) for k in old._fields if k != "provenance"},
         soilflx=q.coef.soilflx,
@@ -334,7 +353,7 @@ def annual(site, state, pb, *, roots=None):
         brk_flag=0,
         nslm=11,
         nvm=2,
-        **site.snow,
+        **{k: getattr(state.pack, k) if hasattr(state, "pack") else site.snow[k] for k in explicit.LAYERS},
     )
     checkify.check(jnp.isfinite(control) & jnp.all(jnp.isfinite(cap)), "annual firstcall")
     t = t._replace(pcapa_en=cap, stempdiag=diag, temp_sol_beg=fast.ground_temperature[None])

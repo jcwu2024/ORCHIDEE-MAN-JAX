@@ -19,7 +19,79 @@ from . import column
 HOOK = "_paper_1961_next_step_runtime_result_compact"
 
 
-def observed(original, rows, lo, hi):
+def observe_snow(row, inputs):
+    """Read at the write sites. In particular payload netrad is the BEGIN
+    value, not the actual ENERBIL_FLUX value used by the snow energy balance.
+    """
+    hyd = inputs["hydrol_module"]
+    m, q, p = hyd.module_inputs, hyd.snow_step, hyd.snow_state
+    verify(q is not None and hyd.bucket_snow_step is None, "explicit snow only")
+    e = inputs["enerbil_local"]
+    h = inputs["thermosoil_module"].module
+    cover = inputs["condveg_module"].module
+    before = inputs["previous_state"]
+    x = d._previous_state_component_fields(before, "hydrol_previous_step_state")
+    a = d._previous_state_component_fields(before, "diffuco_previous_step_state")
+    t = d._previous_state_component_fields(before, "thermosoil_previous_step_state")
+    y = d._previous_state_component_fields(before, "driver_previous_step_state")
+    row.update(
+        skin_in=e.payload["temp_sol"][0],
+        skin_energy=e.payload["temp_sol_new"][0],
+        skin_begin=t["temp_sol_beg"][0],
+        rain=m["precip_rain"][0],
+        precip_snow=m["precip_snow"][0],
+        temp_air=e.payload["temp_air"][0],
+        previous_snow=x["snow"][0],
+        previous_snowdz=x["snowdz"][0],
+        snow_mass=p.snow[0],
+        density=p.snowrho[0],
+        snowtemp=p.snowtemp[0],
+        snowheat=p.snowheat[0],
+        snowgrain=p.snowgrain[0],
+        age=p.snow_age[0],
+        snowliq=q.snowliq[0],
+        melt=m["tot_melt"][0],
+        melt_by_layer=q.melt_mass_by_layer[0],
+        refreeze_by_layer=q.refreeze_mass_by_layer[0],
+        percolation=q.liquid_percolation_by_interface[0],
+        excess=q.liquid_excess_energy[0],
+        melt_heat=q.melt_refreeze_energy[0],
+        maxmass=q.snowmelt_from_maxmass[0],
+        vbeta1=e.payload["vbeta1"][0],
+        vevapsno=q.vevapsno[0],
+        potential_sub=e.payload["vevapsno"][0],
+        subsinksoil=q.subsinksoil[0],
+        ae_next=hyd.diagnostics.ae_ns[0, 3],
+        bare_charge=hyd.module.split.ae_ns[0, 3],
+        gtemp_in=t["gtemp"][0],
+        gtemp=h.final.gtemp[0],
+        grndflux=q.grndflux[0],
+        temp_sol_add=e.payload["temp_sol_add"][0],
+        temp_sol_add_exit=q.temp_sol_add[0],
+        phpsnow=e.payload["phpsnow"][0],
+        pgflux=e.payload["pgflux"][0],
+        swnet=e.payload["swnet"][0],
+        netrad=e.step.flux.netrad[0],
+        latent_flux=e.step.flux.fluxlat[0],
+        sensible=e.step.flux.fluxsens[0],
+        soilcap_in=e.payload["soilcap"][0],
+        soilflx_in=e.payload["soilflx"][0],
+        albedo_in=y["albedo"][0],
+        albedo=cover.albedo[0],
+        cover=cover.frac_snow_veg[0],
+        cover_in=a["frac_snow_veg"][0],
+        z0m=cover.z0m[0],
+        z0m_in=a["z0m"][0],
+        snowcap=h.coef.snowcap[0],
+        snowflx=h.coef.snowflx[0],
+        uncovered_cap=h.coef.soil.soilcap[0],
+        uncovered_flx=h.coef.soil.soilflx[0],
+        surfheat_incr=h.energy.surfheat_incr[0],
+        coldcont_incr=h.energy.coldcont_incr[0],
+    )
+
+
+def observed(original, rows, lo, hi, *, snow=False):
     """Capture both sides of the actual water solve, not an inferred uptake from nroot."""
 
     def save(row):
@@ -46,6 +118,8 @@ def observed(original, rows, lo, hi):
                 runoff=tile.solve.ru_ns_final[0],
                 drainage=tile.solve.dr_ns_final[0],
             )
+            if snow:
+                observe_snow(row, inputs)
             return call(**inputs)
 
         with patch.object(d, outlet, harvest):
@@ -105,7 +179,7 @@ def verify_weather(series, days, offset, count):
     )
 
 
-def blocks(cfg, first, year, days, record, *, watch, rows, span, count):
+def blocks(cfg, first, year, days, record, *, watch, rows, span, count, snow=False):
     ctx, state = first.prepared_context, first.day_end_state
     data, options = hybrid_block.admit(cfg, ctx, state, year, count)
     offset = (year - 1961) * 365 + 1
@@ -113,7 +187,7 @@ def blocks(cfg, first, year, days, record, *, watch, rows, span, count):
     data = jax.block_until_ready(jax.device_put(data))
     carry = data.state
     fn = hybrid_block.evaluator(cfg, options, readout=reading if watch else hybrid_run.daily)
-    manager = patch.object(d, HOOK, observed(getattr(d, HOOK), rows, *span)) if watch else nullcontext()
+    manager = patch.object(d, HOOK, observed(getattr(d, HOOK), rows, *span, snow=snow)) if watch else nullcontext()
     series = []
     record.update(digests=[], timing=[])
     for i in range(0, count, 28):
@@ -132,7 +206,7 @@ def blocks(cfg, first, year, days, record, *, watch, rows, span, count):
     return carry, np.concatenate(series)
 
 
-def full(folder, ctx, days, log, *, probe=False):
+def full(folder, ctx, days, log, *, probe=False, snow=False):
     """Unobserved forward, observed blocks and an independent readback at December."""
     cfg = ctx.config_path
     t0 = perf_counter()
@@ -146,13 +220,53 @@ def full(folder, ctx, days, log, *, probe=False):
     print("full cold", log["cold_s"], flush=True)
     first_day = np.asarray(reading(first))
     column.save(folder, log, "cold", dict(days=first_day))
+    if snow:
+        end, lo, hi = column.WINDOWS[opts["name"]]
+        rows, runs = [], []
+        for watch, key in ((False, "plain"), (True, "watch")):
+            native_cycle.release()
+            _, values = blocks(
+                cfg,
+                first,
+                1961,
+                days,
+                log.setdefault(key, {}),
+                watch=watch,
+                rows=rows,
+                span=(lo, hi),
+                count=end - 1,
+                snow=True,
+            )
+            runs.append(values[:, :10])
+            if not watch:
+                plain = np.vstack([first_day[:10], runs[0]])
+                column.save(folder, log, "daily", dict(days=plain))
+        log["observe_delta"] = control.delta(dict(days=runs[0]), dict(days=runs[1]))
+        log["ctrl_exact"] = (
+            not log["observe_delta"]["bits_different"] and log["plain"]["digests"] == log["watch"]["digests"]
+        )
+        trace = native_capture.stack(rows)
+        np.testing.assert_array_equal(trace["clock"], np.arange(lo, hi + 1))
+        column.save(folder, log, "window", trace)
+        log["audit"] = hybrid_run.audit(plain, 0.0)
+        verify(log["ctrl_exact"], "native snow observer effect")
+        return
     if probe:
         # Exercise the very same callback, compiled block and disk decoder
         # before a paid allocation. This is a disposable readback, no prefix.
         rows = []
         native_cycle.release()
         result, values = blocks(
-            cfg, first, 1961, days, log.setdefault("block", {}), watch=True, rows=rows, span=(49, 96), count=28
+            cfg,
+            first,
+            1961,
+            days,
+            log.setdefault("block", {}),
+            watch=True,
+            rows=rows,
+            span=(49, 96),
+            count=28,
+            snow=True,
         )
         decoded = native_capture.restart(result, folder, "restart", log)
         verify(int(decoded.source_clock_runtime.last_applied_istp) == 1392, "probe clock")

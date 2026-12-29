@@ -1,4 +1,4 @@
-"""Physical Compact scan with the source phase transition, no decoder or snow model.
+"""Physical Compact scan with source phase transition and explicit snow.
 
 The complete JAX and legacy Compact implementations are unchanged. Carry
 the liquid profile through the annual thermal initialization. HYDROL derives
@@ -15,38 +15,65 @@ from research.monthly_coarse_graining import compact_model as model
 from research.monthly_coarse_graining import compact_prepare as cp
 from research.monthly_coarse_graining import negative_gpp
 
-from . import activity
+from . import activity, snow
 from . import transition as tr
 
 
-def interval(site, plant, inundation, carry, air, *, observe):
-    fast, liquid = carry
+def interval(site, plant, inundation, carry, air, *, observe, snowfall=None):
+    fast, liquid = carry[:2]
+    tracked = len(carry) == 3
+    if tracked != (snowfall is not None):
+        raise ValueError("snow forcing without its state or vice versa")
     aero, x, e = model.exchange_step(site, plant, fast, air, inundation)
-    tr.check_surface(air.temp_air, site.snow["snowdz"], e.snow, e.flood, e.temp_sol)
+    if tracked:
+        # Drop the unused preliminary energy result. In a compiled scan the
+        # only live ENERBIL call uses DIFFUCO's snow beta.
+        previous = carry[2]
+        x, e, heat = snow.exchange(site, fast, air, aero, x, previous)
+        pack, step, balance = snow.evolve(fast, air, aero, e, heat, previous, snowfall)
+    else:
+        tr.check_surface(air.temp_air, site.snow["snowdz"], e.snow, e.flood, e.temp_sol)
     flux = cp.w.WaterExchange(
         air.precip_rain, e.wet, e.bare, e.transpir, e.evapot, e.evapot_penm, plant.veget, plant.lai
     )
     taken = {}
-    soil, liq, ice, h, stress, shum, moist, budget, entry, temp = tr.solve(site, fast, liquid, flux, observe=taken)
+    options = dict(snow_step=step, ae_ns=previous.ae_ns) if tracked else {}
+    soil, liq, ice, h, stress, shum, moist, budget, entry, temp = tr.solve(
+        site, fast, liquid, flux, observe=taken, **options
+    )
 
     def pft(v):
         return jnp.stack((jnp.zeros_like(v), v))[None]
 
-    s = cp.s.compact_surface_step(
-        pft(plant.veget),
-        site.heat.veget_max,
-        pft(plant.lai),
-        pft(plant.height),
-        air.zlev[None],
-        air.temp_air[None],
-        air.pb[None],
-        aero.u[None],
-        aero.v[None],
-        site.surface,
-        snowdz=site.snow["snowdz"],
-    )
-    thermo, props = tr.heat(site, fast.thermal, moist, e.temp_sol, air.pb)
-    new = cp.Fast(soil, thermo, s.next_state, e.temp_sol, e.qsurf, x.rstruct, h)
+    if tracked:
+        # hydrol_diag_soil: next split reads AE times frac_bare_ns. The
+        # instantaneous column debit and its water ledger use unscaled AE.
+        pack = pack._replace(ae_ns=(soil.ae * (1.0 - plant.veget))[None])
+        s = snow.surface(site, plant, air, aero, pack)
+        checkify.check(snow.consistent(pack, s), "invalid explicit snow or cover")
+        thermo, props = tr.heat(
+            site, fast.thermal, moist, e.temp_sol, air.pb, pack=pack, cover=s, observe=taken if observe else None
+        )
+        # veget_max is checked to be exactly [0,1] inside heat.
+        pack = pack._replace(gtemp=thermo.ptn[:, 0, 1])
+        skin = snow.skin(e.temp_sol, pack)
+    else:
+        s = cp.s.compact_surface_step(
+            pft(plant.veget),
+            site.heat.veget_max,
+            pft(plant.lai),
+            pft(plant.height),
+            air.zlev[None],
+            air.temp_air[None],
+            air.pb[None],
+            aero.u[None],
+            aero.v[None],
+            site.surface,
+            snowdz=site.snow["snowdz"],
+        ).next_state
+        thermo, props = tr.heat(site, fast.thermal, moist, e.temp_sol, air.pb)
+        skin = e.temp_sol
+    new = cp.Fast(soil, thermo, s, skin, e.qsurf, x.rstruct, h)
     forcing = cp.c.CompactCarbonForcing(x.gpp, air.temp_air, stress, thermo.stempdiag[0], shum)
     bal, canopy, runoff, drain = budget
     ledger = model.Ledger(
@@ -64,10 +91,14 @@ def interval(site, plant, inundation, carry, air, *, observe):
         thermal=jnp.max(props.profil_froz),
         hydro=jnp.max(ice),
         latent=jnp.max(props.pcappa_supp),
-        surface=e.temp_sol,
+        surface=skin,
         entry=jnp.max(entry),
         liquid_gap=jnp.max(soil.soil.mc - liq),
     )
+    if tracked:
+        combined = bal + canopy + balance
+        checkify.check(jnp.abs(combined) < 1e-8, "combined snow canopy soil water")
+        stats.update(snow_balance=jnp.abs(balance), total_balance=jnp.abs(combined), snow_depth=jnp.sum(pack.snowdz))
     detail = None
     if observe:
         detail = dict(
@@ -85,7 +116,7 @@ def interval(site, plant, inundation, carry, air, *, observe):
             pkappa=props.pkappa[0, :, 1],
             soilflx=thermo.soilflx[0],
             soilcap=thermo.soilcap[0],
-            surface=e.temp_sol,
+            surface=skin,
             snow=e.snow,
             flood=e.flood,
             humrel=fast.humrel,
@@ -98,22 +129,75 @@ def interval(site, plant, inundation, carry, air, *, observe):
             wet=e.wet,
             transpir=e.transpir,
             bare=e.bare,
-            temp_sol=e.temp_sol,
+            temp_sol=skin,
             active=x.assimilate,
             roots=soil.soil.roots,
             us=soil.soil.us,
         )
-    return (new, liq), (forcing, ledger, ice, stats, detail)
+        if tracked:
+            detail.update(
+                skin_in=fast.ground_temperature,
+                skin_begin=fast.thermal.temp_sol_beg[0],
+                skin_energy=e.temp_sol,
+                qair=air.qair,
+                qsatt=x.qsatt_surface,
+                previous_snow=previous.snow[0],
+                previous_snowdz=previous.snowdz[0],
+                snow_mass=pack.snow[0],
+                potential_sub=e.snow,
+                snowdz=pack.snowdz[0],
+                density=pack.snowrho[0],
+                snowliq=pack.snowliq[0],
+                snowtemp=pack.snowtemp[0],
+                snowheat=pack.snowheat[0],
+                snowgrain=pack.snowgrain[0],
+                age=pack.snow_age[0],
+                melt=step.snow_state.tot_melt[0],
+                melt_by_layer=step.melt_mass_by_layer[0],
+                refreeze_by_layer=step.refreeze_mass_by_layer[0],
+                percolation=step.liquid_percolation_by_interface[0],
+                excess=step.liquid_excess_energy[0],
+                melt_heat=step.melt_refreeze_energy[0],
+                maxmass=step.snowmelt_from_maxmass[0],
+                vbeta1=x.vbeta1,
+                vevapsno=step.vevapsno[0],
+                subsinksoil=step.subsinksoil[0],
+                ae_next=pack.ae_ns[0],
+                gtemp_in=previous.gtemp[0],
+                gtemp=pack.gtemp[0],
+                snow_balance=balance,
+                combined_balance=combined,
+                grndflux=pack.grndflux[0],
+                phpsnow=heat.phpsnow[0],
+                pgflux=heat.pgflux[0],
+                temp_sol_add=heat.temp_sol_add[0],
+                temp_sol_add_exit=pack.temp_sol_add[0],
+                netrad=e.netrad,
+                latent_flux=e.fluxlat,
+                sensible=e.fluxsens,
+                soilcap_in=fast.thermal.soilcap[0],
+                soilflx_in=fast.thermal.soilflx[0],
+                albedo_in=fast.surface.albedo[0],
+                albedo=s.albedo[0],
+                cover=s.frac_snow_veg[0],
+                cover_in=fast.surface.frac_snow_veg[0],
+                z0m=s.z0m[0],
+                z0m_in=fast.surface.z0m[0],
+                swnet=cp.s.surface_swnet(fast.surface, air.swdown[None])[0],
+                swdown=air.swdown,
+            )
+    nxt = (new, liq, pack) if tracked else (new, liq)
+    return nxt, (forcing, ledger, ice, stats, detail)
 
 
-def advance(site, state, params, day, *, seed=None, observe=False, labels=False):
+def advance(site, state, params, day, *, seed=None, observe=False, labels=False, snapshots=False):
     """One daily STOMATE step after the 48 physical half-hours."""
     first = seed is not None
     tracked = isinstance(state, activity.State)
     if tracked != isinstance(day, activity.Days):
         raise ValueError("active-layer carry and source calendar must travel together")
     if tracked:
-        checkify.check(jnp.all(day.precip_snow == 0), "unsupported snowfall")
+        checkify.check(snow.consistent(state.pack, state.column.fast.surface), "inconsistent snow checkpoint")
         checkify.check(jnp.all((day.dayno >= 1) & (day.dayno <= 361)), "invalid soilcarbon source day")
     if first:
         cold.check_origin(state.column, day)
@@ -131,20 +215,31 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False)
         & jnp.all((state.frozen >= 0) & (state.frozen <= 1)),
         "invalid inlet water or ice",
     )
-    checkify.check(
-        jnp.all(col.fast.surface.frac_snow_veg == 0) & jnp.all(col.fast.surface.frac_snow_nobio == 0),
-        "unsupported snow cover",
-    )
+    if not tracked:
+        checkify.check(
+            jnp.all(col.fast.surface.frac_snow_veg == 0) & jnp.all(col.fast.surface.frac_snow_nobio == 0),
+            "unsupported snow cover",
+        )
 
     def step(carry, row):
         pair, active = carry
-        atmosphere, dayno = row
-        nxt, outputs = interval(site, col.plant, col.inundation, pair, atmosphere, observe=observe or labels)
+        atmosphere, dayno, snowfall = row
+        opts = dict(snowfall=snowfall) if tracked else {}
+        nxt, outputs = interval(site, col.plant, col.inundation, pair, atmosphere, observe=observe or labels, **opts)
         if tracked:
             active = activity.update(site, nxt[0].thermal.ptn, active, dayno)
             if observe:
                 previous = pair[0]
+                if snapshots:
+                    outputs[-1]["snapshot"] = dict(
+                        fast=nxt[0], pack=nxt[2], plant=col.plant, inundation=col.inundation, forcing=outputs[0]
+                    )
                 outputs[-1].update(
+                    vegetation=col.plant.veget,
+                    lai=col.plant.lai,
+                    temp_growth=col.plant.temp_growth,
+                    inundation=col.inundation,
+                    vcmax=col.plant.vcmax,
                     active_layer=active,
                     dayno=dayno,
                     previous_mc=previous.soil.soil.mc,
@@ -168,13 +263,15 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False)
                 )
         return (nxt, active), (*outputs, nxt if first else None)
 
-    carry = ((col.fast, state.liquid), state.active if tracked else None)
-    rows = (air, day.dayno if tracked else None)
-    ((fast, liq), active), (forcing, ledger, ice, stats, detail, history) = jax.lax.scan(step, carry, rows)
+    pair = (col.fast, state.liquid, state.pack) if tracked else (col.fast, state.liquid)
+    carry = (pair, state.active if tracked else None)
+    rows = (air, day.dayno if tracked else None, day.precip_snow if tracked else None)
+    (pair, active), (forcing, ledger, ice, stats, detail, history) = jax.lax.scan(step, carry, rows)
+    fast, liq = pair[:2]
     if first:
         checkify.check(jnp.all(forcing.gpp == 0), "cold GPP before establishment")
         plant, c, obs = cold.establish(col.plant, seed, forcing, params, site.geometry)
-        initial = tuple(jax.tree.map(lambda v: v[0], history)) + (ice[0],)
+        initial = tuple(jax.tree.map(lambda v: v[0], history[:2])) + (ice[0],)
     else:
         # npp_calc 383–386, 499–530. Share Hybrid's signed reserve accounting.
         # Nonnegative days use the original carbon step, including the occupied-stock domain.
@@ -206,7 +303,7 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False)
     )
     end = state._replace(column=cp.Column(fast, plant, col.inundation, day.end_clock), liquid=liq, frozen=ice[-1])
     if tracked:
-        end = end._replace(active=active)
+        end = end._replace(active=active, pack=pair[2])
     extrema = {k: jnp.max(v) for k, v in stats.items()}
     extrema.update(
         min_surface=jnp.min(stats["surface"]),
@@ -234,8 +331,10 @@ def first(site, state, params, seed, day, *, labels=False):
     return advance(site, state, params, day, seed=seed, labels=labels)
 
 
-def integrate(site, state, params, days, *, observe=False, labels=False):
+def integrate(site, state, params, days, *, observe=False, labels=False, snapshots=False):
     """No implicit reset or re-entry after failure. Compile with compact_run.compile_checked."""
     if params.shape != (4,) or days.met.shape[1:] != (48, 13) or days.end_clock.shape[0] == 0:
         raise ValueError("invalid parameter, day or meteorology schema")
-    return jax.lax.scan(lambda s, d: advance(site, s, params, d, observe=observe, labels=labels), state, days)
+    return jax.lax.scan(
+        lambda s, d: advance(site, s, params, d, observe=observe, labels=labels, snapshots=snapshots), state, days
+    )

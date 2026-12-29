@@ -1,0 +1,124 @@
+"""Check the actual partly accumulated STOMATE day at two snowy restarts.
+
+Use the independently computed column at the cut. Neither a reference
+output nor a trajectory from a different model is a restart input.
+"""
+
+import jax
+import jax.numpy as jnp
+import numpy as np
+from jax.experimental import checkify
+
+from research.monthly_coarse_graining import compact_package as pkg
+from research.monthly_coarse_graining import compact_prepare as cp
+from research.monthly_coarse_graining import negative_gpp
+from research.monthly_coarse_graining.delivery_capture import verify
+
+from .. import activity, phase_scan
+from . import column
+
+
+def tail(site, state, params, prefix, air, snowfall, dayno, clock):
+    """Finish the interrupted day. Annual initialization, if any, already happened."""
+    col = state.column
+    n = prefix.gpp.shape[0]
+    if not 0 < n < 48 or n + air.temp_air.shape[0] != 48:
+        raise ValueError("partial day")
+    checkify.check((state.clock % 48 == n) & (state.clock + 48 - n == clock), "restart time")
+
+    def advance(carry, row):
+        pair, active = carry
+        wind, precip, d = row
+        pair, (forcing, ledger, ice, _, _) = phase_scan.interval(
+            site, col.plant, col.inundation, pair, wind, observe=False, snowfall=precip
+        )
+        active = activity.update(site, pair[0].thermal.ptn, active, d)
+        checkify.check(
+            (jnp.abs(ledger.soil) < 1e-8)
+            & (jnp.abs(ledger.canopy) < 1e-8)
+            & (jnp.abs(ledger.evaporation) < 1e-8)
+            & (jnp.abs(ledger.energy) < 1e-7),
+            "resumed water or energy",
+        )
+        return (pair, active), (forcing, ice)
+
+    carry = ((col.fast, state.liquid, state.pack), state.active)
+    ((fast, liquid, pack), active), (forcing, ice) = jax.lax.scan(advance, carry, (air, snowfall, dayno))
+    inputs = jax.tree.map(lambda a, b: jnp.concatenate((a, b)), prefix, forcing)
+    plant, diag = negative_gpp.carbon_step(col.plant, inputs, params, site.geometry)
+    checkify.check(diag.valid & (jnp.abs(diag.balance) < 1e-8), "resumed carbon")
+    end = activity.State(cp.Column(fast, plant, col.inundation, clock), liquid, ice[-1], active, pack)
+    return end, dict(flux=inputs, carbon=diag)
+
+
+def decode(fields, clock, prototype):
+    state = {k.removeprefix("state."): v for k, v in fields.items() if k.startswith("state.")}
+    state = activity.restore(state, clock, prototype, within_day=True)
+    n = clock % 48
+    prefix = cp.c.CompactCarbonForcing(*(fields["prefix." + k] for k in cp.c.CompactCarbonForcing._fields))
+    verify(len(fields) == len(pkg.flatten(state)) + len(prefix), "partial restart keys")
+    for i, v in enumerate(prefix):
+        verify(
+            v.shape == ((n,) if i < 3 else (n, 11)) and v.dtype == np.float64 and np.isfinite(v).all(),
+            "partial day forcing",
+        )
+    return state, prefix
+
+
+def audit(out, log, first, invoke, site, params, data, daily, trace):
+    mass = np.asarray(trace["snow_mass"])
+    active = np.argwhere(mass > 0)
+    verify(len(active) > 1 and active[0, 0] == active[-1, 0], "expected short intraday event")
+    i = int(active[0, 0])
+    verify(i + 1 < len(data.end_clock), "need the following day")
+    day = jax.tree.map(lambda v: np.asarray(v[i]), data)
+    snap = jax.tree.map(lambda v: np.asarray(v[i]), trace["snapshot"])
+
+    def frame(n, plant):
+        k = day.end_clock - (48 - n)
+
+        def pick(v):
+            return v[n - 1]
+
+        col = cp.Column(jax.tree.map(pick, snap["fast"]), plant, pick(snap["inundation"]), k)
+        return activity.State(
+            col,
+            trace["liquid"][i, n - 1],
+            trace["frozen"][i, n - 1],
+            jax.tree.map(lambda x: x[i, n - 1], trace["active_layer"]),
+            jax.tree.map(pick, snap["pack"]),
+        )
+
+    end_plant = jax.tree.map(lambda v: v[i + 1, 0], trace["snapshot"]["plant"])
+    target = dict(state=frame(48, end_plant), flux=snap["forcing"], carbon=jax.tree.map(lambda v: v[i], daily.carbon))
+    controls = []
+    for j in (int(active[0, 1]), int(active[-1, 1])):
+        n = j + 1
+        verify(0 < n < 48, "expected snow inside the day")
+        state = frame(n, jax.tree.map(lambda v: v[j], snap["plant"]))
+        prefix = column.subset(snap["forcing"], 0, n)
+        k = int(state.clock)
+        saved = column.save(out, log, "snow-" + str(k), pkg.flatten(dict(state=state, prefix=prefix)))
+        other, earlier = decode(saved, k, first)
+        identical = column.bitwise(dict(state=state, prefix=prefix), dict(state=other, prefix=earlier))
+        verify(not identical["bits_different"], "partial checkpoint changed")
+        suffix = (column.subset(day.air, n, 48), day.precip_snow[n:], day.dayno[n:], day.end_clock)
+
+        def finish(s, f):
+            end, observed = invoke("tail" + str(n), tail, jax.device_put((site, s, params, f, *suffix)))
+            return dict(state=end, **observed)
+
+        memory = finish(state, prefix)
+        load = finish(other, earlier)
+        controls.append(
+            dict(
+                clock=k,
+                snow=float(state.pack.snow[0]),
+                prefix=n,
+                reload=column.bitwise(memory, load),
+                continuous=column.bitwise(target, load),
+                decoded=identical,
+            )
+        )
+        print("snow reload", k, controls[-1]["continuous"]["bits_different"], flush=True)
+    return controls

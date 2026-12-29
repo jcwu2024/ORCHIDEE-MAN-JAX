@@ -44,7 +44,7 @@ def load(folder, code, arm):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("arm", choices=[*forcing.POINTS, "full-probe", "full-cross"])
+    parser.add_argument("arm", choices=[*forcing.POINTS, "full-probe", "full-cross", "full-snow319", "full-snow329"])
     parser.add_argument("label")
     parser.add_argument("code")
     parser.add_argument("action", choices=["measure", "read"])
@@ -84,17 +84,18 @@ def main():
         log["runtime"] = remote.environment()
         log["input"] = {}
         with tempfile.TemporaryDirectory(dir=folder) as temp:
-            years = 31 if arm == "plus" else (1 if arm.startswith("snow") else 2)
-            case = "cross" if arm.startswith("full-") else arm
+            case = "cross" if arm == "full-probe" else arm.removeprefix("full-")
+            years = 31 if case == "plus" else (1 if case.startswith("snow") else 2)
             with forcing.bind(case, Path(temp), log["input"], years=years) as (start_state, days, ctx):
                 log["prepared"] = time.monotonic() - start[0]
                 print(arm, "input ready", log["input"]["reset_steps"][0], log["prepared"], flush=True)
                 if arm.startswith("full-"):
                     from . import native
 
-                    native.full(folder, ctx, days, log, probe=arm == "full-probe")
+                    native.full(folder, ctx, days, log, probe=arm == "full-probe", snow=case.startswith("snow"))
                 else:
                     column.experiment(arm, folder, start_state, days, log, baseline=arm in ("warm", "natural"))
+                    verify(log["ctrl_exact"], "observation or restart changed the column")
         log["finished"] = True
     except Exception:
         log["failure"] = traceback.format_exc()
