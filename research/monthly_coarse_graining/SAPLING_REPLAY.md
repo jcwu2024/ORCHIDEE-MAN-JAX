@@ -44,3 +44,19 @@ conda run -n ORCJAX python -B -m "$pkg.sapling_release" --home "$copy" --dest "$
 ```
 
 `fixed` 为同一轮两种损失、两架构、三个起点共 12 个端点的共同站。各轮分别求交。`pair` 只对同架构、同初始化、同轮数的两个端点求交。`both=1` 再限有两种物理参照的站。成功率始终以 68 为分母。`delta` 为 G 减 F 的平均绝对误差差，负值表示改善。站点成功和失败按两个入口分别看。训练损失定义变了，不把其数值直接横比。末年、滚动五年和后 15 年指标含义沿用 D13，训练期的十个不重叠窗口与评价时的滚动窗口分开。
+
+## 三个初始化的一次并行更新
+
+[补充小样](SAPLING_TRIO.md)的入口为 `cd0ca7715ec3c6eef7879b7a0f62996b51b4c06f`，分开登记在 `hybrid_sapling_8b333478_trio`。它从实验名加 `-trio` 的独立目录运行，调用 `b95c57ea` 的已冻结训练函数。输入和三组原始状态取自正式 G2 的第一批。输出仅用于计时和数值检查。保留 `tools/v05.bundle`、每个进程的 `logs`、`remote` 原始向量及 `receipts/trio-*.json`。复核时传入含三个 G2 归档的根目录，程序按签名读取原状态，无需重新推演。
+
+```powershell
+New-Item -ItemType Directory -Path "$copy/trio"
+conda run -n ORCJAX python -B -m "$pkg.sapling_trio_check" "$copy" "$nas" "$copy/trio/trio-cpu.json"
+if (Test-Path -LiteralPath "$copy/receipts/trio-paired.json") {
+    $keys = (Get-Content "$copy/receipts/trio-paired.json" -Raw | ConvertFrom-Json).reports.PSObject.Properties.Name
+    $gpu = $keys | Where-Object { $_ -match '^trio-gpu-all-\d{2}$' }
+    conda run -n ORCJAX python -B -m "$pkg.sapling_trio_check" "$copy" "$nas" "$copy/trio/trio-paired.json" --gpu $gpu
+}
+```
+
+检查一个模型的 400 个年末存量、50 段损失、10 个净增窗、碳闭合、更新范数和保存的全部权重及 Adam 状态。同版 CPU 与 GPU 另查完整累计梯度和最终物理状态。离散量须相同，连续量逐项最大绝对差不超过 1e−8。三核耗时取最早启动到最晚完成，每批净计算取最慢一路。估算每轮按 90 整批和尾批折一整批计，再计一次尾批形状编译。预取和计算重叠，传输等待只计一次。估算未含开发评价、作业排队、其他站的差异和每批落盘时间。正式 CPU 的实际整轮用时单列。
