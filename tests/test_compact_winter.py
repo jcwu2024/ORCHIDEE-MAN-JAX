@@ -14,6 +14,7 @@ from research.compact_physics.winter import (
     clocks,
     column,
     compare,
+    contrast,
     effects,
     findings,
     forcing,
@@ -21,8 +22,10 @@ from research.compact_physics.winter import (
     matched,
     midday,
     radiation,
+    review,
     solar,
     thermal,
+    viewer,
 )
 
 
@@ -399,6 +402,50 @@ def test_snow_gone_uses_preceding_top_and_drainage_not_internal_melt():
     assert not thermal.disappearance(x)["ok"]
 
 
+def test_wet_cold_and_warm_dew_read_the_old_cover_and_discharge_melt_just_once():
+    x = {
+        key: np.zeros(4)
+        for key in (
+            "vbeta1",
+            "snow_mass",
+            "previous_snow",
+            "cover",
+            "cover_in",
+            "vevapsno",
+            "melt",
+            "ground",
+            "throughfall",
+            "rain",
+            "swdown",
+            "soilflx",
+            "soilflx_in",
+            "uncovered_flx",
+            "z0m",
+            "z0m_in",
+            "qair",
+            "qsatt",
+        )
+    }
+    x.update(
+        clock=np.arange(49, 53),
+        temp_air=np.array([280.0, 273.15, 273.16, 280.0]),
+        albedo=np.zeros((4, 2)),
+        albedo_in=np.zeros((4, 2)),
+    )
+    x["snow_mass"][0:2] = x["previous_snow"][1:3] = 0.1
+    x["qair"][1:3] = 0.01
+    x["vbeta1"][1] = 1.0
+    x["ground"][2] = x["melt"][2] = 0.1
+    t = thermal.transfer(x)
+    assert t["ok"] and t["warm_supersaturated"] == [[51, 51]] and t["cold_supersaturated"] == [[50, 50]]
+    assert [e["k"] for e in t["edges"]] == [49, 51]
+    x["ground"][2] += x["melt"][2]
+    assert not thermal.transfer(x)["ok"]
+    x["ground"][2] = 0.1
+    x["vbeta1"][2] = 1.0
+    assert thermal.transfer(x)["incorrect_beta"] == [[51, 51]]
+
+
 def test_ice_mass_requires_true_mc_mcl_difference_at_midnight_and_byte_match():
     k = np.array([17520, 17521])
     mat = np.full((2, 11), 0.12)
@@ -533,3 +580,158 @@ def test_long_effect_both_engines_use_own_original_and_net_start():
     assert score["peak_response_error"] == [0, 0] and score["net_response"] == [98, 98]
     arm["table"][-1, 2] += 0.1
     assert longterm.effect(base, arm, reference=True)["peak_response_error"][0] == pytest.approx(0.1)
+
+
+def test_day_events_distinguish_an_active_node_change_from_a_change_in_count():
+    n = 18250
+
+    def make():
+        v = np.zeros((n, 10))
+        r = np.zeros((n, 11))
+        r[:, 3] = 1.0
+        a = {
+            "days": v,
+            "roots": r,
+            "ledger.active_roots": np.ones(n, dtype=np.int32),
+            "ledger.water_available": np.ones(n, dtype=np.int32),
+            "ledger.heat_min": np.full(n, 282.0),
+            "carbon.growth_water": np.zeros(n),
+        }
+        return dict(table=v, daily=a, dec=[{"column.fast.humrel": np.asarray(0.2)}] * 50)
+
+    control, test = make(), make()
+    test["daily"]["roots"][365, [3, 7]] = [0.0, 1.0]
+    test["daily"]["ledger.water_available"][365] = 0
+    test["table"][0, 0] = 30.0
+    test["table"][366, 0] = 0.1
+    z = contrast.feedback(control, test, begin=365)
+    assert z["gates"]["active_mask"]["first"] == [1962, 1]
+    assert z["gates"]["active_count"]["n"] == 0
+    assert z["gates"]["active_mask"]["alternative"]["positive_root_nodes_at_midnight"] == [8]
+    assert z["gates"]["water_intervals"]["first"] == [1962, 1]
+    assert z["gates"]["gpp_zero"]["first"] == [1962, 2]
+    assert z["scales"]["gpp"]["peak"] == 0.1
+    assert z["yearly_gate_differences"]["gpp_zero"][:2] == [1, 1]
+    assert z["full_carbon_difference"]["gpp"] == pytest.approx(30.1)
+    test["daily"]["ledger.active_roots"][365] = 0
+    with pytest.raises(AssertionError):
+        contrast.feedback(control, test)
+
+
+def test_weather_response_needs_the_identical_independent_native_reference():
+    a = np.zeros((365, 10))
+    left = dict(table=a, reference=a)
+    right = dict(table=a.copy(), reference=a.copy())
+    assert contrast.control(right, left)["over"] == 0
+    right["reference"][0, 1] = 1e-14
+    with pytest.raises(AssertionError):
+        contrast.control(right, left)
+
+
+def test_packet_comparison_marks_pilot_differences_down_to_the_sign_bit():
+    a = np.zeros((400, 10))
+    left = dict(table=a, daily={"clock": np.arange(400), "days": a})
+    right = dict(table=a[:365].copy(), daily={"clock": np.arange(365), "days": a[:365].copy()})
+    assert not contrast.compare_prefix(right, left)["differences"]
+    right["daily"]["days"][34, 2] = -0.0
+    assert contrast.compare_prefix(right, left)["differences"] == {"days": 0.0}
+    with pytest.raises(ValueError, match="comparison length"):
+        contrast.compare_prefix(left, right)
+
+
+def test_event_view_preserves_observed_zero_and_has_no_fill_or_extrapolation():
+    k = np.arange(5, 10)
+    clock = np.array([6, 8])
+    assert viewer.series(k, clock, None) == [None] * 5
+    assert viewer.series(k, clock, np.array([0, 1])) == [None, 0.0, None, 1.0, None]
+    with pytest.raises(ValueError, match="display schema"):
+        viewer.series(k, clock, np.array([np.nan, 1]))
+
+
+def test_event_view_weather_effects_use_the_same_natural_year():
+    rows = [
+        dict(arm=k, year=y, AGB=y + v, BGB=y - v, GPP=1, NPP=2, zero_GPP=0)
+        for k, v in (("repeat", 7), ("cross", -1), ("natural", 3))
+        for y in range(1961, 2011)
+    ]
+    assert viewer.growth(rows[:100]) is None
+    page = viewer.growth(rows[::-1])
+    assert page["rows"][0][2:] == [[4] * 50, [-4] * 50]
+    assert page["rows"][1][2:] == [[-4] * 50, [4] * 50]
+
+
+def test_short_overlap_cannot_erase_legacy_rejections_or_imply_release():
+    pair = dict(
+        site="case",
+        days=dict(first=1, last=1, max_abs=[0] * 10, zero_gpp_errors=0),
+        steps=dict(first=3, last=4, n=2, values=4, over=0, largest="x", fields={"x": dict(scaled=0)}),
+        water=dict(soil=0, uptake=0),
+        closure=dict(energy=0),
+        window_scope=dict(compact_days=5),
+        overlap_only=True,
+        original_rejections=["legacy"],
+        paired_values_ok=True,
+        platform="two platforms",
+    )
+    record = dict(
+        pair=pair,
+        controls=dict(blocks=[1], cuts=[]),
+        original_forcing=[dict(reason="snowfall", clock=2)],
+        original_soil_intervals=[[1, 48]],
+        observed_checks=False,
+        checks=dict(carbon=True, water=True, liquid=True, carry=True, energy_stages=True, unchanged=False),
+    )
+    x = review.row("case", record)
+    assert x["independent_values"] and x["overlap_only"] and x["legacy_year_rejections"] == 1
+    assert x["legacy_forcing"] == "snowfall@2" and x["legacy_cold_days"] == 1
+    assert not x["old_column_bitwise"] and not x["observed_checks"] and not x["release"]
+
+
+def test_dry_layers_keep_positive_weights_without_supplying_water():
+    m = np.full((3, 11), 0.0651)
+    roots = np.zeros_like(m)
+    roots[:, 4:6] = 0.5
+    x = dict(
+        clock=np.arange(3, 6),
+        mc=m,
+        liquid=m.copy(),
+        roots_in=roots,
+        roots=roots.copy(),
+        us=0 * m,
+        humrel=np.array([0.1, 0.0, 0.0]),
+        exit_humrel=np.zeros(3),
+    )
+    grid = NS(dnh=np.ones(11))
+    z = effects.water_access(x, grid, 3)
+    assert z["ok"] and z["no_outgoing_supply"] == [[3, 5]] and z["no_incoming_supply"] == [[4, 5]]
+    assert z["no_access"][0]["last_positive_weights"] == [5, 6]
+    assert z["no_access"][0]["max_rooted_minus_wilt_mm"] == pytest.approx(-0.6)
+    x["roots"][1, 4] = 0
+    x["exit_humrel"][2] = 0.1
+    z = effects.water_access(x, grid, 3)
+    assert not z["ok"] and z["root_mask_mismatch"] == [[4, 4]] and z["unsupported_supply"] == [[5, 5]]
+
+
+def test_response_comparison_freezes_the_whole_weather_history_and_other_parameters():
+    runs = {}
+    for key in ("natural", "cross", "repeat", "plus", "sun-natural", "sun-cross", "sun-plus"):
+        tag = key.removeprefix("sun-")
+        n = 1 if key == "cross" else (2 if key in ("repeat", "sun-cross") else 0)
+        weather = [dict(year=y, original_sha="same", half=int(y < 1961 + n)) for y in range(1961, 2011)]
+        jan = [dict(year=y, co2=300) for y in range(1961, 2011)]
+        p = 55.0 * (1.1 if tag == "plus" else 1.0)
+        config = dict(
+            name=tag, weather=weather, intervention=bool(n), parameters=[p, 2, 3, 4], executed={"VCMAX25": p}, arjv=1
+        )
+        runs[key] = NS(meta=dict(arm=key, input=config, january=jan))
+    assert contrast.verify_history(runs)["repeat"]["matching_years"] == 48
+    runs["repeat"].meta["input"]["weather"][-1]["half"] = 1
+    with pytest.raises(ValueError, match="unexpected weather years"):
+        contrast.verify_history(runs)
+    runs["natural"].meta["january"][12]["co2"] += 1
+    with pytest.raises(ValueError, match="CO2"):
+        contrast.verify_history(runs)
+    runs["natural"].meta["january"][12]["co2"] -= 1
+    runs["cross"].meta["input"]["arjv"] += 1
+    with pytest.raises(ValueError, match="parameters"):
+        contrast.verify_history(runs)

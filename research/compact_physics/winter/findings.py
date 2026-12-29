@@ -177,7 +177,13 @@ def timings(m):
                 execute_s=sum(wall),
                 execute_cpu_s=sum(cpu),
                 median_s=float(np.median(wall)) if wall else None,
+                first_s=wall[0] if wall else None,
+                following_median_s=float(np.median(wall[1:])) if len(wall) > 1 else None,
             )
+        if "old_vs_new" in m:
+            clocks = [[v["clock"] for v in tracked["calls"] if v["kernel"] == k] for k in ("run28", "old28")]
+            require(clocks[0] == clocks[1] and len(clocks[0]) > 1, "unequal timed segments")
+            basic["same_blocks"] = clocks[0]
     elif "cold_s" in m:
         basic["cold_s"] = m["cold_s"]
         candidates = [("probe", m.get("block", {}))]

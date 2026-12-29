@@ -88,9 +88,17 @@ class FileSet:
             archive.read(self.home / "restart.npz", m["restart"]["file"])
         self.arm = m["arm"]
         self.site = m["input"]["site"]
-        tag = {"full-probe": "cross", "resume": "natural", "matched": "warm", "grain": "snow319"}.get(
-            self.arm, self.arm.removeprefix("full-").removeprefix("tail-")
-        )
+        tag = {
+            "full-probe": "cross",
+            "resume": "natural",
+            "matched": "warm",
+            "grain": "snow319",
+            "sun-check": "natural",
+            "sun-warm": "warm",
+            "sun-natural": "natural",
+            "sun-plus": "plus",
+            "sun-cross": "cross",
+        }.get(self.arm, self.arm.removeprefix("full-").removeprefix("tail-"))
         require(m["input"]["name"] == tag, "driver")
         for k, code in m["files"].items():
             require(re.fullmatch("[a-z][a-z0-9-]*", k), "unexpected path")
@@ -113,7 +121,7 @@ class FileSet:
     def windows(self):
         """Previous independent full JAX. No root or snow diagnostic is substituted."""
         archive = self.archive
-        if self.arm in ("warm", "natural"):
+        if self.arm in ("warm", "natural", "sun-warm", "sun-check", "sun-natural"):
             path = U / ("cycle-" + self.site + "-01")
             j = archive.run(path, CYCLE[self.site])
             require(j["site"] == self.site and j["passed"] and j["deck"]["local"] == self.decks[0], "cycle")
@@ -126,7 +134,7 @@ class FileSet:
             require(j["met"]["forcing_sha256"] == self.meta["input"]["weather"][1]["original_sha"], "neighbor weather")
             rows = archive.packet(path / "window.npz", j["observed"])
             return rows.pop("days"), rows, 1
-        if self.arm == "plus":
+        if self.arm in ("plus", "sun-plus"):
             path = U / "response-249.0-113.0-vcmax25_plus-02"
             j = archive.run(path, RESPONSE)
             b = archive.run(BOUNDARY, JAN)

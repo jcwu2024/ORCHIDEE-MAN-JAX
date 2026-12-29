@@ -6,6 +6,62 @@ from .clocks import spans
 from .compare import peak
 
 
+def transfer(x):
+    """Recorded rain/melt, dew choice and next exchange in the two short snow sequences.
+
+    DIFFUCO_COMB 3135–3177 reads the prior cover. HYDROL 4992–5117 adds
+    melt once after interception. Compare exactly the adjacent intervals;
+    daily totals could hide a one-step shift. No inference at a window edge.
+    """
+    k = x["clock"]
+    np.testing.assert_array_equal(np.diff(k), 1)
+    now = x["snow_mass"] > 0
+    before = x["previous_snow"] > 0
+    warm = (x["qsatt"] < x["qair"]) & (x["temp_air"] > 273.15)
+    frost = (x["qsatt"] < x["qair"]) & (x["temp_air"] <= 273.15)
+    beta = x["vbeta1"]
+    wrong = (warm & (beta != 0)) | (frost & (beta != 1))
+    # Unmodified, unsaturated beta may be mass-limited. It cannot exceed
+    # the incoming vegetation fraction on this fully covered paper tile.
+    wrong |= (~(warm | frost)) & ((beta < 0) | (beta > x["cover_in"]))
+    incoming = peak(x["ground"] - x["throughfall"] - x["melt"])
+    samples = []
+    for i in np.flatnonzero(now != before):
+        if i + 1 >= len(k):
+            continue
+        samples.append(
+            dict(
+                k=int(k[i]),
+                outgoing=bool(now[i]),
+                cover=float(x["cover"][i]),
+                next_cover=float(x["cover_in"][i + 1]),
+                next_beta=float(beta[i + 1]),
+                next_sublimation_mm=float(x["vevapsno"][i + 1]),
+                melt_mm=float(x["melt"][i]),
+                ground_mm=float(x["ground"][i]),
+                soil_flux_W_m2=float(x["soilflx"][i]),
+                next_soil_flux_W_m2=float(x["soilflx_in"][i + 1]),
+                uncovered_flux_W_m2=float(x["uncovered_flx"][i]),
+                albedo=x["albedo"][i].tolist(),
+                next_albedo=x["albedo_in"][i + 1].tolist(),
+                z0m_m=float(x["z0m"][i]),
+                next_z0m_m=float(x["z0m_in"][i + 1]),
+            )
+        )
+    return dict(
+        edges=samples,
+        steps_with_incoming_snow=int(before.sum()),
+        warm_supersaturated=spans(k, before & warm),
+        cold_supersaturated=spans(k, before & frost),
+        positive_beta=spans(k, beta > 0),
+        rain_mm_on_incoming=float(x["rain"][before].sum()),
+        positive_SW=spans(k, before & (x["swdown"] > 1e-8)),
+        throughfall_melt_gap_mm=incoming,
+        incorrect_beta=spans(k, wrong),
+        ok=not wrong.any() and incoming < 1e-8,
+    )
+
+
 def storage_comparison(x, ref):
     """Separate the THERMOSOIL_ENERGY write from the flux read next step.
 

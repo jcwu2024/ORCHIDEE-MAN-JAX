@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from jax_orchidee.sechiba.hydrol import USDA_MCR
+from jax_orchidee.sechiba.hydrol import USDA_MCR, USDA_MCW
 
 from ..global_validation.domain_readback import require
 from . import clocks, compare, findings
@@ -177,6 +177,79 @@ def retained_liquid(x, njsc):
         carried=measured,
         if_refreshed=score(x["frozen"]),
         ok=not measured["over"] and not measured["wrong_liquid_steps"],
+    )
+
+
+def water_access(x, grid, njsc):
+    """Check stored masks without a hydrology solve or a counterfactual trajectory.
+
+    F HYDROL_SOIL 6473–6534 integrates liquid around each node, 6584–6602
+    retains root weights if no candidate is wet. Lines 6665–6712 form
+    US and HUMREL. Extra suppression under MCR cannot be reconstructed from
+    these fields, so an eligible layer alone is not proof of actual supply.
+    """
+    k = x["clock"]
+    np.testing.assert_array_equal(np.diff(k), 1)
+    mc = x["mc"] if "mc" in x else x["moisture"]
+    dz = np.asarray(grid.dnh) * 1000
+    require(1 <= njsc <= len(USDA_MCW) and mc.shape == (len(k), 11) and dz.shape == (11,), "water grid")
+
+    def layer(a):
+        v = np.zeros_like(a)
+        v[:, 1:] = dz[1:] * (3 * a[:, 1:] + a[:, :-1]) / 8
+        v[:, :-1] += dz[1:] * (3 * a[:, :-1] + a[:, 1:]) / 8
+        return v
+
+    wilt = layer(np.full_like(mc, USDA_MCW[njsc - 1]))
+    gap = layer(x["liquid"]) - wilt
+    initial = x["roots_in"] > 0
+    allowed = initial.copy()
+    allowed[:, 0] = False
+    candidate = allowed & (gap > 0)
+    any_wet = candidate.any(1)
+    expected = np.where(any_wet[:, None], candidate, initial)
+    mask_wrong = np.any(expected != (x["roots"] > 0), 1)
+    invalid = np.any((x["us"] != 0) & ~candidate, 1)
+    invalid |= ~any_wet & (x["exit_humrel"] != 0)
+    dry = []
+    for a, b in clocks.spans(k, ~any_wet):
+        region = (k >= a) & (k <= b)
+        rooted = gap[region[:, None] & allowed]
+        dry.append(
+            dict(
+                first=a,
+                last=b,
+                max_rooted_minus_wilt_mm=float(rooted.max()) if rooted.size else None,
+                last_positive_weights=(np.flatnonzero(x["roots"][k == b][0] > 0) + 1).tolist(),
+            )
+        )
+    intervals = {}
+    for a, b in clocks.spans(k, (mc > x["liquid"]).any(1)):
+        ice = (k >= a) & (k <= b)
+        q = clocks.at(x, b)
+        intervals[a] = dict(
+            end=b,
+            supply_min=float(x["humrel"][ice].min()),
+            supply_max=float(x["humrel"][ice].max()),
+            uptake_mm=float(x["rootsink"][ice].sum()),
+            first_all_liquid=q["next_all_liquid"],
+            next_memory_change=q["next_memory_change"],
+            next_positive_gpp=q["next_positive_gpp"],
+            next_positive_uptake=q["next_positive_uptake"],
+        )
+    return dict(
+        first=int(k[0]),
+        last=int(k[-1]),
+        mcw=USDA_MCW[njsc - 1],
+        no_access=dry,
+        ice=intervals,
+        no_incoming_supply=clocks.spans(k, x["humrel"] == 0),
+        no_outgoing_supply=clocks.spans(k, x["exit_humrel"] == 0),
+        root_mask_mismatch=clocks.spans(k, mask_wrong),
+        unsupported_supply=clocks.spans(k, invalid),
+        wet_but_zero=clocks.spans(k, any_wet & (x["exit_humrel"] == 0)),
+        eligible_if_total_only=int((allowed & (gap <= 0) & (layer(mc) > wilt)).sum()),
+        ok=not mask_wrong.any() and not invalid.any(),
     )
 
 

@@ -39,7 +39,12 @@ def integrity(prev, run):
     name = a["arm"]
     n = p["days"]
     stop = 2 * 365 + 28 if run.arm == "resume" else 18250
-    require(run.arm == "tail-" + name or (run.arm == "resume" and name == "natural"), "suffix arm")
+    require(
+        run.arm == "tail-" + name
+        or (run.arm == "resume" and name == "natural")
+        or (run.arm == "sun-cross" and name == "cross" and "sunlight" in b),
+        "suffix arm",
+    )
     require(
         p["label"] == prev.label
         and p["sha"] == digest((prev.archive.folder / prev.home / "run.json").read_bytes())
@@ -171,7 +176,7 @@ def integrity(prev, run):
 
 def evaluate(prefix, run):
     data, report = integrity(prefix, run)
-    if run.arm != "tail-cross":
+    if run.arm in ("tail-natural", "tail-plus", "resume"):
         full, comparison = annual.check(run, data["dec"], data["dawn"], data["table"])
         report["native"] = comparison
         data["reference"] = full[: len(data["table"])]
@@ -181,6 +186,8 @@ def evaluate(prefix, run):
             weather=comparison["weather_equal"],
             reference_budget=comparison["native_budget"]["all_ok"],
         )
+    else:
+        require(run.arm in ("tail-cross", "tail-repeat", "sun-cross"), "unclassified continuation")
     report["independent_long"] = run.arm in ("tail-natural", "tail-plus")
     report["observed_checks"] = all(report["checks"].values())
     return data, report
@@ -214,6 +221,12 @@ def yearly(name, data):
             supply_jan=float(data["dawn"]["column.fast.humrel"][i]),
             GPP=float(table[s, 0].sum()),
             NPP=float(table[s, 1].sum()),
+            live_carbon=float(table[s, 6][-1]),
+            establishment=float(table[s, 7].sum()),
+            death=float(table[s, 8].sum()),
+            turnover=float(table[s, 9].sum()),
+            daylight_with_supply=int(days["ledger.water_available"][s].sum()),
+            days_no_daylight_supply=int((days["ledger.water_available"][s] == 0).sum()),
             zero_GPP=int((table[s, 0] == 0).sum()),
             gpp_error="",
             npp_error="",
@@ -221,11 +234,13 @@ def yearly(name, data):
         )
         for k, col in enumerate(BIO):
             row[col] = float(stocks_c[i, k])
-            row["growth_" + col] = float(growth[i, k])
+            # The first endpoint includes entry biomass. It has no predecessor.
+            row["growth_" + col] = float(growth[i, k]) if i else ""
             row["error_" + col] = row["growth_error_" + col] = ""
             if row["paired"]:
                 row["error_" + col] = float(stocks_c[i, k] - stocks_f[i, k])
-                row["growth_error_" + col] = float(growth[i, k] - diff_f[i, k])
+                if i:
+                    row["growth_error_" + col] = float(growth[i, k] - diff_f[i, k])
         if row["paired"]:
             day_gap = table[s, :2] - data["reference"][s, :2]
             row.update(gpp_error=compare.peak(day_gap[:, 0]), npp_error=compare.peak(day_gap[:, 1]))

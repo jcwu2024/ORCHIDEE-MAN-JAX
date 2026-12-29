@@ -32,7 +32,11 @@ def check(prefix, long=None):
     """Compare a named Compact window to the corresponding clock in its old input."""
     log = prefix.meta["input"]
     site = log["site"]
-    require(prefix.arm in ("warm", "natural", "plus") and not log["intervention"], "original weather only")
+    require(
+        prefix.arm in ("warm", "natural", "plus", "sun-check", "sun-warm", "sun-natural", "sun-plus")
+        and not log["intervention"],
+        "original weather only",
+    )
     old = prefix.archive.run(U / ("cycle-" + site + "-01"), CYCLE[site])
     base = windows.BASE.parent.parent / site / "input-01"
     src = Records(prefix.archive.folder.parent)
@@ -55,6 +59,7 @@ def check(prefix, long=None):
         )
         weather = long.meta["input"]["weather"]
 
+    first_days = long.meta["january"] if long else prefix.meta.get("january")
     x = prefix.read("window")
     clock = x["clock"]
     reference = np.full(clock.shape, np.nan)
@@ -83,8 +88,8 @@ def check(prefix, long=None):
                 different.append(y)
             sw = block["swdown"].ravel()
             require(digest(sw[:48].tobytes()) == a["first_forcing"]["swdown"], "old first day")
-            if long:
-                z = long.meta["january"][j]
+            if first_days:
+                z = first_days[j]
                 require(z["year"] == y and z["co2"] == a["co2"], "CO2")
                 changed = [key for key, pin in a["first_forcing"].items() if pin != z["first_forcing"][key]]
                 if changed:
@@ -95,7 +100,7 @@ def check(prefix, long=None):
             one = (idx >= 0) & (idx < 48)
             if one.sum() == 48:
                 actual = x["swdown"][one]
-                if long:
+                if first_days:
                     require(digest(actual.tobytes()) == z["first_forcing"]["swdown"], "new first day")
                 samples[y] = profile(clock[one], sw[:48], actual)
     return dict(
@@ -104,7 +109,7 @@ def check(prefix, long=None):
         aliases=src.pins,
         raw_equal_years=len(weather),
         half_hash_different=different,
-        first_day_digest_changes=jan if long else None,
+        first_day_digest_changes=jan if first_days else None,
         observed=profile(clock, reference, x["swdown"]),
         observed_first_days=samples,
         full_trajectory_identical=False,

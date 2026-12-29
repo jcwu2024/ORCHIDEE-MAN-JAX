@@ -1,0 +1,328 @@
+{
+  "fixed_trees": {
+    "jax_orchidee": "6219279e75803ed1d36847771e56e18689a55001",
+    "research/monthly_coarse_graining": "ccbc734ca4a3db133e661319df600a8e60f1081a"
+  },
+  "jobs": {
+    "17777678": "53b734558b043b5b7ccee1962b95940740cbe30b2f26e0d34c61276ec1d1d69f",
+    "17778395": "0beee726802bb9c4bca058539e87138b7caf7f052cbc3a83d8d42aa7df201f8c",
+    "17778936": "76aafb6708c7693e209ea304c55b4cd96862d4287ee505ddcdfae102d5c7b1b3",
+    "17779115": "699a58da9f15ac7aec60eda907ad8f4d37a9ee5ceedcfcdbd1317f2f320c5eda",
+    "17779426": "a58543a4ab113bb73f4fb24108f8488387c5ecb007018dbc20ec0d60e5148a16"
+  },
+  "runs": {
+    "column-cross": [
+      "cross",
+      "584802a71f0c6e9c3125468185cb881a30618284a6c242e35c22541e59281a17",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "column-full-snow319": [
+      "full-snow319",
+      "a53674638aec07532e26ae88f5cd69bd1828ba64b1d0f0f45a667cbb96651188",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "column-full-snow329": [
+      "full-snow329",
+      "1442eeecfc12d5a64bd247b7afe7a9291ba93d1ca17e3a075436550f40d73722",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "column-natural": [
+      "natural",
+      "4030561ffe20e141ece2e86cda8f90fa76e0aedca8209eb5228655a38a255a91",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "column-neighbor": [
+      "neighbor",
+      "f83c40e79c34d55a7f14df28e8ccd66a5aa055fb47220ce2584196de50c448fe",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "column-plus": [
+      "plus",
+      "aea324700e5019d239ae65cc95c908804c48e9b82b1e5b058b24a1ec5bd29d62",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "column-snow329": [
+      "snow329",
+      "5f6b2b732dc6460be6384f12c5010e1549c02f0e58fe11996524b23e827878aa",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "column-warm": [
+      "warm",
+      "dfdbf1fe10bf784f94d8ac0023ebf757a32283b5b22f3bb44a0b09425125b864",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "cross-02": [
+      "cross",
+      "e8573e98623fa7f8ac63709b9d26a9a168a03136f5abada9db4125a11a36a208",
+      true,
+      "1c91408fafa7e0d8533ecf590011ebca04ef3812"
+    ],
+    "follow-full-neighbor": [
+      "full-neighbor",
+      "3754edb43e779c58053a288bb521a4fc91f9732e5ad69779c970e79621763be5",
+      true,
+      "b02413aaaf7665dad47ce88e46c9b07828116a68"
+    ],
+    "follow-full-repeat": [
+      "full-repeat",
+      "8fb93fb08761bcaf52929bdf9d0ced0ecadb5351a5615726721fed1b003288fc",
+      true,
+      "b02413aaaf7665dad47ce88e46c9b07828116a68"
+    ],
+    "follow-tail-cross": [
+      "tail-cross",
+      "39b99864d8446b22c1e8da8a9d5d513e8a0345da865f2b78b5c608d09d3a7cb1",
+      true,
+      "b02413aaaf7665dad47ce88e46c9b07828116a68"
+    ],
+    "follow-tail-natural": [
+      "tail-natural",
+      "5f83b2a1990f4e95d6918cbef1f97c3205e4096e1b918982936558e6418e13e4",
+      true,
+      "b02413aaaf7665dad47ce88e46c9b07828116a68"
+    ],
+    "follow-tail-plus": [
+      "tail-plus",
+      "ff4d0a62510fbedfb8f21f0f825d7d5e9a1a9aa28fcc28a9edbf3026d50d6e23",
+      true,
+      "b02413aaaf7665dad47ce88e46c9b07828116a68"
+    ],
+    "grain-02": [
+      "grain",
+      "ff9988661f604ecfd34df9588eaf363589f8b7192ed9c1ef2efd99a1a2750eba",
+      true,
+      "45823eaa622d5824503af576a50a54643c91d570"
+    ],
+    "matched-01": [
+      "matched",
+      "b1f87979ba85e24ca6b4958a433592f59a1ae6ccf1622c00bb9caafcd0e641d8",
+      false,
+      "b02413aaaf7665dad47ce88e46c9b07828116a68"
+    ],
+    "matched-02": [
+      "matched",
+      "4f2a579c4d2a528f9fd63164dea9e4d36efa47740659867b4bf271ef927fbd9f",
+      true,
+      "45823eaa622d5824503af576a50a54643c91d570"
+    ],
+    "probe-01": [
+      "full-probe",
+      "fb9cc5e8c3ac3493955d5d76c30ed1dee1a3127c7e84f7d92526d5d17d3b9c65",
+      true,
+      "b7033a2bdfc109029290e450b9a54bc4b7e2aa70"
+    ],
+    "probe-02": [
+      "full-probe",
+      "652a1fd2043083a8b267fcf25e89d9e4dc8e441211e90393944a22ee54051ac5",
+      false,
+      "c677cdd97e072d9e05c629a1fda75dd94a098d64"
+    ],
+    "probe-03": [
+      "full-probe",
+      "175de50812e9108161e4f797f45a4f115246a2b0956ae516dd55e82ff67b3b66",
+      true,
+      "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
+    ],
+    "repeat-02": [
+      "repeat",
+      "6ff388ce0ff63de2c19590a73d78586545880025cacddeaa6ca3a3ef3687bc93",
+      true,
+      "b02413aaaf7665dad47ce88e46c9b07828116a68"
+    ],
+    "response-sun-cross": [
+      "sun-cross",
+      "025832bc623775248288121bcb2db49f3d6bd42d094306d9ab60187edfc0098e",
+      true,
+      "45823eaa622d5824503af576a50a54643c91d570"
+    ],
+    "response-sun-natural": [
+      "sun-natural",
+      "4a03a865c1559ffc03e4d815b1e56d7bbe2c66cae36e6f90f27b8eed5c1f026e",
+      true,
+      "45823eaa622d5824503af576a50a54643c91d570"
+    ],
+    "response-sun-plus": [
+      "sun-plus",
+      "6c34f1d2691092ca09640b5a72cad216cc36f784066b40c4e5f20f1d74bf4630",
+      true,
+      "45823eaa622d5824503af576a50a54643c91d570"
+    ],
+    "response-tail-repeat": [
+      "tail-repeat",
+      "9316266bf5788e69c8a0ef2f8e84f072f76dfa6132acb54bcdbd42cf24e3f39c",
+      true,
+      "45823eaa622d5824503af576a50a54643c91d570"
+    ],
+    "resume-01": [
+      "resume",
+      "3a0118ea4f55ad32a41073aa2ac6bec97a8d6e601156dea1eae538c12040138b",
+      true,
+      "b02413aaaf7665dad47ce88e46c9b07828116a68"
+    ],
+    "snow319-01": [
+      "snow319",
+      "901c9a9592f3cdfbf5f39f4cabda6b5fc75f591e97c1418a543cd7bcc26c1287",
+      false,
+      "d4772666f49229624113eda24b3008949c561a7d"
+    ],
+    "snow319-02": [
+      "snow319",
+      "b9ea2376eff997a9cd14cefe8622989ae3351257b27201b170b4ac1e6d89002f",
+      false,
+      "2083befa4139d51bf67aa7784c3ac3f018d45fe4"
+    ],
+    "snow319-03": [
+      "snow319",
+      "27a59e26150f0cdcded9397b92f25ba271c206fbe64eee88726ff60fae0c181c",
+      false,
+      "22fbae46dcad68c8fccb11a24424336daea73c68"
+    ],
+    "snow319-04": [
+      "snow319",
+      "2a4313d2ae67bbfa985ffba3a95d13e817dc564fc57b257ba27a68bccb500fc0",
+      true,
+      "c677cdd97e072d9e05c629a1fda75dd94a098d64"
+    ],
+    "study-cross": [
+      "cross",
+      "7154e8368a54afb86d42a8c34e22732ee88c7204fd3679eb6ad30247cedc86f2",
+      true,
+      "320bd8b362763a2fcb1b9a5c5630852155e4689f"
+    ],
+    "study-full-cross": [
+      "full-cross",
+      "f6873b1a2c06bd1ed46f1e966ab2e557a6b188aceabd4058cfee976197946ced",
+      true,
+      "320bd8b362763a2fcb1b9a5c5630852155e4689f"
+    ],
+    "study-natural": [
+      "natural",
+      "594f4291dcbd6e787b792bbe2377f5e226a9564e2b582e3ee609150037074a68",
+      false,
+      "320bd8b362763a2fcb1b9a5c5630852155e4689f"
+    ],
+    "study-neighbor": [
+      "neighbor",
+      "97ed12b856deb90839e9be792304417f06772132c5be52579b90b411e5edc80c",
+      true,
+      "320bd8b362763a2fcb1b9a5c5630852155e4689f"
+    ],
+    "study-plus": [
+      "plus",
+      "769b04ff29a0d9656583053c2ead0e6404dc4407db2cafe4215b38e986fdcecd",
+      true,
+      "320bd8b362763a2fcb1b9a5c5630852155e4689f"
+    ],
+    "study-warm": [
+      "warm",
+      "517d006f4a1efe21633331731242a50b4346c7acdebf28e743d9f1960d3a55ef",
+      false,
+      "320bd8b362763a2fcb1b9a5c5630852155e4689f"
+    ],
+    "sun-check-01": [
+      "sun-check",
+      "81f0072eb6f0c90b6954f5d83c66c385be71768fb97828b32a6c8d448d97a3c3",
+      true,
+      "45823eaa622d5824503af576a50a54643c91d570"
+    ],
+    "sun-warm-01": [
+      "sun-warm",
+      "4e1f9c3edfdba7bda259545eef2b2ab2195c535bd296cb9de3138fa1c09bf367",
+      true,
+      "45823eaa622d5824503af576a50a54643c91d570"
+    ]
+  },
+  "arms": {
+    "warm": {
+      "case": "column-warm",
+      "prior": [
+        "study-warm"
+      ]
+    },
+    "natural": {
+      "case": "column-natural",
+      "prior": [
+        "study-natural"
+      ]
+    },
+    "neighbor": {
+      "case": "column-neighbor",
+      "prior": [
+        "study-neighbor"
+      ],
+      "full": "follow-full-neighbor"
+    },
+    "cross": {
+      "case": "column-cross",
+      "prior": [
+        "study-cross"
+      ],
+      "full": "study-full-cross"
+    },
+    "plus": {
+      "case": "column-plus",
+      "prior": [
+        "study-plus"
+      ]
+    },
+    "snow319": {
+      "case": "snow319-04",
+      "prior": [
+        "snow319-01",
+        "snow319-02",
+        "snow319-03"
+      ],
+      "full": "column-full-snow319"
+    },
+    "snow329": {
+      "case": "column-snow329",
+      "prior": [],
+      "full": "column-full-snow329"
+    },
+    "repeat": {
+      "case": "repeat-02",
+      "prior": [],
+      "full": "follow-full-repeat"
+    }
+  },
+  "pre_input_errors": {
+    "cross-01": [
+      "cross",
+      "b2965eea8405ce5abd965e06a879513a3d4b76aca44b4bd2c2a130dda923b5e2",
+      false,
+      "1685d58848b42bf1e3ffd37ee66ce2721120f8ef"
+    ]
+  },
+  "pilot": [
+    "probe-01",
+    "probe-03",
+    "study-full-cross",
+    "study-cross"
+  ],
+  "resume_parent": "natural",
+  "tails": {
+    "resume": "resume-01",
+    "natural": "follow-tail-natural",
+    "cross": "follow-tail-cross",
+    "plus": "follow-tail-plus",
+    "repeat": "response-tail-repeat",
+    "sun-cross": "response-sun-cross"
+  },
+  "matched": "matched-02",
+  "grain": "grain-02",
+  "sun": [
+    "sun-check-01",
+    "sun-warm-01",
+    "response-sun-natural",
+    "response-sun-plus",
+    "response-sun-cross"
+  ]
+}

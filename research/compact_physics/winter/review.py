@@ -147,20 +147,27 @@ def native(run):
         result["thermal"] = thermal.heat(w)
         result["disappearance"] = thermal.disappearance(w)
     return dict(
-        **result, clocks=edge(w, tag), events=clocks.events(w), carry=clocks.handoff(w), ice=effects.ice(w, run.grid)
+        **result,
+        clocks=edge(w, tag),
+        events=clocks.events(w),
+        carry=clocks.handoff(w),
+        ice=effects.ice(w, run.grid),
+        water_access=effects.water_access(w, run.grid, run.meta["input"]["njsc"]),
     )
 
 
 def diagnose(run, prior, full):
-    tag = run.arm
+    tag = run.meta["input"]["name"]
     reference = strict(run, full)
     x = run.read("window")
     analysis = findings.describe(run)
     analysis["retained_liquid"] = effects.retained_liquid(x, run.meta["input"]["njsc"])
+    analysis["water_access"] = effects.water_access(x, run.grid, run.meta["input"]["njsc"])
     checks = {
         "daily_and_steps": reference["paired_values_ok"],
         "water": reference["water_ok"],
         "liquid": analysis["retained_liquid"]["ok"],
+        "root_access": analysis["water_access"]["ok"],
         "active_depth": analysis["activity"]["all_ok"],
         "carbon": analysis["budget"]["all_ok"],
         "carry": analysis["carry"]["all_ok"],
@@ -188,11 +195,14 @@ def diagnose(run, prior, full):
         if tag.startswith("snow"):
             analysis["disappearance"] = thermal.disappearance(x)
             checks["removal"] = analysis["disappearance"]["ok"]
+            analysis["transfer"] = thermal.transfer(x)
+            checks["snow_exchange"] = analysis["transfer"]["ok"]
     if full:
         analysis["reference"] = b = native(full)
         checks.update(
             reference_carbon=b["budget"]["all_ok"],
             reference_carry=b["carry"]["all_ok"],
+            reference_access=b["water_access"]["ok"],
             event_times=all(analysis["events"].get(name) == spans for name, spans in b["events"].items()),
             all_native_fields=not reference["steps"]["unpaired"],
         )
@@ -215,7 +225,7 @@ def diagnose(run, prior, full):
             analysis["surface_storage"] = thermal.storage_comparison(x, full.read("window"))
         if tag == "neighbor":
             analysis["windows_to_first_crossing"] = strict(run)
-    if tag == "natural":
+    if run.arm == "natural":
         analysis["root_trial"] = findings.isolated(run)
     if "old_vs_new" in run.meta:
         checks.update(unchanged=not run.meta["old_vs_new"]["bits_different"])
@@ -274,7 +284,19 @@ def row(tag, record):
         controls=len(record["controls"]["blocks"]),
         snow_cuts=len(record["controls"]["cuts"]),
         overlap_only=record["pair"]["overlap_only"],
-        checks=record["observed_checks"],
+        legacy_forcing=",".join(t["reason"] + "@" + str(t["clock"]) for t in record["original_forcing"]),
+        legacy_cold_days=len(record["original_soil_intervals"]),
+        legacy_year_rejections=len(record["pair"]["original_rejections"]),
+        platform=record["pair"]["platform"],
+        independent_values=record["pair"]["paired_values_ok"],
+        carbon_check=record["checks"]["carbon"],
+        water_check=record["checks"]["water"],
+        liquid_check=record["checks"]["liquid"],
+        carry_check=record["checks"]["carry"],
+        local_heat_stages=record["checks"]["energy_stages"],
+        snow_events=record["checks"].get("snow_clock", ""),
+        old_column_bitwise=record["checks"].get("unchanged", ""),
+        observed_checks=record["observed_checks"],
         release=False,
     )
 
@@ -298,7 +320,7 @@ def additional(sims, metadata):
     if "repeat" in metadata["arms"]:
         result["january"] = effects.continuity(get("cross"), get("repeat"), get("cross", "full"), get("repeat", "full"))
     if "tails" in metadata:
-        from . import longterm
+        from . import contrast, longterm
 
         data, report = {}, {}
         rows = []
@@ -310,9 +332,51 @@ def additional(sims, metadata):
                 rows.extend(longterm.yearly(name, data[name]))
         result.update(long=report, yearly=rows)
         if "natural" in data:
-            for alt in ("cross", "plus"):
+            for alt in ("cross", "repeat", "plus"):
                 if alt in data:
                     result["response_" + alt] = longterm.effect(data["natural"], data[alt], reference=alt == "plus")
+        if "sun" in metadata:
+            sun = result["sun"] = {}
+            for label in metadata["sun"]:
+                run = sims[label]
+                arm = run.arm
+                base = run.meta["input"]["name"]
+                original = get("warm") if base == "warm" else sims[metadata["tails"][base]]
+                comparison = sun[arm] = dict(inputs=contrast.sunlight(run, original))
+                if arm == "sun-cross":
+                    require(metadata["tails"][arm] == label, "cross reference")
+                    comparison["within_column"] = longterm.effect(data["cross"], data[arm])
+                    comparison["before_radiation_change"] = findings.bits(
+                        *[{k: a[:730] for k, a in data[t]["daily"].items()} for t in ("cross", arm)]
+                    )
+                    require(not comparison["before_radiation_change"]["differences"], "prefix changed")
+                    continue
+                comparison["window"] = diagnose(run, [], None)
+                if arm == "sun-warm":
+                    comparison["within_column"] = findings.bits(original.read("daily"), run.read("daily"))
+                    continue
+                data[arm], report[arm] = contrast.aligned(run)
+                comparison["within_column"] = contrast.control(data[arm], data[base])
+                if arm != "sun-check":
+                    rows.extend(longterm.yearly(arm, data[arm]))
+        family = {sims[label].arm.removeprefix("tail-"): sims[label] for label in metadata["tails"].values()}
+        for label in metadata.get("sun", []):
+            family[sims[label].arm] = sims[label]
+        result["matched_design"] = contrast.verify_history(family)
+        experiments = (
+            ("natural", "cross", 365),
+            ("natural", "repeat", 365 + 4),
+            ("cross", "repeat", 365 + 4),
+            ("cross", "sun-cross", 730),
+            ("sun-natural", "sun-plus", 0),
+        )
+        result["feedback"] = {
+            left + "__" + right: contrast.feedback(data[left], data[right], begin=d, reference=right == "sun-plus")
+            for left, right, d in experiments
+            if left in data and right in data
+        }
+        if "sun-check" in data and "sun-natural" in data:
+            result["radiation_pilot_overlap"] = contrast.compare_prefix(data["sun-check"], data["sun-natural"])
         if "resume" in data:
             base = data[metadata["resume_parent"]]
             n = len(data["resume"]["table"])
@@ -322,8 +386,9 @@ def additional(sims, metadata):
     return result
 
 
-def summarize(archive, metadata):
-    sims = load(archive, metadata)
+def summarize(archive, metadata, *, sims=None):
+    if sims is None:
+        sims = load(archive, metadata)
     reports = {}
     for tag, entry in metadata["arms"].items():
         run = sims[entry["case"]]
@@ -361,17 +426,26 @@ def main():
     record = Path(__file__).with_name("RECORDS.json").read_bytes()
     metadata = json.loads(record)
     archive = Records(args.compact_outputs.resolve(strict=True))
-    evidence = summarize(archive, metadata)
+    sims = load(archive, metadata)
+    evidence = summarize(archive, metadata, sims=sims)
     evidence["index_sha256"] = hashlib.sha256(record).hexdigest()
     data = encode(evidence)
     rows = [row(tag, report) for tag, report in evidence["runs"].items()]
+    rows.extend(
+        row(tag, report["window"]) for tag, report in evidence["contrasts"].get("sun", {}).items() if "window" in report
+    )
     if args.write:
+        from . import viewer
+
         require(re.fullmatch(r"review-[0-9]{2}", args.write), "output name")
+        page = viewer.build(sims, metadata, evidence, encode)
         folder = archive.folder / WINTER / args.write
         require(folder.resolve() == folder and folder.parent.is_dir(), "invalid destination")
         folder.mkdir()
         with (folder / "report.json").open("xb") as f:
             f.write(data)
+        with (folder / "events.html").open("xb") as f:
+            f.write(page)
         with (folder / "cases.tsv").open("x", encoding="utf8", newline="") as f:
             writer = csv.DictWriter(f, fieldnames=list(rows[0]), delimiter="\t", lineterminator="\n")
             writer.writeheader()

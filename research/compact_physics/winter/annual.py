@@ -83,7 +83,7 @@ def check(run, december, dawn, table):
     m = run.meta
     opts = m["input"]
     require(
-        run.arm in ("tail-natural", "tail-plus", "resume")
+        run.arm in ("tail-natural", "tail-plus", "resume", "sun-check", "sun-natural", "sun-plus")
         and opts["site"] == windows.SITE
         and len(opts["weather"]) == len(m["january"]) == 50,
         "annual archive",
@@ -123,7 +123,7 @@ def check(run, december, dawn, table):
             if k == "day1" or i < len(december):
                 seals[str(y) + "-" + k] = v
 
-    if run.arm in ("tail-natural", "resume"):
+    if run.arm in ("tail-natural", "resume", "sun-check", "sun-natural"):
         native, pins = windows.nominal(run.archive, run.decks[1], opts["effective"], opts["weather"], observer=observe)
     else:
         parent = run.archive.run(ORIGINAL, RESPONSE)
@@ -147,6 +147,9 @@ def check(run, december, dawn, table):
         worst=list(worst[:3]) + [worst[3]["worst"], worst[3]["max_scaled"]],
         failed_fields=over,
         daily=tests,
+        daily_over_by_field=dict(
+            zip(windows.FIELDS, (abs(native[: len(table)] - table) > 1e-8).sum(0).tolist(), strict=True)
+        ),
         native_budget=budget,
         state_values_ok=not over,
         daily_ok=not (tests["over"] or tests["signs"] or tests["zero_gpp_errors"]),

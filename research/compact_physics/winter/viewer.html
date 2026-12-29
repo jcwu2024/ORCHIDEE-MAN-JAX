@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Compact · 冬季水热与根系供水记录</title>
+<style>
+:root{--bg:#f7f7f2;--ink:#182c31;--muted:#516366;--rule:#d4ddda;--a:#00675c;--b:#a24515;--pale:#e4f0eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font:15px/1.56 "Segoe UI","Microsoft Yahei",sans-serif;color:var(--ink)}
+main{max-width:1200px;padding:28px 36px 42px;margin:auto}
+header,nav,.meta,.rail,.readout,.marks{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,.meta{justify-content:space-between}
+header{font-size:13px;letter-spacing:.04em;color:var(--a)}
+a{color:var(--a);text-underline-offset:3px}
+h1{font-size:clamp(23px,3vw,34px);font-weight:650;margin:8px 0 15px}
+h2{font-size:22px;line-height:1.4;margin:0}
+nav{gap:4px;border-bottom:1px solid var(--rule);padding-bottom:11px}
+button{appearance:none;font:inherit;cursor:pointer;background:transparent;color:var(--ink);border:1px solid transparent;padding:6px 12px;border-radius:5px}
+button:hover{background:#d8e8e1}button[aria-pressed=true]{background:var(--a);color:white}
+button:focus-visible,input:focus-visible{outline:3px solid #936704;outline-offset:2px}
+.meta{margin-top:16px}
+#stamp{font-size:13px;color:var(--muted)}
+#note{margin:5px 0 16px}
+#selector{position:sticky;top:0;z-index:3;background:var(--bg);border-block:1px solid var(--rule);padding-block:9px}
+.readout{justify-content:space-between;gap:6px}
+#instant{font-weight:600;font-size:17px}
+.rail{flex:1;min-width:min(300px,100%);max-width:590px;gap:6px;flex-wrap:nowrap}
+input{accent-color:var(--a);flex:1;min-width:30px;width:110px}
+.rail span,.marks,#legend,#hints,footer{font-size:13px;color:var(--muted)}
+.rail button,.marks button{font-variant-numeric:tabular-nums;padding:2px 8px;border:1px solid var(--rule)}
+.rail button{line-height:1.3;font-size:18px}
+.marks{gap:6px;margin-top:6px}
+.marks button[aria-pressed=true]{color:var(--a);background:var(--pale);border-color:#aac9bd}
+#legend{padding:10px 0}
+.grid{display:grid;grid-template-columns:minmax(132px,1.18fr) minmax(180px,2.35fr) repeat(3,minmax(112px,1fr));gap:16px;align-items:center}
+.row{border-bottom:1px solid var(--rule);padding:5px 0}
+.row:hover{background:#edf2eb}
+.row small{display:block;color:var(--muted);font-size:12px}
+.row b{font-weight:600;font-size:14px}
+.n{font:14px/1.3 Consolas,monospace;font-variant-numeric:tabular-nums;text-align:right}
+.na{color:#758382;font-size:12px}
+#colhead{color:var(--muted);background:#eff1ec;padding:6px 0;border-block:1px solid var(--rule);font-size:13px;font-weight:600}
+#colhead span:nth-child(n+3){text-align:right}
+.left{color:var(--a)}.right{color:var(--b)}
+.trace{position:relative;cursor:crosshair}
+svg{display:block;width:100%;height:43px;overflow:visible}
+path,line{vector-effect:non-scaling-stroke;fill:none}
+.cursor{stroke:var(--ink);stroke-width:1px}
+#hints{margin-top:12px}
+footer{border-top:1px solid var(--rule);padding-top:10px;margin-top:16px}
+@media(max-width:780px){
+  main{padding:16px 14px}
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}
+  .row{padding:9px 0}.row b{grid-column:1}.trace{grid-column:2/-1}
+  .n{font-size:clamp(11px,3vw,14px);text-align:left}
+  #colhead span:nth-child(-n+2){display:none}#colhead span:nth-child(n+3){text-align:left}
+  .rail{width:100%;max-width:100%;flex-basis:100%}
+  nav{gap:4px}nav button{font-size:13px;padding:5px 8px}
+  #selector{position:static}.marks{gap:4px}
+}
+@media print{main{padding:0}nav,.rail,.marks,header{display:none}#selector{position:static}.row{break-inside:avoid}svg{height:32px}}
+</style>
+</head>
+<body><main>
+<header><strong>ORCHIDEE-MAN &nbsp;/&nbsp; Compact 物理研究</strong><span>2026.12.29 &nbsp; · &nbsp; 研究验证，未发布教师</span></header>
+<h1>冬季水热与根系供水</h1>
+<nav id="tabs" aria-label="验证案例"></nav>
+<div class="meta"><h2 id="name"></h2><span id="stamp"></span></div>
+<p id="note"></p>
+<section id="selector" aria-label="时钟">
+<div class="readout"><span id="instant" aria-live="polite"></span>
+<div class="rail"><button id="back" aria-label="上一步">−</button><span id="low"></span>
+<input type="range" min="0" id="step" aria-label="移动观察时点">
+<span id="high"></span><button id="next" aria-label="下一步">+</button></div></div>
+<div class="marks" id="marks"></div></section>
+<div id="legend"></div><div id="colhead" class="grid"><span>观测量</span><span>记录区间</span><span class="left"></span><span class="right"></span><span>左列减右列</span></div>
+<div id="body"></div><div id="hints"></div>
+<footer>可用键盘左右键移动，也可点曲线和关键时点。曲线在各行按合并值域单独缩放，数值按原量纲舍入。缺失段不插补。
+<br><a href="cases.tsv">逐窗判定</a>　<a href="yearly.tsv">逐年记录</a>　<a href="report.json">核验明细与来源摘要</a></footer>
+</main>
+<script id="source" type="application/json">@@DATA@@</script>
+<script>
+"use strict";
+const data=JSON.parse(document.getElementById("source").textContent), id=x=>document.getElementById(x);
+let current,annual;
+function button(text,action){
+  const b=document.createElement("button");b.textContent=text;b.onclick=action;return b;
+}
+function fmt(v){
+  if(v===null) return "未采集";
+  if(v===0) return "0";
+  if(Math.abs(v)<1e-4||Math.abs(v)>=1e5) return v.toExponential(4);
+  return String(+v.toPrecision(8));
+}
+function chart(label,left,right){
+  const vals=left.concat(right).filter(v=>v!==null),lo=Math.min(...vals),hi=Math.max(...vals);
+  const xs=i=>i*440/(left.length-1),ys=v=>hi===lo?22:39-34*(v-lo)/(hi-lo);
+  function path(series){
+    let d="",fresh=true;
+    series.forEach((v,i)=>{
+      if(v===null){fresh=true;return}
+      d+=(fresh?"M":"L")+xs(i).toFixed(3)+","+ys(v).toFixed(3);
+      fresh=false;
+    });
+    return d;
+  }
+  const zero=(lo<0&&hi>0)?'<line x1="0" x2="440" y1="'+ys(0)+'" y2="'+ys(0)+'" stroke="#c1ceca"/>':"";
+  const box=document.createElement("div");box.className="trace";
+  box.innerHTML='<svg aria-hidden="true" viewBox="0 0 440 44" preserveAspectRatio="none">'+zero+
+    '<path d="'+path(left)+'" stroke="#00675c" stroke-width="2.5"/>'+
+    '<path d="'+path(right)+'" stroke="#fcf8ec" stroke-width="2.8" stroke-dasharray="4 5"/>'+
+    '<path d="'+path(right)+'" stroke="#a24515" stroke-width="1.6" stroke-dasharray="4 5"/>'+
+    '<line class="cursor" y1="0" y2="44"/></svg>';
+  box.title=label+'　范围 '+fmt(lo)+' 至 '+fmt(hi);
+  box.onclick=e=>{const b=box.getBoundingClientRect();move(Math.round((e.clientX-b.left)/b.width*(left.length-1)))};
+  return box;
+}
+function move(idx) {
+  const d=current;
+  const i=Math.min(Math.max(0,idx),d.x.length-1),t=d.x[i],day=Math.floor((t-1)/48);
+  id("step").value=String(i);
+  id("instant").textContent=annual?t+" 年末":("k "+t+"　"+(1961+Math.floor(day/365))+" 年 第 "+(day%365+1)+" 天 · 步 "+((t-1)%48+1));
+  id("back").disabled=i===0;id("next").disabled=i===d.x.length-1;
+  id("marks").querySelectorAll("button").forEach((b,j)=>b.setAttribute("aria-pressed",String(d.marks[j]===t)));
+  [...id("body").children].forEach((r,j)=>{
+    const marker=r.querySelector("line.cursor"),at=440*i/(d.x.length-1);
+    marker.setAttribute("x1",at);marker.setAttribute("x2",at);
+    const a=d.rows[j][2][i],b=d.rows[j][3][i];
+    [a,b,a===null||b===null?null:a-b].forEach((v,l)=>{
+      const elem=r.children[l+2];elem.textContent=v===null&&l===2?"—":fmt(v);
+      elem.title=v===null?"此量或时点缺少原始读数":String(v);
+      elem.classList.toggle("na",v===null);
+    });
+  });
+}
+function select(i){
+  current=data[i];const d=current;annual=d.key==="annual";
+  for(const [j,e] of [...id("tabs").children].entries())e.setAttribute("aria-pressed",String(i===j));
+  id("name").textContent=d.site+"　"+d.title;
+  id("stamp").textContent=d.platform+(annual?"　|　1961–2010":"　|　全窗 k "+d.limits.join("–")+"，逐项超限 "+d.over+" / "+d.n.toLocaleString("zh-CN"));
+  id("note").textContent=d.note;
+  id("step").max=d.x.length-1;id("low").textContent=d.x[0];id("high").textContent=d.x.at(-1);
+  id("marks").replaceChildren(annual?"选年":"关键步");
+  for(const point of d.marks)id("marks").append(button(String(point),()=>move(d.x.indexOf(point))));
+  id("legend").textContent="实线　"+d.left+"　　 虚线　"+d.right+"　　 竖线　当前时点";
+  id("colhead").querySelector(".left").textContent=d.left;id("colhead").querySelector(".right").textContent=d.right;
+  id("body").replaceChildren();
+  for(const [key,unit,a,b] of d.rows){
+    const r=document.createElement("div");r.className="row grid";
+    const label=document.createElement("b"),u=document.createElement("small");
+    label.textContent=key;u.textContent=unit;label.append(u);
+    r.append(label,chart(key,a,b));
+    for (const style of ["n left","n right","n"]) {
+      const v=document.createElement("div"); v.className=style;r.append(v);
+    }
+    id("body").append(r);
+  }
+  id("hints").textContent=annual?
+    "正值表示相应试验高于当年的原天气结果。末行只表示零日数差，不能判断零日是否落在同一天。":
+    "按 365 日历、每 48 步一日标记。第 48 步为该组结束。柱冰按总水减液水乘各节点控制厚度求和，水文冻结比例是另一个诊断量。上方超限数计入完整对照窗口的所有已配对字段，图中只显示关键步和部分量。";
+  move(d.x.indexOf(d.center));
+}
+data.forEach((d,i)=>id("tabs").append(button(d.title,()=>select(i))));
+id("step").oninput=e=>move(+e.target.value);
+id("back").onclick=()=>move(+id("step").value-1);
+id("next").onclick=()=>move(+id("step").value+1);
+document.addEventListener("keydown",e=>{
+  if(e.target===id("step")||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();move(+id("step").value+(e.key==="ArrowRight"?1:-1))}
+});
+select(Math.max(0,data.findIndex(d=>d.key===location.hash.slice(1))));
+</script>
+</body>
+</html>
