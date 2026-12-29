@@ -1,0 +1,209 @@
+{
+  "accounting": {
+    "actual_bill_cny": null,
+    "combined_estimate_cny": 2.450944444444444,
+    "fit_cpu_cny": 2.2196666666666665,
+    "gpu_including_host_cny": 0.2312777777777778,
+    "gpu_probe": {
+      "allocation": {
+        "billing": "2",
+        "cpu": "2",
+        "gres/gpu": "1",
+        "node": "1"
+      },
+      "bill_cny": null,
+      "card_cny": 0.22122222222222224,
+      "command": "sbatch overnight-gpu.sh",
+      "core_hours": 0.2011111111111111,
+      "cpu_cny": 0.010055555555555557,
+      "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/transfer/hybrid-sapling-8b333478",
+      "driver": "7178c99ab3cdbd5ef310dd4d2667e0e0c50f8b7e",
+      "elapsed_s": 362,
+      "end": "2026-12-30T02:50:02",
+      "estimate_cny": 0.2312777777777778,
+      "exit": "0:0",
+      "gpu_hours": 0.10055555555555555,
+      "gpu_limit_cny": 4.8,
+      "job": "17794570",
+      "limit_cny": 0.6,
+      "node": "ibc13b02n01",
+      "partition": "gnall",
+      "raw_sha256": "75aa9c758772740bc9557f05dcb18ca689277bf668e1aff0951ea08dfc39cc3a",
+      "report": "81786008e76006f0f07e3efd8375f2e3709a4eac01f146f651d3bdc2a4c6cfec",
+      "sacct_sha256": "438fd8d93c1062cb7bc75d036e7ef2313ffd8cbd3439c801dd040134ddcf95cf",
+      "scope": "D14 GPU only. Its CPUs are in this account. No reuse of the D14 training or D13 budget.",
+      "script": "90c8e1160066d1144bbe4394b986d5c3c6c50a28e9b0b2e2584ad03587044976",
+      "source": "396003a77e5650f17b52528a603ce5c273d042b756646098a3670d550501f6d7",
+      "start": "2026-12-30T02:44:00",
+      "state": "COMPLETED",
+      "submit": "2026-12-30T02:43:45",
+      "wait_s": 15.0,
+      "workers": [
+        {
+          "exit": "0:0",
+          "id": "17794570.batch",
+          "seconds": "362",
+          "state": "COMPLETED"
+        },
+        {
+          "exit": "0:0",
+          "id": "17794570.extern",
+          "seconds": "362",
+          "state": "COMPLETED"
+        },
+        {
+          "exit": "0:0",
+          "id": "17794570.0",
+          "seconds": "362",
+          "state": "COMPLETED"
+        },
+        {
+          "exit": "0:0",
+          "id": "17794570.1",
+          "seconds": "217",
+          "state": "COMPLETED"
+        }
+      ]
+    },
+    "paired": "d2f54cf8e5f99ae18cbdfbde6338b66b1016c67610b11c58867889ec0bdc3799",
+    "passed": true,
+    "production": "702d87ce81f401e42ed1d44231b2a7a8d2ff374ae36236c99f5cd6df07baeeb5"
+  },
+  "archive": {
+    "preflight": {
+      "bytes": 7159312,
+      "entries": 4,
+      "sha256": "63cd40267ced50e7a0900226d04446840a9d590f5ffa07338edf52c38d32e082"
+    },
+    "results": {
+      "bytes": 805722,
+      "entries": 3,
+      "sha256": "4abc929a6bf49ce815bd069b3a3787da33d559ae6b230a9998394f5ec54e6639"
+    },
+    "s17-intraday-G2": {
+      "bytes": 273289332,
+      "entries": 3,
+      "sha256": "afc3f3b85a7171412b4aa16da7dad50a0e1cbd495fcdad6db14ee9a090cbfdf6"
+    },
+    "s17-intraday-G3": {
+      "bytes": 272285628,
+      "entries": 3,
+      "sha256": "6e4fdbbdc782168ed248a7f9521bcf82a26d4d907a792a045068126375a3e2f7"
+    },
+    "s17-m96-G2": {
+      "bytes": 267040275,
+      "entries": 3,
+      "sha256": "84c7e0e5874982bc42bd2dd6498a7177d95cc0e2a9521735010f33b9dc7dff03"
+    },
+    "s17-m96-G3": {
+      "bytes": 266087774,
+      "entries": 3,
+      "sha256": "2c7d5bd8f91ad6314a9b550c1fa767a00851cc5b6af8f198ece360ca5895d78b"
+    },
+    "s43-intraday-G2": {
+      "bytes": 273565814,
+      "entries": 3,
+      "sha256": "06a21cf6bed2e3b788c35cb589122a9b52ff899ed8637f1f8d9d24b0783f9a50"
+    },
+    "s43-intraday-G3": {
+      "bytes": 272480188,
+      "entries": 3,
+      "sha256": "7b3f52f2fe66e8d9616a996af2a1180fb6aafafd50f2074565d5bbc7a95b1958"
+    },
+    "s43-m96-G2": {
+      "bytes": 268167038,
+      "entries": 3,
+      "sha256": "7e5183dfcbf018e07bda16e023c1c4f584cef1f20eec8349360ecc6ad7fd32ac"
+    },
+    "s43-m96-G3": {
+      "bytes": 267122375,
+      "entries": 3,
+      "sha256": "985303e532e11b9e299496d52c8061d4114d6d7df3b5ee01d32dbf29149e457c"
+    },
+    "s71-intraday-G2": {
+      "bytes": 266509145,
+      "entries": 3,
+      "sha256": "bc4a79815886e5ae6bf3f4c5868e153ab6dfe05efd7390e14624c038700cb9cc"
+    },
+    "s71-intraday-G3": {
+      "bytes": 269786693,
+      "entries": 3,
+      "sha256": "3fcbee15ba02908f767e6c945f99230760709dd43ffc810c25146f621029a050"
+    },
+    "s71-m96-G2": {
+      "bytes": 265596242,
+      "entries": 3,
+      "sha256": "3561725f16e34b5678e4d171a8a0f1d8e285bc03ef27ac4e696e2498c74f5922"
+    },
+    "s71-m96-G3": {
+      "bytes": 263977969,
+      "entries": 3,
+      "sha256": "9123650fa8fb99a875621b5e015b5832660e8b96a263d601b8173bbbe76b8fb9"
+    }
+  },
+  "budget": {
+    "actual_bill_cny": null,
+    "allocated_core_hours": 44.39333333333333,
+    "approved_cny": 8.8,
+    "cny_per_core_h": 0.05,
+    "cpu_limit": 4,
+    "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/transfer/hybrid-sapling-8b333478",
+    "estimated_cny": 2.2196666666666665,
+    "gpu_limit": 4.8,
+    "jobs": [
+      {
+        "allocated_core_hours": 44.39333333333333,
+        "allocation": "billing=6,cpu=6,node=1",
+        "charged_cpus": 6,
+        "command": "sbatch overnight-cpu.sh",
+        "elapsed_s": 26636,
+        "end": "2026-12-30T05:35:10",
+        "estimated_cny": 2.2196666666666665,
+        "exit": "0:0",
+        "job": "17784394",
+        "limit": "09:59:00",
+        "node": "ibc12b03n36",
+        "partition": "cnall",
+        "peak_step_kib": 24387200,
+        "sacct_sha256": "dd0b1c15e697c2563a63e4e1da4e2b2f033a283d40406ea08158cbc306d0ac64",
+        "start": "2026-12-29T22:11:14",
+        "state": "COMPLETED",
+        "submit": "2026-12-29T22:10:47",
+        "total_cpu": "1-18:20:00",
+        "wait_s": 27
+      }
+    ],
+    "paid_gpu_hours": 0,
+    "timestamp_zone": "Asia/Shanghai on cluster"
+  },
+  "execution": "b95c57ea90cfd3a25f1c911770b70e5c7f540c06",
+  "manifest": "d0d0881cc2eaaa9b13850842d663fe9153b0b0dd51f4fa8199b90baa5feb4897",
+  "previous": "e2b8083559176927a90d96fc024973ba55e7c124aa0ff691b84365dfcd6323f0",
+  "probe_sha256": "e7c78f316e94e182b061c3fbd7d588c173d0329903972965ec834449086794c3",
+  "summary": "f6d16b79ddb1cce86929a3d2b754b17ab0a8b0c559ade70d7d62b4dd69d33760",
+  "support": {
+    "bytes": 90926946,
+    "sha256": "d521056257ecbc99df2a0e60ce7a909469576e6925c3e7155544f2fd9e57087b"
+  },
+  "tables": {
+    "SAPLING_CHANGES.tsv": "e92c1eb56b0fcf555c4f992bb1833c2531e7d49ecab068ef97ab6018fb16ed49",
+    "SAPLING_COVERAGE.tsv": "bd32be20e570569d1862fafdf8e76582285e1d8764efd5b801b780e77b876fd4",
+    "SAPLING_FAILURES.tsv": "63d06e65bf402ca6b41cbce1cd1eb1813fb64934b4728b545333c72e62242ac2",
+    "SAPLING_LOSSES.tsv": "1066a75a25141179f59b8f2420aa9d424514114e9f671b3a7b6190282678eb84",
+    "SAPLING_METRICS.tsv": "fd19722641f90043d37bc2a87c8173877abef68afe0544e5f03d05624da49715",
+    "SAPLING_PROBES.tsv": "1aab3e26bf4f4c8b9f257be98dbcca1e93b52f03ec5bc5ffa90b53e0de9910e7",
+    "SAPLING_TIMING.tsv": "3b9a2c18d9937178b3d1af03fa1564f21efc5431d8de62a179a1c83c1f1f2f16",
+    "SAPLING_TRAINING.tsv": "ab56b79fb4b0d145d466b4c068a27bb65bfbfff4387b20858533f5ce21a55ce4"
+  },
+  "trio": {
+    "trio-cpu.json": {
+      "passed": true,
+      "sha256": "507787379b936926d8e50f7bbbf0d497002906b4f52a0b0092c369089589e67a"
+    },
+    "trio-paired.json": {
+      "passed": true,
+      "sha256": "d2f54cf8e5f99ae18cbdfbde6338b66b1016c67610b11c58867889ec0bdc3799"
+    }
+  },
+  "verified_utc": "2026-12-29T21:52:31.079095+00:00"
+}

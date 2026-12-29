@@ -1,0 +1,930 @@
+{
+  "accounting": {
+    "actual_bill_cny": null,
+    "combined_estimate_cny": 2.450944444444444,
+    "fit_cpu_cny": 2.2196666666666665,
+    "gpu_including_host_cny": 0.2312777777777778,
+    "gpu_probe": {
+      "allocation": {
+        "billing": "2",
+        "cpu": "2",
+        "gres/gpu": "1",
+        "node": "1"
+      },
+      "bill_cny": null,
+      "card_cny": 0.22122222222222224,
+      "command": "sbatch overnight-gpu.sh",
+      "core_hours": 0.2011111111111111,
+      "cpu_cny": 0.010055555555555557,
+      "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/transfer/hybrid-sapling-8b333478",
+      "driver": "7178c99ab3cdbd5ef310dd4d2667e0e0c50f8b7e",
+      "elapsed_s": 362,
+      "end": "2026-12-30T02:50:02",
+      "estimate_cny": 0.2312777777777778,
+      "exit": "0:0",
+      "gpu_hours": 0.10055555555555555,
+      "gpu_limit_cny": 4.8,
+      "job": "17794570",
+      "limit_cny": 0.6,
+      "node": "ibc13b02n01",
+      "partition": "gnall",
+      "raw_sha256": "75aa9c758772740bc9557f05dcb18ca689277bf668e1aff0951ea08dfc39cc3a",
+      "report": "81786008e76006f0f07e3efd8375f2e3709a4eac01f146f651d3bdc2a4c6cfec",
+      "sacct_sha256": "438fd8d93c1062cb7bc75d036e7ef2313ffd8cbd3439c801dd040134ddcf95cf",
+      "scope": "D14 GPU only. Its CPUs are in this account. No reuse of the D14 training or D13 budget.",
+      "script": "90c8e1160066d1144bbe4394b986d5c3c6c50a28e9b0b2e2584ad03587044976",
+      "source": "396003a77e5650f17b52528a603ce5c273d042b756646098a3670d550501f6d7",
+      "start": "2026-12-30T02:44:00",
+      "state": "COMPLETED",
+      "submit": "2026-12-30T02:43:45",
+      "wait_s": 15.0,
+      "workers": [
+        {
+          "exit": "0:0",
+          "id": "17794570.batch",
+          "seconds": "362",
+          "state": "COMPLETED"
+        },
+        {
+          "exit": "0:0",
+          "id": "17794570.extern",
+          "seconds": "362",
+          "state": "COMPLETED"
+        },
+        {
+          "exit": "0:0",
+          "id": "17794570.0",
+          "seconds": "362",
+          "state": "COMPLETED"
+        },
+        {
+          "exit": "0:0",
+          "id": "17794570.1",
+          "seconds": "217",
+          "state": "COMPLETED"
+        }
+      ]
+    },
+    "paired": "d2f54cf8e5f99ae18cbdfbde6338b66b1016c67610b11c58867889ec0bdc3799",
+    "passed": true,
+    "production": "702d87ce81f401e42ed1d44231b2a7a8d2ff374ae36236c99f5cd6df07baeeb5"
+  },
+  "benchmark": "e7c78f316e94e182b061c3fbd7d588c173d0329903972965ec834449086794c3",
+  "campaign": "hybrid-sapling-8b333478",
+  "controls": {
+    "s17-intraday-F2": "11ee6af81d64cbe31476437c09069209b755d9a6f79fd5a156178936962d03a2",
+    "s17-intraday-F3": "36c53664472224d263860b9c515bae22a719e7dcb1c2d41abdc8b6cfb43402e8",
+    "s17-m96-F2": "7f7c4e35131998b1ed88d331adcfd31770edf9f3d94b70dea89984edfeec529d",
+    "s17-m96-F3": "64f20273ec5bea035935fbf233a0454454aaf63e6943049c8d6dfbe524bd7250",
+    "s43-intraday-F2": "94d7909b498e9ff378141f41de75934371fb95c8ef63d9fe65fbce300273796e",
+    "s43-intraday-F3": "4a4ad114ab04074abf6996c25128747470cae4abe12b2d7c0c93e343bd85fd4f",
+    "s43-m96-F2": "32771acd6792b298e92ac4d32a28a06188e0a63b4484e8936c87605d88803209",
+    "s43-m96-F3": "9205c0d8f613bf16061703fcc603cbb258c6a259b8e87e1ff7fe19fa7a046cee",
+    "s71-intraday-F2": "7c9c926dfb450908cc0a980458995a5067b65968a2d151bdeb72bb40855c65c2",
+    "s71-intraday-F3": "8c56a6cad530d74adaf4a6916f611acd1a209e68910e5f79529ba376837bca63",
+    "s71-m96-F2": "b31035ea614389ec66d6069bbc3b11217ae42088fa2454689a1096c2744dbc83",
+    "s71-m96-F3": "89ed446ffb773901e1c52799659b0ccc7a41646bf6d838b92c70650529db0dc9"
+  },
+  "dataset": "c6150abfb27594248c306f55ac1171d746553644a6e30ffab0bfd74dd5dc19ac",
+  "execution": "b95c57ea90cfd3a25f1c911770b70e5c7f540c06",
+  "original": {
+    "changes": "0b6d3bccccf26f8cf000dd0d0da8243af6be482d8a089f2d730bda642146bf17",
+    "coverage": "e5e784047aba78e144dbd3bf7178661f74d3ae3e66d77e5de472a5123b9cef46",
+    "failures": "38120502dacbaddc7dd14f1b4a2e7a89fdfc47d3aa5e5f6d00f322ab42601309",
+    "losses": "f7c7c20534c6386debcb5eb52e439cb3ed45835062224fe65634b685e599ba4a",
+    "metrics": "aa18035a550116ed7ae99aa27b3eaaeec17f93aee23c970d607b590fe24a0b24",
+    "stations": "e195478c9ae71a40f88d61ef7f24e55c4135a4e634819ddfa1446888d236dae2",
+    "training": "c4572a3e82e600c4b98c2270e3c0932eaf53aa5891db95358705b3373f11dda9"
+  },
+  "outcomes": {
+    "outcome-1798553491471877875.json": "00522f774f085e85c76c0bb43a0ddfc4013e34518f944ca069e1b6b6eef21b79"
+  },
+  "packages": {
+    "preflight": {
+      "archive": "d375b61cfe649332094e3e9129b9ef43b42570e9976b7ce6417889a0a4c5f6fa",
+      "checks": {
+        "s17-intraday-G2": {
+          "arm": "intraday",
+          "batch_s": 236.78222288191319,
+          "counts": {
+            "signed": 1,
+            "strict": 1
+          },
+          "eval": "4095d77a34988e51432e4917b836f0d278972e1f10e4a0c0af58004d76de29b5",
+          "eval_cpu_s": 60.301542684,
+          "eval_wall_s": 60.512094389647245,
+          "failures": {},
+          "fit": "7877e699fc444cf0511e0e1649c7af7ce376a586812b789d40fbf4f8dbc70cc4",
+          "fit_cpu_s": 237.039683498,
+          "fit_wall_s": 238.45887837558985,
+          "init": 17,
+          "initial": 90,
+          "moments": "74265096ad828cd0d932c3f8c6400cadf55e80f54ac8a2a4dd4e712af731c54a",
+          "online_loss": 2.8433129269547366,
+          "order": "1ef577b52f388dfa4c052d164a7859307ff0518e55a6f6850c99a1dbe7f83fc8",
+          "parent": "a55c0bf0f2b3a9b876a0cb82030a6ec1a0c70353c2c6761671fd7a99f3780a4d",
+          "peak_mib": 3867.7890625,
+          "read_s": 14.83750419691205,
+          "restored": {
+            "adam": 91,
+            "leaves": 88,
+            "moments": "2dfd5a7f496b701cd1465ac37a30edff9c9a9520ffce7a93b0b4fe7907799612",
+            "params": 80616,
+            "state": "9d167dcacc34eec7daf223d8dd079f272aca532f4f5f67c476f208c2a102b0d1",
+            "weights": "37be89bdf2f94137ec7df78a12a3fdfd0bd4044d6ca437c09156a98af7dc4db8"
+          },
+          "seed": 20263229,
+          "seen": 4,
+          "stage": "G2",
+          "start_moments": "64d195ed8f2d76d36c1b09605ce0dddc6ee0da50287a6283043dc05833dc6088",
+          "start_weights": "2b34186a22c9fdeba12059df481e496fda39eb334445d616df724e314a3970c4",
+          "stations": 4,
+          "tables": {
+            "metrics": "85daab42ff8a0e4d19751f8b24caeb147253958414fc1a2c3902b151ac9c8b0e",
+            "stations": "2e9025b970d9ad465fc16327e22f36ae73b9e983367677e94c335b4b4866c596"
+          },
+          "updates": 1,
+          "weights": "e344e8d160957bf842e4e4a2f5b2f4c64d2dcf7fd5a72f2a29b2c0555f8a0304"
+        },
+        "s43-m96-G2": {
+          "arm": "m96",
+          "batch_s": 189.12002642825246,
+          "counts": {
+            "signed": 1,
+            "strict": 1
+          },
+          "eval": "c66e3b2d8083117f304ee87d2feca43903c4afad6442eb573579572ca528faa4",
+          "eval_cpu_s": 58.656388213999996,
+          "eval_wall_s": 58.89219227805734,
+          "failures": {},
+          "fit": "83be8d87e60478dd36cc653f9860a266f5b8eed1797020022a82b471ce938d33",
+          "fit_cpu_s": 189.292923663,
+          "fit_wall_s": 190.48957949131727,
+          "init": 43,
+          "initial": 90,
+          "moments": "25e54c4073b99849ee3febdfd299e5755d16e3c50f4554713c20715e9de6616b",
+          "online_loss": 2.6054447738016435,
+          "order": "976e8a0d8084e51bab669edebb2614c30046afc07f2e92500479666ec49fb370",
+          "parent": "fe625a1440d3363556c8f555d421d756232a12193775bd53ac0892b3985db89a",
+          "peak_mib": 3284.21484375,
+          "read_s": 11.608313381671906,
+          "restored": {
+            "adam": 91,
+            "leaves": 82,
+            "moments": "84faa322bb044e63f60f0b17c08103a45d06beaa8b4588c0d786ee68d64d65c6",
+            "params": 78312,
+            "state": "3a8a7d9edca6ca13dda072ce167a2d2ba8b7660b7a2ba1aa34ab86c7cb07d45a",
+            "weights": "245bf5815107fe3c510229bb72203b9caa51301a5eb07b7c1f326d5512019d06"
+          },
+          "seed": 20263229,
+          "seen": 3,
+          "stage": "G2",
+          "start_moments": "eb042eb393411b7a3ad55a8dba5618b603805b710d06da541d13c803d9cf3ead",
+          "start_weights": "e9b5f1e189b59c7c5c21f02cc8fcf895a394bb17f2f843e7b4245ed7c29c8d2c",
+          "stations": 3,
+          "tables": {
+            "metrics": "688f98d7b1d0ff07efa304a5399140b2df2e72eed51675652f742cc6dd221c70",
+            "stations": "a7451211440629cc3871ebac73bbc11a0a192955ddc0b56c8954584430d35617"
+          },
+          "updates": 1,
+          "weights": "3afe11cff3db5e546c075b2e523a621c83c90407e12be90d65e5e74dd5754d5e"
+        }
+      },
+      "exits": 4,
+      "group": "preflight",
+      "inventory": {
+        "bytes": 7159312,
+        "entries": 4,
+        "sha256": "63cd40267ced50e7a0900226d04446840a9d590f5ffa07338edf52c38d32e082"
+      },
+      "jobs": [],
+      "members": 37
+    },
+    "results": {
+      "archive": "82c3679742a336023e9168bd07774abf3505b5cac379d6901f98858d37373545",
+      "exits": 24,
+      "group": "results",
+      "inventory": {
+        "bytes": 805722,
+        "entries": 3,
+        "sha256": "4abc929a6bf49ce815bd069b3a3787da33d559ae6b230a9998394f5ec54e6639"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 28
+    },
+    "s17-intraday-G2": {
+      "archive": "f64221bcd76b0e061eb154fc64cc40df75a5462411b1366f071e27c1dd5e8028",
+      "arm": "intraday",
+      "batch_s": 11235.811567243189,
+      "counts": {
+        "signed": 65,
+        "strict": 62
+      },
+      "eval": "e928c447550230262de7ea358699b4c1d4db48fa019e7c6d51674ae4d322edb3",
+      "eval_cpu_s": 1379.56044212,
+      "eval_wall_s": 1383.6620495170355,
+      "failures": {},
+      "fit": "cf7402a4fca68a613f316743c9f8974a64e1e7e23040e132bedbd995fd07ccc5",
+      "fit_cpu_s": 11215.104964531001,
+      "fit_wall_s": 11247.42135418579,
+      "group": "s17-intraday-G2",
+      "init": 17,
+      "initial": 90,
+      "inventory": {
+        "bytes": 273289332,
+        "entries": 3,
+        "sha256": "afc3f3b85a7171412b4aa16da7dad50a0e1cbd495fcdad6db14ee9a090cbfdf6"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 452,
+      "moments": "0ae3fb5d119d42aa97ecf8739e941e2a1a261157ff589c63ee3ff2743d28d2ed",
+      "online_loss": 1.623517285001662,
+      "order": "cba4274d284c3216391b70fcb15387a204c791a1c3c901f77bae87d8b8a273d2",
+      "parent": "a55c0bf0f2b3a9b876a0cb82030a6ec1a0c70353c2c6761671fd7a99f3780a4d",
+      "peak_mib": 3814.79296875,
+      "read_s": 943.2932426445186,
+      "restored": {
+        "adam": 181,
+        "leaves": 88,
+        "moments": "a46aad7f6cf7c951092596239a6a4a503ef06a02756c06670560c0ac638d82f0",
+        "params": 80616,
+        "state": "53bc844233e9ecddb4a82be94d5191dff20d1f338e85c6f5f1822d1f2e7703a6",
+        "weights": "bfe3a431b803ea85cd13308818f44f29c7e7d36345d06319181cb7ea598c86fb"
+      },
+      "seed": 20263229,
+      "seen": 363,
+      "stage": "G2",
+      "start_moments": "64d195ed8f2d76d36c1b09605ce0dddc6ee0da50287a6283043dc05833dc6088",
+      "start_weights": "2b34186a22c9fdeba12059df481e496fda39eb334445d616df724e314a3970c4",
+      "stations": 363,
+      "tables": {
+        "failures": "1dca72cb7b5783684c93edbc7d9bce65a3350211fdd94a48d5ecf26cc2961a4f",
+        "metrics": "809bc36f4675237f04a2a277c70333926c0baa8b0b5efa63ced62864eadda130",
+        "stations": "2973ed4e39b3bd34634bdc45f22b9e6f0223fbe05aae3fb4557bb336b2e6a060"
+      },
+      "updates": 91,
+      "weights": "9da166cfad509840bab2a3b8aebf74d751bc6eb77be4e0819dff279a58e0ac2b"
+    },
+    "s17-intraday-G3": {
+      "archive": "a481b17c384803e297aa78df7e4db426323666cc403d8d9a176f5818053b6e3b",
+      "arm": "intraday",
+      "batch_s": 11981.774943962693,
+      "counts": {
+        "signed": 65,
+        "strict": 61
+      },
+      "eval": "3c4eb1a8d0fd5ad0eb7ea459376118db5451ff849ff89760853b144d49e22012",
+      "eval_cpu_s": 1405.904042348,
+      "eval_wall_s": 1410.1358351781964,
+      "failures": {},
+      "fit": "6cc177524837c98e29f0eb33aa29cd7507e7e13bf1bf9ac52ab70c1e9e74bb4b",
+      "fit_cpu_s": 11962.918619504,
+      "fit_wall_s": 11995.405603241175,
+      "group": "s17-intraday-G3",
+      "init": 17,
+      "initial": 181,
+      "inventory": {
+        "bytes": 272285628,
+        "entries": 3,
+        "sha256": "6e4fdbbdc782168ed248a7f9521bcf82a26d4d907a792a045068126375a3e2f7"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 451,
+      "moments": "88941f8aef13909273d90b55dfcb809f4aacb459e0ceae01b83e0d19209723a9",
+      "online_loss": 1.482720177082793,
+      "order": "a0d030e552748b9bff797cc7681480fd7910391de042f308119e594a5f07a086",
+      "parent": "cf7402a4fca68a613f316743c9f8974a64e1e7e23040e132bedbd995fd07ccc5",
+      "peak_mib": 3561.30078125,
+      "read_s": 955.6390744298697,
+      "restored": {
+        "adam": 272,
+        "leaves": 88,
+        "moments": "7707735adb789acb5149ed7d659dd81371eb3944c87cb644fd612b7232528ed7",
+        "params": 80616,
+        "state": "ff155fa8503baecb0d6adaa6d53b55dcbda1a57f994905f95b29876667cedd76",
+        "weights": "09366bbf2e21d139aaa8d6dbbd89be2a16627c965a0c1719d157adba9ce950e1"
+      },
+      "seed": 20263230,
+      "seen": 363,
+      "stage": "G3",
+      "start_moments": "0ae3fb5d119d42aa97ecf8739e941e2a1a261157ff589c63ee3ff2743d28d2ed",
+      "start_weights": "9da166cfad509840bab2a3b8aebf74d751bc6eb77be4e0819dff279a58e0ac2b",
+      "stations": 363,
+      "tables": {
+        "failures": "fe69375006e3af2d0592e4dc63fab72bc5dafddb5ad8200d884d50e2b1d8de44",
+        "metrics": "cc2a89d37c13926639a9affd001a719e74efa8577c93bd034947f4fd60869e6f",
+        "stations": "926963acccd0f05fc4890dcf2f0256c355f8d3aa94c2a65ddbd424495523dacb"
+      },
+      "updates": 91,
+      "weights": "aea1be73639e5d64157dc7b3c903979ccb67c0c12375075bc85b10c62f3e80ec"
+    },
+    "s17-m96-G2": {
+      "archive": "b3b75e50da2abf5d9613c0849a27763c947a82810f45165107d95054f8bdb22d",
+      "arm": "m96",
+      "batch_s": 10907.0447620973,
+      "counts": {
+        "signed": 64,
+        "strict": 61
+      },
+      "eval": "2ee4bbb08daefe1b130bf3d260cd84c43a8197914dedb80a578765193b0672ed",
+      "eval_cpu_s": 1262.757456549,
+      "eval_wall_s": 1271.6113008111715,
+      "failures": {},
+      "fit": "261dba248ab2a08b057b139280b28649a8ea271582fc9f6239de36148333ba9f",
+      "fit_cpu_s": 10888.697005512,
+      "fit_wall_s": 10920.315071582794,
+      "group": "s17-m96-G2",
+      "init": 17,
+      "initial": 91,
+      "inventory": {
+        "bytes": 267040275,
+        "entries": 3,
+        "sha256": "84c7e0e5874982bc42bd2dd6498a7177d95cc0e2a9521735010f33b9dc7dff03"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 450,
+      "moments": "e0148b7dca6d719c68a95d280cf84d7671a4aeb1b05c3374611d05ef5ae9951c",
+      "online_loss": 1.7985106225557588,
+      "order": "cba4274d284c3216391b70fcb15387a204c791a1c3c901f77bae87d8b8a273d2",
+      "parent": "0eae4ba5da4deae6ccd5d895e9d958f656bbf905894f4eceda6080177608b756",
+      "peak_mib": 4825.25,
+      "read_s": 1016.2661577239633,
+      "restored": {
+        "adam": 182,
+        "leaves": 82,
+        "moments": "e9b7b40a9698ea837c407984449c0635ecfe6df682db210474ffbaddb4f10d12",
+        "params": 78312,
+        "state": "e8867cbfe89ff8223d4aa54acbb715d63c62684bd14313c238821d4b5765b6fa",
+        "weights": "204660980013ef3518e71f0c89e74a211d36c9c14a10d5516757b520475457d0"
+      },
+      "seed": 20263229,
+      "seen": 363,
+      "stage": "G2",
+      "start_moments": "821ea272c62b9f840cd1d5be3f9b8e891b06efe51ba87939d6077e900be6f766",
+      "start_weights": "3a530e30a9d7ac5ca75856aff2a4908c834caaed670689c1f23e24c948686a17",
+      "stations": 363,
+      "tables": {
+        "failures": "d67aeef8f7ad3cff53913f60f024c0ed74ea1fa289c574b5f8e1998a998edff3",
+        "metrics": "32e94e1a05e6ada95a1057fbeced12e152b0c1b0f0c74ef45956f923e4e3b939",
+        "stations": "7c8ac6a1432cf6c4bd18fd21c5abe6d3b05899facd14a4db656e9512b4be1010"
+      },
+      "updates": 91,
+      "weights": "95662be0ec0fb4840fc62a535baabe3bac78751c0cdca5ea8dd004fe32fe1c4a"
+    },
+    "s17-m96-G3": {
+      "archive": "4084b1341a5b7058ec5413969fdb96b441d355754f265b38544195392aaed92d",
+      "arm": "m96",
+      "batch_s": 11291.297924548388,
+      "counts": {
+        "signed": 64,
+        "strict": 60
+      },
+      "eval": "3685de66f81c27fea4a2dd4d78945259fbbca03a2cb58fd9a847d8461f7f5a4d",
+      "eval_cpu_s": 1310.0381796689999,
+      "eval_wall_s": 1314.10221029073,
+      "failures": {},
+      "fit": "5a950b9ca091847fa3de7e2519480e3dcd7377496ba2eb25a27168bed6160fab",
+      "fit_cpu_s": 11273.231264828999,
+      "fit_wall_s": 11303.705604363233,
+      "group": "s17-m96-G3",
+      "init": 17,
+      "initial": 182,
+      "inventory": {
+        "bytes": 266087774,
+        "entries": 3,
+        "sha256": "2c7d5bd8f91ad6314a9b550c1fa767a00851cc5b6af8f198ece360ca5895d78b"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 449,
+      "moments": "1ea60ecc00b7d40734e971201e3761dc44654240169dbc73436739e13eb16963",
+      "online_loss": 1.6982161555102595,
+      "order": "a0d030e552748b9bff797cc7681480fd7910391de042f308119e594a5f07a086",
+      "parent": "261dba248ab2a08b057b139280b28649a8ea271582fc9f6239de36148333ba9f",
+      "peak_mib": 3307.08203125,
+      "read_s": 945.9198355861008,
+      "restored": {
+        "adam": 273,
+        "leaves": 82,
+        "moments": "c4b58d50a13cc282aa0cfb7d78a78af6ac21aae75c254f0796dc9b9d5dfa5fe9",
+        "params": 78312,
+        "state": "1027e64e8d9db6e488a41bb6348c296b919cd69e9d2559903cc90af6640f86f6",
+        "weights": "de58980ecb00a98df4e97c25a0a5e6ee969dc76bccb6c8f84cd8f071bdc2c275"
+      },
+      "seed": 20263230,
+      "seen": 363,
+      "stage": "G3",
+      "start_moments": "e0148b7dca6d719c68a95d280cf84d7671a4aeb1b05c3374611d05ef5ae9951c",
+      "start_weights": "95662be0ec0fb4840fc62a535baabe3bac78751c0cdca5ea8dd004fe32fe1c4a",
+      "stations": 363,
+      "tables": {
+        "failures": "5567d3eb7c9f430d89bb16aa263e9898187e83a808467064ebe5fccd867a61f2",
+        "metrics": "a5b862397ed568f7ba69dee8fb0db0c580d0acb1dc36b37f987035fa4c398bfb",
+        "stations": "0e00233ba8edc272d6cc7c4cb8aa963e53a03e9e55891143e9ad20e6d35f1b64"
+      },
+      "updates": 91,
+      "weights": "2027d1f00b8cfb78f9cec331fb57ba0e988740f359690ba1525ff653d97b973a"
+    },
+    "s43-intraday-G2": {
+      "archive": "cf62f33875d417a94372a83ee26dc3dee34569c3ef9bfb4241887edf441545bd",
+      "arm": "intraday",
+      "batch_s": 11204.550610028207,
+      "counts": {
+        "signed": 64,
+        "strict": 63
+      },
+      "eval": "f01230b2ba8d6c84cc5d07d59221909d4d79570108c6770404bc920329e221a7",
+      "eval_cpu_s": 1355.301680282,
+      "eval_wall_s": 1359.3659034334123,
+      "failures": {},
+      "fit": "010d4324964dd7a7c1dce85c8378035bae68af1ff56c6d62746b67991981deb6",
+      "fit_cpu_s": 11184.830113319,
+      "fit_wall_s": 11216.193135794252,
+      "group": "s43-intraday-G2",
+      "init": 43,
+      "initial": 91,
+      "inventory": {
+        "bytes": 273565814,
+        "entries": 3,
+        "sha256": "06a21cf6bed2e3b788c35cb589122a9b52ff899ed8637f1f8d9d24b0783f9a50"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 452,
+      "moments": "ee27b776f5206b8d453cb70045046de411ae6b1accd5f3ed33dc92af2ec7e5a7",
+      "online_loss": 1.5347596217876367,
+      "order": "cba4274d284c3216391b70fcb15387a204c791a1c3c901f77bae87d8b8a273d2",
+      "parent": "a21c32c4880221420e3e6400098283213442e79ef842a42e876362aaaba61df4",
+      "peak_mib": 3880.78125,
+      "read_s": 959.9657416343689,
+      "restored": {
+        "adam": 182,
+        "leaves": 88,
+        "moments": "a31930c59296a6ba3c95c3f7e9f2d4a505c53ae7bb601b69da390c6ab639bb1d",
+        "params": 80616,
+        "state": "48e5105a007d0b5ab201e8894583a380eee7c4603457cbdeaf242315a5d251e3",
+        "weights": "a1f521b878aff53e793a7657730856a2b4e980da31794927e9f0438618d140ff"
+      },
+      "seed": 20263229,
+      "seen": 363,
+      "stage": "G2",
+      "start_moments": "6fec0f55967c31089daf3fe4bad52fb51c5a5e41da756bd29d29313bd3155b41",
+      "start_weights": "b4d880ea4b0f474987f55fa65541aab50ed6382f20cad7fbbddea3479aa40ce2",
+      "stations": 363,
+      "tables": {
+        "failures": "42183fadbc8d5c472b7cdec4fdd52b794353df12ca63f550e19abc798221e674",
+        "metrics": "f8d5ecea4dee325eca98d40eabe2481f8ab908287d4e9f5bcb5dbb3961ada707",
+        "stations": "fdc07b66f62af74a47cd04eab254d034508403b6104cc9c014f9018093915f9d"
+      },
+      "updates": 91,
+      "weights": "441ffd0db5d3b3ae6765139585ab02c0c8b95ca91cd6ec408983c3d39e28f18f"
+    },
+    "s43-intraday-G3": {
+      "archive": "73aeab559909bb81263f4899c6f0c1edfbb08dbff4b4e4eeb947c0b8506b93d9",
+      "arm": "intraday",
+      "batch_s": 12531.022132106125,
+      "counts": {
+        "signed": 64,
+        "strict": 62
+      },
+      "eval": "8a1c3613b338fd28e768a57abf9dd8cf6b865c2657895a12dcde2f54696e5459",
+      "eval_cpu_s": 1395.502879411,
+      "eval_wall_s": 1399.689934849739,
+      "failures": {},
+      "fit": "fb6a44305b363aecc536be0e192da423a1ffedc4634af998d6e1c90747483a5c",
+      "fit_cpu_s": 12510.446243918,
+      "fit_wall_s": 12543.754468344152,
+      "group": "s43-intraday-G3",
+      "init": 43,
+      "initial": 182,
+      "inventory": {
+        "bytes": 272480188,
+        "entries": 3,
+        "sha256": "7b3f52f2fe66e8d9616a996af2a1180fb6aafafd50f2074565d5bbc7a95b1958"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 451,
+      "moments": "d21b0b6edbac2e71963a8169c7772d44e7fca214262ba45a84011d9ae7c5b2e7",
+      "online_loss": 1.4223084102843655,
+      "order": "a0d030e552748b9bff797cc7681480fd7910391de042f308119e594a5f07a086",
+      "parent": "010d4324964dd7a7c1dce85c8378035bae68af1ff56c6d62746b67991981deb6",
+      "peak_mib": 3361.48046875,
+      "read_s": 974.3686038404703,
+      "restored": {
+        "adam": 273,
+        "leaves": 88,
+        "moments": "bb02988c9d043790003e669ca10a7189b48fbecfee6b20c6d3081457c56af8cc",
+        "params": 80616,
+        "state": "90f8f57560ebc15468681c46aca2c8bc3481818e4348f1fd79792f49b70094c0",
+        "weights": "be69d08278835f19653f2d3ee865c69c9b8b5db3a0ee89816aab19460888f910"
+      },
+      "seed": 20263230,
+      "seen": 363,
+      "stage": "G3",
+      "start_moments": "ee27b776f5206b8d453cb70045046de411ae6b1accd5f3ed33dc92af2ec7e5a7",
+      "start_weights": "441ffd0db5d3b3ae6765139585ab02c0c8b95ca91cd6ec408983c3d39e28f18f",
+      "stations": 363,
+      "tables": {
+        "failures": "c9801be78ab1ebb6efa900de50daf48f2803abcc6fef93a635d36d0243e7725a",
+        "metrics": "94e5e99bb277b10ae6024c25b873b43539f6f5fe721d753c8b0271e1c89ee96e",
+        "stations": "fc354eee53bc4905a580bd264bb950c6cfd6841cb2529d7df177a317bc38a761"
+      },
+      "updates": 91,
+      "weights": "8937e13142e06d5f2445affb133c029c3ea6cca6ee0078185ff0ed1e7cc3476d"
+    },
+    "s43-m96-G2": {
+      "archive": "1ab129dd4a98c2aa3882dfc11013fd024df0274e1bec273ee0c59de232aba3e1",
+      "arm": "m96",
+      "batch_s": 10888.183059036732,
+      "counts": {
+        "signed": 64,
+        "strict": 63
+      },
+      "eval": "e8d4e2c9745951aa71587b3f96c3938459d62e281d731d335c6fcc6283d1b617",
+      "eval_cpu_s": 1272.108394091,
+      "eval_wall_s": 1279.6594019308686,
+      "failures": {},
+      "fit": "122ce6599f5871963d398b04f0b80c77252350eb9a0dff7f6fe363413a5cd584",
+      "fit_cpu_s": 10859.113073773999,
+      "fit_wall_s": 10901.396894454956,
+      "group": "s43-m96-G2",
+      "init": 43,
+      "initial": 90,
+      "inventory": {
+        "bytes": 268167038,
+        "entries": 3,
+        "sha256": "7e5183dfcbf018e07bda16e023c1c4f584cef1f20eec8349360ecc6ad7fd32ac"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 452,
+      "moments": "d1daa1689534534ad8d9a1f88c2f7e47f76dda0900bba2a657339bad3614125a",
+      "online_loss": 1.535405026204129,
+      "order": "cba4274d284c3216391b70fcb15387a204c791a1c3c901f77bae87d8b8a273d2",
+      "parent": "fe625a1440d3363556c8f555d421d756232a12193775bd53ac0892b3985db89a",
+      "peak_mib": 5285.23046875,
+      "read_s": 1011.5299325548112,
+      "restored": {
+        "adam": 181,
+        "leaves": 82,
+        "moments": "4327080fc3c17d2740bc9f5a8733a2362458f9531d523b7b6723146c9483f275",
+        "params": 78312,
+        "state": "539c9b6e6c4618117d952d7f34ccea5a7d3844cf47be44d0030d8c0751f5fbbe",
+        "weights": "9ef53a569a459cfc1c9d8ac236838c84ab5f305c9842ca60faae9f2dbe32f3de"
+      },
+      "seed": 20263229,
+      "seen": 363,
+      "stage": "G2",
+      "start_moments": "eb042eb393411b7a3ad55a8dba5618b603805b710d06da541d13c803d9cf3ead",
+      "start_weights": "e9b5f1e189b59c7c5c21f02cc8fcf895a394bb17f2f843e7b4245ed7c29c8d2c",
+      "stations": 363,
+      "tables": {
+        "failures": "e09e2b5f561b74e346322ab339cf2ca0ebe8388d1b2ac2840db5b59a71edc393",
+        "metrics": "1da553830edcb213d431039745c6312c6b0e3b33634dd150bc656ac4f85d6bc9",
+        "stations": "6b43efab7117483820d52cdbddbd614fa62b7aa298c80f27f0ed42881cff4633"
+      },
+      "updates": 91,
+      "weights": "8546b5ee9a7757bab1beb879314e1f07ee75812219611b12f4a9528fed521c3c"
+    },
+    "s43-m96-G3": {
+      "archive": "f87448fba878878c7fa69dbef256a37c0bebcda636e247b64d8d4b12d5c3e453",
+      "arm": "m96",
+      "batch_s": 11283.18217465654,
+      "counts": {
+        "signed": 64,
+        "strict": 62
+      },
+      "eval": "c19bf36e5327e649a27b014f920fed0985f86ec0dac8ed923e6361796425b5bc",
+      "eval_cpu_s": 1319.1094811369999,
+      "eval_wall_s": 1323.1566324457526,
+      "failures": {},
+      "fit": "6207d1a3156c91efee2d900256a8ede6ea43f354ac007bb5a374d15ec46eee27",
+      "fit_cpu_s": 11265.543908505999,
+      "fit_wall_s": 11295.404459193349,
+      "group": "s43-m96-G3",
+      "init": 43,
+      "initial": 181,
+      "inventory": {
+        "bytes": 267122375,
+        "entries": 3,
+        "sha256": "985303e532e11b9e299496d52c8061d4114d6d7df3b5ee01d32dbf29149e457c"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 451,
+      "moments": "f127fe26fd6b9caa22ae732892641da6a126ce2d9dc0f002d7a5c3256c7976cf",
+      "online_loss": 1.418420383092606,
+      "order": "a0d030e552748b9bff797cc7681480fd7910391de042f308119e594a5f07a086",
+      "parent": "122ce6599f5871963d398b04f0b80c77252350eb9a0dff7f6fe363413a5cd584",
+      "peak_mib": 3286.3125,
+      "read_s": 956.8035166189075,
+      "restored": {
+        "adam": 272,
+        "leaves": 82,
+        "moments": "1c0836a75e6b7776df075fca7a2b6ab65f6e02fe0100e7ce6c1593b9a64d0898",
+        "params": 78312,
+        "state": "336ab2aae7976daa83359268a12a93b31cb3789eca3af3c05b2b3e4163965afc",
+        "weights": "16759e785d6c4e36d727c61d9b37d67425fb4bd7d7a65631dc5806dcf3550406"
+      },
+      "seed": 20263230,
+      "seen": 363,
+      "stage": "G3",
+      "start_moments": "d1daa1689534534ad8d9a1f88c2f7e47f76dda0900bba2a657339bad3614125a",
+      "start_weights": "8546b5ee9a7757bab1beb879314e1f07ee75812219611b12f4a9528fed521c3c",
+      "stations": 363,
+      "tables": {
+        "failures": "5a92cc2c4f262a9136bef4bc813f4b7d23762890bad74a4aae2b3c4f77c8d042",
+        "metrics": "4270279c7e4c9c6e12bf18c626f104831be8e183fa74b06602b933beb4b6fd92",
+        "stations": "ad94d23579263cd15a242434257acf9027e3411dbd6b566d73fb6bd734dde227"
+      },
+      "updates": 91,
+      "weights": "98d0eb3f5e6114e40db7639a27b96df432a8054599c117df850a6156f013887f"
+    },
+    "s71-intraday-G2": {
+      "archive": "81449150ced7bb8715c1d0b2d295963915824f8969abc39a4eec69f46d63c268",
+      "arm": "intraday",
+      "batch_s": 11176.979669507593,
+      "counts": {
+        "signed": 64,
+        "strict": 56
+      },
+      "eval": "b986f2b897d3cc216c2655a1cf30baa27aba7c37ca3d41731602d91f52a26bf4",
+      "eval_cpu_s": 1366.737374236,
+      "eval_wall_s": 1370.9075419008732,
+      "failures": {},
+      "fit": "ff4f45fcc1064e002f32e32a92399806a56377569a807f7af5b5c15bbaddf10a",
+      "fit_cpu_s": 11151.867841835001,
+      "fit_wall_s": 11188.550602789968,
+      "group": "s71-intraday-G2",
+      "init": 71,
+      "initial": 91,
+      "inventory": {
+        "bytes": 266509145,
+        "entries": 3,
+        "sha256": "bc4a79815886e5ae6bf3f4c5868e153ab6dfe05efd7390e14624c038700cb9cc"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 445,
+      "moments": "d1a0a01e72472836f1620f7e323d215e5ab1608c1eab56c1e5860640239639ea",
+      "online_loss": 1.9223311540598442,
+      "order": "cba4274d284c3216391b70fcb15387a204c791a1c3c901f77bae87d8b8a273d2",
+      "parent": "4aeb20bb5239cdb75ef7c44ef25aa9ea9c88c875429f2d0a6528862626ebd36b",
+      "peak_mib": 4293.078125,
+      "read_s": 944.691347900778,
+      "restored": {
+        "adam": 182,
+        "leaves": 88,
+        "moments": "3ea72950c1cd048e6e51783f568675d7b1e85173b963bd875ddd10bdc1c0ec4d",
+        "params": 80616,
+        "state": "60c5c3e909b2a6942c857e3c75f1b84c81e9718b05ed6f052ebc49a8b5cb1ab1",
+        "weights": "84c39a3c0ce94d4a4f1da8571044f2aa5ac8aa0f5d32eacc0542468916118d69"
+      },
+      "seed": 20263229,
+      "seen": 363,
+      "stage": "G2",
+      "start_moments": "53fc9a5255a6f4ca478d5d47a27a6e9ae1b2090b597d3ad5caebaebd96ad64ee",
+      "start_weights": "c3d6d876930df31b06f7f85fae97a3abe74b0c3b04c68597828afa1e791680cd",
+      "stations": 363,
+      "tables": {
+        "failures": "bd1ee412732bce6e9c373142cefdb22986fece8c421eb56b3fbc201ab7327533",
+        "metrics": "7c980329780212d3aa5610a95441fc85f7a4d405b9646974e031bfe2cead92ce",
+        "stations": "17d4d6c38258ea59f6ab0343fb3cbb31cf65fb267a6c352cdb3bca1e1a9120c0"
+      },
+      "updates": 91,
+      "weights": "02a8990089bad9324050058d7d17e24742f47e709b1063ee0e58d238b123603e"
+    },
+    "s71-intraday-G3": {
+      "archive": "da73fc013e4e3fa3aa13702366c7f5e2aa37bd9daf84491801b76c308faf2604",
+      "arm": "intraday",
+      "batch_s": 11840.310263749212,
+      "counts": {
+        "signed": 65,
+        "strict": 59
+      },
+      "eval": "abd6a504836e92134b505f5857239b1df7b799696c4da1cfc087bfe0ef0e428f",
+      "eval_cpu_s": 1393.491786001,
+      "eval_wall_s": 1397.7501955144107,
+      "failures": {},
+      "fit": "c3f991204db5939ea687ae588de4fa8ff2e117a184a7c89ca248b68213e9da81",
+      "fit_cpu_s": 11822.556708647,
+      "fit_wall_s": 11853.266639955342,
+      "group": "s71-intraday-G3",
+      "init": 71,
+      "initial": 182,
+      "inventory": {
+        "bytes": 269786693,
+        "entries": 3,
+        "sha256": "3fcbee15ba02908f767e6c945f99230760709dd43ffc810c25146f621029a050"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 449,
+      "moments": "8f897629df2faf76938a239d83cd0b682ab2643c7405f02dd9d8a917a21451dd",
+      "online_loss": 1.7316242064171243,
+      "order": "a0d030e552748b9bff797cc7681480fd7910391de042f308119e594a5f07a086",
+      "parent": "ff4f45fcc1064e002f32e32a92399806a56377569a807f7af5b5c15bbaddf10a",
+      "peak_mib": 3563.94140625,
+      "read_s": 948.1988480910659,
+      "restored": {
+        "adam": 273,
+        "leaves": 88,
+        "moments": "fa4ea7e7213df286ddd857efceb42f41bb601e74562c4d8dbe74a99c541156f3",
+        "params": 80616,
+        "state": "33d326dcac3e0c6e277f1e665feed394f172c4c4c7f7f087f8893ac94bcd27a8",
+        "weights": "bd1d8a8b2e36d4c679036ee6049552fc617f65eadc697f923ebafe0a31b1d197"
+      },
+      "seed": 20263230,
+      "seen": 363,
+      "stage": "G3",
+      "start_moments": "d1a0a01e72472836f1620f7e323d215e5ab1608c1eab56c1e5860640239639ea",
+      "start_weights": "02a8990089bad9324050058d7d17e24742f47e709b1063ee0e58d238b123603e",
+      "stations": 363,
+      "tables": {
+        "failures": "363a60575e14b6f59f3954af6537223d97d0694c99fa681eb1a461e2283d537a",
+        "metrics": "96970a7057281ed7d8fd7ff6e7d738bc49eb4419eba285d07069d4795748047c",
+        "stations": "72fdd8e63511234c529501455a0965db7d25aa40a00c034a6876921deb99d5e0"
+      },
+      "updates": 91,
+      "weights": "065b765b08d6c95e8bdbba072794b605bf2f10f22efcc887117108ffa7d253e0"
+    },
+    "s71-m96-G2": {
+      "archive": "fe85e46a87a5c0a827d7659fc5b30e54d23b4e1b235c72163fc2eea2b9945936",
+      "arm": "m96",
+      "batch_s": 10894.667423903942,
+      "counts": {
+        "signed": 64,
+        "strict": 60
+      },
+      "eval": "800f35deb6e72b7015fb2fac9bf6d5e628c1fe6b7869e3e03d81cd6eab687692",
+      "eval_cpu_s": 1272.457243951,
+      "eval_wall_s": 1279.9033992700279,
+      "failures": {},
+      "fit": "7303f44620dea2a3ae387238de139b74654645620bbbbebc36b3c1916a9947f3",
+      "fit_cpu_s": 10842.76439219,
+      "fit_wall_s": 10906.835397407413,
+      "group": "s71-m96-G2",
+      "init": 71,
+      "initial": 91,
+      "inventory": {
+        "bytes": 265596242,
+        "entries": 3,
+        "sha256": "3561725f16e34b5678e4d171a8a0f1d8e285bc03ef27ac4e696e2498c74f5922"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 449,
+      "moments": "ad9d572d263ed8d04e09c944ed066563e66b6809e99e7aded3cf22ca4acab596",
+      "online_loss": 1.6740393991990772,
+      "order": "cba4274d284c3216391b70fcb15387a204c791a1c3c901f77bae87d8b8a273d2",
+      "parent": "4efa2829bfe60ebc94e05c6e0b8a9afc1c08eae1cd5b97495741e8f66676c7e3",
+      "peak_mib": 5350.9453125,
+      "read_s": 1032.6440308466554,
+      "restored": {
+        "adam": 182,
+        "leaves": 82,
+        "moments": "a2761c0e207ed35f6a4c80187bea32d42628752143d4f44d2a2c57f0d7c05547",
+        "params": 78312,
+        "state": "936e99df690cb034540a24bdb44f388f8a066594a52c9cdba9338b2516480466",
+        "weights": "ae1728ada6836e56db4846532baadc45cef453b2712700a677dc4343a0706150"
+      },
+      "seed": 20263229,
+      "seen": 363,
+      "stage": "G2",
+      "start_moments": "f82cdf7f4c6f3c4d8ee76ff4b826bd691e42ac6a2d551508abe56bc25e650013",
+      "start_weights": "4b554d68d3ca7d0232e3d38c5b1d45dd6cde255169b0bcaaaec8b790163f39f1",
+      "stations": 363,
+      "tables": {
+        "failures": "2b18a80c1f5f609ac428c2144d15a6ff27c78444459ab2de52c955f8f3278b26",
+        "metrics": "b393616c18901801550b484cb1ee646666cd3135bb18a2bb92fa4fd1d4e57aa5",
+        "stations": "1f9db05cb8b738d2b8815ceef5e2da2c4430a479204bc1d7171fedb9e3bfb7ff"
+      },
+      "updates": 91,
+      "weights": "a40495930eaf819a3c8c6c596fe387ce04af945f0a6a5152768b913f71a94b40"
+    },
+    "s71-m96-G3": {
+      "archive": "66500aed8cd4e26df31638ecd40cd81eada402b507352666ea02a7b89ccd8f2d",
+      "arm": "m96",
+      "batch_s": 10854.558608815074,
+      "counts": {
+        "signed": 64,
+        "strict": 58
+      },
+      "eval": "ef5ea995c7c88bb6f68b87ba8dede16958a4df2aa91e02f0b7b63b7bcd9577af",
+      "eval_cpu_s": 1303.277071842,
+      "eval_wall_s": 1308.8128777183592,
+      "failures": {},
+      "fit": "15e3c4edbefb824ce0dad035c0b4156a08d555f93c98b722c7e6fab6a99dd19a",
+      "fit_cpu_s": 10792.444039656999,
+      "fit_wall_s": 10867.595070656389,
+      "group": "s71-m96-G3",
+      "init": 71,
+      "initial": 182,
+      "inventory": {
+        "bytes": 263977969,
+        "entries": 3,
+        "sha256": "9123650fa8fb99a875621b5e015b5832660e8b96a263d601b8173bbbe76b8fb9"
+      },
+      "jobs": [
+        "17784394"
+      ],
+      "members": 447,
+      "moments": "a89d9f2da82ee1ae7f39a5e2c245afc9fc3bb2fd0139193ad7058ddc3c64c55f",
+      "online_loss": 1.4928434416159448,
+      "order": "a0d030e552748b9bff797cc7681480fd7910391de042f308119e594a5f07a086",
+      "parent": "7303f44620dea2a3ae387238de139b74654645620bbbbebc36b3c1916a9947f3",
+      "peak_mib": 3520.03125,
+      "read_s": 993.0900623872876,
+      "restored": {
+        "adam": 273,
+        "leaves": 82,
+        "moments": "8c5780767a637c2ae844ca89f71dd07c95d69e2da85ac7f33e13e248f000a238",
+        "params": 78312,
+        "state": "1fe4ff6b3258dec46b9086860272f3ba1636f324afe66491fca1c788915d8340",
+        "weights": "a2fd498f0e6da84bbf24ffa363fd391a1c64040f9d6c916e8e86c0f1bb8d4256"
+      },
+      "seed": 20263230,
+      "seen": 363,
+      "stage": "G3",
+      "start_moments": "ad9d572d263ed8d04e09c944ed066563e66b6809e99e7aded3cf22ca4acab596",
+      "start_weights": "a40495930eaf819a3c8c6c596fe387ce04af945f0a6a5152768b913f71a94b40",
+      "stations": 363,
+      "tables": {
+        "failures": "8377da941da983ff5c6874f4b9b6f8e84469b608f6662d7fbf99a9421c75351c",
+        "metrics": "8f0cdc1b897b3bfe319ab5f0f0e2f6580835e8bedd5b6af3a071a8552ef19be7",
+        "stations": "cc46c1844ae46c1a790fc8dcb06489e6901db2f649bc67d5511de4d40a10abb7"
+      },
+      "updates": 91,
+      "weights": "a3774793be84d25f1a1b48786afe1768ac7c06b3deaf97d2d0042b6c7b4fce06"
+    }
+  },
+  "physics": "6219279e75803ed1d36847771e56e18689a55001",
+  "previous": "e2b8083559176927a90d96fc024973ba55e7c124aa0ff691b84365dfcd6323f0",
+  "proof": "446a863ed2accde1f07733e5167db64f06b05b3ecde55c58087fbbd84a26c5aa",
+  "protocol": "18e976c0db3fc4e8b7ad1b0f84055b20f97923c4c7782c0a3e6dda562116995e",
+  "shards": "d3ee7efd2da283492d9e22d8cd789531b1cd96e8548dcc153143890469d4b06a",
+  "slurm": {
+    "actual_bill_cny": null,
+    "allocated_core_hours": 44.39333333333333,
+    "approved_cny": 8.8,
+    "cny_per_core_h": 0.05,
+    "cpu_limit": 4,
+    "cwd": "/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/transfer/hybrid-sapling-8b333478",
+    "estimated_cny": 2.2196666666666665,
+    "gpu_limit": 4.8,
+    "jobs": [
+      {
+        "allocated_core_hours": 44.39333333333333,
+        "allocation": "billing=6,cpu=6,node=1",
+        "charged_cpus": 6,
+        "command": "sbatch overnight-cpu.sh",
+        "elapsed_s": 26636,
+        "end": "2026-12-30T05:35:10",
+        "estimated_cny": 2.2196666666666665,
+        "exit": "0:0",
+        "job": "17784394",
+        "limit": "09:59:00",
+        "node": "ibc12b03n36",
+        "partition": "cnall",
+        "peak_step_kib": 24387200,
+        "sacct_sha256": "dd0b1c15e697c2563a63e4e1da4e2b2f033a283d40406ea08158cbc306d0ac64",
+        "start": "2026-12-29T22:11:14",
+        "state": "COMPLETED",
+        "submit": "2026-12-29T22:10:47",
+        "total_cpu": "1-18:20:00",
+        "wait_s": 27
+      }
+    ],
+    "paid_gpu_hours": 0,
+    "timestamp_zone": "Asia/Shanghai on cluster"
+  },
+  "split": "ae7700a79342ed311a32c71c27fafbcc5fd15dbc2e5b863c5ddac68636160aed",
+  "summary": "f6d16b79ddb1cce86929a3d2b754b17ab0a8b0c559ade70d7d62b4dd69d33760",
+  "tables": {
+    "SAPLING_CHANGES.tsv": "e92c1eb56b0fcf555c4f992bb1833c2531e7d49ecab068ef97ab6018fb16ed49",
+    "SAPLING_COVERAGE.tsv": "bd32be20e570569d1862fafdf8e76582285e1d8764efd5b801b780e77b876fd4",
+    "SAPLING_FAILURES.tsv": "63d06e65bf402ca6b41cbce1cd1eb1813fb64934b4728b545333c72e62242ac2",
+    "SAPLING_LOSSES.tsv": "1066a75a25141179f59b8f2420aa9d424514114e9f671b3a7b6190282678eb84",
+    "SAPLING_METRICS.tsv": "fd19722641f90043d37bc2a87c8173877abef68afe0544e5f03d05624da49715",
+    "SAPLING_PROBES.tsv": "1aab3e26bf4f4c8b9f257be98dbcca1e93b52f03ec5bc5ffa90b53e0de9910e7",
+    "SAPLING_TIMING.tsv": "3b9a2c18d9937178b3d1af03fa1564f21efc5431d8de62a179a1c83c1f1f2f16",
+    "SAPLING_TRAINING.tsv": "ab56b79fb4b0d145d466b4c068a27bb65bfbfff4387b20858533f5ce21a55ce4"
+  }
+}
