@@ -36,10 +36,11 @@ POINTS = {
 }
 
 
-def snow_boundary(base, donor, year):
-    """Move 089's adjacent D5–15 weather across the break, retaining all nine inputs."""
+def snow_boundary(base, donor, year, *, repeat_d11=False):
+    """D5–10 then D11–15 originally. D6–11 then D11–15 only for the separate carry test."""
     verify(year in (1961, 1962), "two-year diagnostic only")
-    dst, src = (slice(-24, None), slice(16, 40)) if year == 1961 else (slice(20), slice(40, 60))
+    dec = slice(20, 44) if repeat_d11 else slice(16, 40)
+    dst, src = (slice(-24, None), dec) if year == 1961 else (slice(20), slice(40, 60))
     fields = {}
     for name in source.RAW:
         a, b = np.asarray(getattr(base, name)), np.asarray(getattr(donor, name))
@@ -86,17 +87,21 @@ def repeat_cold(base):
 
 
 @contextmanager
-def bind(name, temp, log, *, years=2, sunlight=None):
+def bind(name, temp, log, *, years=2, sunlight=None, repeat_d11=False):
     """No access to archived labels or trajectories, including the independent split."""
+    if repeat_d11:
+        verify(name == "shift089" and years == 2 and sunlight is None, "bounded repeat storm")
+        log["repeat_d11"] = True
     plan = json.loads(inv.pinned(TR / "population.json", inv.PLAN))
-    row = plan["sites"][POINTS[name]]
-    verify(row["site"] == POINTS[name] and row["isolation"] == "train", "training input only")
+    point = "221.0-107.0" if name == "leaf221" else POINTS[name]
+    row = plan["sites"][point]
+    verify(row["site"] == point and row["isolation"] == "train", "training input only")
     inv.pinned(TR / "decks.zip", plan["decks"])
     receipt = json.loads(inv.pinned(TR / "raw-01/receipt.json", COLUMNS))
     verify(receipt["plan"] == inv.PLAN and receipt["order"] == list(plan["sites"]), "column manifest")
     weather = drivers.weather_reader(TR / "decks.zip")
     records = drivers.assets(RT, plan)
-    log.update(name=name, site=POINTS[name], deck=row["paper"]["deck"], plan=inv.PLAN, columns=COLUMNS)
+    log.update(name=name, site=point, deck=row["paper"]["deck"], plan=inv.PLAN, columns=COLUMNS)
     with drivers.raw_reader(TR, receipt, row, records):
         original = dm._read_forcing_land_cache
 
@@ -104,7 +109,7 @@ def bind(name, temp, log, *, years=2, sunlight=None):
         def select(config, year, indices):
             base = original(config, year, indices)
             if name == "shift089":
-                return snow_boundary(base, original(config, 1962, indices), year)
+                return snow_boundary(base, original(config, 1962, indices), year, repeat_d11=repeat_d11)
             if name in ("cross", "repeat") and year == 1961:
                 return transpose(base, original(config, 1962, indices))
             if name == "repeat" and year == 1962:
@@ -131,7 +136,8 @@ def bind(name, temp, log, *, years=2, sunlight=None):
                         study = original(str(Path(ctx.config_path).resolve()), 1962, indices)
                         source_values = np.asarray(getattr(study, key)).reshape(365, 4)
                         if december:
-                            np.testing.assert_array_equal(source_values[4:10], array[-6:])
+                            selected = source_values[5:11] if repeat_d11 else source_values[4:10]
+                            np.testing.assert_array_equal(selected, array[-6:])
                         else:
                             np.testing.assert_array_equal(source_values[10:15], array[:5])
                     elif not december:
@@ -167,7 +173,7 @@ def bind(name, temp, log, *, years=2, sunlight=None):
                 manifests.append({k: entry[k] for k in ("year", "co2", "first_forcing")})
                 pieces.append(part)
             verify(len(pieces) == years, "missing driver years")
-            if name == "repeat":
+            if name == "repeat" or repeat_d11:
                 # readdim2.f90:1424–1444 and 1552–1556. Do not force an
                 # artificial continuous value: check the unmodified operator.
                 for k in ("temp_air", "qair", "u", "v", "lwdown"):

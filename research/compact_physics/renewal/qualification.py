@@ -71,14 +71,17 @@ def paired_source(site, prior):
     return daily, trace, f.meta["input"], source
 
 
-def select_targets(trace, days):
+def select_targets(trace, days, *, start_day=0):
     """Source-phase projection of observed channels only, with no filling of a missing canopy."""
     idx = trace["clock"]
     first, stop = int(idx[0] - 1), int(idx[-1])
     np.testing.assert_array_equal(idx, np.arange(first + 1, stop + 1))
-    verify(first % 48 == stop % 48 == 0 and 0 <= first < stop <= len(days) * 48, "unaligned clock")
+    verify(
+        first % 48 == stop % 48 == 0 and 0 <= start_day * 48 <= first < stop <= (start_day + len(days)) * 48,
+        "unaligned clock",
+    )
     n = (stop - first) // 48
-    select = slice(first // 48, stop // 48)
+    select = slice(first // 48 - start_day, stop // 48 - start_day)
 
     def shaped(k):
         v = trace[k]

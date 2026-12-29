@@ -5,6 +5,10 @@ umask 077
 rt=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime
 tag=compact-renew-7ad17f81
 wp=$rt/worktrees/$tag
+# The annual ranks keep their immutable checkout while native windows run.
+if [[ ${BASH_SOURCE[0]} == "$wp-window/research/compact_physics/renewal/launch.sh" ]];then
+    wp=$wp-window
+fi
 out=$rt/outputs/research/$tag
 bin=$wp/research/compact_physics/renewal
 deps=$rt/transfer/hybrid-batch-581e58bf

@@ -255,12 +255,18 @@ def test_089_only_relocates_nine_raw_vectors_and_preserves_december_january_edge
     dec, jan = year(1), year(2800)
     first = forcing.snow_boundary(dec, jan, 1961)
     second = forcing.snow_boundary(jan, jan, 1962)
+    moved = forcing.snow_boundary(dec, jan, 1961, repeat_d11=True)
+    repeated = forcing.snow_boundary(jan, jan, 1962, repeat_d11=True)
     for k in names:
         a, b = getattr(first, k), getattr(second, k)
         src = getattr(jan, k)
         np.testing.assert_array_equal(a[:-24], getattr(dec, k)[:-24])
         np.testing.assert_array_equal(b[20:], src[20:])
         np.testing.assert_array_equal(np.concatenate([a[-24:], b[:20]]), src[16:60])
+        np.testing.assert_array_equal(getattr(moved, k)[:-24], getattr(dec, k)[:-24])
+        np.testing.assert_array_equal(getattr(moved, k)[-24:], src[20:44])
+        np.testing.assert_array_equal(getattr(moved, k)[-4:], getattr(repeated, k)[:4])
+        np.testing.assert_array_equal(getattr(repeated, k), b)
         assert not np.shares_memory(a, getattr(dec, k)) and not np.shares_memory(b, src)
     assert first.height == 1 and second.height == 2800
     assert column.WINDOWS["shift089"] == (421, 17233, 19104)
@@ -388,6 +394,13 @@ def test_supervision_projection_never_fills_missing_snow_canopy_or_uses_outlet_a
         trace[k] = np.ones(48)
     fields, _ = qualification.select_targets(trace, daily)
     assert len(fields) == 15
+    late = dict(trace, clock=trace["clock"] + 7 * 17520 - 48)
+    targets, sl = qualification.select_targets(late, daily[:1], start_day=7 * 365)
+    assert sl == slice(0, 1)
+    for k in targets:
+        np.testing.assert_array_equal(targets[k], fields[k])
+    with pytest.raises(ValueError, match="unaligned"):
+        qualification.select_targets(late, daily[:1], start_day=7 * 365 + 1)
     trace["lai"][-1] = 0.8
     with pytest.raises(AssertionError):
         qualification.select_targets(trace, daily)
@@ -395,6 +408,69 @@ def test_supervision_projection_never_fills_missing_snow_canopy_or_uses_outlet_a
     trace["exit_humrel"][21] = 0.0
     with pytest.raises(AssertionError):
         qualification.select_targets(trace, daily)
+
+
+def test_native_extensions_reject_changed_scope_and_overallocation():
+    from research.compact_physics.renewal import confirm
+
+    cap = 216000 - 4 * 8400
+    assert confirm.COST == 33600
+    for key in ("cold", "previous", "shift089", "proof"):
+        assert confirm.verify_roles("window-test-01", key, 0, 216000)
+    for rank, work in enumerate(confirm.WORK):
+        for key in work:
+            assert not confirm.verify_roles("window-01", key, rank, cap)
+            with pytest.raises(ValueError, match="research scope"):
+                confirm.verify_roles("window-01", key, (rank + 1) % 4, cap)
+            with pytest.raises(ValueError, match="ceiling"):
+                confirm.verify_roles("window-01", key, rank, cap + 1)
+            with pytest.raises(ValueError, match="preflight"):
+                confirm.verify_roles("window-test-01", key, 0, 0)
+    with pytest.raises(ValueError, match="research scope"):
+        confirm.verify_roles("window-01", "previous", 0, 0)
+    assert confirm.request("previous") == confirm.request("late") == ("leaf221", True, 13)
+
+
+def test_independent_reader_checks_the_original_half_hour_clock_and_exit(tmp_path):
+    import numpy as np
+
+    from research.compact_physics.renewal import confirm, records
+
+    n = 29
+    stamp = np.arange(1, 48 * n + 1) + 7 * 17520
+    table = np.zeros((n, 10))
+    targets = {k: np.zeros(confirm.native_targets.shape(k, n)) for k in confirm.cache.TARGETS}
+    meta = {
+        "input": {"site": "221.0-107.0", "intervention": False},
+        "test_only": True,
+        "ctrl_exact": False,
+        "1968": {"watch": {"daily": records.sha(table.tobytes())}},
+    }
+    values = dict(
+        targets,
+        clock=stamp,
+        days=table,
+        gpp=np.zeros(n * 48),
+        step_mc=np.zeros((n * 48, 11)),
+        step_roots=np.zeros((n * 48, 11)),
+        exit_humrel=np.zeros(n * 48),
+        exit_qsurf=np.zeros(n * 48),
+    )
+    for label in ("valid", "clock", "outlet"):
+        folder = tmp_path / label
+        folder.mkdir()
+        m = dict(meta, files={})
+        entries = {k: v.copy() for k, v in values.items()}
+        if label == "clock":
+            entries["clock"] -= 48
+        elif label == "outlet":
+            entries["exit_humrel"][23] = 1
+        records.save(folder, m, "native-1968", entries)
+        if label == "valid":
+            confirm.read_windows(folder, m, "previous")
+        else:
+            with pytest.raises(AssertionError):
+                confirm.read_windows(folder, m, "previous")
 
 
 def test_supervision_does_not_relabel_a_partial_day_as_midnight():

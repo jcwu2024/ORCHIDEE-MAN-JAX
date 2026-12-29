@@ -5,7 +5,6 @@ import json
 import os
 import platform
 import re
-import resource
 import tempfile
 import time
 import traceback
@@ -43,6 +42,8 @@ def load(folder, code, arm):
 
 
 def main():
+    import resource
+
     parser = argparse.ArgumentParser()
     native_cases = ("probe", "cross", "neighbor", "repeat", "snow319", "snow329", "warm")
     suffix_cases = ("resume", *("tail-" + k for k in after.CASES), "tail-repeat", "sun-cross")

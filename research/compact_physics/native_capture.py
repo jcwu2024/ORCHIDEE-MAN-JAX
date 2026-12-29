@@ -72,6 +72,21 @@ def origin(root, case, record):
         reference_run_dir=resolve_paper_landpoint_reference(root, case.site).output_dir,
     )
     verify(native_return.effective(ctx, row["parameters"], row["arjv"]) == row["before"] == row["after"], "nominal arm")
+    first, packets, out, daily = cold_observation(cfg, ctx)
+    pp = first.first_step_coverage.initialized_payloads["diffuco_first_step_precall"].payload
+    info = record["origin"] = {}
+    reference = pairs.checkpoint(folder, "step1", row["cold"]["first_half_hour_sha"], 1, 0, row["njsc"])
+    info["step1"] = packet_control(packets[0], reference)
+    day1 = pairs.checkpoint(folder, "day1", row["first_sha"], 48, 47, row["njsc"])
+    info["day1"] = packet_control(first.first_day_end_state, day1)
+    info["binding"] = row["first_sha"]
+    info["first_payload_keys"] = sorted(pp)
+    info["daily"] = daily.tolist()
+    return cfg, first.prepared_context, first.first_day_end_state, row, out, daily
+
+
+def cold_observation(cfg, ctx):
+    """Read 48 native outlets without requiring an already archived reference year."""
     packets = []
     name = "driver_previous_step_state_from_next_step_hydrol_scaffold"
     step = getattr(d, name)
@@ -95,12 +110,6 @@ def origin(root, case, record):
     verify(pp["lai"][0, 13] == 0 and pp["veget"][0, 13] == 1, "no previous establishment")
     packets.insert(0, z["cold_start_first_step_previous_state"])
     verify(len(packets) == 48, "cold coverage")
-    info = record["origin"] = {}
-    reference = pairs.checkpoint(folder, "step1", row["cold"]["first_half_hour_sha"], 1, 0, row["njsc"])
-    info["step1"] = packet_control(packets[0], reference)
-    day1 = pairs.checkpoint(folder, "day1", row["first_sha"], 48, 47, row["njsc"])
-    info["day1"] = packet_control(first.first_day_end_state, day1)
-    info["binding"] = row["first_sha"]
     output = d._driver_modelout_from_outputs(first.stomate_outputs, day_index=1, start_tstep=0, steps_per_stomate=48)
     daily = np.asarray(
         hybrid_run.daily(SimpleNamespace(day_end_state=first.first_day_end_state, daily_modelout=output))
@@ -129,9 +138,7 @@ def origin(root, case, record):
                 **exit_fields(state, payload),
             )
         )
-    info["first_payload_keys"] = sorted(pp)
-    info["daily"] = daily.tolist()
-    return cfg, first.prepared_context, first.first_day_end_state, row, out, daily
+    return first, packets, out, daily
 
 
 def stack(rows):
@@ -231,7 +238,7 @@ def restart(bundle, folder, tag, log):
     return jax.device_put(restored)
 
 
-def after_first(cfg, ctx, first, year, row, days, log, *, observe, count, block, reload_at=None):
+def after_first(cfg, ctx, first, year, row, days, log, *, observe, count, block, reload_at=None, explicit=False):
     """Use the native day-one packet and the original contiguous compiled blocks."""
     verify(0 < block <= count <= 364 and count % block == 0, "native block schedule")
     source = (year - 1961) * 365 + 1
@@ -243,7 +250,12 @@ def after_first(cfg, ctx, first, year, row, days, log, *, observe, count, block,
             getattr(days.air, k)[source : source + count],
             err_msg=k,
         )
-    np.testing.assert_array_equal(data.forcing.precip_snow, 0)
+    if explicit:
+        from .winter.native import verify_weather
+
+        verify_weather(data.forcing, days, source, count)
+    else:
+        np.testing.assert_array_equal(data.forcing.precip_snow, 0)
     received = []
     fn = hybrid_block.evaluator(cfg, options, readout=hybrid_run.daily)
     name = "_paper_1961_next_step_runtime_result_compact"

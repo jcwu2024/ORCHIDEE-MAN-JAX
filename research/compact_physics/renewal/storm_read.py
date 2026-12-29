@@ -108,8 +108,12 @@ def checked(folder, key, code, job):
     return m, lambda name: pkg.read_npz(arm / (name + ".npz"), m["files"][name])
 
 
-def december(folder, code, job, archive):
-    cm, c = checked(folder, "shift089", code, job)
+def december(folder, code, job, archive, *, compact_sample=None):
+    if compact_sample is None:
+        cm, c = checked(folder, "shift089", code, job)
+    else:
+        cm, c = checked(compact_sample, "shift089", code, None)
+        verify(cm["input"]["repeat_d11"] and cm["ctrl_exact"], "real sample binding")
     fm, f = checked(folder, "full-shift089", code, job)
     verify(
         cm["input"] == fm["input"]
