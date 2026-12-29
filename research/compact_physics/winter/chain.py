@@ -445,7 +445,8 @@ def verified_days(folder, log, prefix=CROSS):
         and prefix in (CROSS, REPEAT)
         and log["prefix"]["receipt"] == prefix.receipt
         and log["prefix"]["code"] == prefix.code
-        and log["prefix"]["folder"] == str(prefix.folder)
+        # Receipts bind the exact Explore POSIX path, even with a Windows reader.
+        and log["prefix"]["folder"] == prefix.folder.as_posix()
         and log["input"]["name"] == prefix.name
         and log["complete_50"] == (log["through"] == 2010)
         and 1962 <= log["through"] <= 2010

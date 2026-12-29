@@ -7,6 +7,31 @@ import pytest
 from research.compact_physics.winter import chain
 
 
+def test_native_journal_binds_exact_posix_path_on_any_reader(tmp_path, monkeypatch):
+    from pathlib import PureWindowsPath
+
+    prefix = replace(chain.REPEAT, folder=PureWindowsPath(chain.REPEAT.folder.as_posix()))
+    monkeypatch.setattr(chain, "REPEAT", prefix)
+    raw = b'{"year":1961}\n{"year":1962}\n'
+    (tmp_path / "years.jsonl").write_bytes(raw)
+    source = dict(receipt=prefix.receipt, code=prefix.code, folder=prefix.folder.as_posix())
+    log = dict(
+        journal=chain.sha(raw),
+        ctrl_exact=True,
+        prefix=source,
+        input=dict(name=prefix.name),
+        complete_50=False,
+        through=1962,
+        years={"1961": {}},
+    )
+    # The minimal journal is intentionally incomplete once the header is verified.
+    with pytest.raises(ValueError, match="handoff"):
+        chain.verified_days(tmp_path, log, prefix)
+    for wrong in (str(prefix.folder), prefix.folder.as_posix() + "/", chain.CROSS.folder.as_posix()):
+        with pytest.raises(ValueError, match="journal"):
+            chain.verified_days(tmp_path, dict(log, prefix=dict(source, folder=wrong)), prefix)
+
+
 def test_repeat_never_accepts_cross_despite_same_december():
     weather = [dict(year=y, snow=0, half=str(y)) for y in range(1961, 2011)]
     old = dict(site="249.0-113.0", name="repeat", intervention=True, effective=dict(vcmax=55.9375), weather=weather[:2])
