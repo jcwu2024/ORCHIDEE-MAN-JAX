@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import replace
 from functools import lru_cache
 from itertools import islice
+from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
@@ -70,7 +71,24 @@ def bind(name, temp, log, *, years=2):
                 return transpose(base, original(config, 1962, indices))
             return base
 
-        with patch.object(dm, "_read_forcing_land_cache", select):
+        raw_year = source.raw_year
+
+        def checked(ctx, year, records):
+            # First authenticate the unmodified series including both raw
+            # NetCDF endpoints. Only the private in-memory DIM2 view changes.
+            with patch.object(dm, "_read_forcing_land_cache", original):
+                raw = raw_year(ctx, year, records)
+            if name == "cross" and year == 1961:
+                log["unaltered_raw"] = drivers.arrays_sha(raw)
+                indices = tuple(map(tuple, ctx.first_step_bundle.domain.forcing_indices_zero_based))
+                altered = select(str(Path(ctx.config_path).resolve()), year, indices)
+                for key in source.RAW:
+                    array = np.asarray(getattr(altered, key)).reshape(365, 4)
+                    np.testing.assert_array_equal(raw[key][:-6], array[:-6])
+                    raw[key] = array
+            return raw
+
+        with patch.object(dm, "_read_forcing_land_cache", select), patch.object(source, "raw_year", checked):
             start, ctx, payload = drivers.cold_inputs(RT, TR, row, temp, log)
             verify(ctx.hydrol_humcste[13] == 0.8 and ctx.hydrol_ok_leak and not ctx.hydrol_ok_pc, "root controls")
             binding = driver._source_clock_setup(ctx).runtime.binding
