@@ -903,3 +903,24 @@ def test_window_recovery_only_fills_a_missing_whole_case(tmp_path):
     for keys, n, d in ((["snow319"], 1, 207601), (["unknown"], 1, 0), (["snow319", "snow319"], 2, 0), (["late"], 2, 0)):
         with pytest.raises(ValueError):
             recover.windows(keys, n, 8400, d)
+
+
+def test_185_same_clock_and_failure_replay_keeps_three_distinct_positional_systems():
+    from research.compact_physics.renewal import drain
+
+    for year, day, step, k in drain.WINDOWS:
+        assert ((year - 1961) * 365 + day - 1) * 48 + step == k
+    systems = []
+    for i in (1, 2, 3):
+        item = {name: [i] * 11 for name in ("e", "f", "g", "rhs", "liquid", "sink")}
+        item.update(mask=1, free=1, top=i, k=0.0, a=2.0, b=-1.0)
+        systems.append(item)
+    lines = drain.scalar_inputs([0.1] * 11, systems).splitlines()
+    assert len(lines) == 7
+    assert [float(line.split()[2]) for line in lines[2::2]] == [1, 2, 3]
+    with pytest.raises(ValueError):
+        drain.scalar_inputs([0.1] * 11, systems[:2])
+    entry = dict(systems[0], tri=[0.25] * 11, used=0.6, mcr=0.1, bin=2, dt=1 / 48)
+    result = drain.describe(entry)
+    assert result["after"] < result["zero"] < result["before"]
+    assert result["implied"] == -0.5 / 48 and result["sink_sum"] == 11
