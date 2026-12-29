@@ -9,6 +9,7 @@ import pytest
 from jax_orchidee.driver.domain import PaperPointForcingCache
 from research.compact_physics import activity, snow
 from research.compact_physics.winter import (
+    access_check,
     after,
     annual,
     chain,
@@ -692,6 +693,40 @@ def test_short_overlap_cannot_erase_legacy_rejections_or_imply_release():
     assert x["independent_values"] and x["overlap_only"] and x["legacy_year_rejections"] == 1
     assert x["legacy_forcing"] == "snowfall@2" and x["legacy_cold_days"] == 1
     assert not x["old_column_bitwise"] and not x["observed_checks"] and not x["release"]
+
+
+def test_new_root_node_supply_is_neither_its_weight_nor_the_total_supply():
+    r, h, u = access_check.R, access_check.H, access_check.U
+    old = {r: np.eye(11)[6], h: 0.0}
+    fresh = {r: np.eye(11)[6] * 0.5 + np.eye(11)[7] * 0.5, h: 0.4, u: np.eye(11)[6] * 0.1 + np.eye(11)[7] * 0.3}
+    observed = access_check.gained(old, fresh)
+    assert observed["added"] == "8" and observed["added_US"] == 0.3 and observed["share"] == pytest.approx(0.75)
+    inactive = access_check.gained(old, {**fresh, h: 0.0, u: np.zeros(11)})
+    assert inactive["added"] == "8" and inactive["share"] is None
+    with pytest.raises(ValueError, match="inactive"):
+        access_check.gained(old, {**fresh, u: np.eye(11)[5] * 0.4})
+    with pytest.raises(ValueError, match="US / HUMREL"):
+        access_check.gained(old, {**fresh, h: 0.8})
+
+
+def test_annual_root_read_preserves_solved_liquid_and_rejects_wrong_clock_and_suppression():
+    wet = np.full((2, 11), 0.0651)
+    wet[:, 1:4] = 0.25
+    dz = np.r_[0.0, np.ones(10)]
+    prior = np.zeros_like(wet)
+    prior[0, 7] = 1.0
+    prior[1, 1:] = 0.1
+    control, _ = layer_check.factors(wet, dz, prior, 3)
+    x = dict(clock=np.array([17520, 17521]), liquid=wet, roots_in=prior, humrel=np.zeros(2), **control)
+    baseline = wet.copy()
+    read = access_check.reread(x, dz, 3, 1)
+    assert read["fixed_previous_mask"] == read["incoming"] == 0
+    assert read["exit"] > 0 and read["eligible"] == read["eligible_before"] == read["outlet"]
+    np.testing.assert_array_equal(wet, baseline)
+    with pytest.raises(ValueError, match="first call"):
+        access_check.reread(x, dz, 3, 0)
+    with pytest.raises(ValueError, match="unobserved gate"):
+        access_check.reread(dict(x, exit_humrel=np.zeros(2)), dz, 3, 1)
 
 
 def test_dry_layers_keep_positive_weights_without_supplying_water():

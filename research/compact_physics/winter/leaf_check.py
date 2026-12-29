@@ -144,7 +144,7 @@ def compare(label, ref, out, optimum):
     return samples, extra
 
 
-def examine(archive):
+def examine(archive, *, observe=None):
     require(archive.folder == paired.ROOT, "untrusted records")
     old = Path(__file__).with_name("RECORDS.json").read_bytes()
     require(digest(old) == paired.OLD, "prefix manifest")
@@ -193,6 +193,8 @@ def examine(archive):
             expected = {k: v[STOCK]["beyond"] for k, v in bad.items() if STOCK in v}
             observed = {(r["year"], r["end"]): r["beyond"] for r in rows if r["beyond"]}
             require(observed == expected, "not the original failures")
+            if observe is not None:
+                observe(name, ref, values)
             cases.extend(rows)
             failures.extend(out)
             overview[name] = dict(
