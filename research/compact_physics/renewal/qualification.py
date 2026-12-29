@@ -13,10 +13,11 @@ import numpy as np
 
 from research.monthly_coarse_graining import bridge_cold_audit as audit
 from research.monthly_coarse_graining import multisoil_cache as cache
+from research.monthly_coarse_graining import multisoil_net as net
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
 from .. import native_cycle, native_targets
-from ..supply import observe
+from ..supply import observe, portable
 from ..winter import compare, paired, review
 from ..winter import records as winter
 from . import alignment, cohort, evidence, judge, records
@@ -209,6 +210,54 @@ def reference_window(site, entry, mother, side, prior):
     ), daily
 
 
+def exchanged(ex, z, side):
+    """Audit the actual D10 arrays without invoking a network or loading any teacher."""
+    d = ex.case.days
+    sample = ex.sample
+    np.testing.assert_array_equal(d.end_clock, z["clock"])
+    np.testing.assert_array_equal(ex.obs, z["obs"])
+    for name in ("humrel", "qsurf"):
+        v = getattr(sample.target, name)
+        np.testing.assert_array_equal(v[:, :-1], z[name][:, 1:])
+        np.testing.assert_array_equal(v[:, -1], z["next_" + name])
+        np.testing.assert_array_equal(v[:-1, -1], z[name][1:, 0])
+    for name in ("growth", "shumdiag", "stempdiag"):
+        np.testing.assert_array_equal(getattr(sample.target, name), z[name])
+    for name in ("moisture", "roots"):
+        np.testing.assert_array_equal(getattr(sample, name), z[name])
+    np.testing.assert_array_equal(sample.plant[:, 0], z["lai"] / 4.0)
+    np.testing.assert_array_equal(sample.plant[:, 1], z["veget"])
+    np.testing.assert_array_equal(sample.plant[:, 2], z["vcmax"] / 60.0)
+    np.testing.assert_array_equal(sample.plant[:, 3], (z["temp_growth"] - 25.0) / 10.0)
+    np.testing.assert_array_equal(sample.plant[:, 6], z["inundation"])
+    np.testing.assert_array_equal(sample.plant[:, 7], d.new_year)
+    # The archive has original precipitation. daily_boundary.atmosphere
+    # drops met[..., 8] and appends canopy CO2, keeping the same shape.
+    np.testing.assert_array_equal(d.met[..., 8], side["precip_snow"] / 1800.0)
+    np.testing.assert_array_equal(sample.weather[..., :7], d.met[..., :7])
+    np.testing.assert_array_equal(sample.weather[..., 8:-1], d.met[..., 9:])
+    np.testing.assert_array_equal(sample.weather[..., -1], d.air.ccanopy)
+    return dict(
+        days=len(ex.obs),
+        fields=len(cache.TARGETS),
+        samples=sum(z[k].size for k in cache.TARGETS),
+        raw_snow_steps=int((d.met[..., 8] > 0).sum()),
+        network_snow_channel=False,
+        first_clock=int(d.end_clock[0]) - 47,
+        last_clock=int(d.end_clock[-1]),
+    )
+
+
+def transported(home, prefix, z, side):
+    """Read the *returned* cold cache with the same three pinned D10 sources."""
+    code = portable.codec(judge.ROOT.parent / "20261228-compact-grace/rebind-01/payload/data")
+    ex = code["unpack"](home / "prefix.npz", prefix["pin"])
+    modes = ("conditional", "joint")
+    checks = {k: code["fingerprint"](net.item(ex, k)) for k in modes}
+    verify(checks == prefix["fingerprints"], "changed training views after transfer")
+    return dict(**exchanged(ex, z, side), fingerprints=checks, source={k: v[0] for k, v in portable.BLOBS.items()})
+
+
 def readout(site, data, prior):
     home, m, receipt, received = data
     verify(
@@ -244,6 +293,7 @@ def readout(site, data, prior):
         days=730,
         values=sum(z[k].size for k in cache.TARGETS),
         measurement=judge.label_status(home, m),
+        returned_cache=transported(home, q["prefix"], z, x) if q.get("read_ok") else None,
         snow_input=int((x["precip_snow"] > 0).sum()),
         snow_layer=int((x["snowdz"] > 0).any(-1).sum()),
         ice=evidence.phase_check(x["mc"], x["liquid"], x["frozen"], m["input"]["materials"]["mcr"]),
@@ -292,6 +342,7 @@ def main(args):
             forward=z["complete"],
             read=z["read"],
             exact=z["switch_exact"] and z["prefix_exact"],
+            returned_cache=bool(z.get("returned_cache")),
             days=z.get("days"),
             snow_input=z.get("snow_input"),
             snow_layer=z.get("snow_layer"),

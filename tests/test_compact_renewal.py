@@ -652,3 +652,90 @@ def test_gone_reads_depth_and_preserves_the_failed_water_balance():
     assert row["in_snowdz"][0] == 1e-8
     for depth in (0.0, np.nextafter(1e-8, np.inf)):
         assert not gone_read(dict(row, in_snowdz=np.array([depth, 0, 0])))["tiny"]
+
+
+def test_archive_binds_all_state_bits_and_excludes_the_rejected_year():
+    import numpy as np
+
+    from research.compact_physics.renewal.judge import checkpoint_audit
+
+    stub = {str(i): np.array([0.0, 1.0]) for i in range(70)}
+    first = {"day." + k: v[0] for k, v in stub.items()}
+    copies = {"cut-1961": {k: v[0] for k, v in stub.items()}, "last-safe": {k: v[1] for k, v in stub.items()}}
+    row = dict(
+        status="physical_exit",
+        files=copies,
+        through=1962,
+        validated_days=730,
+        restarts={"1961": dict(bits_different=0, passed=True)},
+        calls=[
+            dict(kernel="events-tables-365", clock=k, wall_s=1.0, cpu_s=0.9) for k in (48, 17520, 35040, 35040, 52560)
+        ],
+        exit=dict(k=35045, lo=35041, hi=52560, year=1963, day=1, step=5, clock=35045),
+    )
+
+    def audit():
+        return checkpoint_audit(row, stub, stub, first, copies.__getitem__)
+
+    z = audit()
+    assert z["through"] == 1962 and z["safe"] and z["cuts"] == 1
+    assert {k: v["calls"] for k, v in z["times"].items()} == dict(main=2, restart=1, start=1, rejected=1)
+    copies["cut-1961"]["69"] = -0.0
+    with pytest.raises(ValueError, match="differs from December"):
+        audit()
+    copies["cut-1961"]["69"] = 0.0
+    row["exit"]["step"] = 6
+    with pytest.raises(ValueError, match="failed clock"):
+        audit()
+    row["exit"]["step"] = 5
+    row["calls"].pop()
+    with pytest.raises(ValueError, match="clock sequence"):
+        audit()
+
+
+def test_returned_prefix_preserves_phase_and_exposes_missing_input_channel():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from research.compact_physics.renewal.qualification import exchanged
+
+    met = np.arange(2 * 48 * 13, dtype=float).reshape(2, 48, 13)
+    z = dict(
+        clock=np.array([48, 96]),
+        obs=np.zeros((2, 6)),
+        moisture=np.zeros((2, 11)),
+        roots=np.zeros((2, 11)),
+        lai=np.zeros(2),
+        veget=np.zeros(2),
+        vcmax=np.zeros(2),
+        temp_growth=np.full(2, 25.0),
+        inundation=np.zeros(2),
+    )
+    target = {}
+    for k in ("humrel", "qsurf"):
+        z[k] = np.arange(96).reshape(2, 48)
+        z["next_" + k] = np.array([48, 96])
+        target[k] = z[k] + 1
+    for k in ("growth", "shumdiag", "stempdiag"):
+        z[k] = target[k] = np.zeros((2, 48))
+    d = SimpleNamespace(met=met, new_year=np.zeros(2), end_clock=z["clock"], air=SimpleNamespace(ccanopy=met[..., 0]))
+    weather = np.concatenate((met[..., :8], met[..., 9:], met[..., :1]), axis=-1)
+    sample = SimpleNamespace(
+        target=SimpleNamespace(**target),
+        moisture=z["moisture"],
+        roots=z["roots"],
+        plant=np.zeros((2, 8)),
+        weather=weather,
+    )
+    case = SimpleNamespace(case=SimpleNamespace(days=d), sample=sample, obs=z["obs"])
+    side = dict(precip_snow=met[..., 8] * 1800)
+    report = exchanged(case, z, side)
+    assert report["raw_snow_steps"] == 96 and not report["network_snow_channel"]
+    sample.target.humrel[0, -1] += 1
+    with pytest.raises(AssertionError):
+        exchanged(case, z, side)
+    sample.target.humrel[0, -1] -= 1
+    weather[..., 8] = met[..., 8]
+    with pytest.raises(AssertionError):
+        exchanged(case, z, side)

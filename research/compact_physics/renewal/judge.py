@@ -10,7 +10,7 @@ import numpy as np
 
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
-from ..global_validation import baseline, inventory, oracle
+from ..global_validation import baseline, inventory, oracle, routes
 from ..winter import paired
 from . import alignment, cohort, evidence, native_index, records, schedule
 from .repeat_check import BATCH
@@ -59,7 +59,12 @@ def receipts(label, token):
         verify(log["label"] == label and not log["release"], "bound research trial")
         if key in rows:
             verify(rows[key] == dict(rank=log["rank"], job=log["job"], pin=pin, status=log["status"]), "worker receipt")
-        yield key, (home, log, pin, key in rows)
+        worker = base / ("worker-" + str(log["rank"]) + ".log")
+        line = f"read {log['rank']} {key} {log['status']} {log.get('through')} {pin}"
+        # A sealed rank report precedes the separate-process read. A timeout
+        # between the two must not be reported as a successful exit read.
+        read = key in rows and worker.is_file() and line in worker.read_text(encoding="utf8").splitlines()
+        yield key, (home, log, pin, read)
 
 
 def bindings(k, log, plan):
@@ -113,8 +118,69 @@ def cost(log):
         raw=sum(v["raw"] for v in log["files"].values()),
         stored=sum(v["bytes"] for v in log["files"].values()),
         prepared=log.get("prepared_s"),
+        forward=log.get("forward_s"),
+        forward_cpu=log.get("cpu_forward_s"),
     )
     return rec
+
+
+def checkpoint_audit(log, jan, dec, first, read):
+    """Independently bind every stored cut to its own December and observed call order."""
+    through = log["through"]
+    n = through - 1960
+    verify(n > 0 and log["validated_days"] == 365 * n, "history extent")
+
+    def signature(columns, i):
+        verify(len(columns) == 70, "annual source fields")
+        return records.tree_signature({k: v[i] for k, v in columns.items()})
+
+    def check(name, year):
+        verify(1961 <= year <= through, "nonexistent predecessor")
+        verify(records.tree_signature(read(name)) == signature(dec, year - 1961), name + " differs from December")
+
+    verify(records.tree_signature(alignment.by_stage(first, "day")) == signature(jan, 0), "wrong initial midnight")
+    names = log["files"].keys()
+    repeated = log["restarts"]
+    verify({k for k in names if k.startswith("cut-")} == {"cut-" + k for k in repeated}, "unassociated checkpoint")
+    for year, delta in repeated.items():
+        verify(int(year) < through and delta["bits_different"] == 0 and delta["passed"], "invalid restart")
+        check("cut-" + year, int(year))
+    if "obs-1961" in names:
+        check("obs-1961", 1961)
+    for y, item in log.get("late", {}).items():
+        i = int(y) - 1961
+        verify(1 <= i < n and item["year"] == int(y), "continuation window")
+        verify(item["initial"] == signature(dec, i - 1) and item["final"] == signature(dec, i), "late endpoint")
+    failed = log["status"] == "physical_exit"
+    verify(failed == ("last-safe" in names) == ("exit" in log), "exit checkpoint")
+    if failed:
+        check("last-safe", through)
+        error = log["exit"]
+        verify(error["lo"] == 17520 * n + 1 and error["hi"] == 17520 * (n + 1), "failed year")
+        if error["k"] is not None:
+            verify(
+                error["lo"] <= error["k"] <= error["hi"]
+                and all(error[k] == v for k, v in routes.when(error["k"]).items()),
+                "failed clock",
+            )
+    # Failed annual scans may have stepped past the first violation. A kernel
+    # exit clock is never counted towards the number of valid years.
+    calls = [v for v in log["calls"] if v["kernel"].startswith("events-")]
+    seq = [(48, "start")]
+    for i in range(1, n + 1):
+        seq.append((i * 17520, "main"))
+        if str(1959 + i) in repeated:
+            seq.append((i * 17520, "restart"))
+    if failed:
+        seq.append(((n + 1) * 17520, "rejected"))
+    verify([x["clock"] for x in calls] == [k for k, _ in seq], "event clock sequence")
+    times = {}
+    for call, (_, phase) in zip(calls, seq, strict=True):
+        item = times.setdefault(phase, dict(calls=0, wall_s=0.0, cpu_s=0.0))
+        item["calls"] += 1
+        item["wall_s"] += call["wall_s"]
+        item["cpu_s"] += call["cpu_s"]
+    return dict(through=through, cuts=len(repeated), safe=failed, observer="obs-1961" in names, times=times)
 
 
 def stocks(row, full, h, paper, paper_end):
@@ -305,7 +371,13 @@ def assess(key, entry, plan, papers):
     row["usda"] = m["input"]["njsc"]
     if "exit" in m:
         record["exit"] = exit = m["exit"]
-        row.update(new_reason=exit["reason"], exit_k=exit["k"])
+        row.update(
+            new_reason=exit["reason"],
+            exit_k=exit["k"],
+            exit_year=exit.get("year"),
+            exit_day=exit.get("day"),
+            exit_step=exit.get("step"),
+        )
     if m["status"] == "short":
         row["new_reason"] = "allocation"
 
@@ -315,7 +387,9 @@ def assess(key, entry, plan, papers):
     if "history" not in m["files"]:
         verify(not row["complete"], "missing completed run")
         return row, record, [], [], None
-    h, jan, dec = map(read, ("history", "jan", "dec"))
+    h, jan, dec, first = map(read, ("history", "jan", "dec", "first"))
+    record["checkpoints"] = checkpoint_audit(m, jan, dec, first, read)
+    row["last_safe"] = record["checkpoints"]["safe"]
     stats, links = evidence.survey(h, jan, dec, m)
     record["observed"] = stats
     observation_line(row, stats)
@@ -350,7 +424,7 @@ def assess(key, entry, plan, papers):
             record["annual_errors"] = detail
             row.update({"paper_" + name: value for name, value in detail.items()})
         if key in alignment.KEYS:
-            pair, ref = alignment.pair(key, m["input"], h, read("first"), jan, dec, paper)
+            pair, ref = alignment.pair(key, m["input"], h, first, jan, dec, paper)
             record["pair"] = pair
             row.update(
                 paired=pair["matched"],
