@@ -69,7 +69,9 @@ separates measured endpoints, conditional bounds and short process tests.
 At [083.0-105.0](source_audits/pft14_growth_and_supply.md#how-long-did-a-single-root-adjustment-last-at-0830-1050),
 restoring the Fortran root weights once in 1975 brought all four annual
 indicators within tolerance through 1990. GPP and NPP diverged again
-in 1991. This partial recovery leaves the 50-year comparison unresolved.
+in 1991. Continuing to 2010 recovered 47 of 119 annual exceptions and
+introduced one new exception. Both biomass pools still decreased in 2010
+while the Fortran reference increased. The site remains unresolved.
 
 ## Derivative checks
 

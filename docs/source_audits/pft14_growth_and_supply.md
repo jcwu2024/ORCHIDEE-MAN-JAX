@@ -41,8 +41,10 @@ annual allowance, so a magnitude under one passes.
 | 255.0-101.0, 1990 | +0.140 | −0.366 | +0.80928 | +0.14520 |
 | 313.0-077.0, 1996 | −0.077 | −0.213 | −0.29135 | −0.21082 |
 
-### Coverage before 2010
+### Coverage in the initial screen
 
+The counts in this section and the next use the original set of available
+endpoints, before the additional native runs described below.
 There are 3,332 consecutive year-end pairs for 1962–2010. Of these, 351
 have both reference endpoints, including endpoints from native reruns
 checked against the published annual histories. The other 2,981 use
@@ -213,36 +215,58 @@ active soil column was 6.56 × 10⁻¹⁴ m³ m⁻³.
 
 **All 46 annual discrepancies in 1975–1990 fell within tolerance after
 the adjustment.** The other 18 values remained within tolerance.
-Both fluxes exceeded their limits in 1991, the first such year after
-the adjustment. The paired run stopped there as specified in advance.
+Both fluxes exceeded their limits in 1991. We extended the comparison
+from each run's own 1991 checkpoint through 2010. The control and
+historical run gave the same 200 annual decisions, with some numerical
+differences. The adjustment brought 47 of 119 historical exceptions
+within tolerance, left 72 outside and introduced one additional exception
+(1992 GPP). All four 50-year series still exceeded their limits.
 
-| Growth in 1991 (Mg dry matter ha⁻¹) | Fortran balance range | Control | Adjusted |
-| --- | ---: | ---: | ---: |
-| AGB | 1.49690 to 1.51105 | 1.49098 | 1.45734 |
-| BGB | 0.36098 to 0.36100 | 0.35903 | 0.34781 |
+The [initial comparison](pft14_083_root_pair.csv) used carbon-balance
+intervals after 1976. A native continuation from the end of 1976 has
+since reproduced all 16 available annual history fields for each year
+through 2010. Both biomass stocks in 2009 and 2010 matched the archived
+Fortran restarts. We can therefore use measured endpoints for the
+[extended comparison](pft14_083_annual.csv). The adjustment reduced
+the absolute growth error for both pools in every year from 1975
+through 1990. In 1991 both growth errors increased, even though the
+two mean biomass values remained within tolerance.
 
-The [paired differences](pft14_083_root_pair.csv) give signed annual
-errors divided by their original limits. Absolute values above one
-exceed tolerance. The growth columns give signed errors in Mg dry
-matter ha⁻¹ using measured year-ends in 1975–1976 and the conditional
-balance bounds above thereafter. Compare the two absolute errors at
-the same bound, first low to low and then high to high. An improvement
-at both ends holds for every common reference between them. By this
-test the adjustment improved yearly AGB growth in 10 of 16 years through
-1990 and BGB growth in all 16. The other six AGB comparisons were
-indeterminate. In 1991 both growth errors increased, although both
-annual mean biomass values remained within tolerance.
+| Net change between year-ends (Mg dry matter ha⁻¹) | Fortran | Historical JAX | Control | Adjusted |
+| --- | ---: | ---: | ---: | ---: |
+| AGB, 1990–1991 | +1.49728 | +1.49098 | +1.49098 | +1.45734 |
+| BGB, 1990–1991 | +0.36100 | +0.35903 | +0.35903 | +0.34781 |
+| AGB, 1995–2010 | +56.90953 | +54.17889 | +54.20450 | +54.27752 |
+| BGB, 1995–2010 | +17.38428 | +15.65716 | +15.66116 | +15.68093 |
+| AGB, 2009–2010 | +4.73558 | −0.52192 | −0.49813 | −0.47408 |
+| BGB, 2009–2010 | +1.02274 | −0.21461 | −0.21225 | −0.21776 |
 
-In 1991 the adjusted run had very small positive GPP on days 114–115
-and the control had zero. The adjusted run recorded 2.153 g C m⁻² of
-PFT area more maintenance respiration over these two days. Together
-they contributed −2.153 of the −2.591 g C m⁻² annual NPP difference
-**between the two JAX runs**. Only annual Fortran means were available
-for that year. The daily comparison cannot identify which run matched
-the native process. In the original 2010 comparison, JAX lost both
-aboveground and belowground biomass while Fortran gained both. The
-paired experiment ended too early to assess this sign reversal or
-growth from 1995 to 2010. The site remains among the 68 unresolved cases.
+### Why did the apparent recovery end?
+
+For all 5,110 days from 1977 through 1990, adjusted JAX and the native
+replay agreed on whether daily GPP was positive. At the end of 1990,
+the adjusted run had 0.0000381 mm more liquid water in the active soil
+column. The first disagreement after 1976 occurred on day 84 of 1991.
+Six days differed that year.
+The NPP effects largely cancelled on days 84 and 99 and again on days
+108 and 109.
+
+On **days 114–115**, the native run and the control both had zero GPP
+and agreed on GPP, NPP and both respiration terms. Adjusted JAX had
+positive GPP totalling only 1.21 × 10⁻⁷ g C m⁻² of PFT area. It charged
+2.153 g C m⁻² more maintenance respiration. These two days account for
+68% of the adjusted run's cumulative 1991 NPP difference of −3.168 g C m⁻²
+relative to the native daily record. In an offline calculation, replacing
+only daily GPP in the native NPP inputs changed NPP by −2.155 g C m⁻² on
+these days. The calculation with unmodified inputs reproduced all 14,965
+recorded NPP component values over the year.
+
+This identifies the local respiration response. It leaves the upstream
+cause of the second divergence open. In 2010 the adjusted run still
+lost biomass in both pools while Fortran gained biomass. Its combined
+growth difference was −6.45 Mg dry matter ha⁻¹. The NPP difference
+alone was equivalent to −6.85 Mg dry matter ha⁻¹ before accounting for
+changes in other pools and losses. The site remains unresolved.
 
 ## Recalculate the summaries
 
@@ -250,9 +274,11 @@ Run the following from the repository root with Python 3.11 or later.
 
 ```sh
 python docs/source_audits/pft14_forward_screen.py
+python docs/source_audits/pft14_083_check.py
 ```
 
-The adjacent JSON contains the counts, signed endpoint and growth differences,
+The first script uses the original [screen data](pft14_forward_screen.json)
+with counts, signed endpoint and growth differences,
 seven annual summaries and 23 daily contrasts. For each day the residual
 is the JAX minus Fortran NPP difference less the change in GPP and
 the two signed respiration contributions. The script validates keys,
@@ -260,3 +286,12 @@ coverage and controls and recomputes the summaries from these derived
 data. Regenerating the paired observations requires the original forcing,
 parameters, restart files and process traces. Those archives are external
 to the repository.
+
+The second script checks 083 using the [annual differences](pft14_083_annual.csv),
+[1991 carbon contrasts](pft14_083_windows.csv) and [normalizing sums and growth](pft14_083_summary.json).
+`C`, `L` and `R` denote historical JAX, the linked unmodified control and the
+single root adjustment. `ratio` divides an annual error by the original
+allowance. `delta` and `end_delta` are annual mean and year-end errors.
+The 1991 windows use double-precision process logs. Longer daily comparisons
+use single-precision native output. Growth is the difference of two stocks,
+without division by the number of years in the table above.
