@@ -1,10 +1,10 @@
 # Compact 物理适用范围与整站回退
 
-**新研究实现与证据**见[越冬过程](winter/README.md)和[复算方法](winter/METHOD.md)。同一套物理路径已在 249.0-113.0 的构造天气里结转模型实际形成的浅层土壤冰、更新活动层、重建根型并恢复取水。319、329 的显式雪已进水热循环，严格半小时对照均有超限。结论限各自的试验条件。旧教师、物理候选、整站分流和正式验收记录不变。
+**新版前向研究基线**见 [95 站结果和逐站清单入口](renewal/README.md)与[物理依据和复核方法](renewal/METHOD.md)。`d56b3695` 用统一入口处理显式雪、冻融和失叶后的库存。原来中断的 95 站中，86 站跑完 50 年，72 站通过论文年均和序列。原首因、物理退出、独立完整 JAX 对照与半小时监督分别判定。没有新增正式教师，原登记与整站分流不变。
 
-**补全前的范围与检验设计**见 [95 站首因与实测对照](global_validation/DOMAIN.md)和[源代码差距、年界传递及首批验收](global_validation/DOMAIN_TESTS.md)。自然含冰年界、带雪跨年、持续冻结、植被衰退和水账异常仍需分别验证。
+**历史实验**包括[越冬过程](winter/README.md)、[越冬复算方法](winter/METHOD.md)、[95 站原首因](global_validation/DOMAIN.md)和[补全前的检验设计](global_validation/DOMAIN_TESTS.md)。249.0-113.0 的构造天气结论限于单站。上一轮的轨迹与新版 95 站不能合并计数。
 
-**669 站原参全期验证已完成。** [逐层判定和科学风险](global_validation/RESULTS.md) · [完整 JAX 配对与跨平台限制](global_validation/PAIRING.md) · [冻结版本与复算](global_validation/METHOD.md) · [资源和归档](global_validation/RESOURCES.md)。统一候选 `587ed91e` 在 574 站跑完 1961–2010 双程，其中 524 站复现论文年均。在有十列且逐年首日驱动相符的 51 站中，25 站通过严格日量和状态检查，另 19 站只过 D7 原参研究判据。全期独立半小时监督认证为 0，未改下述历史登记和训练划分。
+**冻结候选的 669 站原参全期验证**见[逐层判定和科学风险](global_validation/RESULTS.md) · [完整 JAX 配对与跨平台限制](global_validation/PAIRING.md) · [冻结版本与复算](global_validation/METHOD.md) · [资源和归档](global_validation/RESOURCES.md)。统一候选 `587ed91e` 在 574 站跑完 1961–2010 双程，其中 524 站复现论文年均。在有十列且逐年首日驱动相符的 51 站中，25 站通过严格日量和状态检查，另 19 站只过 D7 原参研究判据。全期独立半小时监督认证为 0，未改下述历史登记和训练划分。
 
 本机查看器位于 `E:/ORCHIDEE-MAN-JAX/outputs/research/compact-physics/20261228-compact-669/review/final/stations.html`，同目录有中文表 `overview-669.tsv` 和 `map/coverage.pdf`。
 
