@@ -319,6 +319,19 @@ def test_carry_bytes_and_no_carbon_injection_at_year_two():
         findings.budget(x)
 
 
+def test_historical_control_cannot_inherit_optics_kwargs():
+    from collections import namedtuple
+
+    site = namedtuple("Site", "snow")
+    layers = {key: np.zeros((1, 3)) for key in snow.LAYERS}
+    current, old = matched.control_sites(dict(site=site(layers), optics={"cri": 1.0}))
+    assert old.snow is layers and set(old.snow) == {"snowdz", "snowtemp", "snowrho"}
+    assert current.snow["optics"] == {"cri": 1.0}
+    assert all(current.snow[k] is old.snow[k] for k in layers)
+    with pytest.raises(ValueError, match="historical snow"):
+        matched.control_sites(dict(site=current, optics={}))
+
+
 def test_matched_lag_uses_midnight_then_every_preceding_step():
     clock = np.arange(1, 145).reshape(3, 48)
     values = (clock, {"layer": np.stack([clock + j for j in range(3)], axis=-1)})
@@ -408,6 +421,20 @@ def test_ice_mass_requires_true_mc_mcl_difference_at_midnight_and_byte_match():
     assert ice["boundaries"][0]["joint"]
     assert ice["boundaries"][0]["mass_mm"] == pytest.approx(0.1)
     assert ice["positive"][17520]["hours"] == 0.5
+    x["frozen"][:, 0] = 0
+    assert not effects.ice(x, grid)["boundaries"][0]["joint"]
+
+
+def test_liquid_after_normal_solve_does_not_use_refreshed_ice():
+    # USDA 3, MC = MCR + 0.10. The outgoing diagnostic is one step too late for MCL.
+    f = np.array([[0.2], [0.0]])
+    x = dict(clock=np.arange(17520, 17522), entering=f, frozen=f[::-1], mc=np.full_like(f, 0.165))
+    x["liquid"] = np.array([[0.145], [0.165]])
+    scores = effects.retained_liquid(x, 3)
+    assert scores["ok"] and scores["if_refreshed"]["over"] == 2
+    np.testing.assert_allclose(scores["if_refreshed"]["peak"], 0.02)
+    x["liquid"] = x["liquid"][::-1]
+    assert not effects.retained_liquid(x, 3)["ok"]
 
 
 def test_first_forcing_and_separate_grid_charge_at_annual_review():

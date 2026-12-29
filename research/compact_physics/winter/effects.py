@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from jax_orchidee.sechiba.hydrol import USDA_MCR
+
 from ..global_validation.domain_readback import require
 from . import clocks, compare, findings
 from .records import digest, join
@@ -127,11 +129,12 @@ def ice(window, grid):
     edges = []
     for j in np.flatnonzero(k % 17520 == 0):
         t = k[j]
-        still = nodes[j] > 0 and window["frozen"][j].max() > 0
+        joint = np.flatnonzero((gap[j] > 0) & (window["frozen"][j] > 0))
         record = dict(
             source_step=int(t),
             mass_mm=float(mass[j]),
-            joint=bool(still),
+            joint=bool(len(joint)),
+            joint_nodes=(joint + 1).tolist(),
             present=bool(nodes[j] > 0),
             active_nodes=int(nodes[j]),
             thermal_band=bool(((window["temperature"][j] >= 272.15) & (window["temperature"][j] <= 274.15)).any()),
@@ -148,6 +151,32 @@ def ice(window, grid):
         peak_mass_mm=float(mass.max()),
         unpaired_ice_mask=int(np.count_nonzero((window["frozen"] > 0) != (gap > 0))),
         zero_lower_band=int(np.count_nonzero((window["temperature"] <= 272.15).any(1))),
+    )
+
+
+def retained_liquid(x, njsc):
+    """Reconstruct HYDROL 6316–6328 before the dummy solve, using saved diagnostics.
+
+    This is an offline test of which ice fraction writes the next step's MCL.
+    The refreshed fraction (6884–6897) is usable for the temporary evaporation
+    solve only. HYDROL 7165–7174 restores the earlier liquid state.
+    """
+    require(1 <= njsc <= len(USDA_MCR), "texture")
+    residual = USDA_MCR[njsc - 1]
+    k = x["clock"]
+    mc, observed = x["mc"], x["liquid"]
+
+    def score(fraction):
+        predicted = np.minimum(mc, residual + (1.0 - fraction) * (mc - residual))
+        mismatch = np.any((mc > predicted) != (mc > observed), axis=1)
+        return dict(**compare.compare(observed, predicted, k), wrong_liquid_steps=clocks.spans(k, mismatch))
+
+    measured = score(x["entering"])
+    return dict(
+        mcr=residual,
+        carried=measured,
+        if_refreshed=score(x["frozen"]),
+        ok=not measured["over"] and not measured["wrong_liquid_steps"],
     )
 
 
@@ -201,9 +230,11 @@ def continuity(cross, repeat, full_cross, full_repeat):
         q = dict(early_peak=compare.peak(z[:365]))
         for day in (1, 3, 30, 56):
             sl = (k > 17520) & (k <= 17520 + 48 * day)
-            q[day] = dict(agb_bgb=z[364 + day, 2:4].tolist(), integrated_gpp_npp=z[365 : 365 + day, :2].sum(0).tolist())
+            row = q[str(day)] = dict(
+                agb_bgb=z[364 + day, 2:4].tolist(), integrated_gpp_npp=z[365 : 365 + day, :2].sum(0).tolist()
+            )
             if name == "compact" and sl.sum() == 48 * day:
-                q[day].update(
+                row.update(
                     uptake_mm=float((y["rootsink"][sl] - x["rootsink"][sl]).sum()),
                     supply_gap=float((y["exit_humrel"][sl] - x["exit_humrel"][sl])[-1]),
                 )

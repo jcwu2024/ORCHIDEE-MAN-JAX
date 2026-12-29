@@ -19,7 +19,7 @@ from research.monthly_coarse_graining import multisoil_control as control
 from research.monthly_coarse_graining import multisoil_physical as physical
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
-from .. import activity, phase_scan
+from .. import activity, phase_scan, snow
 from . import after, column
 
 PIN = "dfdbf1fe10bf784f94d8ac0023ebf757a32283b5b22f3bb44a0b09425125b864"
@@ -27,6 +27,14 @@ DETAIL = (
     "temperature bare_temperature frozen liquid mc pcapa_en soilflx soilcap surface humrel qsurf "
     "growth gpp gsmean wet transpir bare roots us rootsink ground shumdiag stempdiag"
 ).split()
+
+
+def control_sites(start):
+    """The archived heat call expands **site.snow. Keep its original three keys."""
+    original = start["site"]
+    verify(set(original.snow) == set(snow.LAYERS), "historical snow schema")
+    current = original._replace(snow=dict(original.snow, optics=start["optics"]))
+    return current, original
 
 
 def matched(site, rows, grid, *, tracked):
@@ -83,7 +91,7 @@ def warm(folder, start, days, log):
         return pkg.read_npz(parent / (k + ".npz"), m["files"][k])
 
     expected = read("daily")
-    site = start["site"]._replace(snow=dict(start["site"].snow, optics=start["optics"]))
+    site, original = control_sites(start)
     cls = int(site.heat.njsc[0])
     invoke = physical.Kernels(log.setdefault("compact", dict(njsc=cls)))
     first, _ = column.start_arm(invoke, dict(start, site=site), days, legacy=False)
@@ -112,9 +120,9 @@ def warm(folder, start, days, log):
     times = np.concatenate(times)
     verify(18791 in times and 18792 in times, "missing source step")
     output = dict(clock=times, tile=fast.soil.ae, grid=pack.ae_ns[:, 0], cap=fast.soil.limit, live=column.join(targets))
-    args = jax.device_put((site, rows, False))
     log["local"] = {}
-    for tracked in (True, False):
+    for tracked, replay_site in ((True, site), (False, original)):
+        args = jax.device_put((replay_site, rows, False))
         fn = partial(matched, tracked=tracked)
         program, build = compact_run.compile_checked(physical.bind2(fn) if cls == 2 else fn, *args)
         for tag, grid in (("same", False), ("zero", False)) if tracked else (("old", False), ("scaled", True)):

@@ -20,7 +20,7 @@ KEY_CLOCKS = {
     "natural": [17520, 17521, 18482, 18483, 18528, 18534, 18535],
     "neighbor": [18483, 18485, 18534, 18535, 18536],
     "cross": [17516, 17519, 17520, 17521, 17522, 17523, 17525, 17528],
-    "repeat": [17516, 17519, 17520, 17521, 17522, 17523, 17525, 17528, 17568, 17616],
+    "repeat": [17516, 17519, 17520, 17521, 17522, 17523, 17525, 17526, 17527, 17528, 17567, 17568, 17574, 17575, 17616],
     "plus": [525600, 525601, 525605, 525606],
     "snow319": [9528, 9529, 9530, 9551, 9552, 9553],
     "snow329": [6072, 6073, 6074, 6090, 6091, 6092],
@@ -156,9 +156,11 @@ def diagnose(run, prior, full):
     reference = strict(run, full)
     x = run.read("window")
     analysis = findings.describe(run)
+    analysis["retained_liquid"] = effects.retained_liquid(x, run.meta["input"]["njsc"])
     checks = {
         "daily_and_steps": reference["paired_values_ok"],
         "water": reference["water_ok"],
+        "liquid": analysis["retained_liquid"]["ok"],
         "active_depth": analysis["activity"]["all_ok"],
         "carbon": analysis["budget"]["all_ok"],
         "carry": analysis["carry"]["all_ok"],
@@ -194,6 +196,15 @@ def diagnose(run, prior, full):
             event_times=all(analysis["events"].get(name) == spans for name, spans in b["events"].items()),
             all_native_fields=not reference["steps"]["unpaired"],
         )
+        if tag in ("cross", "repeat"):
+            # Do not accept two unfrozen trajectories as a successful carry test.
+            checks["actual_ice"] = all(
+                any(
+                    z["source_step"] == 17520 and z["joint"] and z["carried_mm"] > 0 and z["following_exit_mm"] > 0
+                    for z in track["ice"]["boundaries"]
+                )
+                for track in (analysis, b)
+            )
         if "thermal" in b:
             checks.update(
                 reference_energy=b["thermal"]["energy_checks"],
