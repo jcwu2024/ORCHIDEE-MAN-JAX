@@ -337,3 +337,55 @@ def test_decline_window_selection_uses_measured_leaf_stock_not_area_or_status():
     x[-1] = -1
     with pytest.raises(ValueError, match="leaf series"):
         continuation.select(x)
+
+
+def test_supervision_projection_never_fills_missing_snow_canopy_or_uses_outlet_as_inlet():
+    import numpy as np
+
+    from research.compact_physics.renewal import qualification
+
+    trace = dict(clock=np.arange(49, 97), gpp=np.zeros(48), growth=np.ones(48))
+    for k in ("humrel", "qsurf"):
+        trace[k] = np.arange(48, dtype=float)
+        trace["exit_" + k] = trace[k] + 1
+    for k in ("shumdiag", "stempdiag", "roots", "moisture"):
+        trace[k] = np.arange(48 * 11, dtype=float).reshape(48, 11)
+    daily = np.zeros((2, 10))
+    fields, sl = qualification.select_targets(trace, daily)
+    assert sl == slice(1, 2)
+    assert len(fields) == 10 and "lai" not in fields
+    np.testing.assert_array_equal(fields["roots"][0], trace["roots"][-1])
+    assert fields["next_humrel"][0] == 48 and fields["humrel"][0, 0] == 0
+    for k in qualification.native_targets.DAWN:
+        trace[k] = np.ones(48)
+    fields, _ = qualification.select_targets(trace, daily)
+    assert len(fields) == 15
+    trace["lai"][-1] = 0.8
+    with pytest.raises(AssertionError):
+        qualification.select_targets(trace, daily)
+    trace["lai"][-1] = 1.0
+    trace["exit_humrel"][21] = 0.0
+    with pytest.raises(AssertionError):
+        qualification.select_targets(trace, daily)
+
+
+def test_supervision_does_not_relabel_a_partial_day_as_midnight():
+    import numpy as np
+
+    from research.compact_physics.renewal import qualification
+
+    with pytest.raises(ValueError, match="unaligned"):
+        qualification.select_targets(dict(clock=np.arange(2, 50)), np.zeros((2, 10)))
+
+
+def test_surface_flux_pair_retains_historic_steps_independently_of_cold_day():
+    import numpy as np
+
+    from research.compact_physics.renewal.qualification import heat_detail
+
+    trace = dict(clock=np.arange(1, 35041), soilflx=np.zeros(35040))
+    data = dict(soilflx=np.zeros(35040))
+    data["soilflx"][[0, 18790, 18791]] = 2e-8
+    observed = heat_detail(trace, data)
+    assert observed["over"] == 3 and observed["after_establishment"] == 2
+    assert [v["k"] for v in observed["original_pair"] if v["over"]] == [18791, 18792]
