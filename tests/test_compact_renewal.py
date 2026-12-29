@@ -24,3 +24,190 @@ def test_repeat_never_accepts_cross_despite_same_december():
             chain.parent_inputs(modified, now, chain.REPEAT)
     with pytest.raises(ValueError, match="changed parent"):
         chain.parent_inputs(old, dict(now, weather=weather[:2]), chain.REPEAT)
+
+
+@pytest.mark.parametrize("leaf", [1.04e-8, 1e-8, 8.0e-9, 1.0e-160, 1.0e-290, 0.0])
+def test_stock_not_area_selects_turnover_and_negative_credit(leaf):
+    import jax.numpy as jnp
+    import numpy as np
+
+    from research.compact_physics import decline
+
+    stocks = np.array([leaf, 5.0, 6.0, 24.0, 23.0, 2.0, 0.4, 0.0, 1.0, 1.0, 1.0, 1.0])
+    fractions = np.array([0.1, 0.2, 0.3, 0.4]) if leaf > 0 else np.zeros(4)
+    ages = np.array([2.0, 378.0, 801.0, 2000.0])
+    state = jnp.asarray(np.r_[stocks, 10.0, ages, fractions])
+    demand = np.zeros(12)
+    demand[1] = 0.002
+    new, budget, vcmax = decline.inactive_day(state, jnp.asarray(demand), jnp.asarray(51.0), jnp.asarray(40.0))
+    assert bool(decline.occupied(new))
+    assert bool(new[0] > 0) == bool(leaf > 0)
+    assert bool(vcmax > 0) == bool(leaf > 0)
+    assert new[3] > 0 and new[4] > 0
+    assert new[7] > 0 and abs(budget.credit[7] - 0.00200001) < 1e-15
+    assert abs(budget.npp - 1e-8) < 1e-15
+    assert abs(new[:12].sum() - stocks.sum() - budget.npp + budget.dead.sum() + budget.turnover.sum()) < 1e-12
+    # Source loop, sequentially reducing leaf, root and fruit with the old cohort fractions.
+    expected = stocks.copy()
+    expected[7] = 1e-8
+    expected -= expected / (40 * 365)
+    for age, fraction in zip(ages, fractions, strict=True):
+        if age > 365:
+            indices = [0, 5, 6]
+            expected[indices] -= expected[indices] * fraction * min(0.99, 1 / (730 * (730 / age) ** 4))
+    expected[6] -= expected[6] / 90
+    np.testing.assert_allclose(np.asarray(new)[[0, 5, 6]], expected[[0, 5, 6]], rtol=1e-13, atol=0.0)
+    np.testing.assert_array_equal((np.asarray(budget.turnover) > 0), np.isin(np.arange(12), [0, 5, 6] if leaf else [6]))
+
+
+def test_no_emergency_seed_at_zero_leaf_and_no_forced_zero_of_a_signed_step():
+    import jax.numpy as jnp
+
+    from research.compact_physics import decline
+    from research.monthly_coarse_graining import compact_carbon as c
+
+    live = jnp.zeros(21).at[3].set(25.0).at[4].set(15.0).at[5].set(0.4)
+    state = c.CompactCarbonState(
+        live, 0.7, jnp.full(11, 289.0), jnp.full(11, 0.8), 287.0, 0.0, 0.0, 13.85, 3.0, 0.0, True
+    )
+    forcing = c.CompactCarbonForcing(
+        jnp.zeros(48), jnp.full(48, 290.0), jnp.ones(48), jnp.full((48, 11), 289.0), jnp.full((48, 11), 0.85)
+    )
+    geo = c.CarbonGeometry(jnp.ones(11) / 11, jnp.ones(11) / 11)
+    param = jnp.array([52.0, 0.03, 0.21, 40.0])
+    out, diag = decline.depletion(state, forcing, param, geo)
+    assert diag.valid and out.carbon[0] == 0 and out.vcmax == 0 and out.veget == 0 and out.carbon[3] > 0
+    for val in (1e-8, -1e-8):
+        _, d = decline.depletion(state, forcing._replace(gpp=forcing.gpp.at[0].set(val)), param, geo)
+        assert not d.valid
+    no_tree = live.at[3].set(0.0)
+    assert not decline.occupied(no_tree)
+
+
+def test_compile_contract_for_both_lai_arms_without_lowering():
+    import jax
+    import jax.numpy as jnp
+
+    from research.compact_physics import decline
+    from research.monthly_coarse_graining import compact_carbon as c
+
+    f = jnp.ones
+    plant = c.CompactCarbonState(f(21), f(()), f(11), f(11), *(f(()) for _ in range(6)), jnp.asarray(False))
+    forcing = c.CompactCarbonForcing(f(48), f(48), f(48), f((48, 11)), f((48, 11)))
+    geo = c.CarbonGeometry(f(11) / 11, f(11) / 11)
+    new, diag = jax.eval_shape(decline.carbon_step, plant, forcing, f(4), geo)
+    assert new.carbon.shape == (21,) and diag.valid.shape == () and diag.valid.dtype == jnp.bool_
+
+
+def test_annual_restart_requires_layers_heat_and_grid_match():
+    from types import SimpleNamespace as N
+
+    import jax.numpy as jnp
+
+    from research.compact_physics import activity, snow
+
+    base = snow.hy.explicitsnow_initialize_zero_state(kjpindex=1)
+    site = N(snow={k: getattr(base, k) for k in snow.LAYERS} | dict(optics={}))
+    pack = snow.origin(site, N(fast=N(soil=N(ae=0.0))))
+    a = jnp.array([270.0])
+    pack = pack._replace(snowdz=jnp.array([[0.003, 0.002, 0.001]]), snow=jnp.array([0.3]), gtemp=a)
+    surface = snow.cv.condveg_frac_snow(
+        snow=pack.snow, snow_nobio=pack.snow_nobio, snowrho=pack.snowrho, snowdz=pack.snowdz, ok_explicitsnow=True
+    )
+    thermal = N(
+        ptn=jnp.full((1, 32, 2), 270.0),
+        cgrnd_snow=jnp.zeros((1, 3)),
+        dgrnd_snow=jnp.zeros((1, 3)),
+        lambda_snow=a,
+        soilcap=a,
+        soilflx=a,
+    )
+    fast = N(surface=surface, thermal=thermal, ground_temperature=273.15)
+    assert activity.winter_inlet(pack, fast)
+    for altered in (
+        pack._replace(snow=pack.snow + 0.01),
+        pack._replace(gtemp=a + 1),
+        pack._replace(snowliq=-pack.snowdz),
+    ):
+        assert not activity.winter_inlet(altered, fast)
+    fast.ground_temperature = 273.16
+    assert not activity.winter_inlet(pack, fast)
+
+
+def test_campaign_disjoint_controls_and_cumulative_limit(tmp_path):
+    from research.compact_physics.renewal import cohort, schedule
+
+    probes = set(cohort.order("probes"))
+    panel = set(cohort.order("panel"))
+    assert len(probes) == 12 and len(panel) == 86 and not probes & panel
+    assert set(cohort.roster()) == probes | panel
+    assert set(cohort.WITNESSES) <= probes
+    assert not {k for k in probes if cohort.roster()[k]["role"] != "train"}
+    code = "a" * 40
+    ticket = schedule.tickets("panel-01", code, evidence="1" * 64, used=8400 + 43200)
+    assert schedule.validate(ticket)["maximum_core_seconds"] == 115200
+    with pytest.raises(ValueError):
+        schedule.validate(dict(ticket, release=True))
+    with pytest.raises(ValueError):
+        schedule.tickets("panel-01", code, evidence="1" * 64, used=100801)
+    with pytest.raises(ValueError):
+        schedule.tickets("panel-01", code, subset=[cohort.PLUS], evidence="1" * 64, workers=1)
+    with pytest.raises(ValueError):
+        schedule.tickets("panel-01", code, evidence=None)
+    assert schedule.claim(tmp_path / "case") and not schedule.claim(tmp_path / "case")
+
+
+def test_half_hour_failure_order_and_unknown_check_are_distinct():
+    from types import SimpleNamespace as N
+
+    import numpy as np
+
+    from research.compact_physics.renewal import annual, events
+
+    assert len(events.BITS) == len(set(events.BITS)) <= 32
+    bits = np.zeros((2, 48), np.uint32)
+    bits[0, 9] = (1 << events.BITS.index("bad_soil")) | (1 << events.BITS.index("bad_combined"))
+    days = N(clock=np.array([17568, 17616]), carbon=N(valid=np.array([True, False]), balance=np.zeros(2)))
+    msg = annual.diagnose("combined", (days, {}, dict(bits=bits), dict(step=np.array([10, 1]))), None)
+    assert msg["reason"] == "bad_soil" and msg["k"] == 17530 and msg["step"] == 10 and msg["year"] == 1962
+    days.carbon.valid[1] = True
+    bits.fill(0)
+    msg = annual.diagnose("unlocalized", (days, {}, dict(bits=bits), {}), None)
+    assert msg["k"] is None and msg["lo"] == 17521 and msg["hi"] == 17616
+
+
+def test_failed_packet_retains_failure_and_rejects_overwrite(tmp_path):
+    import numpy as np
+
+    from research.compact_physics.renewal import records
+
+    log = dict(files={}, status="physical_exit", key="sample", code="test", scope="pilot", release=False)
+    a = np.array([1.0, -0.0])
+    archive = records.save(tmp_path, log, "cut", dict(first=a))
+    assert archive["first"].tobytes() == a.tobytes()
+    token = records.seal(tmp_path, log)
+    actual, pin = records.read(tmp_path, "test", "sample", "pilot")
+    assert token == pin and actual == log and not actual["release"]
+    with pytest.raises(FileExistsError):
+        records.seal(tmp_path, log)
+    with pytest.raises(ValueError):
+        records.read(tmp_path, "other", "sample", "pilot")
+    with (tmp_path / "cut.npz").open("ab") as f:
+        f.write(b"corruption")
+    with pytest.raises(ValueError):
+        records.read(tmp_path, "test", "sample", "pilot")
+
+
+def test_recorded_empty_cohort_does_not_remove_positive_stock():
+    import jax.numpy as jnp
+    import numpy as np
+
+    from research.compact_physics import decline
+
+    leaf = 2.9696399095032525e-308  # 231.0-115.0, archived native end of 1975
+    a = jnp.zeros(21).at[0].set(leaf).at[3].set(20.0)
+    assert decline.occupied(a, no_area=True) and float(a[0]) == leaf
+    assert not decline.occupied(a)
+    assert not decline.occupied(a.at[0].set(1e-80), no_area=True)
+    assert not decline.occupied(a.at[17].set(0.85), no_area=True)
+    assert not decline.occupied(a.at[0].set(np.finfo(float).tiny / decline.SLA * 2), no_area=True)

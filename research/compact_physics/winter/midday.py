@@ -11,10 +11,9 @@ from jax.experimental import checkify
 
 from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining import compact_prepare as cp
-from research.monthly_coarse_graining import negative_gpp
 from research.monthly_coarse_graining.delivery_capture import verify
 
-from .. import activity, phase_scan
+from .. import activity, decline, phase_scan
 from . import column
 
 
@@ -75,7 +74,7 @@ def tail(site, state, params, prefix, air, snowfall, dayno, clock):
     carry = ((col.fast, state.liquid, state.pack), state.active)
     (last, ice), inputs = continue_day(advance, carry, state.frozen, prefix, (air, snowfall, dayno), state.clock % 48)
     ((fast, liquid, pack), active) = last
-    plant, diag = negative_gpp.carbon_step(col.plant, inputs, params, site.geometry)
+    plant, diag = decline.carbon_step(col.plant, inputs, params, site.geometry)
     checkify.check(diag.valid & (jnp.abs(diag.balance) < 1e-8), "resumed carbon")
     end = activity.State(cp.Column(fast, plant, col.inundation, clock), liquid, ice, active, pack)
     return end, dict(flux=inputs, carbon=diag)

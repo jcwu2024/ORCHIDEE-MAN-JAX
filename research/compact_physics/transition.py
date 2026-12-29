@@ -243,7 +243,23 @@ def solve(site, fast, previous_liquid, flux, *, observe=None, snow_step=None, ae
     balance = jnp.dot(water.weights(cfg.dz), total - mc) - net + sink.sum() + runoff + drain
     canopy = store - s.store + flux.wet + throughfall - flux.rain
     if snow_step is not None and observe is not None:
-        observe.update(throughfall=throughfall, bare_charge=ae)
+        # Observe only the normal solve, never the subsequent dummy flux.
+        coef = normal.coef_after_infilt
+        observe.update(
+            throughfall=throughfall,
+            bare_charge=ae,
+            area=one[0],
+            under_mcr=under,
+            bottom_in=coef.mc_used[0, -1],
+            bottom_bin=coef.bin_i[0, -1],
+            bottom_a=coef.a[0, -1],
+            bottom_b=coef.b[0, -1],
+            bottom_after=result.mcl_after_tridiag[0, -1],
+            init_drain=result.dr_before_corr[0],
+            check_tr=result.check_tr_ns[0],
+            correction=result.dr_corrnum[0],
+            corrected=result.dr_after_corr[0],
+        )
     checkify.check(
         jnp.all((total > 0) & (liquid > 0) & (liquid <= total) & jnp.isfinite(total))
         & jnp.isfinite(limit)

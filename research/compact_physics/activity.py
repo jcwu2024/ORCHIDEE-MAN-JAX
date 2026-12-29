@@ -95,12 +95,30 @@ def annual_roots(site, maximum):
     return jnp.where(full, site.initial_roots, roots)
 
 
-def annual(site, state, pb):
-    """Rebuild the root geometry, retain US, HUMREL and the actual MC/MCL pair."""
-    checkify.check(
-        jnp.all(state.pack.snow == 0) & jnp.all(state.pack.snowdz == 0),
-        "snow-covered annual firstcall requires independent validation",
+def winter_inlet(pack, fast):
+    """Require the actual three layers and the coupled THERMOSOIL end state.
+
+    explicitsnow_initialize/finalize 73–86/581–585, hydrol 1737–1740,
+    thermosoil 655–657,700–714,1128–1140. Never infer layers from SWE.
+    """
+    thermal = fast.thermal
+    occupied = jnp.any(pack.snowdz > 0, axis=1)
+    return (
+        snow.consistent(pack, fast.surface)
+        & jnp.all(occupied == (pack.snow > 0))
+        & jnp.all(pack.gtemp == thermal.ptn[:, 0, 1])
+        & jnp.all(jnp.isfinite(thermal.cgrnd_snow))
+        & jnp.all(jnp.isfinite(thermal.dgrnd_snow))
+        & jnp.all(jnp.isfinite(thermal.lambda_snow))
+        & jnp.all(jnp.isfinite(thermal.soilcap) & (thermal.soilcap > 0))
+        & jnp.all(jnp.isfinite(thermal.soilflx))
+        & jnp.all(~occupied | (fast.ground_temperature <= 273.15))
     )
+
+
+def annual(site, state, pb):
+    """Rebuild only the annual fields. Carry snow, soil, US and HUMREL together."""
+    checkify.check(winter_inlet(state.pack, state.column.fast), "inconsistent annual snow/heat restart")
     alt = state.active.altmax
     roots = annual_roots(site, alt[0, 1])
     refreshed = tr.annual(site, state, pb, roots=roots)
