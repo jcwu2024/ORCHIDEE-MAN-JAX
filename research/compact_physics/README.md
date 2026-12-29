@@ -1,5 +1,7 @@
 # Compact 物理适用范围与整站回退
 
+**未来天气和参数变化的适用范围**见 [95 站首因与实测对照](global_validation/DOMAIN.md)和[源代码差距、年界传递及首批验收](global_validation/DOMAIN_TESTS.md)。历史候选原样保留。真实含冰跨日和无冰相变带跨年已有局部证据，带冰或带雪跨年、持续冻结、植被衰退和水账异常仍需分别验证。
+
 **669 站原参全期验证已完成。** [逐层判定和科学风险](global_validation/RESULTS.md) · [完整 JAX 配对与跨平台限制](global_validation/PAIRING.md) · [冻结版本与复算](global_validation/METHOD.md) · [资源和归档](global_validation/RESOURCES.md)。统一候选 `587ed91e` 在 574 站跑完 1961–2010 双程，其中 524 站复现论文年均。在有十列且逐年首日驱动相符的 51 站中，25 站通过严格日量和状态检查，另 19 站只过 D7 原参研究判据。全期独立半小时监督认证为 0，未改下述历史登记和训练划分。
 
 本机查看器位于 `E:/ORCHIDEE-MAN-JAX/outputs/research/compact-physics/20261228-compact-669/review/final/stations.html`，同目录有中文表 `overview-669.tsv` 和 `map/coverage.pdf`。
