@@ -20,6 +20,10 @@ from .succession_receive import write_once
 
 DRIVER = "cd0ca7715ec3c6eef7879b7a0f62996b51b4c06f"
 SOURCE = "f2ada1501c42a7e96e8e5c50fef65ae23f26eb14dfa206f706f3e6ca2d185dfe"
+RESERVED = "trio-gpu-all-90"
+ALLOCATION = "17794570"
+GPU_DRIVER = "7178c99ab3cdbd5ef310dd4d2667e0e0c50f8b7e"
+GPU_SOURCE = "396003a77e5650f17b52528a603ce5c273d042b756646098a3670d550501f6d7"
 NORM = "f30759139be452ad098aba100e7e5bed4293845a93bb862e22765e113748a48c"
 
 
@@ -205,7 +209,8 @@ def audit(home, archives, gpu=None):
         verify(re.fullmatch(r"trio-gpu-all-[0-9]{2}", gpu), "GPU id")
         keys[gpu] = list(trio.CONTROL)
     for key, seeds in keys.items():
-        p = base / key
+        slurm = key == RESERVED
+        p = (base.with_name(rx.plan.TAG + "-gn") if slurm else base) / key
         r, pins[key] = cmp.read(p)
         c, rt, b = r["config"], r["runtime"], r["batch_report"]
         device = "gpu" if key == gpu else "cpu"
@@ -227,8 +232,8 @@ def audit(home, archives, gpu=None):
             and rt["versions"] == ["0.4.38", "0.4.38", "0.2.5"]
             and rt["env"] == device
             and rt["flags"]["JAX_ENABLE_X64"] == "1"
-            and rt["driver"] == DRIVER
-            and rt["driver_sha256"] == SOURCE
+            and rt["driver"] == (GPU_DRIVER if slurm else DRIVER)
+            and rt["driver_sha256"] == (GPU_SOURCE if slurm else SOURCE)
             and rt["git"] == trio.BASE == rx.EXECUTION
             and rt["ready"] == trio.READY
             and rt["contract"] == rx.train.CONTRACT
@@ -239,6 +244,16 @@ def audit(home, archives, gpu=None):
             "unmatched protocol or batch",
         )
         times[key] = measured(r)
+        if slurm:
+            alloc = rt["allocation"]
+            verify(
+                alloc["SLURM_JOB_ID"] == ALLOCATION
+                and alloc["SLURM_JOB_PARTITION"] == "gnall"
+                and alloc["SLURM_CPUS_PER_TASK"] == "2"
+                and rt["core"][0] in alloc["affinity"],
+                "wrong GPU allocation",
+            )
+            times[key]["allocation"] = alloc
         if key == gpu:
             log = home / "logs" / (key + "-pmon.log")
             if log.exists():
@@ -270,7 +285,7 @@ def audit(home, archives, gpu=None):
     if gpu:
         card = times[gpu]
         estimate.update(
-            gpu_cny_one_host_core=card["estimate_fit_h"] * 2.25,
+            gpu_cny_two_host_cores=card["estimate_fit_h"] * 2.30,
             vs_three={k: v / card[k] for k, v in cpu.items()},
             vs_serial_kernel=sum(times[k]["kernel_s"] for k in times if k != gpu) / card["kernel_s"],
         )

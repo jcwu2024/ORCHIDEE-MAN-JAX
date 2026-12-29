@@ -1,10 +1,12 @@
 """Offline checks for the three-seed D14 speed comparison. No JAX device."""
 
+import json
 from datetime import datetime, timezone
 
 import numpy as np
 import pytest
 
+from research.monthly_coarse_graining import sapling_release as release
 from research.monthly_coarse_graining import sapling_trio_check as trio
 
 
@@ -40,6 +42,28 @@ def test_only_one_scheduled_card_and_one_separate_attempt():
             reserve(e, host, *args[1:])
     with pytest.raises(ValueError):
         reserve(e, args[0], "trio-gpu-all-01", "all")
+
+
+def test_gpu_probe_is_charged_separately_even_if_it_fails(tmp_path):
+    path = tmp_path / "receipts"
+    path.mkdir()
+    intent = dict(partition="gnall", cwd="here", driver="a", script="b", ceiling_cny=0.60)
+    record = dict(
+        intent,
+        job="17794570",
+        allocation={"gres/gpu": "1", "cpu": "2", "billing": "2"},
+        elapsed_s=360,
+        estimate_cny=0.23,
+        state="FAILED",
+    )
+    for k, row in (("gpu-actual", record), ("gpu-intent", intent), ("production-time", {})):
+        (path / (k + ".json")).write_text(json.dumps(row))
+    r = release.probe_budget(tmp_path, dict(cwd="here", estimated_cny=2.0))
+    assert r["combined_estimate_cny"] == 2.23 and r["passed"] is None
+    record["estimate_cny"] = 0.22
+    (path / "gpu-actual.json").write_text(json.dumps(record))
+    with pytest.raises(ValueError, match="GPU subledger"):
+        release.probe_budget(tmp_path, dict(cwd="here", estimated_cny=2.0))
 
 
 def test_three_parallel_cpu_steps_are_not_a_serial_baseline():

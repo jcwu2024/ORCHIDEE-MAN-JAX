@@ -61,6 +61,52 @@ def dispatch(home, bill):
     return outcomes, timeline
 
 
+def probe_budget(home, bill):
+    """Keep the card and the two attached CPUs together, independent of the six-lane fit."""
+    folder = home / "receipts"
+    gpu = read(folder / "gpu-actual.json")
+    intent = read(folder / "gpu-intent.json")
+    res = gpu["allocation"]
+    cpu = bill["estimated_cny"]
+    v = gpu["estimate_cny"]
+    verify(
+        gpu["job"] == "17794570"
+        and gpu["partition"] == intent["partition"] == "gnall"
+        and gpu["cwd"] == intent["cwd"] == bill["cwd"]
+        and gpu["script"] == intent["script"]
+        and gpu["driver"] == intent["driver"]
+        and int(res["gres/gpu"]) == 1
+        and int(res["billing"]) == int(res["cpu"]) <= 4
+        and abs(v - gpu["elapsed_s"] * (2.20 + int(res["billing"]) * 0.05) / 3600) < 1.0e-12
+        and v <= intent["ceiling_cny"] == 0.60
+        and v <= 4.80
+        and cpu <= 4
+        and v + cpu <= 8.80,
+        "D14 GPU subledger",
+    )
+    checked = folder / "trio-paired.json"
+    passed = None
+    if gpu["state"] == "COMPLETED":
+        r = read(checked)
+        verify(
+            r["reports"]["trio-gpu-all-90"] == gpu["report"]
+            and len(r["checks"]) == 9
+            and r["all_passed"] == all(z["passed"] for z in r["checks"].values()),
+            "GPU receipt",
+        )
+        passed = r["all_passed"]
+    return dict(
+        gpu_probe=gpu,
+        fit_cpu_cny=cpu,
+        gpu_including_host_cny=v,
+        combined_estimate_cny=cpu + v,
+        actual_bill_cny=None,
+        passed=passed,
+        paired=pool.digest(checked) if passed is not None else None,
+        production=pool.digest(folder / "production-time.json"),
+    )
+
+
 def publish(home, dest):
     summary = home / "summary"
     doc = read(summary / "summary.json")
@@ -133,6 +179,7 @@ def publish(home, dest):
         packages=records,
         tables=files,
         slurm=bill,
+        accounting=probe_budget(home, bill),
         outcomes=outcomes,
         benchmark=pool.digest(home / "performance/verification.json"),
     )
