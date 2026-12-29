@@ -21,14 +21,19 @@ cd "$wp"
 [[ $(git rev-parse HEAD) == "$code" && -z $(git status --porcelain --untracked-files=all) ]]
 [[ $(git rev-parse HEAD:jax_orchidee) == 6219279e75803ed1d36847771e56e18689a55001 ]]
 [[ $(git rev-parse HEAD:research/monthly_coarse_graining) == ccbc734ca4a3db133e661319df600a8e60f1081a ]]
-if [[ $arm == tail-* || $arm == resume ]]; then
+if [[ $arm == tail-* || $arm == resume || $arm == sun-* ]]; then
     # The prefix and suffix share every executable Compact formula.
     git diff --exit-code --quiet e6a3cd2c3a18158cfd6b92e546327f14839e2a58 "$code" -- \
         research/compact_physics/{activity,transition,phase_scan,snow,domain,global_validation/drivers}.py
+    if [[ $arm == tail-repeat ]]; then
+        git diff --exit-code --quiet b02413aaaf7665dad47ce88e46c9b07828116a68 "$code" -- \
+            research/compact_physics/{activity,transition,phase_scan,snow,domain,global_validation/drivers}.py
+    fi
 fi
 hostname; date -Is; uptime; free -m; grep Cpus_allowed_list /proc/self/status
 if [[ -z ${SLURM_JOB_ID:-} ]]; then
     [[ $(hostname -s) =~ ^ibtest0[1-4]$ && $arm != plus && $arm != tail-* && ( $arm != full-* || $arm == full-probe ) ]]
+    [[ $arm != sun-* || $arm == sun-check || $arm == sun-warm ]]
 else
     [[ $SLURM_JOB_PARTITION == cnall && $SLURM_CPUS_PER_TASK == 1 && -z ${SLURM_ARRAY_TASK_ID:-} ]]
 fi

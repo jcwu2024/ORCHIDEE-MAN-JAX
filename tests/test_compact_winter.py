@@ -21,6 +21,7 @@ from research.compact_physics.winter import (
     matched,
     midday,
     radiation,
+    solar,
     thermal,
 )
 
@@ -46,14 +47,14 @@ def test_window_coverage():
         assert any(lo * 48 < b <= hi * 48 and seen for lo, hi, seen in spans)
 
 
-@pytest.mark.parametrize("name", after.CASES)
+@pytest.mark.parametrize("name", (*after.CASES, "repeat"))
 def test_suffix_binds_its_own_cold_prefix_and_year(name):
     x = dict(site="249.0-113.0", name=name, weather=[dict(year=y) for y in range(1961, 2011)], parameters=[1.0])
     prior = dict(
         input=dict(x, weather=x["weather"][: 31 if name == "plus" else 2]),
         arm=name,
         finished=True,
-        code=after.PRIOR,
+        code=after.REPEAT if name == "repeat" else after.PRIOR,
         ctrl_exact=True,
         release=False,
     )
@@ -457,6 +458,45 @@ def test_shortwave_gate_tracks_activation_even_below_pointwise_tolerance():
     assert report["first_changed"] == 10 and report["activation_switches"] == 1
     with pytest.raises(ValueError, match="radiation clocks"):
         radiation.profile(np.array([10, 12]), x, y)
+
+
+def test_only_verified_shortwave_can_change_and_switches_are_recorded():
+    raw = dict(short=np.ones((365, 4)))
+    sw = np.full((365, 48), 1e-8)
+    block = dict(swdown=sw, qair=np.zeros_like(sw))
+    entry = dict(year=1961, co2=320.0, first_forcing=dict(swdown=solar.sha(sw[0].tobytes()), qair="qair"))
+    source = dict(entry, raw=solar.arrays_sha(raw), half=solar.arrays_sha(block))
+    e, f, zero = solar.replace_year(entry, raw, block, source, sw)
+    assert e == entry and zero["count"] == zero["gate"] == 0 and zero["prior"] == zero["current"]
+    start = sw.copy()
+    start[0, 0] = np.nextafter(sw[0, 0], np.inf)
+    start[-1, 12] = 600.0
+    e, f, z = solar.replace_year(entry, raw, dict(block, swdown=start), source, sw)
+    assert e == entry and z["count"] == z["gate"] == 2 and f["swdown"] is sw
+    assert z["peak"] == 600.0 - 1e-8 and start[-1, 12] == 600.0
+    with pytest.raises(ValueError, match="other half-hour"):
+        solar.replace_year(entry, raw, dict(block, qair=sw), source, sw)
+    with pytest.raises(ValueError, match="original weather"):
+        solar.replace_year(entry, dict(short=sw), block, source, sw)
+    with pytest.raises(ValueError, match="different first day"):
+        solar.replace_year(dict(entry, first_forcing=dict(entry["first_forcing"], qair="bad")), raw, block, source, sw)
+
+
+def test_followup_shortwave_keeps_both_original_cross_years(monkeypatch):
+    m = dict(source="pin", indices=[[12, 13]], date0=1.0, years=[None, None, "third"])
+    monkeypatch.setattr(solar, "read", lambda site: (m, [0, 0, 3]))
+    monkeypatch.setattr(solar, "replace_year", lambda e, r, p, src, sw: (e, sw, src))
+    record = dict(name="cross", forcing_indices=m["indices"], date0=1.0)
+    result = {}
+    change = solar.control("site", record, result)
+    for y in (1961, 1962):
+        entry = dict(year=y)
+        assert change(entry, None, 42) == (entry, 42)
+    assert not result["rows"]
+    assert change(dict(year=1963), None, 42) == (dict(year=1963), 3)
+    assert result["rows"] == ["third"]
+    with pytest.raises(ValueError, match="cursor"):
+        solar.control("site", dict(record, date0=2.0), {})
 
 
 def test_energy_increment_is_tested_as_written_and_keeps_its_native_units():

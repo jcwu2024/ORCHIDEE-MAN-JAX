@@ -70,7 +70,7 @@ def repeat_cold(base):
 
 
 @contextmanager
-def bind(name, temp, log, *, years=2):
+def bind(name, temp, log, *, years=2, sunlight=None):
     """No access to archived labels or trajectories, including the independent split."""
     plan = json.loads(inv.pinned(TR / "population.json", inv.PLAN))
     row = plan["sites"][POINTS[name]]
@@ -120,7 +120,14 @@ def bind(name, temp, log, *, years=2):
             binding = driver._source_clock_setup(ctx).runtime.binding
             pieces, manifests = [], []
             log["weather"] = []
+            if sunlight is not None:
+                from . import solar
+
+                verify(name in ("natural", "warm", "plus", "cross"), "unsupported radiation control")
+                adjust = solar.control(row["site"], log, sunlight)
             for entry, raw, part in islice(weather(ctx, payload, records), years):
+                if sunlight is not None:
+                    entry, part = adjust(entry, raw, part)
                 log["weather"].append(
                     dict(
                         year=entry["year"],

@@ -17,7 +17,7 @@ from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
 from ..supply import quota, remote
-from . import after, column, forcing
+from . import after, column, forcing, solar
 
 BASE = quota.RT / "outputs/research/compact-thaw-99dea913"
 
@@ -45,9 +45,17 @@ def load(folder, code, arm):
 def main():
     parser = argparse.ArgumentParser()
     native_cases = ("probe", "cross", "neighbor", "repeat", "snow319", "snow329")
-    suffix_cases = ("resume", *("tail-" + k for k in after.CASES))
+    suffix_cases = ("resume", *("tail-" + k for k in after.CASES), "tail-repeat", "sun-cross")
     parser.add_argument(
-        "arm", choices=[*forcing.POINTS, *("full-" + k for k in native_cases), *suffix_cases, "matched", "grain"]
+        "arm",
+        choices=[
+            *forcing.POINTS,
+            *("full-" + k for k in native_cases),
+            *suffix_cases,
+            "matched",
+            "grain",
+            *solar.FRESH,
+        ],
     )
     parser.add_argument("label")
     parser.add_argument("code")
@@ -64,6 +72,7 @@ def main():
         "compute nodes only",
     )
     verify(BASE.resolve() == BASE and Path.cwd().resolve() == Path(__file__).resolve().parents[3], "working tree")
+    verify(job or arm not in ("sun-natural", "sun-plus", "sun-cross", "tail-repeat"), "long study requires Slurm")
     folder = BASE / args.label
     verify(folder.resolve() == folder, "unexpected run path")
     if args.action == "read":
@@ -88,19 +97,33 @@ def main():
         log["runtime"] = remote.environment()
         log["input"] = {}
         with tempfile.TemporaryDirectory(dir=folder) as temp:
-            if arm in suffix_cases:
-                case, years = ("natural" if arm == "resume" else arm.removeprefix("tail-")), 50
+            if arm in solar.FRESH:
+                case, years = solar.FRESH[arm], (2 if arm == "sun-warm" else 50)
+            elif arm in suffix_cases:
+                case, years = ("natural" if arm == "resume" else arm.removeprefix("tail-").removeprefix("sun-")), 50
             else:
                 case = {"full-probe": "cross", "matched": "warm", "grain": "snow319"}.get(
                     arm, arm.removeprefix("full-")
                 )
                 years = 31 if case == "plus" else (1 if case.startswith("snow") else 2)
-            with forcing.bind(case, Path(temp), log["input"], years=years) as (start_state, days, ctx):
+            sun = log.setdefault("sunlight", {}) if arm.startswith("sun-") else None
+            with forcing.bind(case, Path(temp), log["input"], years=years, sunlight=sun) as (start_state, days, ctx):
                 log["prepared"] = time.monotonic() - start[0]
                 print(arm, "input ready", log["input"]["reset_steps"][0], log["prepared"], flush=True)
                 log["input"] = json.loads(encode(log["input"]))
                 log["january"] = start_state["january"]
-                if arm == "grain":
+                if arm in solar.FRESH:
+                    column.experiment(
+                        case,
+                        folder,
+                        start_state,
+                        days,
+                        log,
+                        baseline=case == "warm",
+                        carry_days={"sun-check": 758, "sun-warm": None}.get(arm, after.END),
+                    )
+                    verify(log["ctrl_exact"] and (arm == "sun-warm" or log["january_exact"]), "shortwave controls")
+                elif arm == "grain":
                     from . import grain
 
                     grain.audit(folder, start_state, days, log)
@@ -110,6 +133,7 @@ def main():
                     matched.warm(folder, start_state, days, log)
                 elif arm in suffix_cases:
                     after.extend(folder, start_state, days, log, pilot=arm == "resume")
+                    verify(log["ctrl_exact"] and log["january_exact"], "continuation controls")
                 elif arm.startswith("full-"):
                     from . import native
 

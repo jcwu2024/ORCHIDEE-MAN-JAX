@@ -103,8 +103,18 @@ def strip(state):
     return transition.Phase(state.column, state.liquid, state.frozen)
 
 
-def run(name, out, start, days, log, invoke, *, legacy=False):
+def run(name, out, start, days, log, invoke, *, legacy=False, carry_days=None):
     end_day, first_k, last_k = WINDOWS[name]
+    if carry_days is not None:
+        verify(
+            not legacy
+            and name in ("natural", "plus")
+            and carry_days in (758, 18250)
+            and end_day <= carry_days
+            and "sunlight" in log,
+            "unexpected long comparison",
+        )
+        end_day = carry_days
     pro = cd.Days(*days[:4]) if legacy else days
     log["legacy"] = legacy
     check_days = np.arange(1, end_day + 1)
@@ -122,7 +132,11 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
     else:
         site = start["site"]
         start = dict(start, site=site._replace(snow=dict(site.snow, optics=start["optics"])))
-    initial, first = start_arm(invoke, start, pro, legacy=legacy)
+    initial, first, *captures = start_arm(invoke, start, pro, legacy=legacy, capture=carry_days is not None)
+    if carry_days is not None:
+        ((fast, liq, ice),) = captures
+        save(out, log, "step1", dict(**pkg.flatten(fast), liquid=liq, frozen=ice))
+    starts = []
     site, params, state = jax.device_put((start["site"], start["params"], initial))
     history, windows, annual, controls = [pkg.flatten(first)], [], {}, []
     isolated = None
@@ -142,7 +156,10 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
                 maxima[k] = max(maxima[k], float(plain[2][k].max()))
         verify(int(end.clock) == hi * 48, "lost step")
         history.append(pkg.flatten(plain[1]))
-        if window and not legacy:
+        if carry_days is not None and lo % 365 == 0:
+            starts.append({k: np.asarray(v[0]) for k, v in pkg.flatten(plain[3]).items()})
+        annual_control = carry_days is not None and lo in (365, 730, 30 * 365, 35 * 365, 49 * 365)
+        if (window or annual_control) and not legacy:
             # Both comparisons have exactly the same before-state. The main
             # trajectory always continues from its own unobserved integration.
             fn = partial(phase_scan.integrate, observe=True, snapshots=snow_case)
@@ -158,11 +175,12 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
             )
             controls.append(check)
             captured = jax.device_get(detail)
-            windows.append(trace({k: v for k, v in captured.items() if k != "snapshot"}, batch, first_k, last_k))
+            if window:
+                windows.append(trace({k: v for k, v in captured.items() if k != "snapshot"}, batch, first_k, last_k))
             if snow_case and captured["snow_mass"].max() > 0:
                 verify(midday_inputs is None, "expected one event block")
                 midday_inputs = (batch, plain[1], captured)
-            if name == "natural" and lo == 365:
+            if name == "natural" and lo == 365 and carry_days is None:
                 unchanged = dict(end=got, daily=b["days"], detail=detail)
                 isolated = (site, state, params, args[-1], fn, invoke, unchanged)
             print(
@@ -212,6 +230,19 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
         save(out, log, "end", pkg.flatten(end))
         if annual:
             save(out, log, "years", pkg.flatten({"y" + str(y): q for y, q in annual.items()}))
+        if carry_days is not None:
+            from . import after
+
+            def one_day(q, lo, hi):
+                verify(hi == lo + 1, "January length")
+                z, (daily, stats, edges, _, _) = invoke(
+                    "run1", phase_scan.integrate, (site, q, params, jax.device_put(subset(pro, lo, hi)))
+                )
+                return z, daily, stats, edges
+
+            checkpoint = [pkg.flatten(q) for q in annual.values()]
+            dawn = after.january(one_day, initial, [], checkpoint, starts, fields, log)
+            save(out, log, "dawn", {k: np.stack([v[k] for v in dawn]) for k in dawn[0]})
         if snow_case:
             from . import midday
 
@@ -229,10 +260,10 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
     return common
 
 
-def experiment(name, out, start, days, log, *, baseline=False):
+def experiment(name, out, start, days, log, *, baseline=False, carry_days=None):
     timing = log["compact"] = dict(njsc=int(start["site"].heat.njsc[0]))
     invoke = physical.Kernels(timing)
-    current = run(name, out, start, days, log, invoke)
+    current = run(name, out, start, days, log, invoke, carry_days=carry_days)
     if baseline:
         old = run(name, out, start, days, log.setdefault("old", {}), invoke, legacy=True)
         log["old_vs_new"] = control.delta(old, current)

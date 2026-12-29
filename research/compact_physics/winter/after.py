@@ -1,4 +1,4 @@
-"""Bounded follow-up of the three 249 columns. Only their own verified state is read."""
+"""Bounded follow-up of 249 columns. Only their own verified state is read."""
 
 import json
 from dataclasses import asdict
@@ -20,6 +20,8 @@ from . import column
 PRIOR = "e6a3cd2c3a18158cfd6b92e546327f14839e2a58"
 SOURCE = RT / "outputs/research/compact-winter-99dea913"
 CASES = ("natural", "cross", "plus")
+REPEAT = "b02413aaaf7665dad47ce88e46c9b07828116a68"
+REPEAT_PIN = "6ff388ce0ff63de2c19590a73d78586545880025cacddeaa6ca3a3ef3687bc93"
 END = 18250
 
 
@@ -29,10 +31,10 @@ def bind(previous, current):
     name = m["name"]
     n = len(m["weather"])
     verify(
-        name in CASES
+        name in (*CASES, "repeat")
         and m["site"] == "249.0-113.0"
         and previous["arm"] == name
-        and previous["code"] == PRIOR
+        and previous["code"] == (REPEAT if name == "repeat" else PRIOR)
         and previous["finished"]
         and previous["ctrl_exact"]
         and not previous["release"],
@@ -49,10 +51,10 @@ def bind(previous, current):
 
 
 def prefix(base, case, log):
-    name = "column-" + case
+    name = "repeat-02" if case == "repeat" else "column-" + case
     root = base / name
-    verify(root.resolve() == root and case in CASES, "prefix path")
-    pin = json.loads(Path(__file__).with_name("PARENTS.json").read_bytes())[case]
+    verify(root.resolve() == root and case in (*CASES, "repeat"), "prefix path")
+    pin = REPEAT_PIN if case == "repeat" else json.loads(Path(__file__).with_name("PARENTS.json").read_bytes())[case]
     raw = (root / "run.json").read_bytes()
     verify(sha(raw) == (root / "receipt").read_text().strip() == pin, "unsealed prefix")
     record = json.loads(raw)
@@ -127,7 +129,7 @@ def january(integrate, first, prior, history, starts, days, log):
 def extend(folder, start, days, log, *, pilot):
     """Recreate day 1 and the final saved 28-day block, never the intervening years."""
     name = log["input"]["name"]
-    n, read = prefix(SOURCE, name, log)
+    n, read = prefix(folder.parent if name == "repeat" else SOURCE, name, log)
     end_day = 2 * 365 + 28 if pilot else END
     verify(not pilot or name == "natural", "pilot case")
     verify(len(days.end_clock) == END and np.all(days.precip_snow == 0), "expected 50 snow-free years")
