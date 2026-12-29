@@ -94,6 +94,18 @@ def events(z):
         masks["snow_layer"] = z["snowdz"].sum(1) > 0
     if "melt" in z:
         masks["melt"] = z["melt"] > 0
+    for k in (
+        "melt_by_layer",
+        "refreeze_by_layer",
+        "snowliq",
+        "subsinksoil",
+        "vevapsno",
+        "temp_sol_add",
+        "rootsink",
+        "transpir",
+    ):
+        if k in z:
+            masks[k] = np.sign(z[k])
     return masks
 
 
@@ -197,17 +209,28 @@ def strict(run, full=None):
         water=balance(obs, weights),
         release=False,
     )
-    if arm == "cross":
-        require(full is not None and full.arm == "full-cross" and full.meta["ctrl_exact"], "independent arm missing")
+    if arm in ("cross", "repeat"):
+        require(full is not None, "missing native intervention")
+    if full is not None:
+        require(
+            full.arm == "full-" + arm and full.meta["finished"] and full.meta["ctrl_exact"], "independent arm missing"
+        )
         run.match(full)
         native = full.read("daily")
         days = native["days"]
-        view = join([full.read("steps-1961"), full.read("steps-1962")])
+        annual = arm in ("cross", "repeat", "neighbor")
+        view = join([full.read("steps-1961"), full.read("steps-1962")]) if annual else full.read("window")
         np.testing.assert_array_equal(view["clock"], obs["clock"])
-        result["full_water"] = balance(view, weights, obs["rain"])
-        mid = obs["clock"] % 48 == 0
-        k = obs["clock"][mid]
-        result["altmax"] = compare(native["altmax"][k // 48 - 1], obs["active_layer.altmax"][mid, 0], k)
+        result["full_water"] = balance(view, weights, view.get("rain", obs["rain"]))
+        if annual:
+            mid = obs["clock"] % 48 == 0
+            k = obs["clock"][mid]
+            result["altmax"] = compare(native["altmax"][k // 48 - 1], obs["active_layer.altmax"][mid, 0], k)
+        else:
+            for key in ("temp_air", "rain", "precip_snow"):
+                np.testing.assert_array_equal(view[key], obs[key])
+        result["native_closure"] = full.meta["audit"]["closure"]
+        result["native_commit"] = full.meta["code"]
         result.update(platform="Explore / Explore", drivers="identical input, raw and half-hour hashes")
         start = 1
     else:
@@ -217,10 +240,17 @@ def strict(run, full=None):
         )
     result["days"] = d = daily(days, actual, start)
     result["steps"] = h = half_hours(view, obs)
+    result["window_scope"] = dict(
+        compact_days=len(actual),
+        native_days=len(days),
+        compact_steps=len(obs["clock"]),
+        native_steps=len(view["clock"]),
+    )
     result["overlap_only"] = not (d["first"] == 1 and d["last"] == len(actual) and h["n"] == len(obs["clock"]))
     result["paired_values_ok"] = not (
         d["over"]
         or d["zero_gpp_errors"]
+        or d["signs"]
         or h["over"]
         or any(h["events"].values())
         or result.get("altmax", {}).get("over")

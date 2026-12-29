@@ -1,0 +1,137 @@
+"""Audit snow energy write sites from recorded values, separate from column totals."""
+
+import numpy as np
+
+from .clocks import spans
+from .compare import peak
+
+
+def disappearance(x):
+    """Reconstruct the thin-pack removal test and drainage at measured event times.
+
+    explicitsnow_fall uses the preceding top snow temperature (not Tair).
+    At these non-tiny masses, before any rain/ice exchange, the cold content
+    used by explicitsnow_gone is the carried enthalpy plus snowfall. This
+    tests the zero-residual assumption in the JAX binding, not the contents
+    of any historical Fortran memory. No inference for thick or nobio snow.
+    """
+    k = x["clock"][1:]
+    initial = x["previous_snow"][1:]
+    incoming = x["precip_snow"][1:]
+    fusion = 2.8345e6 - 2.5008e6
+    new_heat = incoming * (2106.0 * (x["snowtemp"][:-1, 0] - 273.15) - fusion)
+    enthalpy = x["snowheat"][:-1].sum(1) + new_heat
+    mass = initial + incoming
+    present = mass > 0
+    margin = x["pgflux"][1:] + enthalpy / 1800
+    removed = present & (margin >= 0)
+    at_exit = x["snow_mass"][1:]
+    water = np.where(removed, mass, 0) + x["percolation"][1:, -1] + x["maxmass"][1:]
+    ground = np.where(removed, margin, 0) + x["melt_heat"][1:] + x["excess"][1:].sum(1)
+    melt = peak(water - x["melt"][1:])
+    heat = peak(ground - x["grndflux"][1:])
+    actual = present & (at_exit == 0)
+    return dict(
+        removed=spans(k, removed),
+        empty=spans(k, actual),
+        fresh_enthalpy_J_m2=float(new_heat.sum()),
+        incident_mass_mm=float(mass[removed].sum()),
+        bottom_percolation_mm=float(x["percolation"][1:, -1].sum()),
+        temperature_gate_margin_W_m2=float(abs(margin[present]).min()) if present.any() else None,
+        removal_surplus_W_m2=margin[removed].tolist(),
+        melt_gap_mm=melt,
+        ground_gap_W_m2=heat,
+        ok=heat < 1e-7 and melt < 1e-8 and np.array_equal(removed, actual),
+    )
+
+
+def heat(x):
+    """W m-2 unless specified. Old skin, implicit solution, final skin differ."""
+    k = x["clock"]
+    incoming = x["previous_snowdz"].sum(1) > 0
+    thickness = x["snowdz"].sum(1)
+    outgoing = thickness > 0
+    skin = x["skin_energy"]
+    hot = skin > 273.15
+    atmosphere = x["netrad"] - x["sensible"] - x["latent_flux"]
+    phpsnow = x["rain"] * (4218.0 / 1800.0) * np.maximum(x["temp_air"] - 273.15, 0.0)
+    charge = x["soilcap_in"] * (skin - x["skin_in"]) / 1800.0
+    excess = x["soilcap_in"] * x["temp_sol_add"] / 1800.0
+    storage = x["soilcap_in"] * (skin - x["skin_begin"])
+    energy = x["surfheat_incr"] + x["coldcont_incr"]
+    # qsat_moisture snow3lheat_1d, constantes_var CHALFU0, not the soil LHF.
+    fusion = 2.8345e6 - 2.5008e6
+    density = x["density"]
+    dz = x["snowdz"]
+    heat = dz * (density * 2106.0 * (x["snowtemp"] - 273.15) - fusion * density) + fusion * 1000.0 * x["snowliq"]
+    c = x["cover"]
+    phase = dict(
+        skin_balance=peak(atmosphere + x["soilflx_in"] - charge),
+        rain_heat=peak(x["phpsnow"] - phpsnow),
+        input_to_snow=peak(x["pgflux"] - (atmosphere + x["phpsnow"]) - excess),
+        heat_increments=peak(storage - energy) / 1800.0,
+        snow_enthalpy=peak(heat - x["snowheat"]) / 1800.0,
+        cover_weighted_flux=peak(c * x["snowflx"] + (1.0 - c) * x["uncovered_flx"] - x["soilflx"]),
+        cover_weighted_capacity_per_second=peak(c * x["snowcap"] + (1.0 - c) * x["uncovered_cap"] - x["soilcap"])
+        / 1800.0,
+    )
+    if "swdown" in x:
+        phase["driver_sw"] = peak(x["swnet"] - (1.0 - x["albedo_in"].mean(1)) * x["swdown"])
+    expected = np.where(outgoing & hot, 273.15, skin)
+    counters = {
+        "outside_ablation": int(((~incoming | ~hot) & (x["temp_sol_add"] != 0.0)).sum()),
+        "skin": int((x["surface"] != expected).sum()),
+        "retained_energy_temperature": int((x["skin_begin"][1:] != skin[:-1]).sum()),
+        "gtemp": int((x["gtemp"] != x["temperature"][:, 0]).sum()),
+    }
+    activity = dict(
+        snow=outgoing,
+        input_snow=x["precip_snow"] > 0,
+        air_zero=x["temp_air"] <= 273.15,
+        snow_and_rain=incoming & (x["rain"] > 0),
+        ablation_temp=incoming & hot,
+        grid_temperature_cap=outgoing & hot,
+        vapor_from_pack=x["vevapsno"] > 0,
+        deposition=x["vevapsno"] < 0,
+        draw_from_soil=x["subsinksoil"] > 0,
+        melt=x["melt"] > 0,
+        any_liquid=(x["snowliq"] > 0).any(1),
+        layers_melt=(x["melt_by_layer"] > 0).any(1),
+        refreeze=(x["refreeze_by_layer"] > 0).any(1),
+        cold_content_change=x["coldcont_incr"] != 0,
+        ice=x["frozen"].max(1) > 0,
+    )
+    return dict(
+        errors_per_second=phase,
+        branch_errors=counters,
+        snow_mass_residual=peak((density * dz).sum(1) - x["snow_mass"]),
+        enthalpy_max_J_m2=peak(x["snowheat"].sum(1)),
+        enthalpy_gap_J_m2=peak(heat - x["snowheat"]),
+        storage_gap_J_m2=peak(storage - energy),
+        spans={name: spans(k, mask) for name, mask in activity.items()},
+        totals={
+            v: float(x[v].sum())
+            for v in (
+                "precip_snow",
+                "rain",
+                "vevapsno",
+                "potential_sub",
+                "melt",
+                "subsinksoil",
+                "maxmass",
+                "melt_by_layer",
+                "refreeze_by_layer",
+            )
+        },
+        lowest_air=float(x["temp_air"].min()),
+        lowest_soil=float(x["temperature"].min()),
+        peak_depth_mm=float(thickness.max() * 1000.0),
+        peak_swe_mm=float(x["snow_mass"].max()),
+        peak_cover=float(c.max()),
+        peak_clamp_K=peak(skin - x["surface"]),
+        peak_snow_minus_uncovered_W_m2=peak(x["soilflx"] - x["uncovered_flx"]),
+        peak_cap_minus_uncovered_J_m2_K=peak(x["soilcap"] - x["uncovered_cap"]),
+        peak_cover_effect_W_m2=peak(excess),
+        energy_checks=max(phase.values()) < 1e-7 and not any(counters.values()),
+        whole_enthalpy_balance_qualified=False,
+    )

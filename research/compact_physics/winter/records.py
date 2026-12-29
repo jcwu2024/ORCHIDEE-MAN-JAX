@@ -12,6 +12,7 @@ import numpy as np
 from jax_orchidee.parameters.vertical_soil import vertical_soil_init
 
 from ..global_validation.domain_readback import BOUNDARY, SNOW, A, Records, U, require
+from . import windows
 
 WINTER = Path("20261229-winter-carry")
 KIT = Path("20261228-compact-669/deploy/kit-01")
@@ -87,9 +88,10 @@ class FileSet:
             archive.read(self.home / "restart.npz", m["restart"]["file"])
         self.arm = m["arm"]
         self.site = m["input"]["site"]
-        require(
-            m["input"]["name"] == ("cross" if self.arm == "full-probe" else self.arm.removeprefix("full-")), "driver"
+        tag = {"full-probe": "cross", "resume": "natural", "matched": "warm", "grain": "snow319"}.get(
+            self.arm, self.arm.removeprefix("full-").removeprefix("tail-")
         )
+        require(m["input"]["name"] == tag, "driver")
         for k, code in m["files"].items():
             require(re.fullmatch("[a-z][a-z0-9-]*", k), "unexpected path")
             archive.read(self.home / (k + ".npz"), code)
@@ -104,6 +106,9 @@ class FileSet:
         )
         for key in keys.split():
             require(self.meta["input"][key] == other.meta["input"][key], "changed input " + key)
+        for key in ("executed", "optics", "dz_mm", "znh_m", "unaltered_raw", "january_raw"):
+            if key in self.meta["input"] and key in other.meta["input"]:
+                require(self.meta["input"][key] == other.meta["input"][key], "changed binding " + key)
 
     def windows(self):
         """Previous independent full JAX. No root or snow diagnostic is substituted."""
@@ -129,7 +134,8 @@ class FileSet:
             require(
                 j["parameters"] == self.meta["input"]["parameters"] and j["arjv"] == self.meta["input"]["arjv"], "plus"
             )
-            days = archive.packet(path / "selected.npz", j["selection"])["days"]
+            require(j["events"] == [b["rejection"]] and not b["admitted"], "prior rejection")
+            days = windows.selected(archive, j, self.decks[1], self.meta["input"]["weather"])
             return days, archive.packet(BOUNDARY / "native.npz", b["files"]["native"]), 1
         if self.arm in ("snow319", "snow329"):
             path = A / ("snow-" + self.site + "-01")
