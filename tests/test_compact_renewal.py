@@ -139,7 +139,8 @@ def test_campaign_disjoint_controls_and_cumulative_limit(tmp_path):
 
     probes = set(cohort.order("probes"))
     panel = set(cohort.order("panel"))
-    assert len(probes) == 12 and len(panel) == 86 and not probes & panel
+    assert len(probes) == 15 and len(panel) == 86 and not probes & panel
+    assert len([key for key in probes if cohort.roster()[key]["group"] != "control"]) == 9
     assert set(cohort.roster()) == probes | panel
     assert set(cohort.WITNESSES) <= probes
     assert not {k for k in probes if cohort.roster()[k]["role"] != "train"}
@@ -243,3 +244,23 @@ def test_089_only_relocates_nine_raw_vectors_and_preserves_december_january_edge
         forcing.snow_boundary(dec, replace(jan, Snowf=jan.Snowf * 0), 1961)
     with pytest.raises(ValueError, match="two-year"):
         forcing.snow_boundary(dec, jan, 1963)
+
+
+def test_only_the_claimed_training_site_gets_one_sided_vcmax_change():
+    import numpy as np
+
+    from research.compact_physics.renewal import cohort
+
+    for name, site, base, lo, hi in (
+        ("141", cohort.WARM, 65.811563, 59.23040670000001, 72.39271930000001),
+        ("249", cohort.NATURAL, 55.9375, 50.34375, 61.53125000000001),
+    ):
+        src = np.array([base, 0.011, 0.35, 5.0])
+        record = dict(isolation="train", site=site)
+        for arm, v in ((site + "-vc090", lo), (site + "-vc110", hi), (site, base)):
+            values = cohort.parameters(arm, src, record)
+            np.testing.assert_array_equal(values, [v, 0.011, 0.35, 5.0])
+            assert src[0] == base and arm.startswith(name)
+            if v != base:
+                with pytest.raises(ValueError, match="parameter baseline"):
+                    cohort.parameters(arm, src, dict(record, isolation="dev"))

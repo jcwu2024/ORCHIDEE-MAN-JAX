@@ -21,11 +21,15 @@ ROSTER = "fa4eec45a08a8127b67d51ebbcfc33230b5a9554652b29522861fa7dd13c95ae"
 WARM = "141.0-075.0"
 NATURAL = "249.0-113.0"
 PLUS = NATURAL + "-vc110"
+MINUS = NATURAL + "-vc090"
+WARM_PLUS = WARM + "-vc110"
+WARM_MINUS = WARM + "-vc090"
+PERTURB = {PLUS: 1.1, MINUS: 0.9, WARM_PLUS: 1.1, WARM_MINUS: 0.9}
 PROBES = (
     ("319.0-057.0", WARM, "183.0-097.0"),
     ("329.0-053.0", NATURAL, "185.0-097.0"),
-    ("221.0-107.0", "225.0-101.0", PLUS),
-    ("181.0-097.0", "249.0-115.0", "247.0-115.0"),
+    ("221.0-107.0", "225.0-101.0", PLUS, MINUS),
+    ("181.0-097.0", "249.0-115.0", "247.0-115.0", WARM_PLUS, WARM_MINUS),
 )
 WITNESSES = (WARM, NATURAL, "319.0-057.0", "329.0-053.0", "221.0-107.0")
 ROLES = ("train", "dev", "test")
@@ -43,7 +47,7 @@ def roster():
         rows[site] = dict(site=site, role=role, previous=reason, group=group, old_k=int(first))
     verify(Counter(r["group"] for r in rows.values()) == dict(snow=46, cold=20, leaf=26, water=3), "population")
     verify(Counter(r["role"] for r in rows.values()) == dict(train=55, dev=3, test=37), "splits")
-    for key in (WARM, NATURAL, PLUS):
+    for key in (WARM, NATURAL, *PERTURB):
         verify(key not in rows, "control in panel")
         rows[key] = dict(site=key.split("-vc")[0], role="train", previous=None, group="control", old_k=None)
     return rows
@@ -52,7 +56,7 @@ def roster():
 def order(scope):
     rows = roster()
     probes = sum(PROBES, ())
-    verify(len(set(probes)) == 12 and all(rows[k]["role"] == "train" for k in probes), "probe boundary")
+    verify(len(probes) == len(set(probes)) == 15 and all(rows[k]["role"] == "train" for k in probes), "probe boundary")
     if scope == "probes":
         return probes
     if scope == "panel":
@@ -62,6 +66,21 @@ def order(scope):
     if scope == "witness":
         return WITNESSES
     raise ValueError(scope)
+
+
+def parameters(key, base, row):
+    """Change one of four live values. All paper controls and ARJV stay fixed."""
+    params = base.copy()
+    if key in PERTURB:
+        site = key.split("-vc")[0]
+        verify(
+            row["site"] == site
+            and row["isolation"] == "train"
+            and params[0] == {WARM: 65.811563, NATURAL: 55.9375}[site],
+            "parameter baseline",
+        )
+        params[0] *= PERTURB[key]
+    return params
 
 
 class Assets:
@@ -107,10 +126,7 @@ class Assets:
             for k in source.STATIC:
                 np.testing.assert_array_equal(data[k], getattr(payload, k))
             days = unpack(data, clock)
-            params = start["params"].copy()
-            if key == PLUS:
-                verify(params[0] == 55.9375 and row["isolation"] == "train", "parameter baseline")
-                params[0] *= 1.1
+            params = parameters(key, start["params"], row)
             site = start["site"]
             optics = snow.optics(ctx.run_def_values)
             site = site._replace(snow=dict(site.snow, optics=optics))
