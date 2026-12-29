@@ -5,7 +5,11 @@ hashes alone never qualify the integrations as identical. The Windows
 input is not assumed to be a readout of the entire full-JAX trajectory.
 """
 
+import argparse
+import io
 import json
+import re
+from pathlib import Path
 
 import numpy as np
 
@@ -114,3 +118,120 @@ def check(prefix, long=None):
         observed_first_days=samples,
         full_trajectory_identical=False,
     )
+
+
+def new_year(day, retained, last):
+    """readdim2.f90:1424–1446,1542–1556. New day-fourth to day-first sample."""
+    require(day.shape == (4,) and retained.shape == (12,), "six-hour source interval")
+    rw = np.arange(1, 13) / 12.0
+    expected = (day[0] - day[-1]) * rw + day[-1]
+    np.testing.assert_array_equal(retained, expected)
+    return dict(
+        previous_exit=last,
+        new_day_fourth=day[-1],
+        new_day_first=day[0],
+        first_value=retained[0],
+        change=retained[0] - last,
+        start_minus_previous=day[-1] - last,
+        interpolated_increment=retained[0] - day[-1],
+    )
+
+
+def joins(data):
+    """Compare constructed seams to the original station input. No new weather or days."""
+    from . import paired, review
+    from .records import WINTER
+
+    require(data.folder == paired.ROOT, "archive")
+    pins = json.loads(data.read(WINTER / "review-01/report.json", paired.REPORT))["contrasts"]["radiation"]["natural"][
+        "aliases"
+    ]
+    meta = Path(__file__).with_name("RECORDS.json").read_bytes()
+    require(digest(meta) == paired.OLD, "records")
+    idx = json.loads(meta)
+    labels = {k: idx["arms"][k]["case"] for k in ("natural", "cross", "repeat")}
+    full = review.load(data, dict(idx, runs={n: idx["runs"][n] for n in labels.values()}))
+    windows_by_arm = {k: full[n].read("window") for k, n in labels.items()}
+    parent = Records(data.folder.parent)
+    base = windows.BASE.parent / "input-01"
+    source = base / "raw-1965.npz"
+    raw = parent.packet(source, pins[source.as_posix()])
+    halves = []
+    fields = {"temp_air": "Tair", "qair": "Qair"}
+    for end in range(1965, 2011, 5):
+        f = base / f"half-{end}.npz"
+        with np.load(io.BytesIO(parent.read(f, pins[f.as_posix()])), allow_pickle=False) as z:
+            np.testing.assert_array_equal(
+                z["istp"].ravel(), np.arange((end - 1965) * 17520 + 1, (end - 1960) * 17520 + 1)
+            )
+            halves.append({name: z[name].ravel() for name in fields})
+    out = {}
+    for name, field in fields.items():
+        history = np.concatenate([h[name] for h in halves])
+        require(np.isfinite(history).all() and history.shape == (876000,), "historical series")
+        ref = abs(np.diff(history))
+        boundary = np.arange(1, len(history)) % 17520 == 0
+        entry = out[name] = dict(
+            intervals=len(ref),
+            peak_abs=ref.max(),
+            peak_exit=int(ref.argmax()) + 2,
+            peak_annual=ref[boundary].max(),
+            peak_within=ref[~boundary].max(),
+        )
+        for arm, z in windows_by_arm.items():
+            clocks = z["clock"]
+            values = z[name]
+            np.testing.assert_array_equal(np.diff(clocks), 1)
+            after = clocks > dict(natural=0, cross=17520, repeat=17675)[arm]
+            np.testing.assert_array_equal(values[after], history[clocks[after] - 1])
+            i = int(17521 - clocks[0])
+            stitch = new_year(raw[field][385 if arm == "repeat" else 365], values[i : i + 12], values[i - 1])
+            d = abs(np.diff(values))
+            entry[arm] = dict(
+                **stitch,
+                retained_from=int(clocks[0]),
+                retained_through=int(clocks[-1]),
+                historical_ge=int((ref >= abs(stitch["change"])).sum()),
+                annual_ge=int((ref[boundary] >= abs(stitch["change"])).sum()),
+                peak_abs=d.max(),
+                peak_exit=int(clocks[d.argmax() + 1]),
+            )
+    return dict(
+        site=windows.SITE,
+        windows_pins=parent.pins,
+        records=paired.OLD,
+        report=paired.REPORT,
+        observed=out,
+        release=False,
+        scope="Forcing continuity only. Historical pack, 49 year boundaries, K and kg/kg.",
+    )
+
+
+def main():
+    from . import review
+    from .records import WINTER
+
+    parser = argparse.ArgumentParser(
+        description="Station 249 first six hours and the 50-year range of input increments"
+    )
+    parser.add_argument("compact_outputs", type=Path)
+    parser.add_argument("--write")
+    options = parser.parse_args()
+    data = Records(options.compact_outputs.resolve(strict=True))
+    result = joins(data)
+    raw = review.encode(result)
+    if options.write:
+        require(re.fullmatch("joins-[0-9]{2}", options.write), "folder")
+        folder = data.folder / WINTER / options.write
+        require(folder.resolve() == folder and folder.parent.is_dir(), "output")
+        folder.mkdir()
+        with (folder / "report.json").open("xb") as f:
+            f.write(raw)
+    print(
+        digest(raw),
+        {k: (v["peak_abs"], v["cross"]["change"], v["repeat"]["change"]) for k, v in result["observed"].items()},
+    )
+
+
+if __name__ == "__main__":
+    main()

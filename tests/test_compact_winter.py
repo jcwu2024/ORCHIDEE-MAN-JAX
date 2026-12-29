@@ -20,6 +20,7 @@ from research.compact_physics.winter import (
     findings,
     forcing,
     layer_check,
+    leaf_check,
     longterm,
     matched,
     midday,
@@ -899,6 +900,48 @@ def test_pool_response_keeps_fruit_and_reserve_out_of_biomass_but_in_live_carbon
     b["table"][-1, 6] -= 1.0
     with pytest.raises(ValueError, match="incorrect biomass"):
         paired.compartments(a, b)
+
+
+def test_first_six_hours_start_at_fourth_sample_of_new_year_not_old_december():
+    day = np.array([291.0, 292.0, 283.0, 279.0])
+    steps = np.arange(280.0, 292.0)
+    x = radiation.new_year(day, steps, 277.0)
+    assert x["change"] == 3 and x["start_minus_previous"] == 2 and x["interpolated_increment"] == 1
+    with pytest.raises(AssertionError):
+        radiation.new_year(day, 277 + (291 - 277) * (np.arange(1, 13) / 12.0), 277.0)
+
+
+def test_vmax_read_uses_post_migration_cohorts_and_preserves_plateau_and_floor():
+    stock = np.zeros(21)
+    stock[13:17] = [1, 365, 547.5, 800]
+    stock[17:] = 0.25
+    expected = (0.3 + 0.7 / (730 * 0.03) + 1 + 0.65 + 0.3) * 50 / 4
+    assert leaf_check.canopy(stock[13:17], stock[17:], 50) == pytest.approx(expected)
+    roots = np.arange(11, dtype=float) / 55
+    state = {
+        leaf_check.STOCK: stock,
+        "column.plant.vcmax": expected,
+        "column.plant.lai": 0.0,
+        "column.clock": 48,
+        "column.fast.humrel": 1.0,
+        "altmax": np.ones((1, 2)),
+        leaf_check.WATER + "us": roots,
+        leaf_check.WATER + "roots": roots,
+    }
+    assert leaf_check.inspect(state, 50)["branch"] == "0123"
+    assert not any(leaf_check.local(stock, stock, 50).values())
+    before, b = stock.copy(), stock.copy()
+    b[14] += 100
+    b[17], b[20] = 0.5, 0.0
+    changes = leaf_check.local(stock, b, 50)
+    assert changes["age12_only"] == changes["ages_only"] < 0
+    assert changes["fractions_after_ages"] > 0
+    np.testing.assert_array_equal(before, stock)
+    state["column.plant.vcmax"] = 0
+    with pytest.raises(ValueError, match="wrong canopy"):
+        leaf_check.inspect(state, 50)
+    with pytest.raises(ValueError, match="endpoint coverage"):
+        leaf_check.compare("x", {}, {}, 50)
 
 
 def test_cross_host_readback_cannot_accept_changed_total_or_changed_year():
