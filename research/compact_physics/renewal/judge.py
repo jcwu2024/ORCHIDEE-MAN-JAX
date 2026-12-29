@@ -1,0 +1,446 @@
+"""Verify the sealed 95-site research survey. A full run never implies label qualification."""
+
+import argparse
+import csv
+import json
+import re
+from collections import Counter, defaultdict
+
+import numpy as np
+
+from research.monthly_coarse_graining.delivery_capture import sha, verify
+
+from ..global_validation import baseline, inventory, oracle
+from ..winter import paired
+from . import alignment, cohort, evidence, native_index, records, schedule
+from .repeat_check import BATCH
+
+ROOT = paired.ROOT / BATCH
+
+
+def table(path, rows):
+    if not rows:
+        return
+    keys = list(dict.fromkeys(k for row in rows for k in row))
+    with path.open("x", encoding="utf8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=keys, delimiter="\t", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def issued(label, token):
+    verify(re.fullmatch(r"(panel|probes|pilot)-[0-9]{2}", label), "unknown allocation")
+    spec = schedule.validate(records.data(ROOT / "deploy" / ("ticket-" + label + ".json"), token))
+    verify(spec["label"] == label, "batch mismatch")
+    return spec
+
+
+def receipts(label, token):
+    spec = issued(label, token)
+    base = ROOT / "results" / label
+    verify(base.resolve() == base, "path alias")
+    rows = {}
+    for rank in range(spec["ranks"]):
+        folder = base / ("rank-" + str(rank))
+        if not (folder / "report.sha").exists():
+            continue
+        report = records.data(folder / "report.json", (folder / "report.sha").read_text().strip())
+        verify(report["rank"] == rank and report["spec"] == spec and report["code"] == spec["code"], "rank")
+        for rec in report["results"]:
+            key = rec["key"]
+            verify(key in spec["keys"] and key not in rows, "duplicate worker")
+            rows[key] = dict(rank=rank, job=report["job"], pin=rec["pin"], status=rec["status"])
+    for key in spec["keys"]:
+        case = cohort.roster()[key]
+        home = base / case["role"] / key
+        if not (home / "receipt").exists():
+            continue
+        log, pin = records.read(home, spec["code"], key, spec["scope"], tables=False)
+        verify(log["label"] == label and not log["release"], "bound research trial")
+        if key in rows:
+            verify(rows[key] == dict(rank=log["rank"], job=log["job"], pin=pin, status=log["status"]), "worker receipt")
+        yield key, (home, log, pin, key in rows)
+
+
+def bindings(k, log, plan):
+    claimed = cohort.roster()[k]
+    data = log["input"]
+    row = plan["sites"][claimed["site"]]
+    verify(
+        all(data[a] == v for a, v in claimed.items())
+        and data["key"] == k
+        and data["plan"] == inventory.PLAN
+        and data["columns"] == cohort.COLUMNS
+        and data["role"] == row["isolation"]
+        and data["deck"] == row["paper"]["deck"]
+        and data["date0"] == 715765.0
+        and data["njsc"] == row["njsc"]
+        and data["flags"]["OK_EXPLICITSNOW"],
+        "paper binding",
+    )
+    params = cohort.parameters(k, np.asarray(row["paper"]["parameter_readback"]), row)
+    np.testing.assert_array_equal(params, data["parameters"])
+    verify(
+        data["arjv"] == row["paper"]["arjv"] and data["executed"] == dict(data["effective"], VCMAX25=float(params[0])),
+        "effective parameters",
+    )
+    verify(len(data["weather"]) == (2 if log["scope"] == "pilot" else 50), "weather duration")
+    for y, record in enumerate(data["weather"], 1961):
+        verify(
+            y == record["year"]
+            and record["original_sha"] == plan["files"][f"data/forcing/cruncep_twodeg_{y}.nc"]["sha256"],
+            "unverified raw input",
+        )
+
+
+def cost(log):
+    rec = {}
+    for mode in ("events", "plain", "witness"):
+        calls = [v for v in log.get("calls", []) if v["kernel"].startswith(mode + "-")]
+        lower = [v for a, v in log.get("builds", {}).items() if a.startswith(mode + "-")]
+        rec[mode] = dict(
+            calls=len(calls),
+            builds=len(lower),
+            lower_s=sum(v["lower"]["wall_s"] for v in lower),
+            compile_s=sum(v["compile"]["wall_s"] for v in lower),
+            execution_s=sum(v["wall_s"] for v in calls),
+            cpu_s=sum(v["cpu_s"] for v in calls),
+        )
+    rec["total"] = dict(
+        wall_s=log["wall_s"],
+        rss_kib=log["rss_kib"],
+        cpu_s=log["cpu_s"],
+        raw=sum(v["raw"] for v in log["files"].values()),
+        stored=sum(v["bytes"] for v in log["files"].values()),
+        prepared=log.get("prepared_s"),
+    )
+    return rec
+
+
+def stocks(row, full, h, paper, paper_end):
+    """Annual means for the scientific test and December endpoints for growth."""
+    z = h["days"]
+    n = len(z) // 365
+    ends = z[364::365, 2:4]
+    compact = np.stack([q[:, [2, 3, 0, 1]].mean(0) for q in np.split(z, n)])
+    for i in range(n):
+        item = dict(key=row["key"], role=row["role"], year=1961 + i)
+        for j, name in enumerate(oracle.FIELDS):
+            item[name + "_mean"] = compact[i, j]
+            if paper is not None:
+                item[name + "_paper"] = paper[i, j]
+                item[name + "_diff"] = compact[i, j] - paper[i, j]
+            if j < 2:
+                item[name + "_dec"] = ends[i, j]
+                item[name + "_growth"] = ends[i, j] - ends[i - 1, j] if i else None
+                if full is not None:
+                    f = full[364::365, 2:4]
+                    item[name + "_native"] = f[i, j]
+                    item[name + "_native_growth"] = f[i, j] - f[i - 1, j] if i else None
+                if paper is not None and i >= 48:
+                    item[name + "_dec_paper"] = paper_end[i - 48, j]
+        j = (i + 1) * 365 - 1
+        item.update(
+            leaf=h["carbon"][j, 0],
+            root=h["carbon"][j, 5],
+            live=z[j, 6],
+            min_soil_K=h["heat_min"][j - 364 : j + 1].min(),
+            year_end_ice_mm=h["ice_end"][j],
+            year_end_swe_mm=h["swe_end"][j],
+            altmax_m=h["altmax"][j],
+            end_supply=h["supply_end"][j],
+            uptake_mm=h["uptake"][j - 364 : j + 1].sum(),
+        )
+        yield item
+
+
+def label_status(home, m):
+    q = m.get("witness")
+    if q is None:
+        return {}
+    out = dict(
+        interval_days=q["days"],
+        read=bool(q.get("read_ok")),
+        error=m.get("observation_failure"),
+        unchanged=bool(q.get("unchanged")),
+        prefix_exact=q.get("vs_panel", {}).get("bits_different") == 0,
+    )
+    if not out["read"]:
+        return out
+    prefix = home / "prefix.npz"
+    verify(
+        q["days"] == 730
+        and sha(prefix.read_bytes()) == q["prefix"]["pin"]
+        and q["values"] == 1235 * 730
+        and len(q["prefix"]["fingerprints"]) == 2
+        and not q["labels_ready"]
+        and not q["registered"]
+        and not q["training"]
+        and m["files"]["mother"]["fields"] == 54,
+        "witness",
+    )
+    return dict(
+        **out,
+        values=q["values"],
+        balance=q["balance"],
+        snow_steps=q["snow_steps"],
+        bytes={k: m["files"][k]["bytes"] for k in ("mother", "side")},
+        prefix=q["prefix"],
+        network_snow_input=q["network_snow_input"],
+        vs_full=q.get("vs_full"),
+        control=q["control"],
+    )
+
+
+def observation_line(row, stats):
+    ep = stats["events"]
+    pools = stats["pools"]
+    row.update(
+        temperature_min_K=stats["min_soil"],
+        neg_gpp=stats["negative"],
+        zero_gpp=stats["zero"],
+        first_tiny_day=pools["first_tiny"],
+        true_zero_day=pools["first_zero"],
+        zero_recovery_day=pools["recovery_zero"],
+        actual_ice_steps=ep["hydro_ice"]["steps"],
+        ice_peak_mm=stats["ice_mm"],
+        hydro_ice_dec=len([v for v in stats["ice_years"] if v["actual"]]),
+        snow_input_steps=ep["solid_input"]["steps"],
+        snow_steps=ep["layer"]["steps"],
+        swe_peak_mm=stats["swe_mm"],
+        snow_dec=len(stats["snow_years"]),
+        refreeze_steps=ep["refreeze"]["steps"],
+        alt_clip=len(stats["alt_years"]),
+        ice_supply_loss=ep["supply_block"]["steps"],
+        no_ice_root_gain=ep["local_root_loss"]["steps"],
+        local_h_max=stats["max_supply_gain"],
+        uptake_after_thaw=ep["after"]["with_uptake"],
+        min_altmax=stats["minimum_alt"],
+        step_uptake_error=stats["uptake_error"],
+        combined_mm=stats["water_max"],
+        energy=stats["closure"]["energy"],
+        restarted=len(stats["restarted"]),
+    )
+
+
+def assess(key, entry, plan, papers):
+    case = cohort.roster()[key]
+    row = dict(
+        key=key,
+        **case,
+        program="not_run",
+        through=None,
+        complete=False,
+        new_reason=None,
+        exit_k=None,
+        paper_ok=None,
+        annual_pass=None,
+        series_pass=None,
+        full_available=key in alignment.KEYS,
+        paired=None,
+        daily_ok=None,
+        state_over=None,
+        read_2yr=None,
+        label_zero=None,
+        teacher=False,
+    )
+    if entry is None:
+        return row, {}, [], [], None
+    home, m, pin, rank_read = entry
+    row.update(
+        receipt=pin,
+        label=m["label"],
+        job=m["job"],
+        code=m["code"],
+        program=m["status"],
+        through=m.get("through"),
+        complete=m["status"] == "complete",
+        worker_read=rank_read,
+    )
+    record = dict(timing=cost(m), sealed=pin)
+    if m["status"] == "error":
+        row["new_reason"] = "worker_error"
+        record["error"] = m["error"]
+        return row, record, [], [], None
+    bindings(key, m, plan)
+    row["usda"] = m["input"]["njsc"]
+    if "exit" in m:
+        record["exit"] = exit = m["exit"]
+        row.update(new_reason=exit["reason"], exit_k=exit["k"])
+    if m["status"] == "short":
+        row["new_reason"] = "allocation"
+
+    def read(stem):
+        return records.load(home, m, stem)
+
+    if "history" not in m["files"]:
+        verify(not row["complete"], "missing completed run")
+        return row, record, [], [], None
+    h, jan, dec = map(read, ("history", "jan", "dec"))
+    stats, links = evidence.survey(h, jan, dec, m)
+    record["observed"] = stats
+    observation_line(row, stats)
+    role, paper, ends, c108 = papers[case["site"]]
+    verify(role == case["role"], "no cross-split")
+    if key in cohort.PERTURB:
+        paper = None
+    ref = trial = None
+    if row["complete"]:
+        verify(len(h["days"]) == 18250 and m["validated_days"] == 18250, "complete")
+        z = h["days"][364::365, 2:4]
+        row.update(
+            AGB=z[-1, 0],
+            BGB=z[-1, 1],
+            delta15_AGB=z[-1, 0] - z[-16, 0],
+            delta15_BGB=z[-1, 1] - z[-16, 1],
+            net49_AGB=z[-1, 0] - z[0, 0],
+            net49_BGB=z[-1, 1] - z[0, 1],
+        )
+        if paper is not None:
+            score = oracle.original_score(oracle.year_means(h["days"]), paper)
+            row.update(
+                paper_ok=score["passed"],
+                annual_pass=score["annual"],
+                series_pass=score["series"],
+                C108=bool(c108),
+                paper_AGB_gap=z[-1, 0] - ends[-1, 0],
+                paper_BGB_gap=z[-1, 1] - ends[-1, 1],
+            )
+            record["paper"] = score
+        if key in alignment.KEYS:
+            pair, ref = alignment.pair(key, m["input"], h, read("first"), jan, dec, paper)
+            record["pair"] = pair
+            row.update(
+                paired=pair["matched"],
+                daily_ok=pair["checks"]["daily"],
+                state_over=pair["states"]["over"],
+                host=pair["platform"],
+                root_mismatch=pair["states"]["mask"],
+                daily_over=pair["daily"]["over_days"],
+                native_paper=pair["full_paper"]["passed"] if pair["full_paper"] else None,
+                first_weather_diffs=len(pair["first_weather_differences"]),
+                numeric=pair["numeric"],
+            )
+            if case["group"] == "control":
+                trial = dict(native=ref, compact=h["days"], input=m["input"])
+    w = label_status(home, m)
+    if w:
+        record["readout"] = w
+        row.update(read_2yr=w["read"], label_zero=w["unchanged"] and w["prefix_exact"])
+    return row, record, list(stocks(row, ref, h, paper, ends)), [dict(key=key, **v) for v in links], trial
+
+
+def counts(rows):
+    def yes(key):
+        return int(sum(bool(v.get(key)) for v in rows))
+
+    return dict(
+        n=len(rows),
+        sealed=sum(x["program"] != "not_run" for x in rows),
+        completed=yes("complete"),
+        paper_checked=sum(row["paper_ok"] is not None for row in rows),
+        paper=yes("paper_ok"),
+        full_available=yes("full_available"),
+        judged=sum(row["paired"] is not None for row in rows),
+        daily=yes("daily_ok"),
+        numeric=yes("numeric"),
+        paired=yes("paired"),
+        d10=yes("read_2yr"),
+        d10_exact=yes("label_zero"),
+        released=yes("teacher"),
+        snow=yes("snow_steps"),
+        ice=yes("actual_ice_steps"),
+        ice_dec=yes("hydro_ice_dec"),
+        snow_dec=yes("snow_dec"),
+        supply_loss=yes("ice_supply_loss"),
+        min_leaf=yes("first_tiny_day"),
+        zero_leaf=yes("true_zero_day"),
+        negative=yes("neg_gpp"),
+        causes=dict(Counter(x["new_reason"] or x["program"] for x in rows if not x["complete"])),
+    )
+
+
+def calculate(batches):
+    rows = cohort.roster()
+    cases = {}
+    for label, pin in batches.items():
+        for k, entry in receipts(label, pin):
+            if k in cases:
+                verify(cases[k][1]["status"] in ("error", "short"), "duplicate assessment " + k)
+            cases[k] = entry
+    plan, _ = native_index.inventory()
+    papers = baseline.oracles(native_index.OLD)
+    ledger = []
+    detail = {role: {} for role in cohort.ROLES}
+    years = defaultdict(list)
+    links = defaultdict(list)
+    control = {}
+    for k, case in rows.items():
+        row, record, annu, handoffs, trial = assess(k, cases.get(k), plan, papers)
+        ledger.append(row)
+        if record:
+            detail[case["role"]][k] = record
+            years[case["role"]].extend(annu)
+            links[case["role"]].extend(handoffs)
+        if trial is not None:
+            control[k] = trial
+    primary = [x for x in ledger if x["group"] != "control"]
+    compare = [x for x in ledger if x["group"] == "control"]
+    verify(len(primary) == 95 and len(compare) == 6, "scope")
+    outcomes = dict(
+        system=counts(primary),
+        controls=counts(compare),
+        groups={k: counts([x for x in primary if x["group"] == k]) for k in ("snow", "cold", "leaf", "water")},
+        roles={k: counts([x for x in primary if x["role"] == k]) for k in cohort.ROLES},
+    )
+    changes = {
+        k: alignment.parameter_effect(k, control[x["site"]], control[k])
+        for k, x in rows.items()
+        if k in cohort.PERTURB and k in control and x["site"] in control
+    }
+    info = dict(
+        summary=outcomes,
+        batches=batches,
+        parameter_effects=changes,
+        roster=cohort.ROSTER,
+        inputs=inventory.PLAN,
+        release=False,
+        training=False,
+        gradient=False,
+        assimilation=False,
+    )
+    return info, primary, compare, years, links, detail
+
+
+def main(args):
+    batches = {}
+    for tag in args.batches:
+        label, pin = tag.split(":")
+        verify(re.fullmatch("[a-f0-9]{64}", pin) and label not in batches, "unique batch")
+        batches[label] = pin
+    results, primary, controls, years, links, detail = calculate(batches)
+    print(json.dumps(results["summary"], ensure_ascii=False))
+    if args.write:
+        verify(re.fullmatch("survey-[0-9]{2}", args.write), "output")
+        out = ROOT / args.write
+        verify(out.resolve() == out, "output location")
+        out.mkdir()
+        table(out / "stations.tsv", primary)
+        table(out / "controls.tsv", controls)
+        for role, d in detail.items():
+            if not d:
+                continue
+            folder = out / role
+            folder.mkdir()
+            records.write(folder / "cases.json", records.encode(d))
+            table(folder / "yearly.tsv", years[role])
+            table(folder / "handoffs.tsv", links[role])
+        results["files"] = {f.relative_to(out).as_posix(): sha(f.read_bytes()) for f in out.rglob("*") if f.is_file()}
+        print("survey", args.write, records.write(out / "report.json", records.encode(results)))
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("batches", nargs="+")
+    cli.add_argument("--write")
+    main(cli.parse_args())

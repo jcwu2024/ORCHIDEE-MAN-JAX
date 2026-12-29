@@ -11,12 +11,20 @@
 #SBATCH --error=cases-%j.err
 # Default = probes. Panel overrides nodes, tasks and wall time, not the per-node cap.
 set -euo pipefail
-[[ $# == 3 || $# == 4 ]]
+[[ $# == 3 || $# == 4 || $# == 5 || $# == 6 ]]
 mode=$1 rev=$2 label=$3
 source /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/compact-renew-7ad17f81/research/compact_physics/renewal/launch.sh
+tool=$bin/campaign.sh
+if [[ $label == storm-01 || $label == storm-test-01 ]]; then
+    # The diagnostic subroutine is sourced in the same pinned launch environment.
+    [[ $# == 5 || $# == 6 ]]
+    [[ $(readlink -f "$bin/storm.sh") == "$bin/storm.sh" && -f $bin/storm.sh ]]
+    source "$bin/storm.sh"
+    exit 89  # Dispatch always exits or execs.
+fi
+[[ $# == 3 || $# == 4 ]]
 [[ $label =~ ^(pilot|probes|panel)-[0-9][0-9]$ ]]
 ticket=$out/ticket-$label.json
-tool=$bin/campaign.sh
 for path in "$tool" "$ticket" "$ticket.sha256" "$bin/roster.txt"; do
     [[ -f $path && $(readlink -f "$path") == "$path" ]]
 done

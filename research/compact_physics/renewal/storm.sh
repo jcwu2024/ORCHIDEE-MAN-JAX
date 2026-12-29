@@ -1,20 +1,9 @@
 #!/usr/bin/env bash
-#SBATCH --partition=cnall
-#SBATCH --job-name=crstorm
-#SBATCH --nodes=1
-#SBATCH --ntasks=2
-#SBATCH --ntasks-per-node=2
-#SBATCH --cpus-per-task=1
-#SBATCH --time=01:40:00
-#SBATCH --no-requeue
-#SBATCH --output=storm-%j.out
-#SBATCH --error=storm-%j.err
+# Only source through campaign.sh. Two tasks, one node, wall limit 01:40:00.
 # One full JAX storm trace and a separate paired year boundary. No parameter variants.
 set -euo pipefail
-[[ $# == 5 || $# == 6 ]]
-mode=$1 rev=$2 label=$3 used=$4 proof=$5
-source /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/compact-renew-7ad17f81/research/compact_physics/renewal/launch.sh
-tool=$bin/storm.sh
+[[ $tool == "$bin/campaign.sh" && $label == "$3" && $rev == "$2" ]]
+used=$4 proof=$5
 [[ $used =~ ^[0-9]{1,6}$ && $label =~ ^storm-(test-)?01$ ]]
 printf '%s  %s\n' "$(sha256sum "$tool" |cut -d' ' -f1)" "$0" |sha256sum -c --quiet -
 if [[ $label == storm-test-01 ]];then
@@ -30,7 +19,7 @@ if [[ $mode == check ]];then
     [[ -z ${SLURM_JOB_ID:-} && ! -e $label && ! -L $label ]]
     queue=$(squeue -u liwei -h -o '%Z %o')
     if grep -F "$out" <<<"$queue" |grep -F "$tool" |grep -qF " $label ";then exit 86;fi
-    date -Is;sha256sum "$tool" "$bin/"{storm,trace_snow}.py "$bin/../winter/"{native,column,forcing}.py
+    date -Is;sha256sum "$tool" "$bin/storm.sh" "$bin/"{storm,trace_snow}.py "$bin/../winter/"{native,column,forcing}.py
     exit 0
 fi
 date -Is; hostname; uptime; free -m;grep Cpus_allowed_list /proc/self/status

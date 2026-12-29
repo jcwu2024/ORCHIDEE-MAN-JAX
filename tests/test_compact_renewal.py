@@ -264,3 +264,57 @@ def test_only_the_claimed_training_site_gets_one_sided_vcmax_change():
             if v != base:
                 with pytest.raises(ValueError, match="parameter baseline"):
                     cohort.parameters(arm, src, dict(record, isolation="dev"))
+
+
+def test_observed_ice_is_not_an_auxiliary_fraction_or_a_prior_zero():
+    import numpy as np
+
+    from research.compact_physics.renewal import events, evidence
+
+    bits = np.zeros(48, dtype=np.uint32)
+
+    def put(field, times):
+        bits[times] |= np.uint32(1 << events.BITS.index(field))
+
+    put("actual_ice", [3, 4, 9, 10, 47])
+    put("hydro_fraction", [2, 3, 10, 47])
+    put("no_ice_supply", [4, 9])
+    put("supply_out", [5, 9, 12])
+    put("supply_in", [6, 10, 13])
+    put("uptake", [6, 13])
+    put("solid_input", [1, 2])
+    put("layer", [1])
+    put("in_snow", [2])
+    result = evidence.episodes(dict(bits=bits.reshape(1, 48), clock=np.array([48])))
+    assert result["aux_only"] == 1 and result["gap_only"] == 2
+    assert result["supply_block"]["steps"] == 1
+    assert result["after"]["with_block_then_uptake"] == 1
+    assert result["after"]["intervals"] == 2
+    event = result["after"]["examples"][0]
+    assert event["last_ice"] == 5 and event["uptake"] == 7
+    assert result["solid_input"]["steps"] == 2 and result["layer"]["steps"] == 1
+    put("bad_energy", [28])
+    with pytest.raises(ValueError, match="failed step"):
+        evidence.episodes(dict(bits=bits, clock=[48]))
+
+
+def test_scoring_uses_endpoints_and_counts_one_true_zero():
+    import numpy as np
+
+    from research.compact_physics.renewal import alignment, evidence
+
+    x = np.zeros((18250, 10))
+    y = x.copy()
+    y[364::365, 2] = np.arange(50)
+    y[364::365, 3] = np.arange(50)[::-1]
+    response = alignment.response(x, y)
+    assert response["AGB"]["net15"] == 15 and response["BGB"]["net15"] == -15
+    assert response["AGB"]["net49"] == 49 and response["BGB"]["net49"] == -49
+    stocks = np.zeros((3, 21))
+    stocks[:, 0] = [1.1e-8, 5.0e-9, 0.0]
+    stocks[:, 3] = 21.0
+    days = x[:3].copy()
+    days[:, 6] = stocks[:, :12].sum(1)
+    z = evidence.pool_log(dict(carbon=stocks, days=days, vegetation=np.array([1.0, 1.0e-12, 0.0])))
+    assert z["first_tiny"] == 2 and z["first_zero"] == 3 and z["tiny_days"] == 1
+    assert z["zero_days"] == 1 and z["end_stems"][2] == 21.0
