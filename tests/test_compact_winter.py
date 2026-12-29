@@ -31,6 +31,7 @@ from research.compact_physics.winter import (
     review,
     snow_check,
     solar,
+    surface_check,
     thermal,
     viewer,
     warm_check,
@@ -1179,3 +1180,35 @@ def test_warm_heat_reports_both_original_and_new_exceedances_in_native_units():
     assert z["mc"].shape == (5, 11)
     with pytest.raises(AssertionError):
         warm_check.common_view(k, dict(clock=np.delete(k, 2)))
+
+
+def test_daily_snow_distinguishes_midnight_from_step_mean_and_incoming_exchange():
+    x = {
+        key: np.zeros(48)
+        for key in ("precip_snow", "snow_mass", "transpir", "gpp", "wet", "vbeta1", "melt", "temp_air", "humrel")
+    }
+    x.update(
+        clock=np.arange(97, 145), snowdz=np.zeros((48, 3)), density=np.full((48, 3), 100.0), rootsink=np.zeros((48, 11))
+    )
+    x["precip_snow"][7] = 0.5
+    x["snow_mass"][7:9] = 0.5
+    x["snowdz"][7:9, 0] = 0.005
+    x["melt"][9] = 0.5
+    x["previous_snow"] = np.roll(x["snow_mass"], 1)
+    x["previous_snowdz"] = np.roll(x["snowdz"], 1, axis=0)
+    x["gpp"][[7, 9]] = [2.0, 1.0]
+    (row,) = surface_check.daily_snow(x, np.array([3.0]))
+    assert row["day"] == 3 and row["midnight_mass_mm"] == 0
+    assert row["source_mean_mass_mm"] == 1 / 48
+    assert row["snowfall_mm"] == 0.5 and row["snowfall_source_mean_mm_per_step"] == 0.5 / 48
+    assert row["GPP_with_incoming_snow_gC_m2"] == 1 and row["positive_gpp_zero_uptake_steps"] == 1
+    edge = list(surface_check.observed_melt(x))[3]
+    assert edge["clock"] == 106 and edge["qair_minus_qsatt"] is None
+    with pytest.raises(ValueError, match="GPP phase"):
+        surface_check.daily_snow(x, np.array([1.0]))
+    with pytest.raises(ValueError, match="partial day"):
+        surface_check.daily_snow(dict(x, clock=x["clock"] + 1), np.array([3.0]))
+    with pytest.raises(AssertionError):
+        surface_check.daily_snow(dict(x, previous_snow=x["snow_mass"]), np.array([3.0]))
+    with pytest.raises(ValueError, match="layer mass"):
+        surface_check.daily_snow(dict(x, density=x["density"] * 0.5), np.array([3.0]))
