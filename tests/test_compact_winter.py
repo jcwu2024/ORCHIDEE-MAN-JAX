@@ -165,6 +165,25 @@ def test_snow_restart_cuts_respect_source_window_and_keep_other_snow():
         midday.cuts(m, ends, 9457, 9600)
 
 
+@pytest.mark.parametrize("n", [1, 25, 42, 47])
+def test_midday_continuation_calls_physics_only_on_missing_slots(n):
+    calls = []
+
+    def make(value):
+        return midday.cp.c.CompactCarbonForcing(*[value] * 5)
+
+    def interval(state, row):
+        calls.append(int(row))
+        return state + row, (make(-row), row)
+
+    with jax.disable_jit():
+        rows = midday.jnp.arange(1, 49)
+        (end, frozen), output = midday.continue_day(interval, rows[:n].sum(), rows[n - 1], make(rows[:n]), rows)
+    assert calls == list(range(n + 1, 49))
+    assert end == rows.sum() and frozen == 48
+    np.testing.assert_array_equal(output.gpp, np.r_[np.arange(1, n + 1), -np.arange(n + 1, 49)])
+
+
 def test_supply_ledger_counts_depletion_once_and_detects_double_count():
     # 0.10 mm snow lost to melt, 0.03 to sublimation. Demand exceeds
     # snow by 0.02, already included in the 0.05 tile charge.

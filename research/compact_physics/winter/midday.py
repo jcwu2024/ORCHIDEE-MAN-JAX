@@ -18,11 +18,35 @@ from .. import activity, phase_scan
 from . import column
 
 
+def continue_day(step, carry, frozen, prefix, rows):
+    """One ordinary 48-slot loop, even for a cut just before midnight.
+
+    For completed slots read only the saved STOMATE integrands. The column
+    and last ice diagnostic stay at the checkpoint until its successor.
+    No earlier physics is re-evaluated and no synthetic weather is appended.
+    """
+    n = prefix.gpp.shape[0]
+
+    def select(pair, row):
+        i, weather = row
+
+        def load():
+            return pair, jax.tree.map(lambda v: jax.lax.dynamic_index_in_dim(v, i, keepdims=False), prefix)
+
+        def execute():
+            new, (flux, ice) = step(pair[0], weather)
+            return (new, ice), flux
+
+        return jax.lax.cond(i < n, load, execute)
+
+    return jax.lax.scan(select, (carry, frozen), (jnp.arange(48), rows))
+
+
 def tail(site, state, params, prefix, air, snowfall, dayno, clock):
     """Finish the interrupted day. Annual initialization, if any, already happened."""
     col = state.column
     n = prefix.gpp.shape[0]
-    if not 0 < n < 48 or n + air.temp_air.shape[0] != 48:
+    if not 0 < n < 48 or air.temp_air.shape[0] != 48:
         raise ValueError("partial day")
     checkify.check((state.clock % 48 == n) & (state.clock + 48 - n == clock), "restart time")
 
@@ -43,11 +67,11 @@ def tail(site, state, params, prefix, air, snowfall, dayno, clock):
         return (pair, active), (forcing, ice)
 
     carry = ((col.fast, state.liquid, state.pack), state.active)
-    ((fast, liquid, pack), active), (forcing, ice) = jax.lax.scan(advance, carry, (air, snowfall, dayno))
-    inputs = jax.tree.map(lambda a, b: jnp.concatenate((a, b)), prefix, forcing)
+    (last, ice), inputs = continue_day(advance, carry, state.frozen, prefix, (air, snowfall, dayno))
+    ((fast, liquid, pack), active) = last
     plant, diag = negative_gpp.carbon_step(col.plant, inputs, params, site.geometry)
     checkify.check(diag.valid & (jnp.abs(diag.balance) < 1e-8), "resumed carbon")
-    end = activity.State(cp.Column(fast, plant, col.inundation, clock), liquid, ice[-1], active, pack)
+    end = activity.State(cp.Column(fast, plant, col.inundation, clock), liquid, ice, active, pack)
     return end, dict(flux=inputs, carbon=diag)
 
 
@@ -118,10 +142,10 @@ def audit(out, log, first, invoke, site, params, data, daily, trace):
         other, earlier = decode(saved, k, first)
         identical = column.bitwise(dict(state=state, prefix=prefix), dict(state=other, prefix=earlier))
         verify(not identical["bits_different"], "partial checkpoint changed")
-        suffix = (column.subset(day.air, n, 48), day.precip_snow[n:], day.dayno[n:], day.end_clock)
+        forcing = (day.air, day.precip_snow, day.dayno, day.end_clock)
 
         def finish(s, f):
-            end, observed = invoke("tail" + str(n), tail, jax.device_put((site, s, params, f, *suffix)))
+            end, observed = invoke("tail" + str(n), tail, jax.device_put((site, s, params, f, *forcing)))
             return dict(state=end, **observed)
 
         memory = finish(state, prefix)
