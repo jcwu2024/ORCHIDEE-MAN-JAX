@@ -23,7 +23,7 @@ cd "$wp"
 [[ $(git rev-parse HEAD:research/monthly_coarse_graining) == ccbc734ca4a3db133e661319df600a8e60f1081a ]]
 hostname; date -Is; uptime; free -m; grep Cpus_allowed_list /proc/self/status
 if [[ -z ${SLURM_JOB_ID:-} ]]; then
-    [[ $(hostname -s) =~ ^ibtest0[1-4]$ && $arm != plus ]]
+    [[ $(hostname -s) =~ ^ibtest0[1-4]$ && $arm != plus && $arm != full-cross ]]
 else
     [[ $SLURM_JOB_PARTITION == cnall && $SLURM_CPUS_PER_TASK == 1 && -z ${SLURM_ARRAY_TASK_ID:-} ]]
 fi
