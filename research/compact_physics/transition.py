@@ -147,7 +147,7 @@ def diagnostics(site, mc, liquid, roots, under):
     return stress, shum.shumdiag[0], thermal
 
 
-def solve(site, fast, previous_liquid, flux):
+def solve(site, fast, previous_liquid, flux, *, observe=None):
     """Bind the active mineral tile to both original HYDROL solves, without other tiles."""
     cfg = site.water
     s = fast.soil
@@ -162,6 +162,8 @@ def solve(site, fast, previous_liquid, flux):
     bare = 1.0 - flux.veget
     ae = water.split_evaporation(s, flux.bare, bare)
     sink = water.uptake(s.soil.us, flux.transpir)
+    if observe is not None:
+        observe.update(rootsink=sink, ground=ground)
     ice, temp = entering(site, fast.thermal.ptn, mc)
     normal = hy.hydrol_soil_tile_explicit_step(
         water2infilt=zero,

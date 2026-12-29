@@ -26,7 +26,8 @@ def interval(site, plant, inundation, carry, air, *, observe):
     flux = cp.w.WaterExchange(
         air.precip_rain, e.wet, e.bare, e.transpir, e.evapot, e.evapot_penm, plant.veget, plant.lai
     )
-    soil, liq, ice, h, stress, shum, moist, budget, entry, temp = tr.solve(site, fast, liquid, flux)
+    taken = {}
+    soil, liq, ice, h, stress, shum, moist, budget, entry, temp = tr.solve(site, fast, liquid, flux, observe=taken)
 
     def pft(v):
         return jnp.stack((jnp.zeros_like(v), v))[None]
@@ -70,6 +71,7 @@ def interval(site, plant, inundation, carry, air, *, observe):
     detail = None
     if observe:
         detail = dict(
+            **taken,
             temperature=thermo.ptn[0, :, 1],
             bare_temperature=thermo.ptn[0, :, 0],
             frozen=ice,
@@ -163,7 +165,6 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False)
                     ae=nxt[0].soil.ae,
                     runoff=outputs[1].runoff,
                     drainage=outputs[1].drainage,
-                    rootsink=cp.w.uptake(previous.soil.soil.us, outputs[-1]["transpir"]),
                 )
         return (nxt, active), (*outputs, nxt if first else None)
 

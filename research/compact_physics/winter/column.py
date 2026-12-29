@@ -105,6 +105,7 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
     initial, first = start_arm(invoke, start, pro, legacy=legacy)
     site, params, state = jax.device_put((start["site"], start["params"], initial))
     history, windows, annual, controls = [pkg.flatten(first)], [], {}, []
+    isolated = None
     before = perf_counter()
     for lo, hi, window in checkpoints((first_k - 1) // 48, last_k // 48, end_day):
         log["location"] = [48 * lo + 1, 48 * hi]
@@ -131,6 +132,9 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
             )
             controls.append(check)
             windows.append(trace(jax.device_get(detail), batch, first_k, last_k))
+            if name == "natural" and lo == 365:
+                unchanged = dict(end=got, daily=b["days"], detail=detail)
+                isolated = (site, state, params, args[-1], fn, invoke, unchanged)
             print(
                 name, "window", lo, hi, check["watch"]["bits_different"], check["reload"]["bits_different"], flush=True
             )
@@ -175,6 +179,11 @@ def run(name, out, start, days, log, invoke, *, legacy=False):
         save(out, log, "end", pkg.flatten(end))
         if annual:
             save(out, log, "years", pkg.flatten({"y" + str(y): q for y, q in annual.items()}))
+    if isolated is not None:
+        from . import roots
+
+        log["location"] = "isolated annual operator"
+        save(out, log, "isolated", roots.compare(*isolated))
     return common
 
 
