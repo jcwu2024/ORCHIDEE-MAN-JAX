@@ -158,6 +158,15 @@ def cold(row, label, readout, pair):
         switch=label["switch_exact"],
         prefix=label["prefix_exact"],
         snow_input=c.get("raw_snow_steps"),
+        snow_only_steps=c.get("snow_only_steps"),
+        snow_only_mm=c.get("snow_only_mm"),
+        snow_mm=c.get("snow_mm"),
+        rain_mm=c.get("rain_mm"),
+        rain_decode_peak_mm=c.get("rain_decode_peak_mm"),
+        melt_mm=label.get("melt_mm"),
+        sublimation_mm=label.get("sublimation_mm"),
+        max_swe_mm=label.get("max_swe_mm"),
+        end_swe_mm=label.get("end_swe_mm"),
         layer_steps=label.get("snow_layer"),
         network_snow=c.get("network_snow_channel"),
         continuous_reference=False,
@@ -221,16 +230,25 @@ def failures(row, record, systems):
         snow=v.get("snow_balance"),
         combined=v.get("combined_balance"),
     )
+    if "bottom_a" in v:
+        # A descriptive closure residual only. Do not replace the actual
+        # drainage, validate a rejected interval or infer a native comparison.
+        out.update(
+            bottom_bin=v["bottom_bin"],
+            implicit=v["implicit"],
+            corrected=v["corrected"],
+            drainage=v["drainage"],
+            residual_after_accounting_mm=v["soil_balance"] - (v["drainage"] - v["implicit"]),
+            before=v["bottom_in"],
+            after=v["bottom_after"],
+            zero=-v["bottom_b"] / v["bottom_a"] if v["bottom_a"] else None,
+            sink_last=v["last_sink"],
+        )
     if row["key"] in systems and "bottom_a" in v:
         old = systems[row["key"]]
         out.update(
             old_exact_k=old["k"],
             same_k=z["k"] == old["k"],
-            implicit=v["implicit"],
-            corrected=v["corrected"],
-            before=v["bottom_in"],
-            after=v["bottom_after"],
-            zero=-v["bottom_b"] / v["bottom_a"] if v["bottom_a"] else None,
             old_full_fixed_matrix=old["full_jax"]["implicit"],
             old_fortran_fixed_matrix=old["fortran"]["implicit"],
         )
@@ -279,6 +297,10 @@ def assemble(args):
                 **{k: row[k] for k in STANDARDS},
                 forward=forward(row),
                 reference_50y=row["full_available"],
+                input_snow_50y_mm=row.get("input_snow_50y_mm"),
+                first_snow_year=row.get("first_snow_year"),
+                conditional_snow_missing=(int(row["input_snow_years"]) > 0 if row.get("input_snow_years") else None),
+                valid_snow_input_steps=row.get("snow_input_steps"),
                 swe_steps=row.get("snow_steps"),
                 ice_boundaries=row.get("hydro_ice_dec"),
                 tiny_days=pools.get("tiny_days"),
@@ -304,6 +326,7 @@ def assemble(args):
         raw_cache=sum(x["d10_cache"] for x in short),
         continuous_reference=sum(x["continuous_reference"] for x in short),
         independent_15=sum(x["supervision_ok"] is True for x in short),
+        missing_solid_input=sum(x["conditional_snow_missing"] is True for x in routes),
         release=False,
         training=False,
         assimilation=False,

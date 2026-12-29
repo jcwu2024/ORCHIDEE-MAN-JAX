@@ -210,6 +210,28 @@ def reference_window(site, entry, mother, side, prior):
     ), daily
 
 
+def water_input(met, weather, side):
+    """Check the recovered conditional view. Raw Days used by joint still has Snowf."""
+    rain, snow = (side["precip_" + k] for k in ("rain", "snow"))
+    np.testing.assert_array_equal(met[..., 7], rain / 1800.0)
+    np.testing.assert_array_equal(met[..., 8], snow / 1800.0)
+    # daily_boundary.atmosphere maps Rainf alone through log1p. Measure the
+    # inverse transform independently, including mixed and solid-only steps.
+    implied = np.expm1(weather[..., 7])
+    np.testing.assert_array_equal(implied == 0, rain == 0)
+    np.testing.assert_allclose(implied, rain, rtol=1e-13, atol=1e-13)
+    only = (snow > 0) & (rain == 0)
+    return dict(
+        raw_snow_steps=int((snow > 0).sum()),
+        snow_only_steps=int(only.sum()),
+        rain_mm=float(rain.sum()),
+        snow_mm=float(snow.sum()),
+        snow_only_mm=float(snow[only].sum()),
+        rain_decode_peak_mm=float(np.max(abs(implied - rain))),
+        network_snow_channel=False,
+    )
+
+
 def exchanged(ex, z, side):
     """Audit the actual D10 arrays without invoking a network or loading any teacher."""
     d = ex.case.days
@@ -233,7 +255,6 @@ def exchanged(ex, z, side):
     np.testing.assert_array_equal(sample.plant[:, 7], d.new_year)
     # The archive has original precipitation. daily_boundary.atmosphere
     # drops met[..., 8] and appends canopy CO2, keeping the same shape.
-    np.testing.assert_array_equal(d.met[..., 8], side["precip_snow"] / 1800.0)
     np.testing.assert_array_equal(sample.weather[..., :7], d.met[..., :7])
     np.testing.assert_array_equal(sample.weather[..., 8:-1], d.met[..., 9:])
     np.testing.assert_array_equal(sample.weather[..., -1], d.air.ccanopy)
@@ -241,8 +262,7 @@ def exchanged(ex, z, side):
         days=len(ex.obs),
         fields=len(cache.TARGETS),
         samples=sum(z[k].size for k in cache.TARGETS),
-        raw_snow_steps=int((d.met[..., 8] > 0).sum()),
-        network_snow_channel=False,
+        **water_input(d.met, sample.weather, side),
         first_clock=int(d.end_clock[0]) - 47,
         last_clock=int(d.end_clock[-1]),
     )
@@ -282,6 +302,9 @@ def readout(site, data, prior):
     if "mother" not in m["files"] or "side" not in m["files"]:
         return ret
     z, x, h = [records.load(home, m, k) for k in ("mother", "side", "history")]
+    for i, entry in enumerate(m["input"]["weather"][:2]):
+        for name in ("rain", "snow"):
+            verify(entry[name] == x["precip_" + name][365 * i : 365 * (i + 1)].sum(), "unaligned annual forcing")
     verify(
         len(z) == 54 and z["clock"].shape == (730,) and all(v.shape[:2] == (730, 48) for v in x.values()),
         "witness schema",
@@ -291,6 +314,10 @@ def readout(site, data, prior):
         np.testing.assert_array_equal(z[k][1:, 0], z["next_" + k][:-1])
     ret.update(
         days=730,
+        melt_mm=float(x["melt"].sum()),
+        sublimation_mm=float(x["vevapsno"].sum()),
+        max_swe_mm=float(x["snow_mass"].max()),
+        end_swe_mm=float(x["snow_mass"][-1, -1]),
         values=sum(z[k].size for k in cache.TARGETS),
         measurement=judge.label_status(home, m),
         returned_cache=transported(home, q["prefix"], z, x) if q.get("read_ok") else None,

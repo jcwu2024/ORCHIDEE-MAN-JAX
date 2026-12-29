@@ -701,6 +701,7 @@ def test_returned_prefix_preserves_phase_and_exposes_missing_input_channel():
     from research.compact_physics.renewal.qualification import exchanged
 
     met = np.arange(2 * 48 * 13, dtype=float).reshape(2, 48, 13)
+    met[0, 0, 7] = 0.0
     z = dict(
         clock=np.array([48, 96]),
         obs=np.zeros((2, 6)),
@@ -721,6 +722,7 @@ def test_returned_prefix_preserves_phase_and_exposes_missing_input_channel():
         z[k] = target[k] = np.zeros((2, 48))
     d = SimpleNamespace(met=met, new_year=np.zeros(2), end_clock=z["clock"], air=SimpleNamespace(ccanopy=met[..., 0]))
     weather = np.concatenate((met[..., :8], met[..., 9:], met[..., :1]), axis=-1)
+    weather[..., 7] = np.log1p(met[..., 7] * 1800.0)
     sample = SimpleNamespace(
         target=SimpleNamespace(**target),
         moisture=z["moisture"],
@@ -729,9 +731,14 @@ def test_returned_prefix_preserves_phase_and_exposes_missing_input_channel():
         weather=weather,
     )
     case = SimpleNamespace(case=SimpleNamespace(days=d), sample=sample, obs=z["obs"])
-    side = dict(precip_snow=met[..., 8] * 1800)
+    side = dict(precip_rain=met[..., 7] * 1800, precip_snow=met[..., 8] * 1800)
     report = exchanged(case, z, side)
     assert report["raw_snow_steps"] == 96 and not report["network_snow_channel"]
+    assert report["snow_only_steps"] == 1 and report["snow_only_mm"] == side["precip_snow"][0, 0]
+    weather[0, 0, 7] = np.log1p(side["precip_snow"][0, 0])
+    with pytest.raises(AssertionError):
+        exchanged(case, z, side)
+    weather[0, 0, 7] = 0.0
     sample.target.humrel[0, -1] += 1
     with pytest.raises(AssertionError):
         exchanged(case, z, side)
@@ -770,6 +777,30 @@ def test_recovery_does_not_authorize_a_teacher_or_mix_pilot_with_native():
     fields["samples"] -= 1
     with pytest.raises(ValueError, match="full supervision"):
         decision.cold(row, label, cases, None)
+
+
+def test_descriptive_drainage_difference_never_substitutes_a_native_reference():
+    from research.compact_physics.renewal.decision import failures
+
+    row = dict(key="other", role="test", through=1963)
+    v = dict(
+        soil_balance=1e-3,
+        bottom_a=1.0,
+        bottom_b=-0.1,
+        bottom_in=0.12,
+        bottom_after=0.052,
+        bottom_bin=3,
+        implicit=-1e-3,
+        corrected=0.0,
+        drainage=0.0,
+        last_sink=0.03,
+    )
+    record = {"exit": dict(reason="bad_soil", terms=v, k=52561)}
+    z = failures(row, record, {})
+    assert z["soil"] == 1e-3 and z["residual_after_accounting_mm"] == 0
+    assert z["after"] < z["zero"] < z["before"] and z["reason"] == "bad_soil"
+    assert "old_fortran_fixed_matrix" not in z and "old_full_fixed_matrix" not in z
+    assert v["drainage"] == 0.0 and v["soil_balance"] == 1e-3
 
 
 def test_first_ten_column_difference_keeps_a_subthreshold_sign_flip():

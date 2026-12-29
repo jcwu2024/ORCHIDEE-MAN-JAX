@@ -369,6 +369,15 @@ def assess(key, entry, plan, papers):
         return row, record, [], [], None
     bindings(key, m, plan)
     row["usda"] = m["input"]["njsc"]
+    # Assets.bind reads the forcing before integrating. This remains a full
+    # input inventory even if some modeled years are later rejected.
+    weather = m["input"]["weather"]
+    if len(weather) == 50:
+        row.update(
+            input_snow_50y_mm=sum(v["snow"] for v in weather),
+            input_snow_years=sum(v["snow"] > 0 for v in weather),
+            first_snow_year=next((v["year"] for v in weather if v["snow"] > 0), None),
+        )
     if "exit" in m:
         record["exit"] = exit = m["exit"]
         row.update(
