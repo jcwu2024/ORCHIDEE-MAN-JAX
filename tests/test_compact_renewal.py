@@ -788,3 +788,47 @@ def test_first_ten_column_difference_keeps_a_subthreshold_sign_flip():
     assert event["sign_changed"] and not event["flux_or_stock_over"]
     history["days"][364, 1] = -1.1e-8
     assert earliest(native, history)["end"] == 17520
+
+
+def test_whole_station_recovery_never_retries_a_physical_rejection(tmp_path, capsys):
+    from research.compact_physics.renewal.recover import room
+
+    states = {"one": "complete", "two": "short", "three": "physical_exit"}
+    for name in states:
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "receipt").touch()
+
+    def check():
+        return room(tmp_path, [*states, "four"], {}, lambda _, k: states[k])
+
+    assert check() == ["two", "four"]
+    states["two"] = "error"
+    assert check() == ["four"]
+    assert "isolated two" in capsys.readouterr().out
+    states["two"] = "short"
+    (tmp_path / "four").mkdir()
+    (tmp_path / "four" / "run.json").touch()
+    assert check() == ["two"]
+    assert "isolated four" in capsys.readouterr().out
+    states["two"] = "unknown"
+    with pytest.raises(ValueError, match="unrecognized"):
+        check()
+
+
+def test_window_recovery_only_fills_a_missing_whole_case(tmp_path):
+    from research.compact_physics.renewal import confirm_read, recover
+
+    for folder, case in (("window-01", "snow319"), ("window-02", "snow329")):
+        path = tmp_path / folder / case
+        path.mkdir(parents=True)
+        (path / "receipt").touch()
+    a = confirm_read.completed(tmp_path, "1", "2")
+    assert a["snow319"][1] == "1" and a["snow329"][1] == "2" and len(a) == 2
+    (tmp_path / "window-02/snow319").mkdir()
+    (tmp_path / "window-02/snow319/receipt").touch()
+    with pytest.raises(ValueError, match="repeated"):
+        confirm_read.completed(tmp_path, "1", "2")
+    assert recover.windows(["snow319"], 1, 8400, 207600)["maximum_core_seconds"] == 8400
+    for keys, n, d in ((["snow319"], 1, 207601), (["unknown"], 1, 0), (["snow319", "snow319"], 2, 0), (["late"], 2, 0)):
+        with pytest.raises(ValueError):
+            recover.windows(keys, n, 8400, d)

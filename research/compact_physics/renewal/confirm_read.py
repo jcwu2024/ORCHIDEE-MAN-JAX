@@ -234,6 +234,23 @@ def compact_summary(rec):
         )
 
 
+def completed(base, original, recovery):
+    """Never merge years. Each native case must belong to just one Slurm job."""
+    verify(original.isdigit() and (not recovery or recovery.isdigit() and original != recovery), "job identity")
+    selected = {}
+    for label, job in (("window-01", original), ("window-02", recovery)):
+        if not job:
+            continue
+        folder = base / label
+        verify(folder.resolve(strict=True) == folder, "window root")
+        for key in sum(confirm.WORK, ()):
+            if not (folder / key / "receipt").is_file():
+                continue
+            verify(key not in selected, "repeated native window")
+            selected[key] = (folder, job)
+    return selected
+
+
 def evaluate(args):
     verify(
         re.fullmatch("[a-f0-9]{40}", args.code)
@@ -263,17 +280,19 @@ def evaluate(args):
         pilot=info, proof=args.proof, trial=args.job, compact=compact, checks={}, release=False, training=False
     )
     cases = [(early, None, key) for key in ("cold", "previous")]
+    verify(not args.recovery or args.job, "missing original")
     if args.job:
-        verify(args.job.isdigit(), "slurm id")
-        active = base / "window-01"
+        bound = completed(base, args.job, args.recovery)
+        report["jobs"] = {key: job for key, (_, job) in bound.items()}
         candidates = sum(confirm.WORK, ())
-        absent = [k for k in candidates if not (active / k / "receipt").is_file()]
+        absent = [k for k in candidates if k not in bound]
         report["unconfirmed"] = absent
         for key in candidates:
             if key in absent:
                 continue
+            active, job = bound[key]
             if key == "full-shift089":
-                report["both"] = storm_read.december(active, args.code, args.job, arc, compact_sample=early)
+                report["both"] = storm_read.december(active, args.code, job, arc, compact_sample=early)
                 print(
                     "089",
                     report["both"]["observed_trigger"],
@@ -283,7 +302,7 @@ def evaluate(args):
                     report["both"]["daily"]["over"],
                 )
             else:
-                cases.append((active, args.job, key))
+                cases.append((active, job, key))
     rows = []
     for parent, job, key in cases:
         r = native_record(parent, args.code, job, key, arc)
@@ -315,5 +334,6 @@ if __name__ == "__main__":
     cli.add_argument("pilot")
     cli.add_argument("proof")
     cli.add_argument("--job")
+    cli.add_argument("--recovery")
     cli.add_argument("--write")
     evaluate(cli.parse_args())
