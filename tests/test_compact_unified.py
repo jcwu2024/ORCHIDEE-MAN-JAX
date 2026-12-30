@@ -421,3 +421,52 @@ def test_same_input_variants_keep_underlying_arm_and_exchange_one_layer_group():
     assert variants["profile_us"].liquid == a.liquid
     assert variants["profile_mc_reverse"].fast.humrel == b.fast.humrel
     assert a == row(0) and b == row(20)
+
+
+def test_shared_sweep_requires_same_state_weather_and_deck(monkeypatch):
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from research.compact_physics.physical import observe
+
+    called = []
+
+    def visit(*args, **kwargs):
+        called.append(1)
+        return None, len(called)
+
+    def window(folder, log, start, days, clock, deck):
+        policy = SimpleNamespace(deck=deck, source=True)
+        return observe.annual.kernel(start["site"], start["prior"], start["params"], days, log, water_audit=policy)
+
+    monkeypatch.setattr(observe.annual, "kernel", visit)
+    monkeypatch.setattr(observe.windows, "cut_control", window)
+    cut = observe.shared_replay()
+    start = dict(site=object(), params=object(), prior=np.array([1.0]))
+    days = np.array([1.0, 2.0])
+    log = {}
+    assert cut(None, log, start, days, 1, "a") == cut(None, log, start, days, 2, "a") == (None, 1)
+    assert log["reused_annual_observation"] == 1
+    start["prior"][0] = 4
+    assert cut(None, {}, start, days, 3, "a") == (None, 2)
+    days[1] = 0
+    assert cut(None, {}, start, days, 4, "a") == (None, 3)
+    assert cut(None, {}, start, days, 5, "b") == (None, 4)
+    assert observe.annual.kernel is visit
+
+
+def test_layer_diagnosis_uses_both_neighbors_and_integrates_column():
+    import numpy as np
+
+    from research.compact_physics.physical import route_audit
+
+    dz = np.r_[0.0, 2.0 ** np.arange(10)]
+    m = np.full((2, 11), 0.045)
+    m[1, 7] += 1.0e-6
+    sums = route_audit.volume(m, dz)
+    assert sums[0].sum() == pytest.approx(dz.sum() * 0.045)
+    assert sums[1, 6] - sums[0, 6] == pytest.approx(1e-6 * dz[7] / 8)
+    assert np.array_equal(np.nonzero(sums[0] != sums[1])[0], [6, 7, 8])
+    assert route_audit.first([101, 102], [False, True]) == 102
+    assert route_audit.first([101, 102], [False, False]) is None

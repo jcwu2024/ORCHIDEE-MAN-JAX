@@ -13,9 +13,10 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
+from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
-from ..renewal import records
+from ..renewal import annual, records
 from ..supply import quota
 from . import inputs, station, windows
 
@@ -26,6 +27,8 @@ DRY = "221.0-107.0"
 SNOW = "329.0-053.0"
 THERMAL_DAYS = {DRY: (151, 195, 434, 439, 453, 472, 474), SNOW: (79, 80)}
 MASK_DAYS = (40, 42, 96, 97, 213, 328, 329, 353, 357, 359, 360, 388, 562, 705, 706, 707, 710, 714)
+PRIOR = "6fdeed893122b0487a9dae4d40c2aa417fbca6bd"
+SNOW_SEAL = "048f351fcd1d96068b6a1c8309f888b931e2ad331c131ce399fd4edf3882f134"
 
 
 def cuts():
@@ -35,18 +38,56 @@ def cuts():
     }
 
 
+def shared_replay():
+    """One real checked annual sweep for all observed days of that year.
+
+    This closure is used only inside cut_control, never during simulation.
+    Reuse requires the exact same material objects, deck and numerical
+    inputs. Each day is still separately executed, split and restarted.
+    """
+    original = windows.cut_control
+    kernel = annual.kernel
+    cache = {}
+
+    def cut(folder, log, start, days, clock, deck):
+        def one(site, state, params, segment, trace, *, water_audit):
+            verify(site is start["site"] and params is start["params"], "observer start")
+            values = records.tree_signature(pkg.flatten(dict(prior=state, forcing=segment)))
+            key = (id(start), id(days), water_audit.deck, water_audit.source, values)
+            trace.update(inputs=values)
+            if key in cache:
+                source, result = cache[key]
+                trace.update(reused_annual_observation=source)
+                return result
+            cache.clear()
+            result = kernel(site, state, params, segment, trace, water_audit=water_audit)
+            if result[0] is None:
+                cache[key] = (clock, result)
+            return result
+
+        with patch.object(annual, "kernel", one):
+            return original(folder, log, start, days, clock, deck)
+
+    return cut
+
+
 def assess(folder, code):
     rows = {}
     pins = records.data(folder / "pins.json", (folder / "receipt").read_text().strip())
     verify(pins["code"] == code and set(pins["sealed"]) == set(cuts()), "observer pin")
     for key, clocks in cuts().items():
-        home = folder / key
+        base = folder.parent / "views-02" if key == SNOW else folder
+        if key == SNOW:
+            verify(pins["sealed"][key] == SNOW_SEAL, "snow control lost")
+        home = base / key
         m = records.data(home / "seal.json", pins["sealed"][key])
-        with station.bundle(home / "column.zip", code, key, "train", expected=m["archive"]) as (doc, read, _):
+        with station.bundle(
+            home / "column.zip", PRIOR if key == SNOW else code, key, "train", expected=m["archive"]
+        ) as (doc, read, _):
             verify(
                 m["status"] == doc["status"] == "probe"
                 and m["receipt"] == sha(records.encode(doc))
-                and doc["label"] == folder.name
+                and doc["label"] == base.name
                 and doc["job"] is None,
                 "physical trial",
             )
@@ -79,15 +120,19 @@ def main(action, rev, label):
     )
     root = inputs.OUTPUT / label
     # CUTS is consulted only by the numerical observer and its independent reader.
-    with patch.dict(windows.CUTS, cuts()):
+    with patch.dict(windows.CUTS, cuts()), patch.object(windows, "cut_control", shared_replay()):
         if action == "read":
             return assess(root, rev)
         verify(action == "run", "mode")
         root.mkdir()
         quota.capture(root, 2400, paired=True)
         assets = inputs.PaperAssets()
-        pins = {}
-        for key in (SNOW, DRY):
+        # views-02 completed the snow station before a compiler allocation
+        # failure in the next station. Pin that seal. Retry only the latter.
+        prev = records.data(inputs.OUTPUT / "views-02" / SNOW / "seal.json", SNOW_SEAL)
+        verify(prev["code"] == PRIOR and prev["key"] == SNOW and prev["status"] == "probe", "old snow result")
+        pins = {SNOW: SNOW_SEAL}
+        for key in (DRY,):
             verify(assets.rows[key]["isolation"] == "train", "research cases only")
             place = root / key
             place.mkdir()
