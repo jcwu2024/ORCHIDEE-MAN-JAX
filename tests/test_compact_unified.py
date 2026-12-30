@@ -577,3 +577,77 @@ def test_window_observation_retains_a_failed_label_and_a_subthreshold_mask():
         w.trace(samples, [dict(cell, compact="0.19")], False)
     with pytest.raises(ValueError, match="gate"):
         w.trace(samples, [dict(cell, limit="1e-5")], False)
+
+
+def test_full_ledger_and_partial_references_have_different_rights():
+    import numpy as np
+
+    from research.compact_physics.physical import pairs
+
+    full = np.zeros((18250, 6))
+    candidate = np.zeros((18250, 10))
+    exact = pairs.six(full, candidate)
+    assert exact["all_six"] and not exact["matched"]
+    candidate[1, 0] = 1e-17
+    hit = pairs.six(full, candidate)
+    assert not hit["all_six"] and hit["over"] == 0 and hit["zero_mismatch"] == 1
+    full[1, 0] = -1e-17
+    flip = pairs.six(full, candidate)
+    assert flip["signs"] == 1 and flip["zero_mismatch"] == 0 and not flip["all_six"]
+
+
+def test_paper_annual_gate_does_not_release_endpoints_or_reconstruct_1995():
+    import numpy as np
+
+    from research.compact_physics.physical import score
+
+    a = np.ones((50, 4))
+    ends = np.stack([np.arange(50), 2 * np.arange(50)], axis=-1).astype(float)
+    true_end = ends[-2:].copy()
+    true_end[0, 0] += 2
+    info, old = score.totals("s", "test", a, ends, a, true_end)
+    assert info["paper"] and not old and info["AGB_gain15"] == 15 and info["BGB_gain49"] == 98
+    assert info["paper_g1_AGB_final"] == 2 and info["paper_g1_AGB_sign_count"] == 1
+    assert "paper_g15_AGB_final" not in info
+    change = ends.copy()
+    change[34, 0] += 1.25
+    diff = score.curve(ends, change)
+    assert diff["g15_AGB_final"] == 1.25 and diff["end_AGB_peak"] == 1.25 and diff["end_AGB_worst"] == 1995
+    with pytest.raises(ValueError, match="history role"):
+        score.totals("s", "test", a, ends, a, true_end, (a, ends, {}))
+
+
+def test_global_evidence_marks_changed_and_unseen_water_events():
+    from research.compact_physics.physical import score
+
+    zero = dict(reason="thin_snow", soil_balance=0.0, snow_balance=-1e-6, combined_balance=-1e-6)
+    now = [dict(zero, k=k) for k in (1, 48, 17521)]
+    before = {1: [0.0, -1e-6, -1e-6], 48: [0.0, -2e-6, -2e-6], 49: [0.0, -1e-6, -1e-6]}
+    v = list(score.water("s", "train", now, before))
+    assert [r["old"] for r in v] == ["equal", "changed", "absent", "new"]
+    assert [r["step"] for r in v] == [1, 48, 1, 1] and v[-1]["year"] == 1962
+    with pytest.raises(ValueError, match="warning"):
+        list(score.water("s", "train", now + now, before))
+
+
+def test_global_evidence_refuses_incomplete_results_before_paper_scoring():
+    from collections import defaultdict
+    from types import SimpleNamespace
+
+    from research.compact_physics.physical import verification
+
+    record = {"njsc": 1, "isolation": "train", "latitude": 0, "longitude": 0}
+    refs = SimpleNamespace(plan={"sites": {"s": record}}, keys=set())
+    table = defaultdict(list)
+    item = dict(status="short", through=2009, exit_read=True, attempts=[], error="timeout")
+    verification.entries(
+        "s", item, {}, {}, refs, {"s": ("train", None, None, True)}, {}, {}, {}, {}, table, {}, "train"
+    )
+    s = table["sites"][0]
+    assert (
+        not s["complete"]
+        and s["paper"] is None
+        and s["strict_water"] is None
+        and s["pair"] is None
+        and not s["teacher"]
+    )
