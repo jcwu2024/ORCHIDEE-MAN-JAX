@@ -99,14 +99,24 @@ def member(p, norm, site, initial, params, seed, days, target):
     return metrics, (end, stocks, truth, ledger.max(0), counts.sum(0))
 
 
-def objective(p, norm, batch):
+def objective(p, norm, batch, weights):
     err, (terms, aux) = jax.vmap(checkify.checkify(member), in_axes=(None, None, 0, 0, 0, 0, 0, 0))(p, norm, *batch)
-    weights = jnp.asarray(WEIGHT)
     return (terms.mean(0) @ weights) / weights.sum(), (err, terms, aux)
 
 
-def proposal(p, optimizer, norm, batch):
-    """Caller must pass the checkified errors and validate all arrays before accepting either output."""
-    (loss, evidence), grad = jax.value_and_grad(objective, has_aux=True)(p, norm, batch)
+def derivatives(p, norm, batch, weights):
+    """Also expose the loss cotangent at the first morning, without differentiating labels."""
+
+    def evaluate(params, mc):
+        state = batch.initial
+        state = state._replace(boundary=state.boundary._replace(mc=mc))
+        return objective(params, norm, batch._replace(initial=state), weights)
+
+    (loss, evidence), (grad, initial) = jax.value_and_grad(evaluate, (0, 1), has_aux=True)(p, batch.initial.boundary.mc)
+    return loss, grad, initial, evidence
+
+
+def propose(p, optimizer, grad):
+    """Call after validating the batch. Do not accept nonfinite moments or weights."""
     updates, next_optimizer = OPTIMIZER.update(grad, optimizer, p)
-    return optax.apply_updates(p, updates), next_optimizer, loss, grad, evidence
+    return optax.apply_updates(p, updates), next_optimizer

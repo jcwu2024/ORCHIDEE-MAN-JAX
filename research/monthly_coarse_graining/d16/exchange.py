@@ -9,6 +9,7 @@ import jax.numpy as jnp
 import numpy as np
 from jax.experimental import checkify
 
+from jax_orchidee.sechiba import diffuco as df
 from jax_orchidee.sechiba import hydrol as hy
 from jax_orchidee.sechiba import thermosoil as th
 
@@ -149,7 +150,42 @@ def diagnose(dz, roots, mc, raw):
     return final, us, h, growth, wetness
 
 
-def hydrology(site, state, air, y):
+def intercept(initial, cap, caught, fraction, dew, dew_flux):
+    """DIFFUCO uses entering water. HYDROL subtracts the resulting signed
+    exchange before adding intercepted rain and imposing the upper cap.
+    The post-energy flux can exceed the initial estimate on a drying step.
+    """
+
+    def step(old, args):
+        rain, rate, condense, dew_rate = args
+        wet = jnp.where(condense, dew_rate, jnp.maximum(old, 0.0) * rate)
+        work = old - wet + rain
+        store = jnp.minimum(work, cap)
+        return store, (store, wet, work - store)
+
+    return jax.lax.scan(step, initial, (caught, fraction, dew, dew_flux), unroll=8)[1]
+
+
+def partition(veget, lai, h, dew, logit):
+    """Supply is a gate and a predictor, not an upper bound on an ET fraction."""
+    live = (h > 1e-8) & (lai > 0.0) & ~dew
+    return jnp.where(live, jax.nn.sigmoid(logit + 4.0 * (veget * h - 0.5)), 0.0)
+
+
+def surface_front(net, water, room):
+    """Accumulate at the shallow boundary in mm. Spread the excess down the grid.
+
+    This is a spatial prior for the decoder, not a replacement HYDROL solver.
+    """
+
+    def place(amount, capacity):
+        edge = jnp.concatenate((jnp.zeros_like(capacity[:1]), jnp.cumsum(capacity[:-1])))
+        return jnp.clip(amount[:, None] - edge, 0.0, capacity)
+
+    return place(net, jnp.maximum(room, 0)) - place(-net, jnp.maximum(water, 0))
+
+
+def hydrology(site, state, air, y, surface):
     """Learn the flux magnitudes and redistribution. Carry the two real stores.
 
     The canopy receives the same intercepted rain and has the same upper bound
@@ -164,9 +200,17 @@ def hydrology(site, state, air, y):
     solar = 1800.0 * air.swdown / 2.45e6  # demand scale only, not an energy closure
     intercepted = plant.veget * (1.0 - cfg.throughfall) * rain
     cap = cfg.interception_capacity * plant.veget * plant.lai
-    wet_demand = plant.veget * (solar * jax.nn.sigmoid(y[:, 2] - 0.9) + 0.02 * jnp.tanh(y[:, 2]))
-    store, unpaid, spill = reservoir(b.store, intercepted - wet_demand, jnp.minimum(b.store, 0.0), cap)
-    wet = wet_demand - unpaid
+    # diffuco_main 644–646 and diffuco_comb 3137–3240 use the previous
+    # surface temperature (not air or the newly predicted end temperature).
+    entering_surface = jnp.concatenate((b.surface[None], surface[:-1]))
+    dew = df.diffuco_qsatt_explicit(temp_sol=entering_surface, pb=air.pb) < air.qair
+    # Replace the energy solve by a learned departure from a limited demand.
+    # Only the pre-energy reference is storage-limited (diffuco_inter 1496–1537).
+    demand0 = solar * plant.veget * jax.nn.sigmoid(y[:, 2] - 0.9)
+    correction = 0.15 * plant.veget * y[:, 2]
+    fraction = (demand0 + correction) / jnp.maximum(jnp.maximum(cap, demand0), 1e-8)
+    dew_flux = df.diffuco_dew_vegetation_coefficient(plant.lai) * (demand0 + correction)
+    store, wet, spill = intercept(b.store, cap, intercepted, fraction, dew, dew_flux)
     ground = rain - intercepted + spill
 
     start = jnp.dot(b.mc, dh)
@@ -176,27 +220,32 @@ def hydrology(site, state, air, y):
     # Explicit dawn supply conditions the learned withdrawal and the profile.
     stress = jnp.clip((b.mc[:5].mean() - mcr) / (mcf - mcr), 0.0, 1.0)
     access = plant.veget * b.us.sum() + (1.0 - plant.veget) * stress
-    demand = solar * jax.nn.sigmoid(y[:, 5] - 0.15) * (0.15 + 0.85 * access) + 0.025 * jnp.tanh(y[:, 5])
+    demand = solar * jax.nn.sigmoid(y[:, 5] - 0.15) * (0.15 + 0.85 * access) + 0.15 * y[:, 5]
     lower = jnp.minimum(start, mcr * dh.sum())
     volume, unmet, overflow = reservoir(start, ground - runoff - drain - demand, lower, mcs * dh.sum())
     runoff = runoff + overflow
     evaporation = demand - jnp.maximum(unmet - drain, 0.0)
     drain = jnp.maximum(drain - unmet, 0.0)
 
-    # A bounded tilt relative to the dawn profile, with a depth-dependent rate.
-    # Each row is diagnosed at its OWN water volume, including partial rainfall.
-    dt = jnp.arange(1, 49, dtype=b.mc.dtype)[:, None] / 48.0
+    # Use actual dawn uptake weights as a spatial prior. For each prefix
+    # account for surface input and bottom drainage before learned redistribution.
+    # The two-metre average is a poor proxy for wetting the ~1 mm surface node.
+    entry_fraction = partition(plant.veget, plant.lai, b.humrel, dew, y[:, 6])
+    transpired = evaporation * entry_fraction
+    sink = jnp.cumsum(transpired)[:, None] * (b.us / jnp.where(b.humrel > 1e-8, b.humrel, 1.0))
+    top = jnp.cumsum(ground - runoff - (evaporation - transpired))
+    net = surface_front(top, (b.mc - mcr) * dh, (mcs - b.mc) * dh) - sink
+    net = net.at[:, -1].add(-jnp.cumsum(drain))
+    prior = hy.hydrol_layer_moisture_content(b.mc + net / dh, cfg.dz) / dh
     rate = 1.0 / (1.0 + cfg.zz / 120.0)
-    mean = volume[:, None] / dh.sum()
-    departure = b.mc - start / dh.sum()
-    desired = mean + (1.0 - 0.12 * dt * rate) * departure + (mcs - mcr) * rate * jnp.tanh(y[:, 7:18]) * dt
+    desired = prior + (mcs - mcr) * rate * jnp.tanh(y[:, 7:18])
     mc = profile(desired, volume, dh, mcr, mcs)
     roots, us, h, growth, moisture = diagnose(cfg.dz, b.roots, mc, raw)
     # The source inlet, not the new supply, determines whether roots can pay.
     # This partitions a learned total, not 11 independently solved Richards sinks.
     inlet = jnp.concatenate((b.humrel[None], h[:-1]))
-    share = jax.nn.sigmoid(y[:, 6] + 1.0) * plant.veget * jnp.minimum(inlet, 1.0)
-    transpiration = jnp.where((inlet > 1e-8) & (plant.lai > 0), share * evaporation, 0.0)
+    share = partition(plant.veget, plant.lai, inlet, dew, y[:, 6])
+    transpiration = share * evaporation
     flux = jnp.stack((wet, evaporation - transpiration, transpiration), axis=-1)
     routes = jnp.stack((runoff, drain), axis=-1)
 
@@ -223,8 +272,8 @@ def exchange(p, norm, site, state, day):
     """One physical state at dawn. Half-hour fields are diagnosed before STOMATE."""
     daily, y = decode(p, site, state, day)
     air, b = day.air, state.boundary
-    water, h, growth, moisture, flux, routes, errors, limited = hydrology(site, state, air, y)
     surface = air.temp_air + 0.004 * air.swdown + 9.0 * jnp.tanh(y[:, 0])
+    water, h, growth, moisture, flux, routes, errors, limited = hydrology(site, state, air, y, surface)
     q = air.qair + norm.humidity.inverse(y[:, 1])
     # Relaxation to a learned thermal forcing with depth-varying response.
     # The first 11 levels carry a subdaily anomaly that vanishes at day end.

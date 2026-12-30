@@ -54,6 +54,33 @@ def operators(examples):
         expected.append((old, max(-0.02 - trial, 0), max(trial - 0.5, 0)))
     actual = jax.jit(exchange.reservoir)(-0.02, values, -0.02, 0.5)
     diff = compare(dict(bucket=np.asarray(expected).T), dict(bucket=np.asarray(actual)))
+    # A positive entering store can end negative. Negative debt survives
+    # the next dry interval, then dew, rainfall and overflow pay it back.
+    sequence = np.arange(48)
+    stores, wet, spill = jax.jit(exchange.intercept)(
+        0.01,
+        0.02,
+        (sequence == 3) * 0.03,
+        np.full(48, 1.2),
+        sequence == 2,
+        np.full(48, -0.003),
+    )
+    diff.update(
+        compare(
+            dict(canopy=stores[:4], wet=wet[:4], spill=spill[:4]),
+            dict(
+                canopy=np.array([-0.002, -0.002, 0.001, 0.02]),
+                wet=np.array([0.012, 0.0, -0.003, 0.0012]),
+                spill=np.array([0.0, 0.0, 0.0, 0.0098]),
+            ),
+        )
+    )
+    prior = jax.jit(exchange.surface_front)(np.array([0.8, -0.2]), np.array([0.1, 0.5]), np.array([0.4, 0.6]))
+    diff.update(compare(dict(front=prior), dict(front=np.array([[0.4, 0.4], [-0.1, -0.1]]))))
+    trans = jax.jit(exchange.partition)(
+        0.3, 0.4, np.array([1.0, 0.0, 1.0]), np.array([False, False, True]), np.full(3, 4.0)
+    )
+    verify(trans[0] > 0.3 and trans[1] == trans[2] == 0, "partition must expose full range and close dry/dew")
 
     # No simulated teacher is needed. Wetness, US and h are checked against
     # the last half-hour of three days per window, using actual *end* root support.
@@ -154,6 +181,7 @@ def replay(home, p, norm, batch, binding):
         max_abs_canopy_soil_water_carbon=rec.balance.max(1).tolist(),
         signed_days=(rec.obs[:, :, 0] < 0).sum(1).tolist(),
         limited_intervals=rec.limited.sum(1).tolist(),
+        signed_store_days=(states.boundary.store < -1e-8).sum(1).tolist(),
         last=end.clock.tolist(),
         stocks=rec.obs[:, 364::365, 2:4].tolist(),
     )
@@ -243,23 +271,63 @@ def run(source, home):
     transfer_s = time.perf_counter() - upload
     end, records = replay(home, p, norm, batch, identity)
     print("joint differentiation, no teacher correction")
-    args = (p, objective.OPTIMIZER.init(p), norm, batch)
-    exe, build = forge_bench.build(jax.jit(objective.proposal), args)
+    args = (p, norm, batch, jax.device_put(np.asarray(objective.WEIGHT)))
+    exe, build = forge_bench.build(jax.jit(objective.derivatives), args)
     print("joint build", build)
-    (new, adam, loss, grad, (err, terms, aux)), seconds = timed(exe, args)
+    tick = time.perf_counter()
+    device = jax.block_until_ready(exe(*args))
+    seconds = time.perf_counter() - tick
+    tick = time.perf_counter()
+    loss, grad, initial, (err, terms, aux) = jax.device_get(device)
     err.throw()
-    verify(np.isfinite(loss) and np.isfinite(terms).all(), "rejected batch")
+    verify(
+        np.isfinite(loss)
+        and np.isfinite(terms).all()
+        and np.isfinite(initial).all()
+        and all(np.isfinite(g).all() for g in jax.tree.leaves(grad)),
+        "rejected batch",
+    )
+    readback = time.perf_counter() - tick
     final, stocks, truth, budgets, counts = aux
     pair = compare(
         dict(final=final, stocks=stocks, budget=budgets),
         dict(final=end, stocks=records.obs[:, 364::365, 2:4], budget=records.balance.max(1)),
     )
+    optimizer_args = (p, objective.OPTIMIZER.init(p), device[1])
+    optimizer, adam_build = forge_bench.build(jax.jit(objective.propose), optimizer_args)
+    (new, adam), adam_s = timed(optimizer, optimizer_args)
     proof = verify_update(home / "probe-only.npz", p, new, adam, grad)
     verify(proof["initial"] == identity["weights"], "initial weights")
+    print("one accepted update", float(loss), proof["gradient_norm"], seconds, adam_s)
+    # Reuse the identical differentiated executable and unchanged initial
+    # weights. A terminal-only cotangent cannot reach day zero through the
+    # teacher, the inventory baseline or an optimizer update. No second step.
+    terminal = np.zeros(len(objective.WEIGHT))
+    terminal[-1] = 1.0
+    (value, gt, start_mc, (fault, tt, tail)), audit_s = timed(exe, (*args[:-1], jax.device_put(terminal)))
+    fault.throw()
+    compare(dict(terms=terms, stocks=stocks), dict(terms=tt, stocks=tail[1]))
+    np.testing.assert_allclose(value, terms[:, -1].mean(), rtol=1e-12, atol=1e-15)
+    magnitude = float(np.sqrt(sum(np.vdot(g, g) for g in jax.tree.leaves(gt))))
+    cross = np.linalg.norm(start_mc, axis=1)
+    verify(
+        np.isfinite(magnitude) and magnitude > 0 and np.isfinite(cross).all() and (cross > 0).all(), "growth adjoint"
+    )
     report = dict(
         binding=identity,
         build=build,
-        execution_s=seconds,
+        execution_s=seconds + readback + adam_s,
+        gradient_s=seconds,
+        gradient_readback_s=readback,
+        adam_build=adam_build,
+        adam_s=adam_s,
+        terminal_check=dict(
+            loss=float(value),
+            weight_gradient_norm=magnitude,
+            day_zero_mc_norm=cross.tolist(),
+            seconds=audit_s,
+            updates=0,
+        ),
         transfer_s=transfer_s,
         read_s=read_s,
         loss=float(loss),
