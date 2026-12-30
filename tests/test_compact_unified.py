@@ -718,3 +718,74 @@ def test_dry_statement_replay_separates_observed_exit_and_solve(monkeypatch):
         np.testing.assert_array_equal(row[-11:], roots[0])
     with pytest.raises(ValueError, match="layer inputs"):
         literal.fortran("stub", cfg, dict(data, tri=np.ones((1, 11))), roots, smooth=True)
+
+
+def test_dry_probe_counts_support_separately_from_tolerance():
+    import numpy as np
+
+    from research.compact_physics.physical import event_detail as ev
+
+    tests, events = [], []
+    ev.register(
+        tests,
+        {},
+        events,
+        np.array([[0.0, 0.0, 1.0]]),
+        np.array([[1e-16, 1e-8, 1.0000002]]),
+        "roots",
+        np.array([122658]),
+    )
+    assert tests[0]["over"] == 1
+    assert tests[0]["positive_switch"] == tests[0]["exact_zero_diff"] == 2
+    assert len(events) == 3 and events[1]["index_1based"] == "2"
+    a = np.zeros((365, 6))
+    b = np.zeros_like(a)
+    a[0, 0] = 1.0e-16
+    a[0, 1] = -1.0
+    a[3, 1] = 1.0
+    b[2, 0] = -2.0e-15
+    row, flip = ev.flux_summary(a, b)
+    assert flip.sum() == row["positive_switch"] == 1 and row["zero_switch"] == 2
+    assert row["C_negative"] == 1 and row["switch_npp"] == -1 and row["all_npp"] == 0
+
+
+def test_trace_uses_source_supply_threshold_but_lpj_positive_test():
+    from collections import defaultdict
+
+    import numpy as np
+
+    from research.compact_physics.physical import native_trace
+
+    data = {
+        name: dict(
+            clock=np.array([17569, 17570]), humrel=np.array([1.0e-8, 0.0]), exit_humrel=np.zeros(2), gpp=np.zeros(2)
+        )
+        for name in ("F", "C", "B")
+    }
+    data["C"]["humrel"][0] = 1.00000001e-8
+    data["F"]["humrel"][1] = 1.0e-17
+    data["F"]["gpp"][1] = 1.0e-17
+    result = defaultdict(list)
+    native_trace.gates(result, {"key": "probe", "year": 1962}, data)
+    read, charge = result["turns"]
+    assert read["humrel_diff"] and not read["gpp_diff"]
+    assert not charge["humrel_diff"] and charge["gpp_diff"]
+    assert charge["day"] == 2 and charge["step"] == 2
+
+
+def test_trace_rejects_missing_or_duplicated_actual_keys():
+    from research.compact_physics.physical import native_trace
+
+    p = {"VCMAX25": 50.0}
+    m = {"effective": p, "executed": p, "flags": {"CHECK_CWRR": False}}
+    deck = b"VCMAX25__00014=50\nCHECK_CWRR=FALSE\nDT_SECHIBA=1800\nNVM=14\nATM_CO2=320\nTIDES=FALSE\nCHECK_CWRR2=FALSE\nREAD_TIDE=TRUE\nREAD_SALINITY=TRUE\n"
+    assert native_trace.settings(deck, m, 320.0)["TIDES"] is False
+    for corrupt in (
+        deck + b"CHECK_CWRR=FALSE\n",
+        deck.replace(b"VCMAX25", b"VCMAX"),
+        deck.replace(b"TIDES=FALSE", b"TIDES=TRUE"),
+    ):
+        with pytest.raises(ValueError):
+            native_trace.settings(corrupt, m, 320.0)
+    with pytest.raises(ValueError, match="root input"):
+        native_trace.read_181([b" RS_ROOT_IN 1 4 1 11 T"], 1983)
