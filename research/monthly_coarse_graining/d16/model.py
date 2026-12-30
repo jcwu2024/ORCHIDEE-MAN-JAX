@@ -7,10 +7,10 @@ import jax.numpy as jnp
 from jax.experimental import checkify
 
 from .. import bridge_cold_model as cold
-from .. import compact_carbon, compact_water, forge_method, large_model, negative_gpp
+from .. import compact_carbon, compact_water, forge_method, large_model
 from .. import daily_boundary as net
 from .. import daily_reduced as base
-from . import exchange
+from . import decline, exchange
 
 
 class State(NamedTuple):
@@ -101,7 +101,7 @@ def advance(p, norm, site, old, params, seed, day):
     plant, c = jax.lax.cond(
         state.clock == 0,
         establish,
-        lambda: negative_gpp.carbon_step(state.plant, forcing, params, site.geometry),
+        lambda: decline.carbon_step(state.plant, forcing, params, site.geometry),
     )
     checkify.check(c.valid & (jnp.abs(c.balance) < 1e-8), "carbon transition at {clock}", clock=day.end_clock)
     checkify.check(jnp.isfinite(state.inundation), "inundation")

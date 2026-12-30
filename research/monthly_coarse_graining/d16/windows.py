@@ -23,6 +23,10 @@ DAYS = 5 * 365
 NORM = "forge_6cba639e/data"
 
 
+class OutsideDomain(ValueError):
+    """Intact data outside D16's physical domain. Never swallow corrupt inputs."""
+
+
 class Target(NamedTuple):
     obs: object
     moisture: object
@@ -49,9 +53,14 @@ class Example(NamedTuple):
     target: Target
 
 
-def shuffle(pairs, epoch, batch_size):
+def shuffle(pairs, epoch, batch_size, *, formal=False):
     """Every distinct (station, start) exactly once, including an incomplete last batch."""
-    authorized = forge_pool.pool()
+    if formal:
+        from .. import atlas_plan
+
+        authorized = set(atlas_plan.TRAIN)
+    else:
+        authorized = forge_pool.pool()
     keys = sorted(pairs)
     verify(keys and len(set(keys)) == len(keys) and 0 <= epoch < 10000 and batch_size > 0, "epoch or duplicate")
     verify(all(station in authorized and first in YEARS for station, first in keys), "training windows only")
@@ -211,7 +220,8 @@ class Reader:
             "initial state",
         )
         np.testing.assert_array_equal(origin["params"], header["link"]["params"])
-        np.testing.assert_array_equal(site.snow["snowdz"], 0)
+        if np.any(site.snow["snowdz"]):
+            raise OutsideDomain("snow")
         np.testing.assert_array_equal(site.heat.veget_max, [[0.0, 1.0]])
         expected_dh = (site.water.dz + np.r_[site.water.dz[1:], 0.0]) / 2
         np.testing.assert_allclose(site.water.dh, expected_dh, atol=1e-10, rtol=0)
@@ -237,7 +247,8 @@ class Reader:
         np.testing.assert_array_equal(labels["temp_sol"][-1, -1], f.ground_temperature)
         np.testing.assert_array_equal(labels["temperature"][:, :11], labels["stempdiag"][:, -1])
         np.testing.assert_allclose(labels["us"].sum(1), labels["next_humrel"], atol=1e-12, rtol=0)
-        verify(np.all(labels["carbon.valid"]) and np.all(labels["ledger.heat_min"] > 274.15), "teacher domain")
+        if not np.all(labels["carbon.valid"]) or not np.all(labels["ledger.heat_min"] > 274.15):
+            raise OutsideDomain("teacher carbon or warm-soil gate")
         flux = np.stack([labels[k] for k in ("wet", "bare", "transpir")], axis=-1)
         routes = np.stack([labels["ledger.runoff"], labels["ledger.drainage"]], axis=-1)
         storage = np.r_[
@@ -246,7 +257,8 @@ class Reader:
         ]
         residual = np.diff(storage) + flux.sum((1, 2)) + routes.sum(1) - days.air.precip_rain.sum(1)
         peak = float(np.max(np.abs(residual)))
-        verify(peak < 1e-8, "teacher signed rain/soil/canopy ledger")
+        if not peak < 1e-8:
+            raise OutsideDomain(f"teacher signed rain/soil/canopy ledger {peak}")
         target = Target(
             *(labels[k] for k in ("obs", "moisture", "temperature", "roots", "us", "store")),
             *[np.concatenate((labels[k][:, 1:], labels["next_" + k][:, None]), axis=1) for k in ("humrel", "qsurf")],
