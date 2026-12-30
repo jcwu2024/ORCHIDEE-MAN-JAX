@@ -7,7 +7,7 @@ import jax
 import numpy as np
 from jax.experimental import checkify
 
-from .. import atlas_score, canopy_data, canopy_inputs, forge_score, large_eval_core
+from .. import large_eval_core
 from ..delivery_capture import verify
 from . import epoch, fit, model
 
@@ -62,6 +62,8 @@ def forecast(run, weights, norm, case):
 
 
 def summarize(rows):
+    from .. import atlas_score
+
     result = {}
     for mode in ("strict", "signed"):
         accepted = {s: v for s, v in rows.items() if v[mode]}
@@ -74,6 +76,8 @@ def summarize(rows):
 
 
 def evaluate(base, home, engine, weights, release, *, pilot):
+    from .. import canopy_data, canopy_inputs, forge_score
+
     verify(
         pilot
         and release["binding"]["mode"] == "smoke"

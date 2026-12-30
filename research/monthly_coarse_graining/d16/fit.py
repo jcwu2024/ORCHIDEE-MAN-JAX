@@ -156,9 +156,14 @@ def train(engine, reader, mode, source, home, *, resume=False, stop=None):
     if resume:
         state, history, todo = epoch.restore(home, identity, initial)
     else:
-        home.mkdir(exist_ok=False, parents=True)
+        home.mkdir(exist_ok=mode == "epoch", parents=True)
         state, history, todo = initial, [], plan["order"]
-        epoch.atomic(home / "plan.json", epoch.encode(dict(binding=identity, plan=plan)))
+        path = home / "plan.json"
+        plan_raw = epoch.encode(dict(binding=identity, plan=plan))
+        if path.exists():
+            verify(not (home / "head.json").exists() and path.read_bytes() == plan_raw, "not an empty recovery")
+        else:
+            epoch.atomic(path, plan_raw)
     for keys in todo:
         i = len(history)
         proof = home / "probe-only.npz" if mode != "epoch" and i == 0 else None

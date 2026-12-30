@@ -1,10 +1,17 @@
 """No accelerator or optimizer needed for schedule and checkpoint metadata tests."""
 
+import csv
 import unittest
 from hashlib import sha256
 from types import SimpleNamespace
 
-from . import epoch
+from .. import forge_pool
+from . import epoch, windows
+
+
+def historical_training_only():
+    with (forge_pool.HERE / "ATLAS_TRAINING.tsv").open(encoding="utf8") as f:
+        return tuple(sorted(r["site"] for r in csv.DictReader(f, delimiter="\t")))
 
 
 def adam(step):
@@ -46,10 +53,10 @@ def fake():
 
 class Schedule(unittest.TestCase):
     def test_full_epoch(self):
-        from .. import atlas_plan
+        permitted = historical_training_only()
 
-        sites = tuple((s, y) for s in sorted(atlas_plan.TRAIN) for y in epoch.windows.YEARS)
-        p = epoch.plan("epoch", sites)
+        sites = tuple((s, y) for s in permitted for y in windows.YEARS)
+        p = epoch.plan("epoch", sites, training=permitted)
         m = epoch.summary(p["order"], [])
         self.assertEqual([len(b) for b in p["order"]], [8] * 563 + [6])
         self.assertEqual(m["planned"]["sites"], 451)
@@ -59,16 +66,16 @@ class Schedule(unittest.TestCase):
         self.assertEqual(m["updates"], 0)
 
     def test_formal_enrollment_is_not_the_legacy_pool(self):
-        from .. import atlas_plan
+        permitted = historical_training_only()
 
-        sites = tuple((s, y) for s in sorted(atlas_plan.TRAIN)[:4] for y in epoch.windows.YEARS)[:-1]
-        first = epoch.plan("epoch", sites)
-        again = epoch.plan("epoch", sites, 1)
+        sites = tuple((s, y) for s in permitted[:4] for y in windows.YEARS)[:-1]
+        first = epoch.plan("epoch", sites, training=permitted)
+        again = epoch.plan("epoch", sites, 1, training=permitted)
         self.assertNotEqual(first["order"], again["order"])
         self.assertEqual(sorted(sum(first["order"], [])), sorted(sum(again["order"], [])))
         self.assertEqual(len(first["order"]), 5)
         with self.assertRaises(ValueError):
-            epoch.plan("epoch", ((atlas_plan.DEV[0], 1961),))
+            epoch.plan("epoch", (("089.0-109.0", 1961),), training=permitted)
         with self.assertRaises(ValueError):
             epoch.plan("epoch", ())
 

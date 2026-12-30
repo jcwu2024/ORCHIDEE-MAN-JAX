@@ -26,7 +26,7 @@ def encode(value):
 
 
 @lru_cache(maxsize=6)
-def plan(mode, admission=(), number=0, size=8):
+def plan(mode, admission=(), number=0, size=8, training=()):
     if mode == "epoch":
         verify(admission and tuple(sorted(set(admission))) == admission and size > 0, "frozen enrollment")
         pairs = admission
@@ -36,13 +36,13 @@ def plan(mode, admission=(), number=0, size=8):
         pairs, size = windows.SAMPLE, 2
     else:
         raise ValueError(mode)
-    seed, order = windows.shuffle(pairs, number, size, formal=mode == "epoch")
+    seed, order = windows.shuffle(pairs, number, size, authorized=set(training) if mode == "epoch" else None)
     verify(sorted(sum(order, [])) == sorted(pairs), "missing window")
     if mode == "epoch":
         verify(
             len(order) == (len(pairs) + size - 1) // size
             and len(order[-1]) == (len(pairs) % size or size)
-            and len(pairs) <= 4510,
+            and len(pairs) <= len(training) * len(windows.YEARS),
             "epoch coverage",
         )
     if mode == "smoke":
@@ -57,7 +57,7 @@ def schedule(mode, source):
         source["provider"] == SOURCE_ID and source["physical"] == REF and source["tree"] == forge_pool.PHYSICS,
         "wrong teacher",
     )
-    return plan(mode, tuple(map(tuple, source["windows"])), source["epoch"], source["batch"])
+    return plan(mode, tuple(map(tuple, source["windows"])), source["epoch"], source["batch"], tuple(source["train"]))
 
 
 def summary(order, history):

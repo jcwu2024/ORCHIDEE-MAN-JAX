@@ -53,13 +53,9 @@ class Example(NamedTuple):
     target: Target
 
 
-def shuffle(pairs, epoch, batch_size, *, formal=False):
+def shuffle(pairs, epoch, batch_size, *, authorized=None):
     """Every distinct (station, start) exactly once, including an incomplete last batch."""
-    if formal:
-        from .. import atlas_plan
-
-        authorized = set(atlas_plan.TRAIN)
-    else:
+    if authorized is None:
         authorized = forge_pool.pool()
     keys = sorted(pairs)
     verify(keys and len(set(keys)) == len(keys) and 0 <= epoch < 10000 and batch_size > 0, "epoch or duplicate")
