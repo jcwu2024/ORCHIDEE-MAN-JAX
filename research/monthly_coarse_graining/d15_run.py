@@ -5,7 +5,6 @@ import os
 import re
 import socket
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -13,6 +12,12 @@ from . import d15_plan as plan
 from .delivery_capture import verify
 
 MODULE = "research.monthly_coarse_graining.d15_run"
+
+
+def child(run, action, key):
+    # sys.executable points to the underlying venv, without the cluster GLIBC loader.
+    wrapper = plan.RT / "outputs/reviews/c108-359-2y/compat-jax0101-v1/python"
+    return [str(wrapper), "-B", "-u", "-m", MODULE, run, action, key]
 
 
 def establish(a):
@@ -148,7 +153,7 @@ def launch(a, key, action):
         else:
             raise RuntimeError("insufficient available memory for a safe start")
         print("launch", key, action, time.time(), flush=True)
-        subprocess.run([sys.executable, "-B", "-u", "-m", MODULE, a.run, action, key], check=True)
+        subprocess.run(child(a.run, action, key), check=True)
     return confirm(a, key, action)
 
 
@@ -157,7 +162,7 @@ def trial(a):
     signatures = {}
     for key in plan.TRIAL:
         if key == "A1":
-            subprocess.run([sys.executable, "-B", "-u", "-m", MODULE, a.run, "pause", key], check=True)
+            subprocess.run(child(a.run, "pause", key), check=True)
         r, pin = launch(a, key, "fit")
         if key == "A1":
             verify(r["runtime"]["restored"] == 1 and r["adam"] == 4, "resume did not cover both batches")

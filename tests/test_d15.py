@@ -6,8 +6,16 @@ from dataclasses import asdict
 import pytest
 
 from research.monthly_coarse_graining import d15_plan as plan
+from research.monthly_coarse_graining import d15_run as run
 from research.monthly_coarse_graining import d15_train as train
 from research.monthly_coarse_graining.delivery_capture import sha
+
+
+def test_child_uses_checked_glibc_wrapper():
+    # sys.executable loses the loader's --library-path on Explore1000.
+    py = plan.RT / "outputs/reviews/c108-359-2y/compat-jax0101-v1/python"
+    assert run.child("check-02", "pause", "A1") == [str(py), "-B", "-u", "-m", run.MODULE, "check-02", "pause", "A1"]
+    assert run.child("train-01", "eval", "A15")[0] == str(py)
 
 
 def test_calendar():
