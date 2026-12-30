@@ -123,12 +123,18 @@ def profile(interval, dest):
     return result
 
 
-def run(key):
-    cfg = environment(key)
+def load_jax():
+    """The existing GPU stack predates the top-level enable_x64 export."""
     import jax
 
     if not hasattr(jax, "enable_x64"):
         jax.enable_x64 = jax.experimental.enable_x64
+    return jax
+
+
+def run(key):
+    cfg = environment(key)
+    jax = load_jax()
     import d15_interval
     import d15_prefix
     import jaxlib
@@ -228,7 +234,7 @@ def run(key):
         r.update(read_s=time.perf_counter() - t, pins=pins)
         timer = d15_interval.Interval(spec, rate)
         blocks, r["input"] = timer.prepare(rows, 0)
-        pipeline = cfg["version"] == "r02" and size == 8 and cfg["mode"] == "prefix" and cfg["origin"] == "pilot"
+        pipeline = cfg["version"] == "r03" and size == 8 and cfg["mode"] == "prefix" and cfg["origin"] == "pilot"
         if not pipeline:
             del rows
         r["resident"] = bench.record_mem()
@@ -239,7 +245,7 @@ def run(key):
         with d15_prefix.lowering(fast):
             # At 32 stations keep a test-node CPU control to one cold real
             # update. There is no hot speed comparison for a control-only row.
-            control_only = cfg["version"] == "r02" and size == 32 and cfg["backend"] == "cpu" and cfg["phase"] == "A"
+            control_only = cfg["version"] == "r03" and size == 32 and cfg["backend"] == "cpu" and cfg["phase"] == "A"
             for idx in range(1 if control_only else 3):
                 before = time.time()
                 event, result = timer.run(blocks, p, opt, norm, width=size, defer=fast)

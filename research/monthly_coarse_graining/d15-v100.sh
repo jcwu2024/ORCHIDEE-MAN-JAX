@@ -15,7 +15,7 @@ umask 077
 rt=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime
 tag=hybrid-d15-20261230
 tp=$rt/transfer/$tag-device
-src=$tp/r02
+src=$tp/r03
 wp=$rt/worktrees/$tag
 out=$rt/outputs/research/$tag-device
 old=$rt/transfer/hybrid-canopy-7fac24de
@@ -78,7 +78,9 @@ import sys
 from pathlib import Path
 src,wp=map(Path,sys.argv[1:])
 sys.path.insert(0,str(src))
-import jax,jaxlib,optax,jax_orchidee,d15_device,d15_prefix,d15_reserved,d15_interval
+import d15_device
+jax=d15_device.load_jax()
+import jaxlib,optax,jax_orchidee,d15_prefix,d15_reserved,d15_interval
 from research.monthly_coarse_graining import d15_plan as plan
 assert __debug__ and (jax.__version__,jaxlib.__version__,optax.__version__)==("0.4.38","0.4.38","0.2.5")
 assert jax.config.jax_enable_x64 and Path(jax_orchidee.__file__).resolve().parents[1]==wp
@@ -118,7 +120,7 @@ monitor=$!
 trap 'kill "$monitor" 2>/dev/null || true; wait "$monitor" 2>/dev/null || true' EXIT
 failed=0
 probe() {
-    local mode="$1" phase="$2" width="$3" key="r02-gpu-$1-$2-$3-pilot-01" rc=0
+    local mode="$1" phase="$2" width="$3" key="r03-gpu-$1-$2-$3-pilot-01" rc=0
     local limit=$(( D15_END - $(date +%s) ))
     if (( limit < 300 )); then echo "skip reserve $key";return;fi
     if (( limit > 875 )); then limit=875;fi
@@ -142,7 +144,7 @@ for phase in A P;do
     if [[ "$mode" == none ]];then failed=1;continue;fi
     [[ "$mode" == base || "$mode" == prefix ]]
     probe "$mode" "$phase" 16
-    if [[ -f "$out/r02-gpu-$mode-$phase-16-pilot-01/complete.json" ]]; then
+    if [[ -f "$out/r03-gpu-$mode-$phase-16-pilot-01/complete.json" ]]; then
         probe "$mode" "$phase" 32
     fi
 done
