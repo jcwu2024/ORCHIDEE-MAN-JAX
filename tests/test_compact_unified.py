@@ -1055,3 +1055,26 @@ def test_stopping_early_never_acquires_reference_or_paper_result():
             d.comparison(dict(row, **{key: "True"}), old, {}, None, None, None)
     with pytest.raises(ValueError):
         d.comparison(row, old, {}, {"kind": "C108"}, None, None)
+
+
+def test_prior_control_checks_inputs_and_all_dynamic_signatures():
+    from copy import deepcopy
+
+    from research.compact_physics.physical import regression
+
+    payload = dict(weather=list(range(1961, 2011)), tide="tide")
+    files = {k: dict(fields=n, arrays=k) for k, n in regression.SIZES.items()}
+    previous = dict(input=dict(payload, old_k=50, previous="stop", group="water"), files=files)
+    current = dict(input=dict(payload, days_digest="supplemental"), files=deepcopy(files))
+    assert regression.compare(current, previous)["equal"]
+    for k in regression.SIZES:
+        case = deepcopy(current)
+        case["files"][k]["arrays"] += "changed"
+        verdict = regression.compare(case, previous)
+        assert not verdict[k] and not verdict["equal"] and verdict["inputs"]
+    current["input"]["tide"] = "other"
+    check = regression.compare(current, previous)
+    assert not check["equal"] and check["changed_inputs"] == "tide"
+    del current["input"]["tide"]
+    with pytest.raises(ValueError, match="schema"):
+        regression.compare(current, previous)
