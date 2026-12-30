@@ -139,20 +139,39 @@ def charges(start, wanted, x, y, meta):
     return results
 
 
+def observation(home, meta, year, selected, wanted, arm, data):
+    verify(arm in ("native", "compact"), "unknown observer")
+    arrival, actual, plant, forcing, record, daily = data
+    indices = selected - (year - 1961) * 17520 - 49
+    np.testing.assert_array_equal(arrival.fast.humrel, record["humrel"][indices])
+    np.testing.assert_array_equal(actual["exit_humrel"], record["exit_humrel"][indices])
+    np.testing.assert_array_equal(actual["gpp"], record["gpp"][indices])
+    records.save(
+        home,
+        meta,
+        arm,
+        pkg.flatten(
+            dict(
+                clock=selected,
+                day=wanted,
+                full=arrival,
+                actual=actual,
+                plant=plant,
+                forcing=forcing,
+                daily=daily,
+            )
+        ),
+    )
+
+
 def compare(home, start, days, meta, year, selected, wanted, x, y):
     site = start["site"]
     offset = (year - 1961) * 17520
     verify(np.all(np.diff(selected) > 0) and selected[0] > offset + 48 and selected[-1] <= offset + 17520, "selection")
     meta[str(year)] = {}
-    for incoming, live, _, _, record, _ in (x, y):
-        index = selected - offset - 49
-        np.testing.assert_array_equal(incoming.fast.humrel, record["humrel"][index])
-        np.testing.assert_array_equal(live["exit_humrel"], record["exit_humrel"][index])
-        np.testing.assert_array_equal(live["gpp"], record["gpp"][index])
     clocks = offset + 49 + np.arange(364 * 48)
     daily = {name: rec[5] for name, rec in (("native", x), ("compact", y))}
     records.save(home, meta, "continuous", pkg.flatten(dict(clock=clocks, native=x[4], compact=y[4], daily=daily)))
-    records.save(home, meta, "native", pkg.flatten(dict(clock=selected, full=x[0], actual=x[1])))
     with patch.object(thermal, "variants", variants):
         thermal.paired(home, site, days, meta, year, selected, x[0], x[1], y[0], y[1])
     native_cycle.release()

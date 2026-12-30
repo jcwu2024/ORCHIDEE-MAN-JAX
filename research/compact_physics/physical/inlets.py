@@ -52,23 +52,27 @@ def slow(previous):
     )
 
 
-def hook(select, dawns, traces, plants, original, rows):
-    observe = thermal.native_hook(select, traces, original, rows)
+def daily_hook(dawns, plants, original):
+    """Read slow state *before* the daily driver strips day-only fields from the fast carry.
+
+    lax.cond traces both branches. A check for the first half-hour inside the
+    fast scan cannot make a missing slow field available at steps 2–48.
+    Use the dynamic absolute source clock, never the static day-2 template.
+    """
 
     def collect(k, p):
         verify(int(k) not in plants, "nonunique slow clock")
         plants[int(k)] = jax.tree.map(lambda x: np.array(x, copy=True), p)
 
     def wrapped(*args, **kw):
-        result = observe(*args, **kw)
-        clock = kw.get("source_clock")
-        k = result.next_state.source_clock_runtime.last_applied_istp if clock is None else clock.istp
+        state = kw["previous_state"]
+        k = state.source_clock_runtime.last_applied_istp + 1
 
         def keep():
-            jax.debug.callback(collect, k, slow(kw["previous_state"]), ordered=True)
+            jax.debug.callback(collect, k, slow(state), ordered=True)
 
         jax.lax.cond(jnp.any(k == jnp.asarray(dawns)), keep, lambda: None)
-        return result
+        return original(*args, **kw)
 
     return wrapped
 
@@ -89,7 +93,11 @@ def full(ctx, days, meta, work, year, previous, select, wanted, table, endpoint)
     t0 = i * 17520
     dawns = t0 + 48 * (wanted - 1) + 1
     traces, plants = {}, {}
-    with patch.object(native_capture, "hook", partial(hook, select, dawns, traces, plants)):
+    target = "paper_1961_driver_later_day_runtime_result"
+    with (
+        patch.object(driver, target, daily_hook(dawns, plants, getattr(driver, target))),
+        patch.object(native_capture, "hook", partial(thermal.native_hook, select, traces)),
+    ):
         later, rows, end = native_capture.after_first(
             ctx.config_path,
             p,

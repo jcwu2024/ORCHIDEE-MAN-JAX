@@ -150,7 +150,11 @@ def compare(home, start, days, ctx, m, work, year, wanted, native, cpt):
     )
     print("anchors", m["key"], len(selection), m["sources"], flush=True)
     x = inlets.full(ctx, days, m, work, year, native[0], selection, wanted, native[1], native[2])
+    # Save real inlets before a possible failure of the other arm or a replay.
+    # Neither call depends on any of the other arm's values.
+    differential.observation(home, m, year, selection, wanted, "native", x)
     y = inlets.compact(start, days, m, year, cpt[0], selection, wanted, cpt[1], cpt[2])
+    differential.observation(home, m, year, selection, wanted, "compact", y)
     # Keep the directly observed values even if a local exchange or control fails.
     differential.compare(home, start, days, m, year, selection, wanted, x, y)
     m["matched"] = m["observed_compact"]["identical"] and m["observed_native"]["identical"]
@@ -174,9 +178,17 @@ def read(home, rev, key):
     verify(m["status"] == "probe" and not m["release"] and not m["teacher"], "experiment failed")
     days = np.asarray(m["days"])
     select = inlets.picked(days, (year - 1961) * 17520)
-    for name in ("supply", "native", "paired-" + str(year)):
+    for name in ("supply", "native", "compact", "paired-" + str(year)):
         rows = records.load(home, m, name)
         np.testing.assert_array_equal(rows["clock"], select)
+        if name in ("native", "compact"):
+            np.testing.assert_array_equal(rows["day"], days)
+            np.testing.assert_array_equal(
+                rows["forcing.gpp"],
+                rows["actual.gpp"][
+                    np.searchsorted(select, (days[:, None] - 1) * 48 + (year - 1961) * 17520 + np.arange(1, 49))
+                ],
+            )
     r = records.load(home, m, "continuous")
     np.testing.assert_array_equal(r["clock"], (year - 1961) * 17520 + np.arange(49, 17521))
     np.testing.assert_array_equal(records.load(home, m, "debit")["day"], days)

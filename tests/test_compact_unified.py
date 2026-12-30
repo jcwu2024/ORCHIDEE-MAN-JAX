@@ -243,3 +243,41 @@ def test_midnight_requires_the_real_first_interval_and_previous_ice():
             windows.midnight(extra, edge, i, k)
     with pytest.raises(AssertionError):
         windows.midnight(extra, dict(edge, liquid=layer + 1), 1, 96)
+
+
+def test_daily_hook_takes_full_pre_day_state_with_actual_absolute_clock(monkeypatch):
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from research.compact_physics.physical import inlets
+
+    def callback(fn, *args, ordered):
+        assert ordered
+        fn(*args)
+
+    monkeypatch.setattr(inlets, "jnp", np)
+    monkeypatch.setattr(
+        inlets,
+        "jax",
+        SimpleNamespace(
+            debug=SimpleNamespace(callback=callback),
+            tree=SimpleNamespace(map=lambda fn, x: fn(x)),
+            lax=SimpleNamespace(cond=lambda active, yes, no: yes() if active else no()),
+        ),
+    )
+    visits = []
+    monkeypatch.setattr(inlets, "slow", lambda x: x.day_only)
+    table = {}
+
+    def run(**kw):
+        visits.append(kw["day_index"])
+        return kw["previous_state"]
+
+    tap = inlets.daily_hook(np.array([31873]), table, run)
+    for k in (31824, 31872):
+        previous = SimpleNamespace(source_clock_runtime=SimpleNamespace(last_applied_istp=k), day_only=np.array([k, 7]))
+        assert tap(previous_state=previous, day_index=2) is previous
+        previous.day_only[:] = 0
+    assert visits == [2, 2] and list(table) == [31873]
+    np.testing.assert_array_equal(table[31873], [31872, 7])
