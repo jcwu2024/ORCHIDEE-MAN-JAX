@@ -932,3 +932,40 @@ def test_standalone_guards_and_campaign_share_one_simulator():
     assert independent.simulate is core.simulate
     assert tuple(signature(independent.prepare).parameters) == ("context", "forcing")
     assert signature(independent.simulate).parameters["mode"].default == "strict"
+
+
+def test_december_net_growth_uses_next_year_and_excludes_reserve():
+    import numpy as np
+
+    from research.compact_physics.physical import retained
+
+    # A 1 gC/m2 increase in fine root and an equal amount in reserves.
+    days = np.zeros((50 * 365, 10))
+    pools = np.zeros((50, 12))
+    pools[35:, [5, 7]] = 1.0
+    jan = 35 * 365
+    days[jan:, [3, 6]] = [0.02, 2.0]
+    days[jan, 0:2] = 2.0
+    days[jan - 1, 0:2] = 42.0  # Outside the measured interval.
+    row = retained.gains(days, pools, 1995, 2010)
+    assert row["AGB"] == 0 and row["BGB"] == 0.02 and row["ROOT"] == 1 and row["CARBRES"] == 1
+    assert row["live"] == row["NPP"] == 2 and row["ledger_residual"] == 0
+    with pytest.raises(ValueError, match="ordered"):
+        retained.gains(days, pools, 1960, 2010)
+    days[jan, 0] = 3.0
+    with pytest.raises(ValueError, match="carbon"):
+        retained.gains(days, pools, 1995, 2010)
+
+
+def test_physical_inventory_is_a_snapshot_not_a_process_rate():
+    import numpy as np
+
+    from research.compact_physics.physical import retained
+
+    states = [{k: np.zeros(1) for k in retained.SLOTS} for _ in range(3)]
+    states[1]["DOC"][0] = 2
+    records = {r["field"]: r for r in retained.inventory(states, [1962, 1963, 1964])}
+    assert records["DOC"]["nonzero_decembers"] == 1
+    assert records["DOC"]["changed_decembers"] == 2 and records["DOC"]["compact"] == "not_in_carry"
+    assert records["resp_hetero"]["nonzero_decembers"] == 0
+    assert records["turnover_daily"]["compact"] == "daily_sum_only"

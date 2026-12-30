@@ -74,7 +74,8 @@ def runtime(fields, year, setup):
     return state
 
 
-def recover(spec, fields, clock, year, expected):
+def unpack_fields(spec, fields, year):
+    """Decode a post-cold numerical leaf stream. Caller must verify the producer digest."""
     verify(
         set(fields) == {f"leaf{i}" for i in range(LEAVES)} and spec["leaf_count"] == LEAVES and year >= 1962,
         "annual structure",
@@ -95,6 +96,11 @@ def recover(spec, fields, clock, year, expected):
 
     groups = {group: {k: value(desc) for k, desc in items} for group, items in spec["format"]}
     verify(count == 370, "layout incomplete")
+    return groups
+
+
+def recover(spec, fields, clock, year, expected):
+    groups = unpack_fields(spec, fields, year)
     state = driver.fast_state_from_previous_fields(
         tstep=cursor(fields["leaf0"]),
         fields_by_component=groups,
