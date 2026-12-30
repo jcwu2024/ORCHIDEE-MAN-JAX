@@ -18,6 +18,7 @@ tool=$bin/focus.sh
 [[ $(sha256sum "$0"|cut -d' ' -f1) == "$(sha256sum "$tool"|cut -d' ' -f1)" ]]
 (cd "$wp"; git diff --exit-code --quiet df0319fd1d2b5c2aee024cb2524e61e17925d4d5 HEAD -- research/compact_physics/{*.py,renewal,winter,source_water/{audit,guard}.py,physical/{station,inputs,core,windows,packets,water}.py})
 prior=$rt/outputs/research/compact-water-a341f226/nine-01/train
+printf '%s  %s\n' 166bd20b4e292fa5f0b8fd1a31271ce11477d6c9d3eb8a8e8d0d51d9a524438d "$rt/transfer/$tag/annual-layout.json" |sha256sum -c -
 printf '%s  %s\n' 0e6c22a5ac0a7c349a4e5072cd14695078b3388252f175095e4ea9b24276f92e "$prior/181.0-097.0/run.json" \
   9d7eff1484611f9d0c9ec6fa32213f02ed5598b0b35eac375e837f5907a20af8 "$prior/185.0-097.0/run.json" |sha256sum -c -
 [[ $(head -n24 paired-01/181.0-097.0/years.jsonl|sha256sum|cut -d' ' -f1) == cedf9e7763c59d7c868f06fa414813fa28cced03b817a963d73f2aa2b2041158 ]]

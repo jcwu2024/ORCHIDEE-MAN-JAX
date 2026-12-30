@@ -470,3 +470,56 @@ def test_layer_diagnosis_uses_both_neighbors_and_integrates_column():
     assert np.array_equal(np.nonzero(sums[0] != sums[1])[0], [6, 7, 8])
     assert route_audit.first([101, 102], [False, True]) == 102
     assert route_audit.first([101, 102], [False, False]) is None
+
+
+def test_native_annual_restoration_requires_both_clock_anchors_and_all_bytes():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from jax_orchidee.driver.source_clock import SourceClockBinding
+    from research.compact_physics.physical import annual_layout as layout
+
+    def byte(n):
+        return np.frombuffer(np.int64(n).tobytes(), dtype=np.uint8)
+
+    fields = {"leaf0": byte(17519), "leaf370": byte(35040), "leaf371": byte(0), "leaf372": byte(17521)}
+    setup = SimpleNamespace(
+        forcing_year=1962, binding=SourceClockBinding("fixture", "noleap", 715765.0, 1800.0, 715765, 0.0, 17520)
+    )
+    r = layout.runtime(fields, 1962, setup)
+    assert int(r.last_applied_istp) == 35040
+    for key in fields:
+        with pytest.raises(ValueError, match="clock"):
+            layout.runtime(dict(fields, **{key: byte(44)}), 1962, setup)
+    with pytest.raises(ValueError, match="structure"):
+        layout.recover({"leaf_count": 373}, fields, r, 1962, "unused")
+
+
+def test_repeated_year_schema_holds_no_numerical_state():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from research.compact_physics.physical import annual_layout as layout
+
+    def sample(x):
+        return SimpleNamespace(fields_by_component={"flux": {"rain": np.array([x]), "days": {"x": np.array([x + 1])}}})
+
+    assert layout.describe(sample(3.14)) == layout.describe(sample(61.2))
+    assert layout.describe(sample(1)) != layout.describe(sample(1.0))
+
+
+def test_reject_unrecognized_checkpoint_class_and_hash(tmp_path):
+    import hashlib
+    import pickle
+
+    from research.compact_physics.physical import host_packets
+
+    file = tmp_path / "not-a-state.pkl"
+    buf = pickle.dumps(complex(1, 1))
+    file.write_bytes(buf)
+    with pytest.raises(ValueError, match="checksum"):
+        host_packets.read(file, "0" * 64)
+    with pytest.raises(pickle.UnpicklingError, match="unexpected"):
+        host_packets.read(file, hashlib.sha256(buf).hexdigest())

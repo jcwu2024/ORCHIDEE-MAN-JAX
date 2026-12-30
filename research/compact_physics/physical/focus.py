@@ -20,10 +20,12 @@ from jax_orchidee.driver import orchestration as driver
 from research.monthly_coarse_graining import compact_package as pkg
 from research.monthly_coarse_graining.delivery_capture import sha, verify
 
-from ..renewal import records, windows
+from ..renewal import records
 from ..winter import chain
-from . import first_clock, probe, reference
-from .inputs import OUTPUT, TAG, WORK, PaperAssets
+from . import annual_layout, first_clock, probe, reference
+from .inputs import OUTPUT, TAG, TRANSFER, WORK, PaperAssets
+
+LAYOUT = "166bd20b4e292fa5f0b8fd1a31271ce11477d6c9d3eb8a8e8d0d51d9a524438d"
 
 JAN = "185.0-097.0"
 DRY = "181.0-097.0"
@@ -56,7 +58,7 @@ def journal(path, site):
     return rows
 
 
-def native_inputs(ctx, work, m, site, year, jan):
+def native_inputs(ctx, m, site, year, jan):
     base = OUTPUT / "paired-01" / site
     i = year - 1961
     rows = journal(base / "years.jsonl", site)
@@ -69,15 +71,20 @@ def native_inputs(ctx, work, m, site, year, jan):
 
     left, right = read(a), read(b)
     verify(int(left["last.column.clock"]) == i * 17520 and int(right["first.column.clock"]) == i * 17520 + 48, "clock")
-    _, state, _, _, _ = windows.first(ctx, 1961, None, m, work, watch=False)
-    verify(chain.packet_key(state, 1961, 1) == rows[0]["first"], "cold start changed")
-    # Only shape/dtype/tree metadata is borrowed from Jan 1 of 1961.
-    schema = driver.fast_state_from_previous_packet(state)
-    values = chain.unpack(schema, {k: v for k, v in left.items() if k.startswith("leaf")})
+    schema = records.data(TRANSFER / "annual-layout.json", LAYOUT)
+    values = annual_layout.restore(schema, base, rows, ctx, year - 1)
     prior = driver.previous_packet_from_fast_state(jax.device_put(values))
     verify(chain.packet_key(prior, year - 1, 365) == b["prior"], "restored native inlet")
     m["native_inputs"] = dict(
-        prefix=PINS[site], prior=a["file"], expected=b["file"], previous=b["prior"], first=b["first"]
+        prefix=PINS[site],
+        prior=a["file"],
+        expected=b["file"],
+        previous=b["prior"],
+        first=b["first"],
+        layout=LAYOUT,
+        dynamic_leaves=annual_layout.LEAVES,
+        cold=rows[0]["first"],
+        binding=prior.source_clock_runtime.binding.run_id,
     )
     print("restored", year, b["prior"], flush=True)
     return prior, right["days"], b["first" if jan else "final"]
@@ -124,7 +131,7 @@ def case(home, m, year):
             own = compact_inputs(
                 OUTPUT.parent / "compact-water-a341f226/nine-01/train" / key, m["input"], key, year, jan
             )
-            full = native_inputs(ctx, work, m, key, year, jan)
+            full = native_inputs(ctx, m, key, year, jan)
             if jan:
                 first_clock.compare(home, start, days, ctx, m, work, year, full, own)
             else:
