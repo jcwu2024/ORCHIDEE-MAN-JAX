@@ -75,12 +75,21 @@ tables without model inputs.
   recalculation of the individual annual errors requires the original
   records, except for the worked example below.
 
-The 38 new comparisons include matched controls (`paired`), first-year
-checks repeated with the same program (`paired-recheck`) and a
-previously verified first year continued from its own checkpoint
-(`prior-control`). Where the program keys differed and a matching
-pair was unavailable (`different-keys`), the measured outcomes remain
-descriptive. The other 22 sites include three earlier studies with
+Of the 38 new comparisons, 32 had matching controls (`paired`) and
+one continued from a previously verified first year (`prior-control`).
+The five root-profile comparisons initially used different program
+keys. We repeated the intervention year for both arms with matching
+requests and checked the daily values and year-end states against the
+respective original runs (`paired-recheck`). The subsequent years use
+the archived free continuation of each intervention.
+
+These five sites show why the follow-up matters. At `221.0-073.0`,
+all 26 annual discrepancies persisted. At `305.0-079.0` the first
+failure moved from 1974 to 1978, with 36 discrepancies removed, 79
+retained and 11 new ones. This site is distinct from `305.0-073.0`
+in the earlier study.
+
+The other 22 sites include three earlier studies with
 platform caveats (`prior-platforms`), a partial test at `085.0-105.0`
 covering 2004–2009 and 18 with no qualifying trial score. These 22
 sites are excluded from the intervention counts above.

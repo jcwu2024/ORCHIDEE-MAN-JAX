@@ -21,12 +21,12 @@ FIELDS = example.FIELDS
 YEARS = example.YEARS
 EXAMPLE = "315.0-057.0"
 DIGESTS = {
-    "pft14_site_dispositions.csv": "28ab3151d91c53f248bf2bdea9e80a940891ec8df10acddbb6b76ad151b4d50c",
+    "pft14_site_dispositions.csv": "f1d2424cc68aa87d9e85836b91ccd97a1f998bac003c5a744ced5ecc0a74c0dd",
     "pft14_series_scores.csv": "1a5e5673b41f7f56380147c9173ac6359f8d46b4bc5d0d125063e59b10ccfb73",
 }
 CONTROLS = {
     "none": {"no-score"},
-    "new": {"paired", "paired-recheck", "prior-control", "different-keys"},
+    "new": {"paired", "paired-recheck", "prior-control"},
     "previous": {"prior-platforms", "partial"},
 }
 
@@ -114,6 +114,9 @@ def check_site(row, scores):
     require(re.fullmatch(r"[0-9a-f]{64}", row["trial_record_sha256"]), site)
     require(row["changed"] in {"water", "dry", "root", "node"} and 0 < int(row["step"]) <= 876000, site)
     event_year = 1961 + (int(row["step"]) - 1) // 17520
+    if group == "new":
+        require((row["control"] == "paired-recheck") == (row["changed"] == "root"), site)
+        require((row["control"] == "prior-control") == (site == "193.0-079.0"), site)
     trial = flags(row["trial_flags"])
     covered = {y for y, f in zip(YEARS, row["trial_flags"][1:], strict=True) if f != "-"}
     if row["control"] == "partial":
