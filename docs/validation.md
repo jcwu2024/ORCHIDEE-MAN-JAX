@@ -35,8 +35,15 @@ all affected annual values within tolerance. At 319, an independent
 gave the same result. A [fourth test at 315.0-057.0](source_audits/pft14_whole_site.md)
 recomputed the root fractions on the same JAX water profile using
 separate rounding. Applying that vector once in 1991 resolved all 79
-annual discrepancies through 2010. The original classifications remain
-unchanged. The causes at the other 67 sites remain unresolved.
+annual discrepancies through 2010.
+
+At [073.0-115.0](source_audits/pft14_whole_site.md#hydraulic-coefficients-at-0730-1150),
+the models selected adjacent rows of a hydraulic lookup table. A single
+change to the incoming soil moisture in 1965 resolved all 146 annual
+discrepancies through 2010. The experiment identified how the table
+amplified a small difference. The origin of that incoming difference
+remains unknown. The five explanations leave **66 sites unresolved**.
+The original 598 direct passes remain unchanged.
 
 The finer diagnostic limit, `2e-6 + 1e-7 × abs(F)`, highlights differences in
 individual fields for investigation. A diagnostic exceedance alone does not

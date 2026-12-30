@@ -5,7 +5,9 @@ revision [`6a006d79`](https://github.com/jcwu2024/ORCHIDEE-MAN-JAX/commit/6a006d
 with Git tree `551ac6878b271fa4df1863bf7274e0a889b303d1` for
 `jax_orchidee`. **598 of 669 sites passed directly.** The experiments below
 investigate the 71 exceptions. A successful intervention leaves the
-unmodified result in the original comparison.
+unmodified result in the original comparison. **Five sites now have
+whole-site explanations and 66 remain unresolved.** The fifth case
+involved an upstream moisture difference whose origin remains unknown.
 
 ## What counts as an explanation?
 
@@ -51,9 +53,10 @@ causes, so the results do not estimate their frequency across all sites.
 At eight sites the first failing year moved later or disappeared. Seven
 of those sites failed again before the end of 2010. At three other sites
 the first failure moved earlier. Only `315.0-057.0` met the full criteria
-above. With the three earlier explanations, this leaves **67 of 71
-exceptions open**. These experiments do not change the original 598
-passes or establish that every remaining difference is due to rounding.
+above in this first set of 38 comparisons. A later test at
+[`073.0-115.0`](#hydraulic-coefficients-at-0730-1150) found a different
+event that explained the annual discrepancies there. The counts and
+tables for the initial 38 comparisons retain the original results.
 
 ### Read and verify the site records
 
@@ -185,3 +188,71 @@ Reproducing the model runs, their signatures or each of the 1,400 field
 comparisons separately requires the corresponding input and run archives.
 The public check verifies the reported arithmetic and decisions from
 the supplied data.
+
+## Hydraulic coefficients at 073.0-115.0
+
+At this site the first annual failures occurred in 1970. The decisive
+event was five years earlier. At half-hour 21 of day 193 in 1965
+(step 79317), the two simulations entered the soil-water calculation
+on opposite sides of a lookup boundary at 0.134 m³ m⁻³. The active
+mineral column had no ice or root uptake at that step.
+
+| Input to the soil solve | Water content at node 7 (m³ m⁻³) | Row | Solved node 7 (m³ m⁻³) |
+| --- | ---: | ---: | ---: |
+| Fortran | 0.13399999645255647 | 10 | 0.13382765016856035 |
+| Unchanged JAX | 0.13400000778145060 | 11 | 0.13377020206455106 |
+| JAX with the one-node change | 0.13399999645255647 | 10 | 0.13382765031843122 |
+
+The Fortran row is inferred from the recorded moisture, effective
+coefficient and matrix entries. JAX recorded the index directly.
+The two implementations select the same row when given the same water
+profile. On the original JAX input, changing just the coefficient row
+changes the solved water content by 5.746 × 10⁻⁵ m³ m⁻³. Changing just
+the input moisture while holding the row fixed changes it by
+1.113 × 10⁻⁸ m³ m⁻³. These two comparisons are local replays.
+
+The full model test changed only the water at node 7 of tile 4 at
+step 79317. Total and liquid water were equal and were updated together.
+The column lost 1.063 × 10⁻⁶ mm. The water supply factor changed at
+that step, the canopy read the new value at 79318, and GPP and
+transpiration first responded at 79322 and 79324. The two simulations
+carried their own states through 2010 without further interventions.
+
+The two 46-year runs used the same program key, host, 1964 checkpoint,
+forcing and configuration. The eight-day pilot had a different key.
+The comparison uses the paired long runs. The unchanged control
+reproduced the archived signatures of 369 arrays at all 46 year ends
+and all 1,288 annual field comparisons. In 1965 it also matched an
+independent capture of 8,760 daily values and 375 sampled half-hours.
+Both runs shared the original 1961–1964 results.
+
+| Metric | Annual misses before → after | Normalized RMSE before → after |
+| --- | ---: | ---: |
+| AGB | 39 → 0 | 0.02391 → 6.19 × 10⁻⁸ |
+| BGB | 36 → 0 | 0.01854 → 4.84 × 10⁻⁸ |
+| GPP | 33 → 0 | 0.07366 → 3.17 × 10⁻⁸ |
+| NPP | 38 → 0 | 0.10561 → 3.90 × 10⁻⁸ |
+
+The other 54 annual values stayed within tolerance. All four series
+passed both tests. The separate numerical diagnostics improved from
+267 to 1,400 passes out of 1,400. In contrast, the earlier change at
+step 75505 left all 146 discrepancies in place. The later experiment
+establishes that the lookup threshold amplified a pre-existing
+difference enough to explain the observed failures on this trajectory.
+The first paired record of 1965 already shows differences in liquid
+water and root fractions. Their origin remains open.
+
+Run `python docs/source_audits/pft14_073_check.py` from the repository
+root. The [checker](pft14_073_check.py) reads the
+[event](pft14_073_event.json) and [annual differences](pft14_073_deltas.csv).
+It recomputes the row selection, the right-hand side, the tridiagonal
+solution and the bottom-node water correction for each of three input
+profiles with each row. It checks the recorded supply handoff and
+rescoring of all annual values and series. The coefficient bands and
+the model readings are inputs to this check. Verifying the full
+executions requires the original archives.
+
+The relevant source is `src_sechiba/hydrol.f90`, `hydrol_soil_coef`
+lines 8248–8281, `hydrol_soil_setup` lines 8480–8568, `hydrol_soil`
+lines 5953–5991, `hydrol_soil_tridiag` lines 8147–8198 and
+`hydrol_soil_smooth_under_mcr` lines 7666–7755.

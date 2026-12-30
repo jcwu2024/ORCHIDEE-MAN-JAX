@@ -1,8 +1,8 @@
 """Verify annual dispositions and rescore 50-year series without model inputs.
 
 Run this file from the command line with Python 3.11+. The masks record the
-original annual decisions. Only the 315 example also publishes the individual
-residuals, inputs to the rounding comparison and diagnostic counts.
+original annual decisions and the first intervention series. The later
+073.0-115.0 test has a separate event record and checker.
 """
 
 import csv
