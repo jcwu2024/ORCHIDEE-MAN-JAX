@@ -184,7 +184,7 @@ def attempt(home, key, role, context, assets, years, deadline, *, observe=False)
             if observe and log["status"] == "probe":
                 try:
                     for clock in windows.CUTS[key]:
-                        windows.cut_control(src, log, model, days, clock)
+                        windows.cut_control(src, log, model, days, clock, deck)
                     windows.validate(log, lambda k: records.load(src, log, k))
                 except Exception:
                     log["window_error"] = traceback.format_exc()

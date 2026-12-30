@@ -213,3 +213,33 @@ def test_inlet_comparison_rejects_wrong_arm_and_clock():
             validate_weather(cold, dict(nxt, **{k: v}), src)
     with pytest.raises(ValueError):
         validate_weather(cold, nxt, dict(src, role="test"))
+
+
+def test_midnight_requires_the_real_first_interval_and_previous_ice():
+    import numpy as np
+
+    from research.compact_physics.physical import windows
+    from research.monthly_coarse_graining.compact_carbon import CompactCarbonState
+
+    layer = np.arange(33, dtype=float).reshape((3, 11))
+    pools = np.arange(63, dtype=float).reshape((3, 21))
+    plant = CompactCarbonState(np.roll(pools, 1, axis=0), *(np.ones(3) for _ in range(10)))
+    d = dict(
+        fast=np.ones(3),
+        plant=plant,
+        inundation=np.ones(3),
+        liquid=np.roll(layer, 1, axis=0),
+        active=np.zeros(3),
+        pack=np.ones(3),
+    )
+    extra = {"selected": np.array([1, 1, 2]), "before": d}
+    edge = dict(liquid=layer, carbon=pools, frozen=(layer + 1) / 50.0)
+    prev = windows.midnight(extra, edge, 1, 96)
+    np.testing.assert_array_equal(prev.frozen, edge["frozen"][0])
+    np.testing.assert_array_equal(prev.column.plant.carbon, pools[0])
+    assert int(prev.clock) == 96
+    for i, k in ((0, 48), (2, 144), (1, 97), (1, 17520)):
+        with pytest.raises(ValueError):
+            windows.midnight(extra, edge, i, k)
+    with pytest.raises(AssertionError):
+        windows.midnight(extra, dict(edge, liquid=layer + 1), 1, 96)
