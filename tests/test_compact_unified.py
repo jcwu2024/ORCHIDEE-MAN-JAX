@@ -1078,3 +1078,55 @@ def test_prior_control_checks_inputs_and_all_dynamic_signatures():
     del current["input"]["tide"]
     with pytest.raises(ValueError, match="schema"):
         regression.compare(current, previous)
+
+
+def test_positive_gpp_switch_is_distinct_from_exact_zero_and_flux_error():
+    import numpy as np
+
+    from research.compact_physics.physical import daily_check
+
+    original = np.zeros((4, 4))
+    changed = original.copy()
+    original[:, 0] = [-2e-9, 1e-9, -1e-9, 2e-9]
+    changed[:, 0] = [0, -1e-9, -2e-9, 0]
+    changed[:, 1] = [0, 2, 1, -2]
+    row = daily_check.partition(changed, original)
+    assert row["zero_switch"] == 2 and row["first_zero"] == 1
+    assert row["positive_switch"] == row["other_positive_only"] == 2 and row["first_positive"] == 2
+    assert row["npp_signed_different"] == 0 and row["npp_abs_different"] == 4 and row["npp_signed_same"] == 1
+    assert row["npp_abs"] == 5 and row["npp_signed"] == 1 and row["first_flux"] == 2
+    row = daily_check.partition(original, original)
+    assert row["first_positive"] is row["first_flux"] is row["first_zero"] is None
+    assert row["positive_switch"] == row["zero_switch"] == row["npp_abs"] == 0
+    with pytest.raises(ValueError, match="shape"):
+        daily_check.partition(original, original[:2])
+
+
+def test_flux_paired_interval_begins_after_december_and_rejects_partial_records():
+    import numpy as np
+
+    from research.compact_physics.physical import daily_check as d
+
+    full = np.zeros((18250, 10))
+    current = full.copy()
+    current[35 * 365 - 1, :2] = [1, 0.5]
+    current[35 * 365, 0] = 0.02
+    pair = dict(
+        site="local",
+        role="train",
+        platform="Linux",
+        columns="10",
+        weather_years="0",
+        matched="False",
+        compact_paper="True",
+        native_paper="False",
+        zero_mismatch="2",
+        over_days="2",
+    )
+    both, last = list(d.timed("local", "train", current, full, pair))
+    assert both["days"] == 18250 and both["positive_switch"] == 2
+    assert last["days"] == 5475 and last["positive_switch"] == 1 and last["first_zero"] == 1
+    assert both["npp_signed"] == 0.5 and last["npp_signed"] == 0.0
+    for key, value in (("role", "test"), ("columns", "6"), ("zero_mismatch", "0")):
+        with pytest.raises(ValueError):
+            list(d.timed("local", "train", current, full, dict(pair, **{key: value})))
