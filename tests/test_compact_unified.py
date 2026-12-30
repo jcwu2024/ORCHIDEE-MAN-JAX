@@ -153,3 +153,63 @@ def test_envelope_can_only_raise_required_files_and_space():
         f(1, 2001)
     with pytest.raises(ValueError, match="filesystem kib"):
         f(1 + quota.RUN["kib"], 1)
+
+
+def test_probe_uses_the_real_midnight_and_next_read():
+    import numpy as np
+
+    from research.compact_physics.physical.inlets import picked
+    from research.compact_physics.physical.probe import WANTED
+
+    clocks = picked(WANTED, 17520)
+    assert len(clocks) == len(set(clocks)) == 1162
+    assert {18635, 31739, 31835, 31877, 31878, 31920, 31921}.issubset(clocks)
+    assert picked([365], 17520)[-1] == 35040
+    assert picked([300], 17520)[[0, -2, -1]].tolist() == [31873, 31920, 31921]
+    for days in ([1], [2, 2], [301, 300], [366], []):
+        with pytest.raises(ValueError):
+            picked(np.array(days), 17520)
+
+
+def test_inlet_comparison_rejects_wrong_arm_and_clock():
+    from research.compact_physics.physical.probe import CONTROL, validate_weather
+
+    params = [60.0, 1.0e-6, 0.39, 100.0]
+    effective = dict(VCMAX25=params[0])
+    common = dict(site=CONTROL, njsc=1, arjv=2.5, parameters=params)
+    cold = dict(
+        **common,
+        before=effective,
+        after=effective,
+        deck_sha256="d",
+        forcing_sha256="f",
+        co2=300.0,
+        first_forcing={},
+        year=1961,
+        initial_clock=0,
+        last_clock=17520,
+        endpoint=dict(biomass=1.2),
+    )
+    nxt = dict(cold, year=1962, initial_clock=17520, last_clock=35040, initial=1.2)
+    src = dict(
+        **common,
+        executed=effective,
+        effective=effective,
+        role="train",
+        deck="d",
+        date0=715765,
+        weather=[dict(year=y, original_sha="f", first_forcing={}, co2=300.0) for y in (1961, 1962)],
+    )
+    validate_weather(cold, nxt, src)
+    for k, v in {
+        "initial_clock": 17519,
+        "initial": 0,
+        "first_forcing": {"rain": "other"},
+        "deck_sha256": "e",
+        "after": {},
+        "njsc": 4,
+    }.items():
+        with pytest.raises(ValueError):
+            validate_weather(cold, dict(nxt, **{k: v}), src)
+    with pytest.raises(ValueError):
+        validate_weather(cold, nxt, dict(src, role="test"))
