@@ -1,6 +1,6 @@
 """Read only hash-pinned, original JAX packet archives as NumPy tables.
 
-No JAX array reconstruction, backend initialization, integration or compilation.
+No array dispatch, integration or compilation by this reader.
 This is a format reader for the project's own signed archives, not a general
 purpose unpacker for untrusted pickle data.
 """
@@ -32,6 +32,8 @@ class Reader(pickle.Unpickler):
             ("numpy", "ndarray"): np.ndarray,
             ("numpy", "dtype"): np.dtype,
             ("numpy.core.multiarray", "_reconstruct"): np._core.multiarray._reconstruct,
+            ("numpy._core.numeric", "_frombuffer"): np._core.numeric._frombuffer,
+            ("numpy.core.numeric", "_frombuffer"): np._core.numeric._frombuffer,
             ("numpy._core.multiarray", "_reconstruct"): np._core.multiarray._reconstruct,
             ("numpy._core.multiarray", "scalar"): np._core.multiarray.scalar,
             ("numpy.core.multiarray", "scalar"): np._core.multiarray.scalar,

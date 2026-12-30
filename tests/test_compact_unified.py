@@ -523,3 +523,57 @@ def test_reject_unrecognized_checkpoint_class_and_hash(tmp_path):
         host_packets.read(file, "0" * 64)
     with pytest.raises(pickle.UnpicklingError, match="unexpected"):
         host_packets.read(file, hashlib.sha256(buf).hexdigest())
+
+
+def test_host_reference_numeric_protocol5_and_role_isolation(tmp_path):
+    import io
+    import pickle
+
+    import numpy as np
+
+    from research.compact_physics.physical import archive_view, host_packets
+
+    a = np.arange(42, dtype=np.float64).reshape(6, 7)
+    np.testing.assert_array_equal(host_packets.Reader(io.BytesIO(pickle.dumps(a, protocol=5))).load(), a)
+    group = {"items": {"physical": {"role": "test"}}, "release": False}
+    with pytest.raises(ValueError, match="isolation"):
+        archive_view.read_group(group, tmp_path, "test", "physical")
+    with pytest.raises(ValueError, match="isolation"):
+        archive_view.read_group(group, tmp_path, "train", "physical")
+
+
+def test_window_observation_retains_a_failed_label_and_a_subthreshold_mask():
+    import numpy as np
+
+    from research.compact_physics.physical import window_review as w
+
+    samples = {
+        ("s", 1): dict(
+            istp=np.array([49]),
+            Snowf=np.array([0.0]),
+            shumdiag=np.array([[0.0, 0.2]]),
+            roots=np.zeros((1, 2)),
+            us=np.zeros((1, 2)),
+            rootsink=np.zeros((1, 2)),
+        )
+    }
+    base = dict(site="s", k="49", step="1", level="1", native="1e-16", compact="0")
+    result = w.trace(samples, [base], True)[0]
+    assert result["sign_change"] and not result["above"] and result["us"] == 0
+    cell = dict(
+        base,
+        level="2",
+        field="shumdiag",
+        native="0.21",
+        compact="0.2",
+        same_gap="0",
+        self_gap="0",
+        limit=str(1e-8 + 1e-10 * 0.21),
+    )
+    assert w.trace(samples, [cell], False)[0]["above"]
+    with pytest.raises(ValueError, match="phase"):
+        w.trace(samples, [dict(cell, step="2")], False)
+    with pytest.raises(ValueError, match="changed"):
+        w.trace(samples, [dict(cell, compact="0.19")], False)
+    with pytest.raises(ValueError, match="gate"):
+        w.trace(samples, [dict(cell, limit="1e-5")], False)
