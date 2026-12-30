@@ -291,3 +291,23 @@ def test_bottom_line_uses_the_inlet_bin_even_when_the_solution_moves_out():
         bottom.geometry(0, 1, 0.981, 0.978, 1, 0, 49)
     with pytest.raises(ValueError):
         bottom.geometry(0, 1, 0.981, np.nan, 1, 0, 50)
+
+
+def test_historical_stocks_use_december_and_annual_driver_catalog():
+    from research.compact_physics.source_water import historical
+
+    ref = np.arange(50.0)
+    actual = ref.copy()
+    actual[[0, 34, -1]] += [2, 3, 7]
+    row = historical.compare("case", "AGB", actual, ref)
+    assert row["d_1961"] == 5 and row["d_1995"] == 4
+    assert row["peak_growth"] == 7 and row["year_growth"] == 2010
+    with pytest.raises(ValueError):
+        historical.compare("case", "BGB", actual[:-1], ref)
+    years = range(1961, 2011)
+    inputs = [dict(year=y, original_sha=str(y), co2=300 + i) for i, y in enumerate(years)]
+    catalog = {str(y): dict(sha=str(y), co2=300 + i) for i, y in enumerate(years)}
+    historical.check_catalog(inputs, catalog)
+    for wrong in (inputs[:-1], inputs[::-1], [*inputs[:-1], dict(inputs[-1], original_sha="other")]):
+        with pytest.raises(ValueError):
+            historical.check_catalog(wrong, catalog)
