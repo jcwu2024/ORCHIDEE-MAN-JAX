@@ -86,6 +86,30 @@ def read(path):
     return dict(sha256=pin, **analyze(json.loads(raw)["traceEvents"]))
 
 
+def locations(path, trace):
+    """Match r03 kernel labels to the separate r05 compile. Keep ambiguous labels unresolved."""
+    top = trace["groups"]["kernel"]["top"]
+    wanted = {x["op"] for x in top}
+    matches = defaultdict(list)
+    with gzip.open(path, "rb") as f:
+        raw = f.read(32 * 2**20 + 1)
+    if len(raw) > 32 * 2**20:
+        raise ValueError("unexpected HLO size")
+    for line in raw.decode().splitlines():
+        m = re.match(r"^\s*(?:ROOT )?%(\S+) =", line)
+        if not m:
+            continue
+        label = m.group(1)
+        for key in {label, label.replace(".", "_")} & wanted:
+            src = re.search(r'source_file="([^"]+)" source_line=(\d+)', line)
+            if src:
+                matches[key].append((label, Path(src.group(1)).name, int(src.group(2))))
+    for x in top:
+        options = matches[x["op"]]
+        name, module, line = options[0] if len(options) == 1 else ("", "", "")
+        yield dict(**x, matches=len(options), hlo=name, source=module, line=line)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trace", type=Path)

@@ -70,8 +70,9 @@ def project(cpu, probe):
 
     Use one eight-station step as proxy also for the three-station tail.
     Count separate cold compilations for the two shapes. Keep CPU data
-    preparation, setup and evaluation; add probe transfer/packing without
-    overlap. Neither compiler caching nor unseen failures are assumed.
+    preparation, checkpoint overhead and evaluation. Charge the measured
+    probe startup once on top of the CPU batch-external time (conservative).
+    Allow no overlap for transfer. The one-off parity audit isn't training.
     """
     phase = cpu["key"][0]
     verify(probe["phase"] == phase and int(probe["width"]) == 8 and int(probe["models"]) == 1, "different task")
@@ -81,7 +82,14 @@ def project(cpu, probe):
     run = float(probe["hot_s"]) * updates
     pack = (float(probe["pack_s"]) + float(probe["transfer_s"])) * updates
     build = 2 * (float(probe["lower_s"]) + float(probe["compile_s"]))
-    total = run + pack + build + cpu["input_s"] + cpu["outside_batch_s"] + cpu["eval_s"]
+    setup = float(probe["setup_s"])
+    train = run + pack + build + setup + cpu["input_s"] + cpu["outside_batch_s"]
+    total = train + cpu["eval_s"]
+    # The probe opens a fresh reader for a single, first 50-year station batch.
+    # Use that time 46 times as a sensitivity case, never as another cost on
+    # top of the measured epoch inputs. Prefix verification is a probe-only check.
+    fresh = float(probe["read_s"]) * 46
+    first_read_scenario = total - cpu["input_s"] + fresh
     return dict(
         key=cpu["key"],
         probe=probe["probe"],
@@ -89,9 +97,30 @@ def project(cpu, probe):
         compute_est_s=run,
         pack_transfer_est_s=pack,
         lower_compile_est_s=build,
+        gpu_startup_s=setup,
+        inputs_s=cpu["input_s"],
+        gpu_fit_est_s=train,
+        eval_cpu_s=cpu["eval_s"],
         total_est_s=total,
+        fresh_reader_inputs_s=fresh,
+        total_with_fresh_reader_s=first_read_scenario,
+        held_cost_with_fresh_reader_cny=first_read_scenario * 2.30 / 3600,
+        gpu_train_cost_cny=train * 2.30 / 3600,
+        cost_if_released_before_eval_cny=(train * 2.30 + cpu["eval_s"] * 0.05) / 3600,
+        cost_if_held_for_eval_cny=total * 2.30 / 3600,
+        cpu_train_eval_cost_cny=(cpu["fit_runtime_s"] + cpu["eval_s"]) * 0.05 / 3600,
         cpu_over_est=(cpu["fit_runtime_s"] + cpu["eval_s"]) / total if not cpu["rejects"] else None,
     )
+
+
+def confirmed_probes(pairs, checks, pipeline):
+    """Count a first update only after all recorded comparisons for that probe pass."""
+    matches = {v["test"] for v in pairs if "-cpu-base-" in v["control"] and v["step"] == "1"}
+    matches &= {v["probe"] for v in checks if v["step"] == "1"}
+    failed = {k for p in pairs if p["passed"] != "True" for k in (p["control"], p["test"])}
+    failed.update(v["probe"] for v in checks if v["passed"] != "True")
+    failed.update(v["probe"] for v in pipeline if v.get("failure"))
+    return matches - failed
 
 
 if __name__ == "__main__":
@@ -108,7 +137,11 @@ if __name__ == "__main__":
     refs = plan.jread(args.device_report / "index.json")["tables"]
     probes = tables.read(args.device_report / "timings.tsv", refs["timings"])
     pairs = tables.read(args.device_report / "pairs.tsv", refs["pairs"]) if "pairs" in refs else []
-    confirmed = {v["test"] for v in pairs if "-cpu-base-" in v["control"] and v["passed"] == "True"}
+    confirmed = confirmed_probes(
+        pairs,
+        tables.read(args.device_report / "formal.tsv", refs["formal"]),
+        tables.read(args.device_report / "pipeline.tsv", refs["pipeline"]) if "pipeline" in refs else [],
+    )
     scaled = [
         project(cpu, v)
         for cpu in actual
