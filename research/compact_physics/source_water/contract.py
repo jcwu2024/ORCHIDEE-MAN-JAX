@@ -37,10 +37,15 @@ SWITCHES = dict(
 )
 CHANNELS = ("soil_balance", "snow_balance", "combined_balance")
 LIMIT = 1e-8
+# constantes_var.f90:174. This is independent of the added residual gate.
+MIN_SECHIBA = 1e-8
+FLAGS = {"OK_LAIDEV__00014": False, "OK_PEAT": False, "PEAT_HYDRO": True}
+LAYOUT = ("NUMLAYERS", "LIQLAYERS", "PREF_SOIL_VEG__00014")
 
 
 def switches(data):
     values = {}
+    layout = {}
     for line in data.decode().splitlines():
         name, sep, value = line.split("#", 1)[0].partition("=")
         name = name.strip().upper()
@@ -48,8 +53,16 @@ def switches(data):
             if name in values:
                 raise ValueError("duplicate " + name)
             values[name] = parse_run_def_bool(value)
+        if sep and (name in FLAGS or name in LAYOUT):
+            if name in layout:
+                raise ValueError("duplicate " + name)
+            layout[name] = parse_run_def_bool(value) if name in FLAGS else float(value)
     if values != SWITCHES:
         raise ValueError("unverified source water switches " + str(values))
+    # hydrol_soil:5717-5723,7180-7185. This binding is narrower than
+    # the general source. Do not admit an unverified tile or number of layers.
+    if layout != dict(FLAGS, NUMLAYERS=10, LIQLAYERS=10, PREF_SOIL_VEG__00014=4):
+        raise ValueError("unverified source water layout " + str(layout))
     return values
 
 
@@ -79,6 +92,12 @@ def finite(tree):
     return jnp.all(jnp.stack([jnp.all(jnp.isfinite(x)) for x in jax.tree.leaves(tree)]))
 
 
+def infiltration_ok(total, flux, xp=jnp):
+    """hydrol_soil_infilt 7581-7588. Fatal even when CHECK_CWRR2 is off."""
+    valid = xp.isfinite(total) & xp.isfinite(flux)
+    return xp.all(valid & (total >= -MIN_SECHIBA) & (total <= flux + MIN_SECHIBA))
+
+
 def defect(e, f, g, rhs, x, xp=jnp):
     """Actual three-diagonal equation residual in mm, with no boundary wrap."""
     center = f * x - rhs
@@ -89,6 +108,8 @@ def defect(e, f, g, rhs, x, xp=jnp):
 
 def system(tile, dummy, ice, mcr, mcs):
     """Read both solves. The dummy second equation is conditional in HYDROL."""
+    total, flux = tile.infilt.infilt_tot, tile.surface.flux_infilt
+    checkify.check(infiltration_ok(total, flux), "hydrol_soil_infilt: invalid infilt_tot")
     a, r, c = tile.setup, tile.solve, tile.coef_after_infilt
     main = defect(a.e[0], a.f[0], a.g1[0], r.rhs[0], r.mcl_after_tridiag[0])
 
@@ -124,11 +145,15 @@ def system(tile, dummy, ice, mcr, mcs):
         mcs=mcs[0],
         bin=c.bin_i[0],
         defect=peak,
+        infilt_tot=total[0],
+        flux_infilt=flux[0],
     )
 
 
 def observations(day, d):
     """Every residual and system, plus the exact physical inlet of the first event per day."""
+    if d["before"]["pack"].snow_nobio.shape[-1] != 1:
+        raise ValueError("explicitsnow_main:447-452 requires one non-vegetated slot")
     warning = jnp.any(jnp.stack([jnp.abs(d[k]) >= LIMIT for k in CHANNELS]), axis=0)
     idx = jnp.argmax(warning)
     sample = jax.tree.map(lambda x: x[idx], d["before"])
