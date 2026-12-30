@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 from . import archive as ar
+from . import recovery
 from .plan import FIRST, HOLDS, PUBLIC, require, sha
 
 ALERT_SHA = {
@@ -117,6 +118,8 @@ def audit_members(folder, rows, identity, job, alerts):
             members[m.name] = tar.extractfile(m).read()
     seen = set()
     ranks = set()
+    errors = set()
+    bad_ranks = set()
     parity_bytes = 0
     for entry in identity["receipts"]:
         n = entry["rank"]
@@ -135,9 +138,13 @@ def audit_members(folder, rows, identity, job, alerts):
             read["keys"] == [k["key"] for k in journal["results"]]
             and read["errors"] == len(journal["errors"])
             and read["ok"] is (not journal["errors"])
+            and not errors.intersection(journal["errors"])
             and set(journal["errors"]) <= set(identity["errors"]),
             "reader",
         )
+        errors.update(journal["errors"])
+        if journal["errors"]:
+            bad_ranks.add(n)
         for item in (read, journal):
             require(
                 ar.bound(item)
@@ -178,6 +185,16 @@ def audit_members(folder, rows, identity, job, alerts):
         )
         parity_bytes += recovery["bytes"]
     require(seen == identity["sites"].keys(), "unsigned station")
+    require(
+        errors == set(identity["errors"]) <= set(identity["missing"])
+        and len(errors) == len(identity["errors"])
+        and bad_ranks == (ranks & set(identity["failed_ranks"])),
+        "unresolved error record",
+    )
+    expected = {f"seals/{s}.json" for s in seen}
+    for rank in ranks:
+        expected.update((f"rank-{rank}/pin", f"read-{rank}.json", f"rank-{rank}/report.json"))
+    require(set(members) == expected, "unclaimed reports or station files")
     return dict(readers=len(ranks), parity_bytes=parity_bytes, tar=ar.digest(folder / "receipts.tar"))
 
 
@@ -209,8 +226,7 @@ def table(records):
     return f.getvalue().encode("utf-8")
 
 
-def audit(folder, deploy, prior, dest):
-    rows = public_rows(deploy / "master.json")
+def checked_batch(folder, deploy, rows, alerts, *, follow=None):
     raw = (folder / "index.json").read_bytes()
     index = json.loads(raw)
     require(sha(raw) == (folder / "index.sha256").read_text().strip() and ar.encode(index) == raw, "index signature")
@@ -227,19 +243,38 @@ def audit(folder, deploy, prior, dest):
         and auth["used"] + auth["ranks"] * auth["seconds"] <= 288 * 3600,
         "authorization",
     )
-    if label == "batch-01":
+    if label == recovery.INITIAL:
         require(
             sha(permit) == "882b1227ebbc759fce702fe4e9e53eeb932296ca493abd45a83ac281c1c636ef"
-            and job == "17822307"
+            and job == recovery.FIRST_JOB
+            and index["code"] == recovery.FIRST_CODE
             and auth["ranks"] == 24
             and index["expected"] == len(rows)
             and sorted(set(rows) - index["sites"].keys()) == index["missing"],
             "initial allocation",
         )
+    else:
+        require(
+            label == recovery.FOLLOW
+            and follow == (job, sha(permit))
+            and auth["first_job"] == recovery.FIRST_JOB
+            and auth["prior"] == [recovery.INITIAL]
+            and auth["ranks"] == 12
+            and auth["per_node"] == 4
+            and auth["seconds"] == 10800
+            and 0 < auth["used"] <= 24 * 37800,
+            "supplement allocation",
+        )
     require(
         {e["rank"] for e in index["receipts"]} | set(index["failed_ranks"]) == set(range(auth["ranks"])),
         "missing rank acknowledgement",
     )
+    proof = audit_members(folder, rows, index, job, alerts)
+    require(proof["readers"] == auth["ranks"], "incomplete reader coverage")
+    return index, auth, sha(raw), proof
+
+
+def water_evidence(rows, prior):
     alerts = {}
     counts = Counter()
     for role in PUBLIC:
@@ -252,15 +287,21 @@ def audit(folder, deploy, prior, dest):
                 counts[key] += 1
                 alerts.setdefault(key, set()).add(1961 + 5 * ((int(r["year"]) - 1961) // 5))
     require(all(counts[s] == row["warnings"] for s, row in rows.items()), "water totals")
-    proof = audit_members(folder, rows, index, job, alerts)
+    return alerts
+
+
+def audit(folder, deploy, prior, dest):
+    rows = public_rows(deploy / "master.json")
+    alerts = water_evidence(rows, prior)
+    index, _, digest, proof = checked_batch(folder, deploy, rows, alerts)
     sites = index["sites"]
     summary = dict(
         **ar.BIND,
-        job=job,
+        job=index["job"],
         kind=index["kind"],
         code=index["code"],
         root=index["root"],
-        index_sha256=sha(raw),
+        index_sha256=digest,
         fit_authorized=False,
         independent_certified=False,
         **proof,
@@ -269,8 +310,12 @@ def audit(folder, deploy, prior, dest):
         missing=sorted(set(rows) - sites.keys()),
         errors=index["errors"],
         failed_ranks=index["failed_ranks"],
-        public=group_counts(list(sites.values())),
     )
+    summarize(dest, rows, sites, summary)
+
+
+def summarize(dest, rows, sites, summary):
+    summary["public"] = group_counts(list(sites.values()))
     for role in PUBLIC:
         summary[role] = group_counts([r for r in sites.values() if r["role"] == role])
     station_rows, window_rows = [], []
@@ -289,11 +334,14 @@ def audit(folder, deploy, prior, dest):
         n = sum(w["eligible"] for w in windows)
         reasons = sorted({k for w in windows for k in w["reasons"]})
         if not r:
-            reasons = ["worker_error" if key in index["errors"] else "missing_receipt"]
+            reasons = ["worker_error" if key in summary["errors"] else "missing_receipt"]
         station_rows.append(
             dict(
                 **common,
                 status="complete" if r else "unverified",
+                technical=bool(r and r["technical"]),
+                collector=r["code"] if r else "",
+                job=r["job"] if r else "",
                 windows=len(windows),
                 eligible=n,
                 restricted=len(windows) - n,

@@ -1,13 +1,14 @@
 """Data-only checks of the D16 mother archive, no simulations or protected labels."""
 
 import io
+import tarfile
 import zipfile
 
 import numpy as np
 import pytest
 
 from research.compact_physics.d16_formal import archive as ar
-from research.compact_physics.d16_formal import dispatch, handoff, producer, recovery
+from research.compact_physics.d16_formal import dispatch, handoff, producer, publication, recovery
 from research.compact_physics.d16_formal.plan import FIRST, ROLES
 
 
@@ -237,6 +238,7 @@ def test_supplement_exact_exclusion_and_opaque_receipt(tmp_path, monkeypatch, bl
             sites=sites,
             expected=len(group) + len(missing),
             failed_ranks=[],
+            errors=[],
             root=root.parent.as_posix(),
             fit_authorized=False,
             missing=missing,
@@ -286,6 +288,35 @@ def test_supplement_exact_exclusion_and_opaque_receipt(tmp_path, monkeypatch, bl
     m = recovery.manifest(root / "combined.json", combined)
     assert not m["missing"] and not m["fit_authorized"] and len(m["sites"]) == len(keys)
     assert m["sites"][keys[0]]["code"] == recovery.FIRST_CODE and m["sites"][keys[-1]]["code"] == "new"
+    output = tmp_path / "bundle"
+    if blind:
+        with pytest.raises(ValueError, match="public"):
+            publication.publish_batch(home, output, prior, rows)
+        with pytest.raises(ValueError, match="publication identity"):
+            publication.verify_parts(m, [previous, current], rows)
+        assert not output.exists()
+    else:
+        publication.publish_batch(home, output, prior, rows)
+        publication.publish_batch(root, output, right, rows)
+        ar.write(output / "index.json", ar.encode(m))
+        ar.write(output / "index.sha256", (combined + "\n").encode())
+        ar.write(output / "SHA256SUMS", publication.checksums(output, ["index.json", "index.sha256"]))
+        released, parts, routes = publication.verify_joint(output, rows, combined)
+        assert (
+            released == m
+            and parts == [previous, current]
+            and routes == dict(synthetic0="batch-01", synthetic1="batch-02")
+        )
+        with pytest.raises(ValueError, match="published digest"):
+            publication.verify_joint(output, rows, "1" * 64)
+        with pytest.raises(ValueError, match="station partition"):
+            publication.verify_joint(output, {k: dict(role="test") for k in rows}, combined)
+        released["sites"][keys[0]]["code"] = "new"
+        with pytest.raises(ValueError, match="station partition"):
+            publication.verify_parts(released, parts, rows)
+        parts[-1]["job"] = "edited"
+        with pytest.raises(ValueError, match="batch seal"):
+            publication.verify_parts(m, parts, rows)
     current["sites"][keys[-1]]["windows"][0]["fit_authorized"] = True
     with pytest.raises(ValueError, match="lineage"):
         recovery.combine(previous, current, rows, prior, right)
@@ -293,3 +324,44 @@ def test_supplement_exact_exclusion_and_opaque_receipt(tmp_path, monkeypatch, bl
     assert out.exists() == blind
     if blind:
         assert out.read_bytes() == ar.encode(dict(ack, job="other", code="new", stored=150, missing=0, verified=True))
+
+
+def test_attempt_keeps_error_without_counting_a_missing_archive(tmp_path):
+    base = dict(**ar.BIND, kind="production", job="750", code="1" * 40, label="batch-01", rank=0)
+    rows = {"unfinished": {"role": "dev"}}
+    journal = ar.encode(
+        dict(
+            **base,
+            results=[],
+            errors={"unfinished": "establishment mismatch"},
+            runtime=dict(
+                runtime=dict(backend="cpu", x64=True), module=(ar.BASE / "jax_orchidee/__init__.py").as_posix()
+            ),
+        )
+    )
+    report = ar.sha(journal)
+    raw = ar.encode(dict(**base, ok=False, errors=1, report=report, keys=[], recovery=None))
+    contents = {"rank-0/report.json": journal, "rank-0/pin": (report + "\n").encode(), "read-0.json": raw}
+    with tarfile.open(tmp_path / "receipts.tar", "w") as t:
+        for name, payload in contents.items():
+            f = tarfile.TarInfo(name)
+            f.size = len(payload)
+            t.addfile(f, io.BytesIO(payload))
+    identity = dict(
+        **base,
+        root=ar.OUTPUT.as_posix(),
+        sites={},
+        missing=["unfinished"],
+        errors=["unfinished"],
+        receipts=[dict(rank=0, report=report, sha256=ar.sha(raw))],
+        failed_ranks=[0],
+        fit_authorized=False,
+    )
+    proof = handoff.audit_members(tmp_path, rows, identity, "750", {})
+    assert proof["readers"] == 1 and proof["parity_bytes"] == 0
+    with pytest.raises(ValueError, match="unresolved error"):
+        handoff.audit_members(tmp_path, rows, dict(identity, missing=[]), "750", {})
+    with pytest.raises(ValueError, match="reader"):
+        handoff.audit_members(tmp_path, rows, dict(identity, errors=[]), "750", {})
+    with pytest.raises(ValueError, match="public production root"):
+        handoff.audit_members(tmp_path, rows, dict(identity, root=ar.VAULT.as_posix()), "750", {})

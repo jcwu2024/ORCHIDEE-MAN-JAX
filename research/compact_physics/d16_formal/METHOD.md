@@ -27,3 +27,15 @@ conda run -n ORCJAX python -B -m research.compact_physics.d16_formal.handoff "$z
 ```
 
 公开索引中的相对路径按其 `root` 解释。先验整个 ZIP，再验站、窗、文件和数组。对同一站核十窗气象和相邻 70 状态签章。读取器不得以扫描生成目录、放宽来源或替换封存名单的方式补缺。收齐、原严格门限、独立物理认证及训练用途分别记录。生产分片不自动进入训练。
+
+补缺采集固定用 `90c70b57c9d8fafc4c26cdb8d07fbe2acf8470a4`。合并检查使用本地两份公开原始索引、退出后的独立读回与站签章、补缺许可摘要、现场作业号。把 `$job` 设为补缺作业号，`$permit` 设为该作业提交前在现场核过的许可摘要。须与远端的 `batch-02/combined.json` 逐字节重建一致。最后只发布 `public-check` 内的公开索引、表和签章。不得复制原始生产名册、补缺许可、调度凭据或私有文件到消费侧。
+
+```powershell
+conda run -n ORCJAX python -B -m research.compact_physics.d16_formal.publication "$z" "$u" "$z/public-check" "$job" "$permit"
+```
+
+`publication.verify_joint` 仅读汇总和两个指名的公开索引，校验按站唯一归属。消费侧用历史公开范围表提供站号与原角色，不需读取生产总名册。原 D16 B dd2014c9 每个 `packets.Store` 绑定一个采集提交。联合摘要用于绑定独立审批，各单批索引保留原校验，不把代码字段改成共同值。补缺前后的负例测试覆盖错摘要、角色越界、孤立文件、重复分片、权限开放和修改批次。
+
+## 公开分片单件恢复
+
+先从联合清单取得站所属批次，验原批索引摘要、站行的 rank、bytes 和 sha256。按 `receipts[rank]` 的 rank 字段定位并验 `read-<rank>.json` 的摘要，不依赖数组下标。读其 recovery 中的成员名、长度、散列与 `recovery-<rank>.xor` 摘要。只允许一个 ZIP 缺失或损坏。先核其它成员的散列和长度，用 `dispatch.fold` 逐件与恢复块的可写 uint8 副本异或，原分片短于最长分片时尾部按 0 处理。校验恢复结果在原长度之后全为 0，然后截取原长度核对 SHA256。写入新位置复验 `archive.verify_shard` 及站签章，禁止覆盖原件。双件损坏和异地灾备不在此保护范围内。封存侧不得人工打开，恢复亦须在获准的隔离程序内进行。
