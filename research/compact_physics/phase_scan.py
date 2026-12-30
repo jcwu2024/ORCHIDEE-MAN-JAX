@@ -5,6 +5,8 @@ the liquid profile through the annual thermal initialization. HYDROL derives
 its next entering ice from the new temperature and total liquid + ice.
 """
 
+from typing import NamedTuple
+
 import jax
 import jax.numpy as jnp
 from jax.experimental import checkify
@@ -197,10 +199,39 @@ def interval(site, plant, inundation, carry, air, *, observe, snowfall=None, wat
     return nxt, (forcing, ledger, ice, stats, detail)
 
 
-def advance(site, state, params, day, *, seed=None, observe=False, labels=False, snapshots=False, water_audit=None):
+class Prefix(NamedTuple):
+    """The same day's actual pre-midnight contributions. Never inferred from a daily average."""
+
+    forcing: object
+    ledger: object
+    ice: object
+    stats: object
+
+
+def advance(
+    site,
+    state,
+    params,
+    day,
+    *,
+    seed=None,
+    observe=False,
+    labels=False,
+    snapshots=False,
+    water_audit=None,
+    stop=None,
+    prefix=None,
+):
     """One daily STOMATE step after the 48 physical half-hours."""
     first = seed is not None
     tracked = isinstance(state, activity.State)
+    if stop is not None or prefix is not None:
+        if first or not tracked or water_audit is not None or labels or snapshots:
+            raise ValueError("intraday restarts require an established strict source day")
+        if stop is not None and (prefix is not None or type(stop) is not int or not 0 < stop < 48):
+            raise ValueError("cut must precede the daily update")
+        if prefix is not None and (not isinstance(prefix, Prefix) or not 0 < prefix.forcing.gpp.shape[0] < 48):
+            raise ValueError("missing pre-cut forcing")
     if water_audit is not None and not (tracked and observe and not labels):
         raise ValueError("source water comparison is observed research only")
     if tracked != isinstance(day, activity.Days):
@@ -211,6 +242,15 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False,
     if first:
         cold.check_origin(state.column, day)
         air = cold.first_wind(day.air)
+    elif prefix is not None:
+        # Annual actions happened before the very first interval of this day.
+        count = prefix.forcing.gpp.shape[0]
+        if any(a.shape[0] != count for a in jax.tree.leaves(prefix)):
+            raise ValueError("inconsistent prefix length")
+        checkify.check(state.clock + (48 - count) == day.end_clock, "wrong partial source day")
+        checkify.check(day.new_year == ((state.clock - count) % 17520 == 0), "partial annual clock")
+        checkify.check(contract.finite(prefix) & jnp.all(state.frozen == prefix.ice[-1]), "invalid prefix")
+        air = day.air
     else:
         checkify.check(state.clock + 48 == day.end_clock, "non-consecutive source clock")
         checkify.check(day.new_year == (state.clock % 17520 == 0), "annual reset clock")
@@ -290,8 +330,31 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False,
     pair = (col.fast, state.liquid, state.pack) if tracked else (col.fast, state.liquid)
     carry = (pair, state.active if tracked else None)
     rows = (air, day.dayno if tracked else None, day.precip_snow if tracked else None)
+    if stop is not None:
+        rows = jax.tree.map(lambda v: v[:stop], rows)
+    elif prefix is not None:
+        rows = jax.tree.map(lambda v: v[count:], rows)
     (pair, active), (forcing, ledger, ice, stats, detail, history) = jax.lax.scan(step, carry, rows)
     fast, liq = pair[:2]
+    if stop is not None:
+        cut = activity.State(
+            cp.Column(fast, col.plant, col.inundation, day.end_clock - (48 - stop)), liq, ice[-1], active, pair[2]
+        )
+        prior = Prefix(forcing, ledger, ice, stats)
+        checkify.check(contract.finite((cut, prior)), "nonfinite partial day")
+        checkify.check(
+            (jnp.max(jnp.abs(ledger.soil)) < 1e-8)
+            & (jnp.max(jnp.abs(ledger.canopy)) < 1e-8)
+            & (jnp.max(jnp.abs(ledger.evaporation)) < 1e-8)
+            & (jnp.max(jnp.abs(ledger.energy)) < 1e-7),
+            "partial closure",
+        )
+        return cut, (prior, detail)
+    if prefix is not None:
+        # STOMATE and budgets see all 48 actual samples once, in original order.
+        forcing, ledger, ice, stats = jax.tree.map(
+            lambda a, b: jnp.concatenate((a, b)), prefix, Prefix(forcing, ledger, ice, stats)
+        )
     if first:
         checkify.check(jnp.all(forcing.gpp == 0), "cold GPP before establishment")
         plant, c, obs = cold.establish(col.plant, seed, forcing, params, site.geometry)

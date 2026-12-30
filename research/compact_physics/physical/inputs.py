@@ -46,3 +46,12 @@ class PaperAssets(cohort.Assets):
         verify(self.raw["plan"] == inventory.PLAN and self.raw["order"] == list(self.rows), "raw identity")
         self.records = drivers.assets(RT, plan)
         self.weather = drivers.weather_reader(TR / "decks.zip")
+
+    def bind(self, key, home, log, years):
+        from research.monthly_coarse_graining import compact_package as pkg
+
+        from ..renewal import records
+
+        start, days = super().bind(key, home, log, years)
+        log["days_digest"] = records.tree_signature(pkg.flatten(days))
+        return start, days

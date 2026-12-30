@@ -5,6 +5,9 @@ umask 077
 rt=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime
 tag=compact-unified-54eef0c6
 wp=$rt/worktrees/$tag
+if [[ ${physical_run:-0} == 1 ]]; then
+    wp=$rt/worktrees/$tag-${rev:0:12}
+fi
 out=$rt/outputs/research/$tag
 bin=$wp/research/compact_physics/physical
 deps=$rt/transfer/hybrid-batch-581e58bf

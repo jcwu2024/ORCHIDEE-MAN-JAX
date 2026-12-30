@@ -95,19 +95,19 @@ def select(extra, bits, begin):
 
 
 class Trial:
-    def __init__(self, deck, old):
+    def __init__(self, deck, old=None, *, source=True):
         self.deck = deck
-        self.policy = contract.PaperWater(deck, source=True)
+        self.policy = contract.PaperWater(deck, source=source)
         self.old = old
-        self.year = old["through"] + 1
-        self.recheck = {self.year, self.year + 1}
+        self.year = old["through"] + 1 if old is not None else None
+        self.recheck = {self.year, self.year + 1} if self.year is not None else set()
         self.water = []
         self.bits = []
         self.systems = []
         self.inlet = None
 
     @staticmethod
-    def failure(msg, part):
+    def failure(msg, part, previous=None):
         # A water warning can precede a real error. Do not mistake it for the cause.
         clocks = np.asarray(part[0].clock)
         return dict(message=msg, reason="fatal_check", k=None, lo=int(clocks[0]) - 47, hi=int(clocks[-1]))

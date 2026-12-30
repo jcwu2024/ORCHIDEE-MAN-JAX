@@ -43,3 +43,113 @@ def test_population_checks_bytes_before_decode(tmp_path):
     (tmp_path / "population.json").write_text("{}", encoding="ascii")
     with pytest.raises(ValueError):
         inputs.population(tmp_path)
+
+
+def test_real_calendar_midnight_and_water_features():
+    from types import SimpleNamespace
+
+    import numpy as np
+
+    from research.compact_physics.physical import core, packets
+
+    np.testing.assert_array_equal(core.day_number([1, 47, 48, 17519, 17520, 17521]), [1, 1, 2, 361, 1, 1])
+    rain = np.zeros((2, 48))
+    snow = rain.copy()
+    rain[0, 5] = 0.009
+    snow[1, 6] = 0.012
+    m = np.zeros((*rain.shape, 13))
+    m[..., 7] = rain / 1800
+    m[..., 8] = snow / 1800
+    d = SimpleNamespace(met=m, air=SimpleNamespace(precip_rain=rain, ccanopy=rain + 365.0), precip_snow=snow)
+    out = packets.atmosphere(d)
+    np.testing.assert_array_equal(out["weather"][..., 7], np.log1p(m[..., 7] * 1800))
+    np.testing.assert_array_equal(out["weather"][..., 13], np.log1p(snow))
+    np.testing.assert_array_equal(out["Snowf"], m[..., 8])
+    d.precip_snow = rain.copy()
+    with pytest.raises(AssertionError):
+        packets.atmosphere(d)
+
+
+def test_no_legacy_or_guessed_phase_fields():
+    from research.compact_physics import activity
+    from research.compact_physics.physical import packets
+
+    legacy = {"column.v" + str(i): i for i in range(45)}
+    with pytest.raises(ValueError):
+        packets.state_parts(legacy)
+    extra = (
+        {"liquid", "frozen"}
+        | {"active." + k for k in activity.AltCalcDocResult._fields}
+        | {"pack." + k for k in activity.snow.Pack._fields}
+    )
+    full = legacy | dict.fromkeys(extra, 1)
+    assert len(packets.state_parts(full)) == 25
+    for k in extra:
+        with pytest.raises(ValueError):
+            packets.state_parts({name: v for name, v in full.items() if name != k} | {"pack.guess": 1})
+
+
+def test_tiny_loss_requires_the_actual_gone_transition():
+    import numpy as np
+
+    from research.compact_physics.physical.water import explain
+
+    x = dict(
+        soil_balance=0.0,
+        snow_balance=-1e-6,
+        combined_balance=-1e-6,
+        canopy_balance=0.0,
+        gone_in_snowrho=np.full(3, 200.0),
+        gone_in_snowdz=np.full(3, 5e-9 / 3),
+        gone_out_snowrho=np.full(3, 200.0),
+        gone_out_snowdz=np.zeros(3),
+        gone_out_snowliq=np.zeros(3),
+        gone_out_snowmelt=0.0,
+        snowfall=1e-6,
+        previous_snow=0.0,
+        melt=0.0,
+        snow_mass=0.0,
+        vevapsno=0.0,
+    )
+    assert explain(x, {}) == "thin_snow"
+    for delta in [
+        dict(melt=1e-14),
+        dict(snow_mass=1e-9),
+        dict(snowfall=0.0),
+        dict(gone_in_snowdz=np.full(3, 5.0e-9)),
+        dict(combined_balance=0.0),
+        dict(soil_balance=np.nan),
+    ]:
+        with pytest.raises(ValueError):
+            explain(x | delta, {})
+
+
+def test_placement_never_removes_a_physical_role():
+    from research.compact_physics.physical.panel import BUDGET, FULL, RESERVED, order
+
+    pop = {str(i): dict(njsc=i % 5 + 1) for i in range(669)}
+    n, seconds, width = FULL
+    assert n == 24 and width == 4 and seconds * n + RESERVED <= BUDGET
+    results = [order(list(pop), pop, n, r) for r in range(n)]
+    assert len({s[0] for s in results}) == n and all(len(s) == len(set(s)) == 669 for s in results)
+    with pytest.raises(ValueError):
+        order(["0", "0"], pop, n, 1)
+
+
+def test_envelope_can_only_raise_required_files_and_space():
+    from types import SimpleNamespace
+
+    from research.compact_physics.supply import quota
+
+    body = (f"Disk quotas for usr liwei (uid 10341):\n  {quota.HEADER}\n{quota.RT}\n  8 0 0 - 9 0 0 -").encode()
+    r = quota.snapshot(body, 100, b"Block grace time: 2w; Inode grace time: 2w\n")
+
+    def f(a, b):
+        disk = SimpleNamespace(f_bavail=quota.RUN["kib"], f_frsize=1024, f_favail=2000, f_files=3000)
+        return quota.capacity(r, body, now=100, horizon=300, disk=disk, minimum=dict(kib=a, entries=b))
+
+    assert f(1, 1)["kib"]["project_budget"] == quota.RUN["kib"]
+    with pytest.raises(ValueError, match="filesystem entries"):
+        f(1, 2001)
+    with pytest.raises(ValueError, match="filesystem kib"):
+        f(1 + quota.RUN["kib"], 1)

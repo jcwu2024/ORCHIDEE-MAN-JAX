@@ -142,7 +142,7 @@ def rows(items):
 def run(home, start, days, log, *, deadline, water_trial=None):
     initialize(log)
     years = len(days.end_clock) // 365
-    verify(len(days.end_clock) == years * 365 and years in (2, 10, 50), "physical scope")
+    verify(len(days.end_clock) == years * 365 and 1 <= years <= 50, "physical scope")
     site = start["site"]
     amount = log["input"]["seed_gC"]
     policy = None if water_trial is None else water_trial.policy
@@ -168,7 +168,7 @@ def run(home, start, days, log, *, deadline, water_trial=None):
         prev = jax.device_get(state)
         msg, z, part = kernel(site, state, start["params"], segment, log, water_audit=policy)
         if msg:
-            failure = diagnose(msg, part, prev) if water_trial is None else water_trial.failure(msg, part)
+            failure = diagnose(msg, part, prev) if water_trial is None else water_trial.failure(msg, part, prev)
             log.update(status="physical_exit", exit=failure)
             if i:
                 records.save(home, log, "last-safe", pkg.flatten(prev))
@@ -180,6 +180,11 @@ def run(home, start, days, log, *, deadline, water_trial=None):
             check = compact_run.audit(pkg.flatten(part[0]), prev.column, end.column, int(i == 0), year)
         else:
             check = water_trial.review(year, part, prev, end, daily, stats, extra, log)
+            if "unsupported_water" in check:
+                log.update(status="physical_exit", exit=check["unsupported_water"])
+                if i:
+                    records.save(home, log, "last-safe", pkg.flatten(prev))
+                break
         if i and (
             year in (1962, 1991, 1996, 2010)
             or (water_trial is not None and year in water_trial.recheck)

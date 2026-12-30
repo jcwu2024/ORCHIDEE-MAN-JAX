@@ -105,7 +105,7 @@ def authenticate(report, raw):
     require(encode(report) == encode(expected), "quota does not match raw evidence")
 
 
-def capacity(report, raw, *, now, horizon, disk):
+def capacity(report, raw, *, now, horizon, disk, minimum=None):
     """Use the server clock. A zero hard limit is unset on this Lustre filesystem."""
     authenticate(report, raw)
     observed = report["observed_epoch"]
@@ -113,7 +113,16 @@ def capacity(report, raw, *, now, horizon, disk):
     avail = dict(kib=disk.f_bavail * disk.f_frsize // 1024, entries=disk.f_favail)
     require(disk.f_files > 0, "unknown filesystem entry budget")
     result = {}
+    if minimum is not None:
+        require(
+            type(minimum) is dict
+            and set(minimum) == set(report["project_budget"])
+            and all(type(v) is int and v > 0 for v in minimum.values()),
+            "invalid capacity floor",
+        )
     for key, budget in report["project_budget"].items():
+        if minimum is not None:
+            budget = max(budget, minimum[key])
         info = report[key]
         used, soft, hard = (info[k] for k in ("used", "soft", "hard"))
         require(avail[key] >= budget, "insufficient filesystem " + key)
