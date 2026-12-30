@@ -651,3 +651,32 @@ def test_global_evidence_refuses_incomplete_results_before_paper_scoring():
         and s["pair"] is None
         and not s["teacher"]
     )
+
+
+def test_generic_column_requires_driver_not_station_identifiers():
+    import inspect
+
+    import numpy as np
+
+    from research.compact_physics.physical import core, independent
+
+    d = {k: np.ones((365, 48)) for k in independent.WEATHER}
+    d.update({k: np.ones(shape) for k, shape in independent.STATIC.items()})
+    d.update(istp=np.arange(1, 17521).reshape(365, 48), new_year=np.arange(365) == 0)
+    assert independent.validate_forcing(d) == 1
+    assert independent.simulate is core.simulate
+    assert list(inspect.signature(independent.prepare).parameters) == ["context", "forcing"]
+    assert inspect.signature(independent.simulate).parameters["mode"].default == "strict"
+    with pytest.raises(ValueError, match="extra"):
+        independent.validate_forcing(dict(d, site="141.0-075.0"))
+    with pytest.raises(ValueError, match="missing"):
+        independent.validate_forcing({k: v for k, v in d.items() if k != "precip_snow"})
+    with pytest.raises(ValueError, match="salinity"):
+        independent.validate_forcing(dict(d, salinity=np.array([np.nan])))
+    with pytest.raises(ValueError, match="tide"):
+        independent.validate_forcing(dict(d, tide_height=np.ones((1, 583))))
+    with pytest.raises(AssertionError):
+        independent.validate_forcing(dict(d, istp=d["istp"] + 48))
+    d["ccanopy"][11, 42] = 390.3
+    with pytest.raises(ValueError, match="CO2"):
+        independent.validate_forcing(d)
