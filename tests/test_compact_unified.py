@@ -281,3 +281,89 @@ def test_daily_hook_takes_full_pre_day_state_with_actual_absolute_clock(monkeypa
         previous.day_only[:] = 0
     assert visits == [2, 2] and list(table) == [31873]
     np.testing.assert_array_equal(table[31873], [31872, 7])
+
+
+def test_reader_binds_execution_version_and_aggregate_budget():
+    from research.compact_physics.global_validation import inventory
+    from research.compact_physics.physical import harvest, panel
+
+    batch = dict(label="panel-01", pilot=False, job="17806060", ranks=24, code="a" * 40)
+    manifest = dict(
+        producer=batch["code"],
+        reader="b" * 40,
+        sources=[batch],
+        plan=inventory.PLAN,
+        incomplete=False,
+        used=panel.BUDGET - 2400,
+        preflight=dict(label="roll-sample-01", sha="0" * 64),
+    )
+    harvest.permit(manifest, "b" * 40, False)
+    for changes in (
+        dict(used=panel.BUDGET - 2399),
+        dict(reader="d" * 40),
+        dict(sources=[batch, batch]),
+        dict(producer="e" * 40),
+        dict(sources=[]),
+        dict(preflight=dict(label="../other", sha="0" * 64)),
+        dict(sources=[dict(batch, pilot=True)]),
+    ):
+        with pytest.raises(ValueError):
+            harvest.permit(dict(manifest, **changes), "b" * 40, False)
+
+
+def test_reader_reductions_do_not_change_water_votes_or_permit_large_errors():
+    import numpy as np
+
+    from research.compact_physics.physical import harvest
+    from research.compact_physics.source_water import contract, ledger
+
+    ref = {k: ledger.describe(np.array([1e-11, -2e-12, 1e-10])) for k in contract.CHANNELS}
+    ref.update(strict=True, warnings=0)
+    again = copy.deepcopy(ref)
+    x = again["soil_balance"]
+    x["signed"] = np.nextafter(x["signed"], 0.0)
+    assert harvest.compare_water(ref, again).keys() == {"soil_balance.signed"}
+    for key, value in [("count", 1), ("signed", 0.0), ("warning_signed", 1e-25), ("maximum", 0.0), ("absolute", 1.0)]:
+        alt = copy.deepcopy(ref)
+        alt["soil_balance"][key] = value
+        with pytest.raises(ValueError):
+            harvest.compare_water(ref, alt)
+    with pytest.raises(ValueError):
+        harvest.compare_water(ref, dict(again, strict=False))
+
+
+def test_reader_incomplete_never_replaces_a_physical_exit(tmp_path):
+    from research.compact_physics.physical import harvest
+    from research.compact_physics.renewal import records
+
+    site = "001.0-071.0"
+    plan = dict(sites={site: dict(isolation="train")})
+    batch = dict(label="panel-01", pilot=False, job="100", ranks=1, code="a" * 40)
+    (tmp_path / "panel-01").mkdir()
+    with pytest.raises(ValueError):
+        harvest.pick(tmp_path, [site], [batch], plan)
+    evidence, _ = harvest.pick(tmp_path, [site], [batch], plan, incomplete=True)
+    assert evidence[site] == []
+    for job, label in [("100", "panel-01"), ("101", "panel-02")]:
+        dest = tmp_path / label / "train" / site
+        dest.mkdir(parents=True)
+        records.write(
+            dest / "seal.json",
+            records.encode(dict(status="physical_exit", key=site, role="train", rank=0, code=batch["code"])),
+        )
+    seen, _ = harvest.pick(tmp_path, [site], [batch], plan)
+    assert not seen[site][0]["exit_read"]
+    with pytest.raises(ValueError, match="unjustified retry"):
+        harvest.pick(tmp_path, [site], [batch, dict(batch, label="panel-02", job="101")], plan, incomplete=True)
+
+
+def test_observation_covers_old_failures_without_switching_the_physics():
+    from research.compact_physics.physical import observe
+
+    cuts = observe.cuts()
+    dry = cuts[observe.DRY]
+    snow = cuts[observe.SNOW]
+    assert len(set(dry)) == 25 and len(snow) == 3
+    assert 22632 in dry and 3795 in snow
+    assert [x // 48 + 1 for x in snow] == [79, 80, 127]
+    assert len({k % 48 for k in dry}) == 1 and all(k % 48 for k in dry + snow)
