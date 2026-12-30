@@ -30,8 +30,6 @@ def environment(key):
         import d15_reserved
 
         d15_reserved.guard(host, version, origin, serial)
-        if version == "r04" and phase != "A":
-            raise ValueError("recovery for incomplete A probes only")
     elif backend == "gpu":
         if (
             host not in ("ibc13b02n04", "gln01")
@@ -234,10 +232,16 @@ def run(key):
         t = time.perf_counter()
         rows, pins = io.read(catalog, index, sites, cfg["phase"])
         r.update(read_s=time.perf_counter() - t, pins=pins)
+        if cfg["version"] == "r05" and cfg["phase"] == "P":
+            import d15_reserved
+
+            t = time.perf_counter()
+            r["rain"] = d15_reserved.align_rain(rows, dest, cfg, sites)
+            r["paired_input_check_s"] = time.perf_counter() - t
         timer = d15_interval.Interval(spec, rate)
         blocks, r["input"] = timer.prepare(rows, 0)
         pipeline = (
-            cfg["version"] in ("r03", "r04") and size == 8 and cfg["mode"] == "prefix" and cfg["origin"] == "pilot"
+            cfg["version"] in ("r03", "r05") and size == 8 and cfg["mode"] == "prefix" and cfg["origin"] == "pilot"
         )
         if not pipeline:
             del rows
@@ -268,6 +272,9 @@ def run(key):
                     event["repeatability"] = forge_bench.compare(first, forge_bench.snapshot(result))
                     verify(event["repeatability"]["pass_1e8"], "identical input repeatability")
         r.update(memory=bench.record_mem(), input_pin=fingerprint(blocks))
+        if "rain" in r:
+            expected = r["rain"]["first"] if cfg["job"] else r["rain"]["first"][str(size)]
+            verify(r["input_pin"] == expected, "paired P input still differs")
         if pipeline:
             import d15_reserved
 
@@ -277,10 +284,12 @@ def run(key):
                 r["pipeline"] = dict(failure=traceback.format_exc())
             del rows
             r["pipeline_memory"] = bench.record_mem()
+            if "rain" in r and "input" in r["pipeline"]:
+                verify(r["rain"]["second"] == r["pipeline"]["input"], "P continuation mismatch")
         if fast:
             r["root_check"] = d15_prefix.exercise()
         if cfg["backend"] == "gpu" and size == 8 and cfg["phase"] == "A" and cfg["origin"] == "pilot":
-            if cfg["version"] == "r04":
+            if cfg["version"] == "r05":
                 # r03 completed the three measured intervals but stopped in a
                 # separate CUPTI replay. Do not arm the tracer a second time.
                 import gzip

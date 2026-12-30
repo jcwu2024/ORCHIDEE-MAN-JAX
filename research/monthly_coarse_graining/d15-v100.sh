@@ -15,7 +15,7 @@ umask 077
 rt=/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime
 tag=hybrid-d15-20261230
 tp=$rt/transfer/$tag-device
-src=$tp/r04
+src=$tp/r05
 wp=$rt/worktrees/$tag
 out=$rt/outputs/research/$tag-device
 old=$rt/transfer/hybrid-canopy-7fac24de
@@ -43,6 +43,14 @@ done
 printf '%s  %s\n' \
   906b8d6b01ebfe09fc86a214683ef398867ea2ee8f07e7dd2cfec5d548c1998d "$out/r03-gpu-base-A-8-pilot-01/failure.json" \
   2df58456592cdf45cb9c2254f2cc089d6450497db0cb8970c2579e3cea117ddf "$out/r03-gpu-prefix-A-8-pilot-01/failure.json" | sha256sum -c -
+test "$(readlink -f "$src/cpu-pin.txt")" = "$src/cpu-pin.txt"
+read -r D15_RAIN < "$src/cpu-pin.txt"
+[[ "$D15_RAIN" =~ ^[0-9a-f]{64}$ ]]
+export D15_RAIN
+printf '%s  %s\n' \
+  d7376f477af52af228a4090209312fa42ff3fb5fb4f44f3adf506bf864e85cc5 "$out/r03-gpu-base-P-8-pilot-01/run.json" \
+  9a6cfc455c48fbe67986cc19a4de6dd202fb5a2b1aa93745b414a2f0f6517ce6 "$out/r03-gpu-prefix-P-8-pilot-01/run.json" \
+  "$D15_RAIN" "$out/r05-cpu-base-P-32-pilot-01/run.json" | sha256sum -c -
 printf '%s  %s\n' "$pin" "$rt/outputs/research/$tag/$trial/ready.json" \
   8bdd1c25aa519815b869671cd90749d1fe7b9907f4c675914e8e4195a12eb524 "$compat/python" \
   d3ee7efd2da283492d9e22d8cd789531b1cd96e8548dcc153143890469d4b06a "$old/data/shards.json" | sha256sum -c -
@@ -130,9 +138,9 @@ monitor=$!
 trap 'kill "$monitor" 2>/dev/null || true; wait "$monitor" 2>/dev/null || true' EXIT
 failed=0
 probe() {
-    local mode="$1" phase="$2" width="$3" key="r04-gpu-$1-$2-$3-pilot-01" rc=0
+    local mode="$1" phase="$2" width="$3" key="r05-gpu-$1-$2-$3-pilot-01" rc=0
     local limit=$(( D15_END - $(date +%s) ))
-    if (( limit < 300 )); then echo "skip reserve $key";return;fi
+    if (( limit < 230 )); then echo "skip reserve $key";return;fi
     if (( limit > 875 )); then limit=875;fi
     test ! -e "$out/$key" && test ! -e "$out/$key.log" || exit 3
     if ! awk -v n="$width" '/MemAvailable:/ {good=$2>(12000000+400000*n)} END{exit !good}' /proc/meminfo; then
@@ -144,14 +152,19 @@ probe() {
     echo "exit $key $rc $(date +%s)"
     if [[ "$rc" != 0 || ! -f "$out/$key/complete.json" ]]; then failed=1;fi
 }
-probe base A 8
-probe prefix A 8
-mode=$("${py[@]}" "$src/d15_reserved.py" choose "$out" A)
-echo "expand A $mode"
-[[ "$mode" == base || "$mode" == prefix ]] || exit 1
-probe "$mode" A 16
-if [[ -f "$out/r04-gpu-$mode-A-16-pilot-01/complete.json" ]]; then
-    probe "$mode" A 32
-fi
+for phase in A P; do
+    probe base "$phase" 8
+    probe prefix "$phase" 8
+done
+for phase in A P; do
+    mode=$("${py[@]}" "$src/d15_reserved.py" choose "$out" "$phase") || { failed=1;continue; }
+    echo "expand $phase $mode"
+    if [[ "$mode" == none ]];then failed=1;continue;fi
+    [[ "$mode" == base || "$mode" == prefix ]]
+    probe "$mode" "$phase" 16
+    if [[ -f "$out/r05-gpu-$mode-$phase-16-pilot-01/complete.json" ]]; then
+        probe "$mode" "$phase" 32
+    fi
+done
 echo "measured $SLURM_JOB_ID $(date +%s) failed $failed"
 exit "$failed"

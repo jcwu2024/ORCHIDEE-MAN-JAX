@@ -22,7 +22,7 @@ def test_reserved_probe_requires_one_visible_card(monkeypatch):
     ).items():
         monkeypatch.setenv(k, v)
     reserved.guard("ibc13b02n02", "r03", "pilot", "01")
-    reserved.guard("ibc13b02n02", "r04", "pilot", "01")
+    reserved.guard("ibc13b02n02", "r05", "pilot", "01")
     for args in (
         ("ibc13b02n04", "r03", "pilot", "01"),
         ("ibc13b02n02", "r03", "P5", "01"),
@@ -38,7 +38,7 @@ def test_reserved_probe_requires_one_visible_card(monkeypatch):
 def test_changed_discrete_state_cannot_win_by_speed(tmp_path, monkeypatch):
     monkeypatch.setenv("SLURM_JOB_ID", "fake")
     for mode in ("base", "prefix"):
-        directory = tmp_path / f"r04-gpu-{mode}-A-8-pilot-01"
+        directory = tmp_path / f"r05-gpu-{mode}-A-8-pilot-01"
         directory.mkdir()
         (directory / "complete.json").touch()
 

@@ -28,11 +28,61 @@ def guard(host, version, origin, serial):
         and re.fullmatch("[0-7]", env["CUDA_VISIBLE_DEVICES"])
         and env["XLA_PYTHON_CLIENT_PREALLOCATE"] == "false"
         and 0 < float(env["XLA_CLIENT_MEM_FRACTION"]) <= 0.8
-        and version in ("r03", "r04")
+        and version in ("r03", "r05")
         and serial == "01"
         and origin == "pilot"
     ):
         raise ValueError("only the authorized one-card Slurm step")
+
+
+def align_rain(rows, dest, cfg, sites):
+    """Reconcile only D13's platform-dependent log-rain channel on a private P replay.
+
+    No targets change. Fix the full input digest after the log1p tolerance
+    check. If a second field differs the exact-input check will still fail.
+    """
+    import numpy as np
+
+    from research.monthly_coarse_graining import sapling_step as step
+    from research.monthly_coarse_graining import teacher50_store as store
+    from research.monthly_coarse_graining.delivery_capture import verify
+    from research.monthly_coarse_graining.joint_common import fingerprint
+
+    def inputs(size, offset=0):
+        return fingerprint([step.host_window(rows[:size], "P", offset + 73 * i, 96) for i in range(5)])
+
+    size = len(rows)
+    # P consumes one year per update. Only the continuation needs year 2.
+    logged = np.stack([v[0].weather[:730, :, 7] for v in rows])
+    verify(logged.shape == (size, 730, 48) and logged.dtype == np.float64, "precipitation layout")
+    if cfg["backend"] == "cpu":
+        verify(size == 32 and cfg["mode"] == "base", "CPU P control")
+        first = {str(n): inputs(n) for n in (8, 16, 32)}
+        ref, _ = read(dest.parent, "r01-cpu-base-P-8-pilot-01", CONTROLS["P"])
+        verify(first["8"] == ref["input_pin"] and ref["stations"] == sites[:8], "different original batch")
+        return dict(first=first, second=inputs(8, 365), sha256=store.saved(dest / "rain.npz", dict(logged=logged)))
+
+    root = dest.parent / "r05-cpu-base-P-32-pilot-01"
+    header, receipt = store.sealed(root, os.environ["D15_RAIN"])
+    info = header["rain"]
+    verify(header["stations"][:size] == sites and header["config"]["backend"] == "cpu", "different stations")
+    verify(digest(root / "rain.npz") == info["sha256"], "precipitation control")
+    with np.load(root / "rain.npz", allow_pickle=False) as f:
+        canonical = f["logged"][:size]
+    original = inputs(size)
+    np.testing.assert_allclose(logged, canonical, atol=2e-15, rtol=1e-15, equal_nan=False)
+    for i, (sample, *rest) in enumerate(rows):
+        weather = sample.weather[:730].copy()
+        weather[:, :, 7] = canonical[i]
+        rows[i] = (sample._replace(weather=weather), *rest)
+    return dict(
+        raw=original,
+        first=info["first"][str(size)],
+        second=info["second"],
+        source=receipt,
+        max_abs=float(np.max(np.abs(logged - canonical))),
+        changed=int(np.sum(logged != canonical)),
+    )
 
 
 def continuation(timer, rows, blocks, result, p, opt, norm, dest):
@@ -137,7 +187,7 @@ def choose(root, phase, dry=False):
         return ref["weights"]
     passed = []
     for mode in ("base", "prefix"):
-        key = f"r04-gpu-{mode}-{phase}-8-pilot-01"
+        key = f"r05-gpu-{mode}-{phase}-8-pilot-01"
         if not (root / key / "complete.json").exists():
             continue
         row, right = read(root, key)
