@@ -680,3 +680,41 @@ def test_generic_column_requires_driver_not_station_identifiers():
     d["ccanopy"][11, 42] = 390.3
     with pytest.raises(ValueError, match="CO2"):
         independent.validate_forcing(d)
+
+
+def test_dry_statement_replay_separates_observed_exit_and_solve(monkeypatch):
+    import numpy as np
+
+    from research.compact_physics.physical import source_control as literal
+
+    cfg = dict(
+        njsc=1,
+        materials=dict(mcr=0.045, mcw_mineral=0.045, mcf_mineral=0.0493, mcs_mineral=0.43, pcent=0.8),
+        flags=dict(dyn_nroot_larix=True, NEW_WATSTRESS=False),
+        dz_mm=np.arange(11),
+    )
+    data = dict(
+        tri=np.full((1, 11), 0.04), mc=np.full((1, 11), 0.045), liquid=np.full((1, 11), 0.045), under=np.array([True])
+    )
+    roots = np.zeros((1, 11))
+    roots[0, 1] = 1.0
+    calls = []
+
+    def mock_run(cmd, input, timeout):
+        calls.append(np.fromstring(input.decode().splitlines()[-1], sep=" "))
+        return b"0 " * 69
+
+    monkeypatch.setattr(literal.profile_check, "grid", lambda p: None)
+    monkeypatch.setattr(literal.subprocess, "check_output", mock_run)
+    for flag in (True, False):
+        out = literal.fortran("stub", cfg, data, roots, smooth=flag)
+        assert out["roots"].shape == (1, 11)
+    assert len(calls) == 4
+    for p, s in ((0, True), (2, False)):
+        row = calls[p]
+        np.testing.assert_array_equal(row, calls[p + 1])
+        assert bool(row[0]) == s and row[1] == 1
+        np.testing.assert_array_equal(row[2:13], data["tri" if s else "mc"][0])
+        np.testing.assert_array_equal(row[-11:], roots[0])
+    with pytest.raises(ValueError, match="layer inputs"):
+        literal.fortran("stub", cfg, dict(data, tri=np.ones((1, 11))), roots, smooth=True)
