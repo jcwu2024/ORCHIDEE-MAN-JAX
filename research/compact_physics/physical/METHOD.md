@@ -19,7 +19,7 @@ def original_forward(config, used_run_def, templates, forcing, output):
     args = model.prepare(context, forcing)
     folder = Path(output)
     folder.mkdir()
-    results = model.simulate(folder, *args)   # strict
+    results = model.simulate(folder, *args)  # strict
     return results
 ```
 

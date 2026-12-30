@@ -1170,3 +1170,120 @@ def test_1995_state_read_does_not_count_other_endpoint_or_root_mask():
     p["states"]["failed"] = errors[:1]
     with pytest.raises(ValueError, match="counts"):
         effects.boundary(p)
+
+
+def test_physical_followup_counts_exact_layer_differences_separately_from_fluxes():
+    import numpy as np
+
+    from research.compact_physics.physical import followup
+
+    n = 5
+    a = np.zeros((n, 10))
+    b = a.copy()
+    a[1, 0] = 1e-12
+    b[2, 0] = -1e-12
+    a[3, 4] = 0.1
+    a[4, 2] = 1e-8
+    h = dict(active_roots=np.ones(n), growth_water=np.zeros(n), uncut=np.ones(n, bool))
+    d = {
+        "ledger.active_roots": np.array([0, 1, 1, 1, 1]),
+        "carbon.growth_water": np.array([0, 1e-10, 1e-8, 0.1, 0]),
+        "carbon.maintenance_uncut": np.ones(n, bool),
+    }
+    _, masks = followup.split_days(a, b, h, d)
+    assert np.flatnonzero(masks["root_count"]).tolist() == [0]
+    assert np.flatnonzero(masks["numeric"]).tolist() == [3]
+    assert np.flatnonzero(masks["positive"]).tolist() == [1]
+    assert np.flatnonzero(masks["zero"]).tolist() == [1, 2]
+    assert np.flatnonzero(masks["growth"]).tolist() == [3]
+    assert not masks["stock"].any() and not masks["coefficient_flag"].any()
+    with pytest.raises(ValueError, match="daily fields"):
+        followup.split_days(a, b, dict(h, uncut=np.ones((n, 1))), d)
+
+
+def test_physical_followup_rejects_missing_fields_and_preserves_signed_zero():
+    import numpy as np
+
+    from research.compact_physics.physical import followup
+
+    a = {"x": np.zeros((2, 11))}
+    b = {"x": a["x"].copy(), "extra": np.zeros(1)}
+    assert not list(followup.differences(a, b))
+    b["x"][0, -1] = -0.0
+    [r] = followup.differences(a, b)
+    assert r["count"] == 1 and r["index"] == "0,10" and r["peak"] == 0
+    assert np.signbit(r["new"]) and not np.signbit(r["old"])
+    with pytest.raises(ValueError, match="missing projected"):
+        list(followup.differences(b, a))
+    with pytest.raises(ValueError, match="x"):
+        list(followup.differences(a, {"x": np.zeros(22)}))
+
+
+def test_physical_followup_requires_original_weather_every_year_and_authorized_role():
+    from research.compact_physics.physical import followup as f
+
+    paper = dict(deck="a", parameter_readback=[1.0] * 4, arjv=2.0)
+    both = dict.fromkeys(f.COMMON, "same")
+    earlier = dict(
+        **both,
+        candidate=f.LEGACY,
+        status="completed",
+        paper=paper,
+        training=False,
+        release=False,
+        isolation="dev",
+        years=[],
+    )
+    inputs = dict(**both, deck="a", parameters=[1.0] * 4, arjv=2.0, weather=[])
+    now = dict(key="same", role="dev", input=inputs, status="complete", validated_days=18250)
+    for year in range(1961, 2011):
+        day = dict(year=year, first_forcing=str(year), co2=301)
+        inputs["weather"].append(dict(**day, original_sha="r", raw="w", half="h"))
+        earlier["years"].append(dict(**day, forcing_sha256="r", raw_hash="w", half_hash="h"))
+    f.inputs(earlier, now, "same", "dev")
+    with pytest.raises(ValueError, match="physical scope"):
+        f.inputs(dict(earlier, isolation="test"), dict(now, role="test"), "same", "test")
+    inputs["weather"][35]["half"] = "different"
+    with pytest.raises(ValueError, match="weather 1996"):
+        f.inputs(earlier, now, "same", "dev")
+
+
+def test_physical_followup_keeps_first_switch_and_net_gain_after_year_boundary():
+    import numpy as np
+
+    from research.compact_physics.physical import followup as f
+
+    n = 18250
+    z = np.zeros(n)
+    k = 48 * np.arange(1, n + 1)
+    cut = 35 * 365
+    active = np.ones(n, dtype=bool)
+    d = {
+        "clock": k,
+        "obs": np.zeros((n, 6)),
+        "ledger.active_roots": z,
+        "carbon.growth_water": z,
+        "carbon.maintenance_uncut": active,
+        "carbon.live_carbon": z,
+        "carbon.death": z,
+        "carbon.turnover": z,
+    }
+    x = f.bridge_cold_run.ledger(d, 10.0)
+    h = dict(
+        days=x,
+        bits=np.zeros((n, 48), dtype=np.uint32),
+        clock=k,
+        active_roots=z,
+        growth_water=z,
+        uncut=active,
+        supply_first=z,
+        supply_end=z,
+    )
+    x[cut - 1, 2] = 2
+    x[cut, 0] = 1e-12
+    x[-1, 2] = 3
+    counts, detail, annual = f.inspect_days(h, d, 10.0, {})
+    assert counts["AGB_delta15"] == 1 and counts["positive_date"] == "1996-001"
+    assert counts["first_numeric_fields"] == "AGB" and counts["numeric_days"] == 2
+    assert annual[34]["AGB_end_delta"] == 2 and annual[35]["positive_days"] == 1
+    assert {r["k"] for r in detail if r["offset"] == 0} == {613200, 613248}
