@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from research.compact_physics.d16_formal import archive as ar
-from research.compact_physics.d16_formal import dispatch, handoff, producer
+from research.compact_physics.d16_formal import dispatch, handoff, producer, recovery
 from research.compact_physics.d16_formal.plan import FIRST, ROLES
 
 
@@ -164,3 +164,132 @@ def test_public_handoff_guards_all_carries_and_historical_flags():
     record["windows"][7]["start"] = "8" * 64
     with pytest.raises(ValueError, match="carry"):
         handoff.verify_record(key, record, row, identity, {2006})
+
+
+def test_first_native_projection_and_checks():
+    diag = {
+        k: np.arange(48, dtype=float)
+        for k in (
+            *producer.events.SIDE,
+            *producer.origin.HALF_HOUR,
+            *producer.origin.PROFILES,
+            "lai",
+            "vcmax",
+            "temp_growth",
+        )
+    }
+    checks = dict(balances={k: diag[k].copy() for k in producer.contract.CHANNELS})
+    edge = {"original": np.array([1, 2])}
+    first = object()
+    values = (np.array(1), edge, {}, {}, checks, first)
+    result = producer.extract_first(values, diag)
+    assert result[-1] is first and list(edge) == ["original"]
+    assert result[1]["lai"].shape == (1,)
+    assert result[1]["lai"][0] == diag["lai"][0]
+    for name in (*producer.origin.HALF_HOUR, *producer.origin.PROFILES):
+        np.testing.assert_array_equal(result[1][name], diag[name][None])
+    for name in producer.events.SIDE:
+        np.testing.assert_array_equal(result[4][name], diag[name][None])
+    checks["balances"]["soil_balance"][0] = -0.0
+    with pytest.raises(ValueError, match="trajectory"):
+        producer.extract_first(values, diag)
+
+
+@pytest.mark.parametrize("blind", [False, True])
+def test_supplement_exact_exclusion_and_opaque_receipt(tmp_path, monkeypatch, blind):
+    monkeypatch.setattr(ar, "TRANSFER", tmp_path / "transfer")
+    monkeypatch.setattr(ar, "OUTPUT", tmp_path / "open")
+    monkeypatch.setattr(ar, "VAULT", tmp_path / "locked")
+    monkeypatch.setenv("SLURM_JOB_ID", "other")
+    route = "sealed" if blind else "public"
+    root = (ar.VAULT if blind else ar.OUTPUT) / recovery.FOLLOW
+    home = root.parent / recovery.INITIAL
+    root.mkdir(parents=True)
+    (home / "shards").mkdir(parents=True)
+    (ar.TRANSFER / "permits").mkdir(parents=True)
+    monkeypatch.setenv("TMPDIR", str(root))
+    monkeypatch.setenv("COMPACT_ROUTE", route)
+    rows = {f"synthetic{i}": dict(role="test" if blind else "train", panel=str(i)) for i in range(150 if blind else 2)}
+    keys = list(rows)
+
+    def index(label, job, code, group, missing):
+        sites = {
+            k: dict(
+                key=k,
+                code=code,
+                job=job,
+                **rows[k],
+                technical=True,
+                fit_authorized=False,
+                independent_certified=False,
+                status="complete",
+                path=f"{label}/shards/{k}.zip",
+                windows=[dict(technical=True, fit_authorized=False)] * 10,
+            )
+            for k in group
+        }
+        return dict(
+            **ar.BIND,
+            kind="production",
+            label=label,
+            job=job,
+            code=code,
+            sites=sites,
+            expected=len(group) + len(missing),
+            failed_ranks=[],
+            root=root.parent.as_posix(),
+            fit_authorized=False,
+            missing=missing,
+        )
+
+    def signed(dest, m):
+        token = ar.write(dest / "index.json", ar.encode(m))
+        ar.write(dest / "index.sha256", (token + "\n").encode())
+        return token
+
+    previous = index(recovery.INITIAL, recovery.FIRST_JOB, recovery.FIRST_CODE, keys[:-1], keys[-1:])
+    prior = signed(home, previous)
+    for k in keys[:-1]:
+        (home / "shards" / (k + ".zip")).write_bytes(b"example")
+    ack = dict(
+        code=recovery.FIRST_CODE,
+        job=recovery.FIRST_JOB,
+        stored=len(keys) - 1,
+        expected=len(keys),
+        missing=1,
+        fit_authorized=False,
+    )
+    pin = ar.write(ar.TRANSFER / "permits/batch-01-counts.json", ar.encode(ack))
+    permit = dict(
+        prior=[recovery.INITIAL],
+        label=recovery.FOLLOW,
+        first_job=recovery.FIRST_JOB,
+        used=24,
+        public_keys_sha=ar.sha(ar.encode(keys[-1:])),
+        public_index_sha=prior,
+        sealed_counts_sha=pin,
+    )
+    assert recovery.schedule(root, rows, permit) == keys[-1:]
+    with pytest.raises(ValueError, match="digest|subset"):
+        recovery.schedule(root, rows, dict(permit, public_keys_sha="wrong", sealed_counts_sha="wrong"))
+    monkeypatch.setenv("COMPACT_ROUTE", "public" if blind else "sealed")
+    with pytest.raises(ValueError, match="isolated"):
+        recovery.schedule(root, rows, permit)
+    monkeypatch.setenv("COMPACT_ROUTE", route)
+    with pytest.raises(ValueError, match="orphan"):
+        recovery.subset(previous, {k + ".zip" for k in keys}, rows)
+    current = index(recovery.FOLLOW, "other", "new", keys[-1:], [])
+    right = signed(root, current)
+    with pytest.raises(ValueError, match="duplicates"):
+        recovery.combine(previous, index(recovery.FOLLOW, "other", "new", keys[:1], []), rows, prior, right)
+    combined = recovery.finish(root, rows)
+    m = recovery.manifest(root / "combined.json", combined)
+    assert not m["missing"] and not m["fit_authorized"] and len(m["sites"]) == len(keys)
+    assert m["sites"][keys[0]]["code"] == recovery.FIRST_CODE and m["sites"][keys[-1]]["code"] == "new"
+    current["sites"][keys[-1]]["windows"][0]["fit_authorized"] = True
+    with pytest.raises(ValueError, match="lineage"):
+        recovery.combine(previous, current, rows, prior, right)
+    out = ar.TRANSFER / "permits/batch-02-cumulative.json"
+    assert out.exists() == blind
+    if blind:
+        assert out.read_bytes() == ar.encode(dict(ack, job="other", code="new", stored=150, missing=0, verified=True))

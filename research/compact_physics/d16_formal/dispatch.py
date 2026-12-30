@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from . import archive as ar
+from . import recovery
 from .plan import PHYSICAL, SAMPLE, require, sha
 
 PREVIOUS = ar.RT / "outputs/research/compact-unified-54eef0c6"
@@ -166,16 +167,8 @@ def schedule(route, root, ctx, rows):
         doc["code"] == ctx["code"] and doc["keys"] == list(SAMPLE) and doc["ok"] and doc["kind"] == "sample",
         "preflight",
     )
-    if ctx["label"] == "batch-01":
-        require(permit["used"] == 0 and permit["subset"] is None, "initial manifest")
-        keys = list(rows)
-    else:
-        # The admission document must bind all earlier runs and an automatic
-        # exclusion of already signed station files for this route.
-        before = permit["prior"]
-        require(before == [f"batch-{i:02}" for i in range(1, int(ctx["label"][-2:]))], "prior attempts")
-        keys = [k for k in rows if not any((root.parent / b / "shards" / (k + ".zip")).exists() for b in before)]
-        require(sha(ar.encode(keys)) == permit["subset"][route], "recovery subset")
+    require(ctx["label"] == recovery.FOLLOW, "supplement only")
+    keys = recovery.schedule(root, rows, permit)
     return keys, ranks, seconds
 
 
@@ -372,6 +365,8 @@ def gather(root, rows, ctx, keys, n):
             fit_authorized=False,
         )
         ar.write(ar.TRANSFER / "permits" / (ctx["label"] + "-counts.json"), ar.encode(ack))
+    if ctx["label"] == recovery.FOLLOW:
+        print("combined", recovery.finish(root, rows))
     print("gathered", len(checked), len(missing), pin)
     require(not missing and not faults, "incomplete allocation")
 

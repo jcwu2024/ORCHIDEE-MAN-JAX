@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 #SBATCH --partition=cnall
 #SBATCH --job-name=cmpD16-v1
-#SBATCH --nodes=6
-#SBATCH --ntasks=24
+#SBATCH --nodes=3
+#SBATCH --ntasks=12
 #SBATCH --ntasks-per-node=4
 #SBATCH --cpus-per-task=1
-#SBATCH --time=10:30:00
+#SBATCH --time=03:00:00
 #SBATCH --no-requeue
 #SBATCH --output=produce-%j.out
 #SBATCH --error=produce-%j.err
@@ -28,7 +28,7 @@ if [[ $mode == sample ]];then
     rev=$2 label=$3 cpu=$4 rank=0 route=public
 else
     rev=$D16_CODE label=$D16_LABEL
-    [[ $label =~ ^batch-[0-9]{2}$ && $D16_PERMIT =~ ^[0-9a-f]{64}$ ]]
+    [[ $label == batch-02 && $D16_PERMIT =~ ^[0-9a-f]{64}$ ]]
 fi
 [[ $rev =~ ^[0-9a-f]{40}$ && $(pwd -P) == "$tr" ]]
 bin=$tr/${rev:0:12}/$tool
@@ -36,7 +36,7 @@ for f in "$tr" "$bin" "$out" "$vault" "$repo" "$py" "$kit" "$kit/raw-01" "$base"
     [[ -e $f && $(readlink -f "$f") == "$f" ]]
 done
 [[ $(sha256sum "$0"|cut -d' ' -f1) == "$(sha256sum "$bin/produce.sh"|cut -d' ' -f1)" ]]
-for f in __init__.py archive.py dispatch.py plan.py producer.py produce.sh;do
+for f in __init__.py archive.py dispatch.py plan.py producer.py recovery.py produce.sh;do
     [[ $(git --git-dir="$repo" rev-parse "$rev:$tool/$f") == "$(git hash-object "$bin/$f")" ]]
 done
 printf '%s  %s\n' 8bdd1c25aa519815b869671cd90749d1fe7b9907f4c675914e8e4195a12eb524 "$py" \
@@ -86,6 +86,12 @@ print(d["ranks"], d["seconds"], d["per_node"], d["used"], d["sample"]["label"],d
     for term in "\"code\":\"$rev\"" '"ok":true' '"kind":"sample"' '"keys":["005.0-069.0","305.0-097.0"]';do grep -Fq "$term" "$completed";done
     if [[ $mode == check ]];then
         [[ -z ${SLURM_JOB_ID:-} && ! -e $out/$label && ! -e $vault/$label && ! -e .$label-submit ]]
+        [[ $ranks == 12 && $seconds == 10800 && $per == 4 && $used != 0 ]]
+        first=$(sacct -X -j 17822307 -n -P -o JobID,State,AllocCPUS,ElapsedRaw)
+        IFS='|' read -r jid status cpus elapsed _ <<<"$first"
+        [[ $jid == 17822307 && $status =~ ^(COMPLETED|FAILED)$ && $cpus == 24 && $elapsed =~ ^[0-9]+$ ]]
+        (( used == cpus*elapsed ))
+        [[ -f "$tr/permits/batch-01-counts.json" && -f "$out/batch-01/index.sha256" ]]
         jobs=$(squeue -h -u liwei -o '%j %Z %o')
         if grep -Fq -e "$tr" -e cmpD16-v1 <<<"$jobs";then exit 87;fi
         echo "check $nodes $ranks $seconds $per $used $proof"

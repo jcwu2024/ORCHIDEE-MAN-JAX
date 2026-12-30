@@ -182,6 +182,47 @@ def verify_balance(z, side, site, previous, period, known, stats):
     return dict(**checks, water_signature=proof, warnings=info["warnings"], peak_mm=info["combined_balance"]["maximum"])
 
 
+def full_first(site, state, params, seed, day, *, policy):
+    """Bind the native CWRR readouts and the full inaugural day to the same scan.
+
+    083 and 089 isolated one changed tsoil_month[10] when projecting a reduced
+    label tuple inside the compiled cold step. Keep all source diagnostics here.
+    Do not repair a result, replace a state or compute a second trajectory.
+    """
+    last, (daily, _, edge, d, initial) = phase_scan.advance(
+        site, state, params, day, seed=seed, observe=True, water_audit=policy
+    )
+    stats, sample = events.summarize(site, day, d)
+    return last, (daily, edge, stats, sample, contract.observations(day, d), initial), d
+
+
+def extract_first(values, d):
+    daily, edge, stats, sample, checks, initial = values
+    side = {k: d[k] for k in events.SIDE}
+    compare(checks["balances"], {k: side[k] for k in contract.CHANNELS})
+    edge = dict(edge)
+    edge.update({k: d[k] for k in (*origin.HALF_HOUR, *origin.PROFILES)})
+    edge.update({k: d[k][0] for k in ("lai", "vcmax", "temp_growth")})
+    return (*jax.tree.map(lambda a: np.asarray(a)[None], (daily, edge, stats, sample, side)), initial)
+
+
+def establish(model, state, period, deck, log):
+    policy = contract.PaperWater(deck, source=False)
+    require(not policy.source and policy.deck == log["input"]["deck"] and int(state.clock) == 0, "strict establishment")
+    site = model["site"]
+    cls = int(site.heat.njsc[0])
+    phys.check_texture(site, cls)
+    day = jax.tree.map(lambda v: v[0], period)
+    args = jax.device_put((site, state, model["params"], model["seed"], day))
+    tag = "first-observed-fixed2" if cls == 2 else "first-observed-tables"
+    if tag not in _AUDITED:
+        fn = partial(full_first, policy=policy)
+        _AUDITED[tag], log["builds"][tag] = compact_run.compile_checked(phys.bind2(fn) if cls == 2 else fn, *args)
+    (end, values, d), cost = compact_run.execute(_AUDITED[tag], *args)
+    log["calls"].append(dict(kernel=tag, clock=int(end.clock), **cost))
+    return end, extract_first(jax.device_get(values), jax.device_get(d))
+
+
 def capture_year(folder, ref, model, state, period, i, log, deck, prototype):
     idx = slice(i * 365, (i + 1) * 365)
     known = {k: v[idx] for k, v in ref["water"].items()}
@@ -191,9 +232,9 @@ def capture_year(folder, ref, model, state, period, i, log, deck, prototype):
     require(int(prev.clock) == i * 17520, "start year")
     if i == 0:
         require(not warn, "unseen establishment warning")
-        _, msg, q, head = annual.starts(model, period, log, "witness")
-        require(msg is None, ("establishment", msg))
+        q, head = establish(model, state, period, deck, log)
         dawn = jax.device_get(q)
+        compare(ar.take(ref["jan"], 0), pkg.flatten(dawn))
         state, tail = execute(model, q, annual.frame(period, 1, 365), log, deck, False)
         daily, edge, stats, _, side = phase_long.combine((head[:5], tail[:5]))
         del head, tail
@@ -328,6 +369,7 @@ def collect(path, folder, context, key, row, assets, deadline):
         panel=row["panel"],
         panel_days=row["days_digest"],
         panel_journal=sha(records.encode(original)),
+        establishment="strict_native_projection",
         fit_authorized=False,
         independent_certified=False,
     )
