@@ -42,6 +42,8 @@ OBS = (
     "melt",
     "vevapsno",
     "soil_balance",
+    "drainage",
+    "runoff",
     "snow_balance",
     "energy_balance",
     "combined_balance",
@@ -175,6 +177,7 @@ def cut_control(folder, log, start, days, clock):
         wet_cells=int(data["active_moisture"].sum()),
         daily_obs=daily.obs.tolist(),
         root_reset=float(abs(previous.column.fast.soil.soil.roots - data["roots_in"][0]).max()),
+        water_totals={k: [float(getattr(v.ledger, k)) for v in (daily, again)] for k in ("drainage", "runoff")},
         checks=controls,
         zero_change=all(not r["bits_different"] for r in controls.values()),
     )

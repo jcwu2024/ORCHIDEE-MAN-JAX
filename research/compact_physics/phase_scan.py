@@ -355,6 +355,13 @@ def advance(
         forcing, ledger, ice, stats = jax.tree.map(
             lambda a, b: jnp.concatenate((a, b)), prefix, Prefix(forcing, ledger, ice, stats)
         )
+        # XLA may turn sum(concat(left, right)) into two partial sums.
+        # Preserve the uninterrupted 48-interval reduction for both water
+        # totals. This barrier is an identity and only used after a cut.
+        ledger = ledger._replace(
+            runoff=jax.lax.optimization_barrier(ledger.runoff),
+            drainage=jax.lax.optimization_barrier(ledger.drainage),
+        )
     if first:
         checkify.check(jnp.all(forcing.gpp == 0), "cold GPP before establishment")
         plant, c, obs = cold.establish(col.plant, seed, forcing, params, site.geometry)

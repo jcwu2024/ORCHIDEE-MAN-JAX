@@ -192,8 +192,8 @@ def execute(base, rank, code, rows, spec):
             errors[s] = traceback.format_exc()
             print("packet failure", s, errors[s], flush=True)
         gc.collect()
-        if pilot and (errors or results[-1]["status"] != "probe" or not results[-1]["observation"]):
-            break
+        # Preserve independent phase controls even when an earlier pilot
+        # case failed. confirm() still requires the entire ordered panel.
     report = dict(
         **meta,
         capacity=capacity,
