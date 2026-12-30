@@ -9,6 +9,7 @@ import sys
 import tempfile
 import time
 import traceback
+import zipfile
 from pathlib import Path
 
 import numpy as np
@@ -46,8 +47,37 @@ def input_map(route):
         require(
             entry["key"] == key and entry["code"] == PHYSICAL and entry["status"] == "complete", "reference identity"
         )
-        r.update(panel=entry["archive"], warnings=entry["warnings"], strict_water=entry["strict"])
+        r.update(
+            panel=entry["archive"],
+            panel_receipt=entry["receipt"],
+            warnings=entry["warnings"],
+            strict_water=entry["strict"],
+        )
     return roster
+
+
+def rebind_reference(key, row, root):
+    """A new process must recover the private driver identity from its signed source."""
+    if row["role"] != "test":
+        return row
+    require(
+        os.getenv("SLURM_JOB_ID")
+        and os.getenv("COMPACT_ROUTE") == "sealed"
+        and ar.VAULT in root.parents
+        and Path(os.environ["TMPDIR"]) == root,
+        "blind reference",
+    )
+    path = PREVIOUS / "panel-01/test" / key / "column.zip"
+    require(path.resolve(strict=True) == path and path.parent.parent == PREVIOUS / "panel-01/test", "source path")
+    with zipfile.ZipFile(path) as z:
+        raw = z.read("run.json")
+        require(sha(raw) == row["panel_receipt"] == z.read("receipt").decode("ascii").strip(), "source receipt")
+    m = json.loads(raw)
+    require(
+        m["key"] == key and m["role"] == "test" and m["code"] == PHYSICAL and m["status"] == "complete",
+        "sealed source identity",
+    )
+    return dict(row, days_digest=m["input"]["days_digest"])
 
 
 def space(home, horizon):
@@ -267,7 +297,7 @@ def reread(root, rows, ctx):
     for item in log["results"]:
         key = item["key"]
         ack = read_json(root / "seals" / (key + ".json"), item["seal"])
-        row = rows[key]
+        row = rebind_reference(key, rows[key], root)
         path = root / "shards" / (key + ".zip")
         v = ar.verify_shard(path, key, row, ctx["kind"], ctx["code"], ack["sha256"])
         require(

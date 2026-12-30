@@ -53,6 +53,33 @@ def test_claim_once(tmp_path):
     assert not dispatch.reserve(tmp_path, "sample", 1)
 
 
+def test_independent_blind_reread_uses_pinned_reference_only(tmp_path, monkeypatch):
+    previous, vault = tmp_path / "fake-source", tmp_path / "fake-vault"
+    root = vault / "test-run"
+    key = "synthetic"
+    station = previous / "panel-01/test" / key
+    station.mkdir(parents=True)
+    root.mkdir(parents=True)
+    monkeypatch.setattr(ar, "VAULT", vault)
+    monkeypatch.setattr(dispatch, "PREVIOUS", previous)
+    monkeypatch.setenv("SLURM_JOB_ID", "synthetic")
+    monkeypatch.setenv("TMPDIR", str(root))
+    raw = ar.encode(dict(key=key, role="test", code=ar.PHYSICAL, status="complete", input=dict(days_digest="example")))
+    row = dict(role="test", panel_receipt=ar.sha(raw))
+    with zipfile.ZipFile(station / "column.zip", "x") as z:
+        z.writestr("run.json", raw)
+        z.writestr("receipt", ar.sha(raw) + "\n")
+    monkeypatch.setenv("COMPACT_ROUTE", "public")
+    with pytest.raises(ValueError, match="blind reference"):
+        dispatch.rebind_reference(key, row, root)
+    monkeypatch.setenv("COMPACT_ROUTE", "sealed")
+    assert dispatch.rebind_reference(key, row, root) == dict(row, days_digest="example")
+    with pytest.raises(ValueError, match="source receipt"):
+        dispatch.rebind_reference(key, dict(row, panel_receipt="wrong"), root)
+    with pytest.raises(ValueError, match="blind reference"):
+        dispatch.rebind_reference(key, row, tmp_path)
+
+
 def test_checksum_and_negative_zero():
     fields = {"fraction": np.array([1.0, -0.0])}
     buf, pin = ar.packet(fields)
