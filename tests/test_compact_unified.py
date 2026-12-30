@@ -969,3 +969,89 @@ def test_physical_inventory_is_a_snapshot_not_a_process_rate():
     assert records["DOC"]["changed_decembers"] == 2 and records["DOC"]["compact"] == "not_in_carry"
     assert records["resp_hetero"]["nonzero_decembers"] == 0
     assert records["turnover_daily"]["compact"] == "daily_sum_only"
+
+
+@pytest.mark.parametrize(
+    "old,current,label",
+    (
+        (None, None, "incomplete"),
+        (True, None, "incomplete"),
+        (False, None, "incomplete"),
+        (None, True, "recovered_pass"),
+        (None, False, "recovered_fail"),
+        (True, True, "remained"),
+        (True, False, "regressed"),
+        (False, False, "both_failed"),
+        (False, True, "improved"),
+    ),
+)
+def test_changed_scope_never_credits_old_value(old, current, label):
+    from research.compact_physics.physical.decisions import change
+
+    assert change(old, current) == label
+
+
+def test_annual_summary_retains_non_completion_water_and_c108_denominators():
+    from research.compact_physics.physical import decisions as d
+
+    rows = [
+        dict(
+            role="train",
+            prior="leaf_floor",
+            old_platform="",
+            old=old,
+            latest=new,
+            water=water,
+            C108=c108,
+            delta=d.change(old, new),
+            latitude=lat,
+            rain_mm_year=rain,
+        )
+        for old, new, water, c108, lat, rain in (
+            (True, None, None, True, 0, 0),
+            (None, True, False, False, -10, 500),
+            (False, False, True, True, 20, 1000),
+            (True, True, True, True, 4, 2000),
+        )
+    ]
+    out = list(d.strata(rows))
+    item = out[0]
+    assert item["complete"] == 3 and item["incomplete"] == 1 and item["new_pass"] == 2
+    assert item["water"] == 2 and item["paper_and_water"] == 1
+    assert item["only_c108"] == item["only_compact"] == item["recovered_pass"] == 1
+    assert [r["n"] for r in out if r["factor"] == "rain_mm_year"] == [1, 1, 1, 1]
+    assert [r["n"] for r in out if r["factor"] == "abs_latitude"] == [2, 1, 1]
+
+
+def test_stopping_early_never_acquires_reference_or_paper_result():
+    from research.compact_physics.physical import decisions as d
+
+    cols = dict(site="one", role="test", usda="2", latitude="-21", longitude="101")
+    old = dict(cols, integrated="False", first_reason="soil_balance", compact_host="Linux", rain_mm_yr="660")
+    row = dict(
+        cols,
+        complete="False",
+        prior="soil_balance",
+        teacher="False",
+        release="False",
+        gradient="False",
+        assimilation="False",
+        C108="True",
+        status="physical_exit",
+        through="1963",
+        annual="",
+        series="",
+        reference_available="False",
+        read="True",
+        exit_reason="unrecognized_water",
+    )
+    item = d.comparison(row, old, {}, None, None, None)
+    report = d.brief(row, item, None)
+    assert report["退出原因"] == "unrecognized_water"
+    assert report["本次论文"] == report["严格水账"] == ""
+    assert report["本期完整JAX配对"] == "仅独立物理"
+    for key in ("reference_available", "release", "teacher", "gradient", "assimilation"):
+        with pytest.raises(ValueError):
+            d.comparison(dict(row, **{key: "True"}), old, {}, None, None, None)
+    with pytest.raises(ValueError):
+        d.comparison(row, old, {}, {"kind": "C108"}, None, None)
