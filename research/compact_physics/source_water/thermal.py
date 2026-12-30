@@ -90,7 +90,7 @@ def times(key, year, count):
     )
 
 
-def native_inlet(previous, controls, emis):
+def native_inlet(previous, controls, emis, *, roots=None):
     """Only fields read by the half hour. Mirror packet_fields(..., step=True).
 
     The previous tile AE is not separately available in the full packet.
@@ -127,7 +127,9 @@ def native_inlet(previous, controls, emis):
         roughheight_pft=rough,
         **{k: d[k] for k in ("z0m", "z0h", "roughheight", "frac_snow_veg", "frac_snow_nobio")},
     )
-    soil = cp.Soil(h["mc"][0, :, 3], h["nroot"][0, 13], h["us"][0, 13, 3])
+    # At executable year start, nroot is absent from the restart file.
+    # Observe the actual Hydrol diagnostic input after hydrol_var_init.
+    soil = cp.Soil(h["mc"][0, :, 3], h["nroot"][0, 13] if roots is None else roots, h["us"][0, 13, 3])
     water = cp.w.WaterState(soil, d["qsintveg"][0, 13], d["evap_bare_lim"][0], pack.ae_ns[0])
     fast = cp.Fast(water, heat, surf, d["temp_sol"][0], d["qsurf"][0], d["rstruct"][0, 13], d["humrel"][0, 13])
     plant = Plant(
@@ -140,7 +142,7 @@ def native_inlet(previous, controls, emis):
     return Inlet(fast, h["mcl"][0, :, 3], pack, plant, controls.control_inudate[0])
 
 
-def native_hook(selected, collected, original, captured):
+def native_hook(selected, collected, original, captured, *, annual_start=False):
     """Observe the actual binding. Require the archived block hashes and values independently."""
 
     def save(clock, pre, extra):
@@ -162,6 +164,8 @@ def native_hook(selected, collected, original, captured):
             s = hyd.module.split
             en = fields["enerbil_local"]
             tile = hyd.module.soil.tile_results[3]
+            if annual_start:
+                row["initialized_roots"] = hyd.diagnostic_inputs["nroot"][0, 13]
             row.update(
                 wet=h["vevapwet"][0, 13],
                 bare=h["vevapnu"][0],
@@ -188,7 +192,9 @@ def native_hook(selected, collected, original, captured):
         with patch.object(driver, name, tap):
             result = original(*args, **kw)
         packet = result.next_state
-        pre = native_inlet(kw["previous_state"], controls, row.pop("emissivity"))
+        pre = native_inlet(
+            kw["previous_state"], controls, row.pop("emissivity"), roots=row.pop("initialized_roots", None)
+        )
         clock = (
             packet.source_clock_runtime.last_applied_istp if kw.get("source_clock") is None else kw["source_clock"].istp
         )

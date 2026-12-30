@@ -367,3 +367,57 @@ def test_observation_covers_old_failures_without_switching_the_physics():
     assert 22632 in dry and 3795 in snow
     assert [x // 48 + 1 for x in snow] == [79, 80, 127]
     assert len({k % 48 for k in dry}) == 1 and all(k % 48 for k in dry + snow)
+
+
+def test_journal_requires_signed_unbroken_prefix_even_with_unfinished_tail(tmp_path, monkeypatch):
+    import hashlib
+    import json
+
+    from research.compact_physics.physical import focus
+
+    name = tmp_path / "years.jsonl"
+    rows = [dict(year=1961 + i, prior=i or None, digests=[i + 1] * 13, final=i + 1) for i in range(24)]
+
+    def write():
+        data = b"".join((json.dumps(row) + "\n").encode() for row in rows)
+        name.write_bytes(data + b"unsealed")
+        return hashlib.sha256(data).hexdigest()
+
+    pins = {focus.DRY: write()}
+    monkeypatch.setattr(focus, "PINS", pins)
+    assert focus.journal(name, focus.DRY) == rows
+    rows[19]["prior"] = 555
+    token = write()
+    with pytest.raises(ValueError, match="prefix"):
+        focus.journal(name, focus.DRY)
+    pins[focus.DRY] = token
+    with pytest.raises(ValueError, match="broken"):
+        focus.journal(name, focus.DRY)
+
+
+def test_same_input_variants_keep_underlying_arm_and_exchange_one_layer_group():
+    from collections import namedtuple
+
+    from research.compact_physics.physical import differential
+
+    Row = namedtuple("Row", "fast liquid plant inundation")
+    Fast = namedtuple("Fast", "soil humrel")
+    Water = namedtuple("Water", "soil")
+    Layer = namedtuple("Layer", "mc us roots")
+
+    def row(x):
+        return Row(Fast(Water(Layer(x, x + 1, x + 2)), x + 3), x + 4, x + 5, x + 6)
+
+    a, b = row(0), row(20)
+    # The original common perturbations have their own structural controls.
+    from unittest.mock import patch
+
+    with patch.object(differential, "VARIANTS", lambda *_: ()):
+        variants = dict(differential.variants(a, b))
+    assert variants["profile_mc"].liquid == b.liquid
+    assert variants["profile_mc"].fast.soil.soil == Layer(20, 1, 2)
+    assert variants["profile_roots_reverse"].fast.soil.soil == Layer(20, 21, 2)
+    assert variants["profile_us"].fast.soil.soil == Layer(0, 21, 2)
+    assert variants["profile_us"].liquid == a.liquid
+    assert variants["profile_mc_reverse"].fast.humrel == b.fast.humrel
+    assert a == row(0) and b == row(20)

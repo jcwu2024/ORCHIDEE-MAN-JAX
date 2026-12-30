@@ -44,6 +44,14 @@ def variants(a, b):
     yield "humrel_reverse", b._replace(fast=b.fast._replace(humrel=a.fast.humrel))
     yield "moisture_reverse", a_reverse(a, b)
     yield "plant_reverse", b._replace(plant=a.plant, inundation=a.inundation)
+    for target, donor, suffix in ((a, b, ""), (b, a, "_reverse")):
+        t, d = target.fast.soil, donor.fast.soil
+        for name in ("mc", "roots", "us"):
+            value = t.soil._replace(**{name: getattr(d.soil, name)})
+            changed = target._replace(fast=target.fast._replace(soil=t._replace(soil=value)))
+            if name == "mc":
+                changed = changed._replace(liquid=donor.liquid)
+            yield "profile_" + name + suffix, changed
 
 
 def a_reverse(a, b):

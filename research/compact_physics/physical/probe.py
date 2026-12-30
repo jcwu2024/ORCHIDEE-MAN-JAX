@@ -198,14 +198,14 @@ def read(home, rev, key):
     return m
 
 
-def execute(home, rev, key, run):
+def execute(home, rev, key, run, *, horizon=3000, scope="one-year-comparison"):
     import resource
 
     start, cpu = time.monotonic(), time.process_time()
     home.mkdir()
     m = dict(
         key=key,
-        scope="one-year-comparison",
+        scope=scope,
         code=rev,
         host=platform.node(),
         job=os.getenv("SLURM_JOB_ID"),
@@ -217,7 +217,7 @@ def execute(home, rev, key, run):
         matched=False,
     )
     try:
-        m["capacity"] = quota.capture(home, 3000, paired=True)
+        m["capacity"] = quota.capture(home, horizon, paired=True)
         m["runtime"] = remote.environment()
         run(home, m)
         m["status"] = "probe"
