@@ -149,7 +149,7 @@ def diagnostics(site, mc, liquid, roots, under):
     return stress, shum.shumdiag[0], thermal
 
 
-def solve(site, fast, previous_liquid, flux, *, observe=None, snow_step=None, ae_ns=None):
+def solve(site, fast, previous_liquid, flux, *, observe=None, snow_step=None, ae_ns=None, water_audit=None):
     """Bind the active mineral tile to both original HYDROL solves, without other tiles."""
     cfg = site.water
     s = fast.soil
@@ -245,6 +245,10 @@ def solve(site, fast, previous_liquid, flux, *, observe=None, snow_step=None, ae
     if snow_step is not None and observe is not None:
         # Observe only the normal solve, never the subsequent dummy flux.
         coef = normal.coef_after_infilt
+        if water_audit is not None:
+            from .source_water.contract import system
+
+            observe["matrix"] = system(normal, dummy, ice, mcr, mcs)
         observe.update(
             throughfall=throughfall,
             bare_charge=ae,

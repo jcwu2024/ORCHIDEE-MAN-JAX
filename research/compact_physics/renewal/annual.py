@@ -21,7 +21,7 @@ from . import events, records
 _POOL = {}
 
 
-def kernel(site, state, params, segment, log, *, mode="events", seed=None):
+def kernel(site, state, params, segment, log, *, mode="events", seed=None, water_audit=None):
     """Cache executable by static argument layout, never a forcing or carry."""
     cold_start = seed is not None
     n = 1 if cold_start else len(segment.end_clock)
@@ -29,11 +29,18 @@ def kernel(site, state, params, segment, log, *, mode="events", seed=None):
     cls = int(site.heat.njsc[0])
     physical.check_texture(site, cls)
     name = f"{mode}-{'fixed2' if cls == 2 else 'tables'}-{'day1' if cold_start else n}"
+    if water_audit is not None:
+        from ..source_water.contract import PaperWater
+
+        verify(type(water_audit) is PaperWater and mode == "events", "water audit mode")
+        verify(water_audit.deck == log["input"]["deck"], "water audit deck")
+        # All decks have the identical static switches. Only disposition is static.
+        name += "-source" if water_audit.source else "-watched"
     args = (site, state, params, seed, segment) if cold_start else (site, state, params, segment)
     args = jax.device_put(args)
     if name not in _POOL:
         print("build", name, flush=True)
-        fn = partial(events.solve, mode=mode)
+        fn = partial(events.solve, mode=mode, water_audit=water_audit)
         exe, build = compact_run.compile_checked(physical.bind2(fn) if cls == 2 else fn, *args)
         _POOL[name] = exe
         log["builds"][name] = build
@@ -51,11 +58,13 @@ def frame(days, start, stop):
     return jax.tree.map(lambda a: a[start:stop], days)
 
 
-def starts(start, days, log, mode):
+def starts(start, days, log, mode, *, water_audit=None):
     site = start["site"]
     q = activity.origin(site, start["column"])
     day = jax.tree.map(lambda v: v[0], days)
-    message, z, part = kernel(site, q, start["params"], day, log, mode=mode, seed=start["seed"])
+    message, z, part = kernel(
+        site, q, start["params"], day, log, mode=mode, seed=start["seed"], water_audit=water_audit
+    )
     return q, message, z, part
 
 
@@ -130,13 +139,14 @@ def rows(items):
     return {k: np.stack([x[k] for x in items]) for k in items[0]}
 
 
-def run(home, start, days, log, *, deadline):
+def run(home, start, days, log, *, deadline, water_trial=None):
     initialize(log)
     years = len(days.end_clock) // 365
     verify(len(days.end_clock) == years * 365 and years in (2, 10, 50), "physical scope")
     site = start["site"]
     amount = log["input"]["seed_gC"]
-    _, msg, state, part = starts(start, days, log, "events")
+    policy = None if water_trial is None else water_trial.policy
+    _, msg, state, part = starts(start, days, log, "events", water_audit=policy)
     if msg:
         log.update(status="physical_exit", exit=diagnose(msg, part, activity.origin(site, start["column"])))
         return
@@ -144,7 +154,7 @@ def run(home, start, days, log, *, deadline):
     records.save(
         home, log, "first", pkg.flatten(dict(day=first, step=part[-1][0], liquid=part[-1][1], ice=part[-1][2]))
     )
-    head = part[:4]
+    head = part[:5]
     history, metrics, edges, dec, jan = [], [], [], [], []
     for i in range(years):
         year = 1961 + i
@@ -156,31 +166,38 @@ def run(home, start, days, log, *, deadline):
         segment = frame(days, lo, hi)
         verify(int(state.clock) == lo * 48, "predecessor")
         prev = jax.device_get(state)
-        msg, z, part = kernel(site, state, start["params"], segment, log)
+        msg, z, part = kernel(site, state, start["params"], segment, log, water_audit=policy)
         if msg:
-            log.update(status="physical_exit", exit=diagnose(msg, part, prev))
+            failure = diagnose(msg, part, prev) if water_trial is None else water_trial.failure(msg, part)
+            log.update(status="physical_exit", exit=failure)
             if i:
                 records.save(home, log, "last-safe", pkg.flatten(prev))
             break
         end = jax.device_get(z)
         verify(int(end.clock) == hi * 48, "endpoint")
-        check = compact_run.audit(pkg.flatten(part[0]), prev.column, end.column, int(i == 0), year)
-        daily, edge, stats, _ = combine((head, part[:4])) if i == 0 else part[:4]
+        daily, edge, stats, _, extra = combine((head, part[:5])) if i == 0 else part[:5]
+        if water_trial is None:
+            check = compact_run.audit(pkg.flatten(part[0]), prev.column, end.column, int(i == 0), year)
+        else:
+            check = water_trial.review(year, part, prev, end, daily, stats, extra, log)
         if i and (
             year in (1962, 1991, 1996, 2010)
+            or (water_trial is not None and year in water_trial.recheck)
             or np.any(prev.pack.snow > 0)
             or np.any(prev.liquid < prev.column.fast.soil.soil.mc)
         ):
             # Record, restore from disk, redo the following year *without* using that replay to continue.
             saved = records.save(home, log, "cut-" + str(year - 1), pkg.flatten(prev))
             copy = activity.restore(saved, lo * 48, first)
-            err, again, rerun = kernel(site, copy, start["params"], segment, log)
+            err, again, rerun = kernel(site, copy, start["params"], segment, log, water_audit=policy)
             delta = compare(
                 dict(final=z, daily=part[0], edge=part[1], stats=part[2], dawn=part[-1]),
                 dict(final=again, daily=rerun[0], edge=rerun[1], stats=rerun[2], dawn=rerun[-1]),
             )
             log["restarts"][str(year - 1)] = delta
             verify(err is None and delta["bits_different"] == 0, "changed restart")
+            if water_trial is not None:
+                water_trial.restart(start, copy, segment, part, rerun, year, log)
         verify(np.isfinite(stats["ice_peak"]).all() and stats["uptake_error"].max() < 1e-12, "uptake observation")
         state = z
         history.append(daily)
@@ -205,7 +222,11 @@ def run(home, start, days, log, *, deadline):
             )
     if history:
         daily, stats, edge = combine(list(zip(history, metrics, edges, strict=True)))
-        log["closure"] = cold.audit("physical", pkg.flatten(daily), first.column, jax.device_get(state).column, amount)
+        args = (pkg.flatten(daily), first.column, jax.device_get(state).column, amount)
+        if water_trial is None:
+            log["closure"] = cold.audit("physical", *args)
+        else:
+            log["closure"] = water_trial.finish(home, log, *args)
         verify(log["closure"]["last_clock"] == log["validated_days"] * 48, "archive endpoint")
         records.save(home, log, "dec", rows(dec))
         records.save(home, log, "jan", rows(jan))

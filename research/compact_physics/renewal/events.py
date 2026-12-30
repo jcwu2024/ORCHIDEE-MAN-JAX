@@ -229,23 +229,27 @@ def summarize(site, day, d):
     return out, sample
 
 
-def step(site, params, state, day, *, mode, seed=None):
+def step(site, params, state, day, *, mode, seed=None, water_audit=None):
     """Share the only physical implementation, including annual dispatch."""
     see = mode in ("events", "witness")
     end, (daily, _, edge, d, initial) = phase_scan.advance(
-        site, state, params, day, seed=seed, observe=see, labels=mode == "witness"
+        site, state, params, day, seed=seed, observe=see, labels=mode == "witness", water_audit=water_audit
     )
     stats, water = summarize(site, day, d) if see else ({}, {})
     extra = {k: d[k] for k in SIDE} if mode == "witness" else {}
+    if water_audit is not None:
+        from ..source_water.contract import observations
+
+        extra = observations(day, d)
     return end, (daily, edge, stats, water, extra, initial)
 
 
-def solve(site, state, params, *tail, mode):
+def solve(site, state, params, *tail, mode, water_audit=None):
     if len(tail) == 2:
         seed, day = tail
-        return step(site, params, state, day, mode=mode, seed=seed)
+        return step(site, params, state, day, mode=mode, seed=seed, water_audit=water_audit)
     (days,) = tail
-    fn = partial(step, site, params, mode=mode)
+    fn = partial(step, site, params, mode=mode, water_audit=water_audit)
     if days.end_clock.shape[0] != 365:
         return jax.lax.scan(fn, state, days)
 

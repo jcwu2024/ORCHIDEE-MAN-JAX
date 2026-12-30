@@ -17,20 +17,23 @@ from research.monthly_coarse_graining import negative_gpp
 
 from . import activity, decline, snow
 from . import transition as tr
+from .source_water import contract
 
 
-def interval(site, plant, inundation, carry, air, *, observe, snowfall=None):
+def interval(site, plant, inundation, carry, air, *, observe, snowfall=None, water_audit=None):
     fast, liquid = carry[:2]
     tracked = len(carry) == 3
     if tracked != (snowfall is not None):
         raise ValueError("snow forcing without its state or vice versa")
+    if water_audit is not None and not (tracked and observe and type(water_audit) is contract.PaperWater):
+        raise ValueError("paper water needs the tracked observed column")
     aero, x, e = model.exchange_step(site, plant, fast, air, inundation)
     if tracked:
         # Drop the unused preliminary energy result. In a compiled scan the
         # only live ENERBIL call uses DIFFUCO's snow beta.
         previous = carry[2]
         x, e, heat = snow.exchange(site, fast, air, aero, x, previous)
-        pack, step, balance = snow.evolve(fast, air, aero, e, heat, previous, snowfall)
+        pack, step, balance = snow.evolve(fast, air, aero, e, heat, previous, snowfall, water_audit=water_audit)
     else:
         tr.check_surface(air.temp_air, site.snow["snowdz"], e.snow, e.flood, e.temp_sol)
     flux = cp.w.WaterExchange(
@@ -39,7 +42,7 @@ def interval(site, plant, inundation, carry, air, *, observe, snowfall=None):
     taken = {}
     options = dict(snow_step=step, ae_ns=previous.ae_ns) if tracked else {}
     soil, liq, ice, h, stress, shum, moist, budget, entry, temp = tr.solve(
-        site, fast, liquid, flux, observe=taken, **options
+        site, fast, liquid, flux, observe=taken, water_audit=water_audit, **options
     )
 
     def pft(v):
@@ -97,7 +100,7 @@ def interval(site, plant, inundation, carry, air, *, observe, snowfall=None):
     )
     if tracked:
         combined = bal + canopy + balance
-        checkify.check(jnp.abs(combined) < 1e-8, "combined snow canopy soil water")
+        checkify.check(contract.residual(combined, water_audit), "combined snow canopy soil water")
         stats.update(snow_balance=jnp.abs(balance), total_balance=jnp.abs(combined), snow_depth=jnp.sum(pack.snowdz))
     detail = None
     if observe:
@@ -194,10 +197,12 @@ def interval(site, plant, inundation, carry, air, *, observe, snowfall=None):
     return nxt, (forcing, ledger, ice, stats, detail)
 
 
-def advance(site, state, params, day, *, seed=None, observe=False, labels=False, snapshots=False):
+def advance(site, state, params, day, *, seed=None, observe=False, labels=False, snapshots=False, water_audit=None):
     """One daily STOMATE step after the 48 physical half-hours."""
     first = seed is not None
     tracked = isinstance(state, activity.State)
+    if water_audit is not None and not (tracked and observe and not labels):
+        raise ValueError("source water comparison is observed research only")
     if tracked != isinstance(day, activity.Days):
         raise ValueError("active-layer carry and source calendar must travel together")
     if tracked:
@@ -229,8 +234,23 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False,
         pair, active = carry
         atmosphere, dayno, snowfall = row
         opts = dict(snowfall=snowfall) if tracked else {}
+        if water_audit is not None:
+            opts["water_audit"] = water_audit
         nxt, outputs = interval(site, col.plant, col.inundation, pair, atmosphere, observe=observe or labels, **opts)
         if tracked:
+            if water_audit is not None:
+                outputs[-1]["before"] = dict(
+                    fast=pair[0],
+                    liquid=pair[1],
+                    pack=pair[2],
+                    active=active,
+                    plant=col.plant,
+                    inundation=col.inundation,
+                    air=atmosphere,
+                    snow=snowfall,
+                    dayno=dayno,
+                )
+                checkify.check(contract.finite((nxt, outputs[:3])), "nonfinite water audit state")
             active = activity.update(site, nxt[0].thermal.ptn, active, dayno)
             if observe:
                 previous = pair[0]
@@ -293,7 +313,10 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False,
         drainage=jnp.sum(ledger.drainage),
     )
     checkify.check(
-        (summary.soil < 1e-8) & (summary.canopy < 1e-8) & (summary.evaporation < 1e-8) & (summary.energy < 1e-7),
+        contract.residual(summary.soil, water_audit)
+        & (summary.canopy < 1e-8)
+        & (summary.evaporation < 1e-8)
+        & (summary.energy < 1e-7),
         "water or energy imbalance",
     )
     daily = model.Daily(
@@ -309,6 +332,8 @@ def advance(site, state, params, day, *, seed=None, observe=False, labels=False,
     end = state._replace(column=cp.Column(fast, plant, col.inundation, day.end_clock), liquid=liq, frozen=ice[-1])
     if tracked:
         end = end._replace(active=active, pack=pair[2])
+    if water_audit is not None:
+        checkify.check(contract.finite(end), "nonfinite water audit midnight")
     extrema = {k: jnp.max(v) for k, v in stats.items()}
     extrema.update(
         min_surface=jnp.min(stats["surface"]),

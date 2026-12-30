@@ -170,7 +170,7 @@ def exchange(site, old, air, aero, x, pack):
     return x, e, heat
 
 
-def evolve(old, air, aero, e, heat, pack, snowfall):
+def evolve(old, air, aero, e, heat, pack, snowfall, *, water_audit=None):
     """HYDROL_MAIN 1182–1196. Keep throughfall rain and explicit melt separate."""
     t = old.thermal
     zero = jnp.zeros_like(pack.snow)
@@ -203,8 +203,11 @@ def evolve(old, air, aero, e, heat, pack, snowfall):
     )
     delta = new.snow - pack.snow + step.snow_state.tot_melt + step.vevapsno - snowfall
     partition = e.snow - step.vevapsno - step.subsinksoil
+    from .source_water.contract import residual
+
     checkify.check(
-        jnp.all((jnp.abs(delta) < 1e-8) & (jnp.abs(partition) < 1e-8) & (snowfall >= 0)), "snow water or depletion"
+        jnp.all(residual(delta, water_audit) & (jnp.abs(partition) < 1e-8) & (snowfall >= 0)),
+        "snow water or depletion",
     )
     return new, step, delta[0]
 
