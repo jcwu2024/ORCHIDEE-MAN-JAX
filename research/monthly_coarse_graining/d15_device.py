@@ -1,4 +1,4 @@
-"""Single real D15 optimizer interval. Test nodes only, never a training endpoint."""
+"""Single real D15 optimizer interval. Separate free and authorized Slurm probes."""
 
 import json
 import os
@@ -17,14 +17,20 @@ def environment(key):
     """Do not initialize JAX before checking host, identity and memory reservation."""
     host = socket.gethostname().split(".")[0]
     version, backend, mode, phase, width, origin, serial = key.split("-")
+    job = os.getenv("SLURM_JOB_ID")
+    reserved = bool(job) and os.getenv("D15_RESERVED") == job and backend == "gpu"
     if (
-        os.environ.get("SLURM_JOB_ID")
+        (job and not reserved)
         or not re.fullmatch(r"r\d\d-(cpu|formal|gpu)-(prefix|base)-(P|A)-(3|8|16|32)-(pilot|P5)-\d\d", key)
-        or len(os.sched_getaffinity(0)) != 1
+        or not 1 <= len(os.sched_getaffinity(0)) <= (2 if reserved else 1)
         or (phase == "P" and origin != "pilot")
     ):
-        raise ValueError("single small free probe only")
-    if backend == "gpu":
+        raise ValueError("invalid isolated probe")
+    if reserved:
+        import d15_reserved
+
+        d15_reserved.guard(host, version, origin, serial)
+    elif backend == "gpu":
         if (
             host not in ("ibc13b02n04", "gln01")
             or os.environ.get("CUDA_VISIBLE_DEVICES") not in ("0", "1")
@@ -45,6 +51,7 @@ def environment(key):
         host=host,
         pid=os.getpid(),
         cpus=list(os.sched_getaffinity(0)),
+        job=job,
     )
 
 
@@ -163,6 +170,8 @@ def run(key):
         and versions == expected,
         "backend or stack",
     )
+    if cfg["job"]:
+        verify("V100" in device.device_kind, "not the approved accelerator")
     ready_path = plan.OUT / os.environ["D15_TRIAL"] / "ready.json"
     ready = plan.jread(plan.data.checked(ready_path, os.environ["D15_APPROVAL"]))
     ident = ready["identity"]
@@ -219,14 +228,19 @@ def run(key):
         r.update(read_s=time.perf_counter() - t, pins=pins)
         timer = d15_interval.Interval(spec, rate)
         blocks, r["input"] = timer.prepare(rows, 0)
-        del rows
+        pipeline = cfg["version"] == "r02" and size == 8 and cfg["mode"] == "prefix" and cfg["origin"] == "pilot"
+        if not pipeline:
+            del rows
         r["resident"] = bench.record_mem()
         r["build"] = timer.build
         r["replays"] = []
         # The unmodified runner and the prefix candidate each compile in a fresh interpreter.
         fast = cfg["mode"] == "prefix"
         with d15_prefix.lowering(fast):
-            for idx in range(3):
+            # At 32 stations keep a test-node CPU control to one cold real
+            # update. There is no hot speed comparison for a control-only row.
+            control_only = cfg["version"] == "r02" and size == 32 and cfg["backend"] == "cpu" and cfg["phase"] == "A"
+            for idx in range(1 if control_only else 3):
                 before = time.time()
                 event, result = timer.run(blocks, p, opt, norm, width=size, defer=fast)
                 event.update(start=before, stop=time.time(), replay=idx)
@@ -244,6 +258,15 @@ def run(key):
                     event["repeatability"] = forge_bench.compare(first, forge_bench.snapshot(result))
                     verify(event["repeatability"]["pass_1e8"], "identical input repeatability")
         r.update(memory=bench.record_mem(), input_pin=fingerprint(blocks))
+        if pipeline:
+            import d15_reserved
+
+            try:
+                r["pipeline"] = d15_reserved.continuation(timer, rows, blocks, result, p, opt, norm, dest)
+            except Exception:
+                r["pipeline"] = dict(failure=traceback.format_exc())
+            del rows
+            r["pipeline_memory"] = bench.record_mem()
         if fast:
             r["root_check"] = d15_prefix.exercise()
         if cfg["backend"] == "gpu" and size == 8 and cfg["phase"] == "A" and cfg["origin"] == "pilot":
