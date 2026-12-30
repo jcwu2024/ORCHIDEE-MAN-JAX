@@ -1287,3 +1287,18 @@ def test_physical_followup_keeps_first_switch_and_net_gain_after_year_boundary()
     assert counts["first_numeric_fields"] == "AGB" and counts["numeric_days"] == 2
     assert annual[34]["AGB_end_delta"] == 2 and annual[35]["positive_days"] == 1
     assert {r["k"] for r in detail if r["offset"] == 0} == {613200, 613248}
+
+
+def test_offline_gates_keep_scalar_and_series_distinct_and_fail_closed(tmp_path):
+    from research.compact_physics.physical import recheck
+
+    # Absolute tolerance can pass while relative error on a near-zero series fails.
+    assert recheck.audit([1e-5] * 50, [0.0] * 50) == (50, 0)
+    # A spike can fail one value while the 50-year series still passes both tests.
+    assert recheck.audit([1.002] + [1.0] * 49, [1.0] * 50) == (49, 1)
+    with pytest.raises(AssertionError):
+        recheck.audit([float("nan")] * 50, [1.0] * 50)
+    path = tmp_path / "wrong-index"
+    path.write_bytes(b"{}")
+    with pytest.raises(ValueError):
+        recheck.checked(path, recheck.CHECK)
