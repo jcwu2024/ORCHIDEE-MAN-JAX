@@ -30,6 +30,8 @@ def environment(key):
         import d15_reserved
 
         d15_reserved.guard(host, version, origin, serial)
+        if version == "r04" and phase != "A":
+            raise ValueError("recovery for incomplete A probes only")
     elif backend == "gpu":
         if (
             host not in ("ibc13b02n04", "gln01")
@@ -234,7 +236,9 @@ def run(key):
         r.update(read_s=time.perf_counter() - t, pins=pins)
         timer = d15_interval.Interval(spec, rate)
         blocks, r["input"] = timer.prepare(rows, 0)
-        pipeline = cfg["version"] == "r03" and size == 8 and cfg["mode"] == "prefix" and cfg["origin"] == "pilot"
+        pipeline = (
+            cfg["version"] in ("r03", "r04") and size == 8 and cfg["mode"] == "prefix" and cfg["origin"] == "pilot"
+        )
         if not pipeline:
             del rows
         r["resident"] = bench.record_mem()
@@ -276,7 +280,23 @@ def run(key):
         if fast:
             r["root_check"] = d15_prefix.exercise()
         if cfg["backend"] == "gpu" and size == 8 and cfg["phase"] == "A" and cfg["origin"] == "pilot":
-            r["profile"] = profile(timer, dest)
+            if cfg["version"] == "r04":
+                # r03 completed the three measured intervals but stopped in a
+                # separate CUPTI replay. Do not arm the tracer a second time.
+                import gzip
+                import hashlib
+
+                r["profile"] = dict(skip="separate r03 replay failed in CUPTI-enabled execution")
+                try:
+                    text = timer.built["warm"].as_text().encode()
+                    buf = gzip.compress(text, compresslevel=1, mtime=0)
+                    with (dest / "warm.hlo.gz").open("xb") as f:
+                        f.write(buf)
+                    r["profile"].update(warm_hlo=hashlib.sha256(buf).hexdigest(), bytes=len(text))
+                except Exception as exc:
+                    r["profile"]["export_error"] = str(exc)
+            else:
+                r["profile"] = profile(timer, dest)
         r["wall_s"] = time.perf_counter() - START
         pin = store.seal(dest, r)
         store.sealed(dest, pin)

@@ -9,6 +9,7 @@ import gzip
 import hashlib
 import json
 import re
+import socket
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -75,10 +76,11 @@ def analyze(events):
 
 
 def read(path):
+    limit = 128 if re.fullmatch("ibtest0[1-4]", socket.gethostname().split(".")[0]) else 32
     with gzip.open(path, "rb") as source:
-        raw = source.read(32 * 2**20 + 1)
-    if len(raw) > 32 * 2**20:
-        raise ValueError("trace exceeds local light inspection limit")
+        raw = source.read(limit * 2**20 + 1)
+    if len(raw) > limit * 2**20:
+        raise ValueError("trace exceeds inspection limit on this host")
     with path.open("rb") as source:
         pin = hashlib.file_digest(source, "sha256").hexdigest()
     return dict(sha256=pin, **analyze(json.loads(raw)["traceEvents"]))

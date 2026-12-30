@@ -28,7 +28,7 @@ def guard(host, version, origin, serial):
         and re.fullmatch("[0-7]", env["CUDA_VISIBLE_DEVICES"])
         and env["XLA_PYTHON_CLIENT_PREALLOCATE"] == "false"
         and 0 < float(env["XLA_CLIENT_MEM_FRACTION"]) <= 0.8
-        and version == "r03"
+        and version in ("r03", "r04")
         and serial == "01"
         and origin == "pilot"
     ):
@@ -137,7 +137,7 @@ def choose(root, phase, dry=False):
         return ref["weights"]
     passed = []
     for mode in ("base", "prefix"):
-        key = f"r03-gpu-{mode}-{phase}-8-pilot-01"
+        key = f"r04-gpu-{mode}-{phase}-8-pilot-01"
         if not (root / key / "complete.json").exists():
             continue
         row, right = read(root, key)
