@@ -2,7 +2,7 @@
 
 import unittest
 
-from . import restart, windows
+from . import inventory, restart, windows
 
 
 class Windows(unittest.TestCase):
@@ -18,6 +18,31 @@ class Windows(unittest.TestCase):
         for rows in ([], [("unknown", 1961)], [("005.0-069.0", 1962)], windows.SAMPLE * 2):
             with self.assertRaises((AssertionError, ValueError, RuntimeError)):
                 windows.shuffle(rows, 0, 2)
+
+    def test_window_needs_one_predecessor_only(self):
+        cold, older = inventory.required(1961), inventory.required(1996)
+        self.assertEqual(len(cold), 12)
+        self.assertEqual(len(older), 15)
+        self.assertEqual(
+            {p for p in older if p.endswith("end.npz")}, {"labels-01/base/1995/end.npz", "labels-01/base/2000/end.npz"}
+        )
+        self.assertEqual({p for p in older if "half-" in p}, {"input-01/half-2000.npz"})
+        self.assertEqual({p for p in older if p.endswith("labels.npz")}, {"labels-01/base/2000/labels.npz"})
+
+    def test_manifest_dispatch_rejects_foreign_sites_and_versions(self):
+        reader = object.__new__(windows.Reader)
+        reader.pool = dict.fromkeys(name for name, _ in windows.SAMPLE)
+        with self.assertRaisesRegex(ValueError, "training station"):
+            reader.resolve("unknown", 1961)
+        with self.assertRaisesRegex(ValueError, "unknown teacher"):
+            reader._origin(dict(provider="unstamped", site=windows.SAMPLE[0][0], pins={}))
+
+    def test_pool_has_all_ages_and_no_drop(self):
+        pairs = [(site, year) for site in windows.forge_pool.pool() for year in windows.YEARS]
+        for width, n, last in ((8, 454, 6), (16, 227, 14), (32, 114, 14)):
+            _, batches = windows.shuffle(pairs, 0, width)
+            self.assertEqual((len(batches), len(batches[-1])), (n, last))
+            self.assertEqual(sorted(x for batch in batches for x in batch), sorted(pairs))
 
     def test_numeric_fingerprint(self):
         import numpy as np

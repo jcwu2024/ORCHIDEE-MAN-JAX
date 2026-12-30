@@ -17,6 +17,8 @@ MANIFEST = "c529dcd9d3c6b6241247bd960871e96a4d21d532ea1c4e522de0ce02278c9ee0"
 SAMPLE = (("005.0-069.0", 1961), ("305.0-097.0", 1966))
 YEARS = tuple(range(1961, 2011, 5))
 PROVIDER = "atlas_f5e254c1"
+EARLY = ("teacher50_e5c0e4eb", "teacher_bulk_f660541f")
+MULTI = ("multisoil_631620da", "expand_837c9fb5", "joint_ac0e292d")
 DAYS = 5 * 365
 NORM = "forge_6cba639e/data"
 
@@ -86,7 +88,46 @@ class Reader:
         self.pins[name] = sha256(raw).hexdigest()
         return json.loads(self.checked(directory + "/run.json", pin))
 
-    def records(self, station, first):
+    def _origin(self, index):
+        """Resolve only the teacher attested by the pinned training index. No newest-file fallback."""
+        provider, station, pins = index["provider"], index["site"], index["pins"]
+        verify(provider in (*EARLY, *MULTI, PROVIDER), "unknown teacher")
+        pilot = provider == EARLY[0]
+        site = f"{provider}/{station}" if pilot else f"{provider}/sites/{station}"
+        inputs = site + ("/input01" if pilot else "/input-01")
+        origin = self.report(inputs, pins["inputs"])
+        if provider in EARLY:
+            labels = site + ("/labels01" if pilot else "/base-blocks")
+            label = self.report(site + ("/accept01" if pilot else "/accept-01"), pins["seal"])
+            base = label["arms"]["base"]["blocks"]
+        else:
+            if provider in MULTI:
+                # D5 retained multiple revisions. The cache report pins the exact label report.
+                verify(index["cache_dir"] in ("cache-01", "cache-04"), "unknown cache")
+                cache = self.report(site + "/" + index["cache_dir"], pins["cache"])
+                verify(
+                    cache["inputs"] == pins["inputs"]
+                    and cache["physics"] == forge_pool.PHYSICS
+                    and cache["site"] == station
+                    and cache["njsc"] == index["njsc"],
+                    "cache identity",
+                )
+                pin = cache["labels"]
+                revision = ("03" if station == "021.0-111.0" else "02") if provider == MULTI[0] else "01"
+            else:
+                pin, revision = pins["labels"], "01"
+            labels = site + "/labels-" + revision
+            label = self.report(labels, pin)
+            base = {k: v["report"] for k, v in label["arms"]["base"].items()}
+        for record in (origin, label):
+            verify(record["physics"] == forge_pool.PHYSICS and record["site"] == station, "source")
+            if provider not in EARLY:
+                verify(record["njsc"] == index["njsc"], "source texture")
+        verify(label["inputs"] == pins["inputs"] and origin["initial"] == index["origin"]["initial"], "input links")
+        return inputs, origin, labels, base
+
+    def resolve(self, station, first):
+        """Only read signed reports. Reader.sample separately validates actual arrays and physical domain."""
         verify(station in self.pool and first in YEARS, "training station and aligned window required")
         root = f"{PROVIDER}/sites/{station}"
         row = self.catalog["rows"][station]
@@ -96,31 +137,27 @@ class Reader:
             index["site"] == station
             and index["role"] == "train"
             and index["eligible"]
-            and index["provider"] == PROVIDER
+            and index["physics"] == forge_pool.PHYSICS
+            and index["njsc"] == row["soil"]
             and index["signed"]["passed"]
             and index["batch"] == row["batch"] == self.pool[station]
             and index["end_clock"] == 876000,
             "admission",
         )
-        inputs, labels = root + "/input-01", root + "/labels-01"
         pins = index["pins"]
-        origin = self.report(inputs, pins["inputs"])
-        label = self.report(labels, pins["labels"])
-        for record in (origin, label, index):
-            verify(
-                record["physics"] == forge_pool.PHYSICS and record["site"] == station and record["njsc"] == row["soil"],
-                "site, soil or source",
-            )
-        verify(label["inputs"] == pins["inputs"] and origin["initial"] == index["origin"]["initial"], "input links")
+        inputs, origin, labels, base = self._origin(index)
         last = first + 4
         block = origin["blocks"][str(last)]
         verify((block["first"], block["last"]) == (first, last), "weather block")
-        base = label["arms"]["base"]
         path = f"{labels}/base/{last}"
-        report = self.report(path, base[str(last)]["report"])
+        report = self.report(path, base[str(last)])
         header = report["header"]
         link = header["link"]
-        prior = pins["inputs"] if first == 1961 else base[str(first - 1)]["report"]
+        if index["provider"] in EARLY:
+            # These two prior releases did not store njsc in the block header.
+            # The frozen index and the actual site.heat.njsc must agree on texture 2.
+            verify(row["soil"] == 2 and report["labels"] == pins["labels"][str(last)], "early source")
+        prior = pins["inputs"] if first == 1961 else base[str(first - 1)]
         verify(
             header["first"] == first
             and header["last"] == last
@@ -128,7 +165,7 @@ class Reader:
             and header["before"] == (first - 1961) * 17520
             and header["after"] == (last - 1960) * 17520
             and link["site"] == station
-            and link["njsc"] == row["soil"]
+            and (link.get("njsc", 2) == row["soil"] if index["provider"] in EARLY else link["njsc"] == row["soil"])
             and link["arm"] == "base"
             and link["inputs"] == pins["inputs"]
             and link["params"] == index["origin"]["parameters"]
@@ -148,7 +185,12 @@ class Reader:
             verify(prev["header"]["link"] == link and prev["header"]["after"] == header["before"], "restart chain")
             blobs["restart"] = (prev_path + "/end.npz", prev["state"])
         years = origin["years"][first - 1961 : last - 1960]
-        return {k: self.checked(*v) for k, v in blobs.items()}, years, header, index["category"]
+        verify([y["year"] for y in years] == list(range(first, last + 1)), "calendar sequence")
+        return blobs, years, header, index["category"]
+
+    def records(self, station, first):
+        blobs, years, header, category = self.resolve(station, first)
+        return {k: self.checked(*v) for k, v in blobs.items()}, years, header, category
 
     def sample(self, station, first):
         from .. import compact_package, daily_labels, teacher50_source
@@ -164,7 +206,8 @@ class Reader:
         site = origin["site"]
         start = compact_package.rebuild(fields("restart"))["column"] if first > 1961 else origin["column"]
         verify(
-            int(site.heat.njsc.item()) == header["link"]["njsc"] and int(start.clock) == header["before"],
+            int(site.heat.njsc.item()) == self.catalog["rows"][station]["soil"]
+            and int(start.clock) == header["before"],
             "initial state",
         )
         np.testing.assert_array_equal(origin["params"], header["link"]["params"])
