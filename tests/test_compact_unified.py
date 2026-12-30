@@ -789,3 +789,107 @@ def test_trace_rejects_missing_or_duplicated_actual_keys():
             native_trace.settings(corrupt, m, 320.0)
     with pytest.raises(ValueError, match="root input"):
         native_trace.read_181([b" RS_ROOT_IN 1 4 1 11 T"], 1983)
+
+
+def test_metric_limits_distinguish_outliers_from_trajectory():
+    import numpy as np
+
+    from research.compact_physics.physical import metrics
+
+    ref = np.ones(50)
+    v = ref.copy()
+    v[4] += 0.0011
+    inside = metrics.series(v, ref)
+    assert inside["annual_ok"] == 49 and inside["series_ok"] and inside["corr"] is None
+    wide = metrics.series(ref + 0.001005, ref)
+    assert wide["annual_ok"] == 50 and not wide["series_ok"] and wide["diagnostic_ok"] == 0
+    dist = metrics.stats([-1, 1])
+    assert dist["mean"] == 0 and dist["peak_abs"] == dist["mae"] == 1
+    with pytest.raises(ValueError, match="50 original"):
+        metrics.series(v, ref[:1])
+    with pytest.raises(ValueError, match="nonfinite"):
+        metrics.stats([np.nan])
+
+
+def test_denominator_includes_incomplete_and_water_is_separate():
+    from research.compact_physics.physical import metrics
+
+    row = dict(
+        complete="True",
+        C108="False",
+        read="True",
+        paper="True",
+        annual="200",
+        series="4",
+        warnings="1",
+        strict_water="False",
+        teacher="False",
+        pair="False",
+        reference_columns="6",
+    )
+    second = dict(row, C108="True", strict_water="True", warnings="0", series="3", paper="False", pair="")
+    incomplete = dict(complete="False", C108="True", read="False")
+    a = metrics.cohort("whole", "all", [row, second, incomplete])
+    assert (a["n"], a["complete"], a["all200"], a["all4"]) == (3, 2, 2, 1)
+    assert (a["strict_water"], a["paper"], a["both"], a["C108"]) == (1, 1, 0, 2)
+    assert (a["only_compact"], a["only_C108"], a["matched"], a["detailed"], a["teacher"]) == (1, 1, 0, 0, 0)
+    with pytest.raises(ValueError, match="vote"):
+        metrics.cohort("whole", "all", [dict(row, paper="")])
+
+
+def test_numeric_match_with_incompatible_first_weather_and_partial_are_not_pairs():
+    from research.compact_physics.physical import metrics
+
+    base = dict(site="probe", role="train", platform="Windows", source="existing")
+    checks = dict(daily=True, annual=True, carbon=True, root_mask=True)
+    end = dict(
+        base,
+        columns=10,
+        matched=False,
+        release=False,
+        engine="tree",
+        deck_filter=False,
+        compatibility=["a"],
+        reference="R",
+        states=dict(values=47113, mask=0, state_events=[]),
+        daily=dict(zero_mismatch=0),
+        numeric=True,
+        checks=checks,
+        first_weather_differences={"2010": ["swdown"]},
+        use_budget=dict(biomass=True, processes=True),
+    )
+    row = dict(
+        base,
+        columns="10",
+        matched="False",
+        numeric="True",
+        weather_years="1",
+        digest="R",
+        zero_mismatch="0",
+        **{k: str(v) for k, v in checks.items()},
+    )
+    p = metrics.pair_row(row, end)
+    assert not p["first_weather"] and p["numeric"] and not p["matched"]
+    s = metrics.pair_row(dict(row, columns="6"), dict(end, columns=6, partial=dict(all_six=True)))
+    assert s["partial"] and not s["matched"]
+    total = next(metrics.pair_summary([p, s]))
+    assert total["matched"] == 0 and total["n"] == total["numeric"] == 1
+    with pytest.raises(ValueError, match="pair rule"):
+        metrics.pair_row(dict(row, matched="True"), dict(end, matched=True))
+    with pytest.raises(ValueError, match="aggregate check"):
+        metrics.pair_row(row, dict(end, site="different"))
+
+
+def test_metric_readback_rejects_stale_and_cross_group_rows(tmp_path):
+    from research.compact_physics.physical import metrics
+
+    path = tmp_path / "sites.tsv"
+    rows = [dict(role="train", site="a", pair="")]
+    token = metrics.write_table(path, rows)
+    stamp = dict(sites=dict(sha=token, rows=1))
+    assert metrics.read(tmp_path, stamp, "train") == ({"sites": rows}, {})
+    with pytest.raises(ValueError, match="role"):
+        metrics.read(tmp_path, stamp, "dev")
+    path.write_bytes(path.read_bytes() + b"\n")
+    with pytest.raises(ValueError, match="changed table"):
+        metrics.read(tmp_path, stamp, "train")
