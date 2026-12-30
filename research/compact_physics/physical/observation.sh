@@ -6,9 +6,9 @@ rev=$1 label=$2 cpu=$3 physical_run=1
 source /WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime/worktrees/compact-unified-54eef0c6-${rev:0:12}/research/compact_physics/physical/launch.sh
 [[ $(hostname -s) =~ ^ibtest0[1-4]$ && -z ${SLURM_JOB_ID:-} && ! -e $label && ! -L $label ]]
 [[ $(sha256sum "$0"|cut -d' ' -f1) == "$(sha256sum "$bin/observation.sh"|cut -d' ' -f1)" ]]
-git -C "$wp" diff --exit-code --quiet df0319fd1d2b5c2aee024cb2524e61e17925d4d5 HEAD -- research/compact_physics/{phase_scan.py,transition.py,activity.py,renewal,source_water,physical/{packets,windows,core,inputs,station,water}.py}
-date -Is; hostname; uptime; free -m; grep Cpus_allowed_list /proc/self/status
 cd "$wp"
+git diff --exit-code --quiet df0319fd1d2b5c2aee024cb2524e61e17925d4d5 HEAD -- research/compact_physics/{phase_scan.py,transition.py,activity.py,renewal,source_water,physical/{packets,windows,core,inputs,station,water}.py}
+date -Is; hostname; uptime; free -m; grep Cpus_allowed_list /proc/self/status
 set -C
 log="$out/$label.log"
 : > "$log"
