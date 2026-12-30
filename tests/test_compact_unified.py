@@ -1130,3 +1130,43 @@ def test_flux_paired_interval_begins_after_december_and_rejects_partial_records(
     for key, value in (("role", "test"), ("columns", "6"), ("zero_mismatch", "0")):
         with pytest.raises(ValueError):
             list(d.timed("local", "train", current, full, dict(pair, **{key: value})))
+
+
+def test_coverage_distinguishes_selected_stations_and_same_site_error():
+    import numpy as np
+
+    from research.compact_physics.physical import effects
+
+    # 15 vs 13 on the same sites. The independent paper population mean is 10.
+    x = np.array([[13.0, 11.0], [17.0, 15.0]])
+    v = effects.stock_error("test", "end_AGB", x, np.array([4.0, 11.0, 15.0]))
+    assert v["n"] == 2 and v["difference_all"] == 5 and v["mean"] == 2 and v["composition"] == 3
+    assert v["over1"] == 2 and v["over5"] == 0 and not v["opposite"]
+    x = np.array([[-0.01, 0.1], [0.0, -0.1]])
+    row = effects.stock_error("test", "g1_BGB", x, x[:, 1])
+    assert row["opposite"] == 1 and row["different_sign"] == 2
+
+
+def test_1995_state_read_does_not_count_other_endpoint_or_root_mask():
+    from research.compact_physics.physical import effects
+
+    errors = [
+        dict(year=y, when=tag, fields={"x": dict(beyond=n)})
+        for y, tag, n in [(1995, "jan", 2), (1995, "dec", 3), (1996, "jan", 4), (1996, "dec", 5)]
+    ]
+    p = dict(
+        site="x",
+        role="train",
+        platform="Linux",
+        first_weather_differences={},
+        daily=dict(zero_mismatch=0),
+        checks=dict(daily=True, annual=False),
+        matched=False,
+        states=dict(values=47113, over=14, failed=errors, mask=1),
+    )
+    bound = effects.boundary(p)
+    assert bound["dec1995"] == 3 and bound["jan1996"] == 4 and bound["overlap"]
+    assert bound["all_time_over"] == 14 and bound["root_mask_changes"] == 1
+    p["states"]["failed"] = errors[:1]
+    with pytest.raises(ValueError, match="counts"):
+        effects.boundary(p)
