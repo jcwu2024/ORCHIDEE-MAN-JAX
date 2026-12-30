@@ -6,7 +6,7 @@ from time import perf_counter
 import numpy as np
 
 from ..delivery_capture import verify
-from . import access, epoch, normalization, packets, windows
+from . import access, epoch, normalization, packets, routing, windows
 
 
 def digest(doc):
@@ -19,9 +19,11 @@ def open_store(rosters, index_path, index_sha, assignment_path, assignment_sha, 
     usage = access.assignment(rows, doc, probe=probe)
     if not probe:
         verify(doc["index_sha256"] == index_sha, "assignment targets different data")
-    index = access.signatures(index_path, index_sha)
-    root = index_path.parent if probe else access.REMOTE
-    db = packets.Store(root, index, rows, usage, probe=probe)
+        verify(index_path == rosters.resolve(strict=True) / "teacher" / "index.json", "only the public joint index")
+        db = routing.JointStore(index_path, index_sha, rows, usage)
+    else:
+        index = access.signatures(index_path, index_sha)
+        db = packets.Store(index_path.parent, index, rows, usage, probe=True)
     return db, dict(
         provider=epoch.SOURCE_ID,
         physical=epoch.REF,
@@ -35,6 +37,7 @@ def open_store(rosters, index_path, index_sha, assignment_path, assignment_sha, 
         parameter_set="original",
         seed=101,
         units=normalization.UNITS,
+        **({} if probe else {"supply": db.lineage}),
     )
 
 

@@ -3,7 +3,7 @@
 import csv
 import json
 from hashlib import sha256
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from .. import forge_pool
 from ..delivery_capture import verify
@@ -115,7 +115,7 @@ def catalog(index, rows, *, probe):
     if probe:
         verify(index["root"] == "." and identities == {s for s, _ in windows.SAMPLE}, "sample membership")
     else:
-        verify(index["root"] == str(REMOTE) and identities, "wrong published data root")
+        verify(index["root"] == REMOTE.as_posix() and identities, "wrong published data root")
     for s, record in index["sites"].items():
         hist = rows[s]
         verify(record["role"] == hist["role"] and record["njsc"] == int(hist["usda"]), "historical role or soil")
@@ -134,9 +134,10 @@ def catalog(index, rows, *, probe):
                 and record["kind"] == kind,
                 "station source",
             )
-            path = Path(record["path"])
+            path = PurePosixPath(record["path"])
             verify(
                 not path.is_absolute()
+                and path.as_posix() == record["path"]
                 and ".." not in path.parts
                 and not any(part.lower() in {"sealed", "test", "private"} for part in path.parts)
                 and "\\" not in str(record["path"])
