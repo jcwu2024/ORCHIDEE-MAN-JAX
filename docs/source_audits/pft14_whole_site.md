@@ -58,6 +58,12 @@ above in this first set of 38 comparisons. A later test at
 event that explained the annual discrepancies there. The counts and
 tables for the initial 38 comparisons retain the original results.
 
+At the seven sites where a one-time correction delayed a discrepancy,
+we also tested [one arithmetic rule at every water redistribution](pft14_recurring_water.md).
+It resolved all 79 annual discrepancies at the already explained
+`315.0-057.0` control, but none of the seven sites passed all four
+metrics over the entire period. These trials are scored separately.
+
 ### Read and verify the site records
 
 Run `python docs/source_audits/pft14_disposition_check.py` with Python
