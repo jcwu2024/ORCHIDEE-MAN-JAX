@@ -893,3 +893,42 @@ def test_metric_readback_rejects_stale_and_cross_group_rows(tmp_path):
     path.write_bytes(path.read_bytes() + b"\n")
     with pytest.raises(ValueError, match="changed table"):
         metrics.read(tmp_path, stamp, "train")
+
+
+def test_standalone_required_branches_and_geometry_are_explicit():
+    from research.compact_physics.physical import independent as model
+
+    wanted = dict(
+        STOMATE_OK_STOMATE="TRUE",
+        READ_TIDE="y",
+        READ_SALINITY="TRUE",
+        CANOPY_MULTILAYER="FALSE",
+        newaltcalc="FALSE",
+        SPINUP_ANALYTIC="FALSE",
+        CH4_CALCUL="FALSE",
+        NVM="14",
+        ITIMETIDE="584",
+        NLAI="20",
+        DT_SECHIBA="1800",
+        DT_STOMATE="86400",
+    )
+    proof = model.validate_path(wanted)
+    assert proof["READ_TIDE"] and not proof["newaltcalc"] and proof["NLEAFAGES"] == 4
+    assert model.validate_path(dict(wanted, NLEAFAGES="4")) == proof
+    for k, v in proof.items():
+        bad = str(not v) if type(v) is bool else str(v + 0.25)
+        with pytest.raises(ValueError, match=k):
+            model.validate_path(dict(wanted, **{k: bad}))
+        if k != "NLEAFAGES":
+            with pytest.raises(ValueError, match=k):
+                model.validate_path({n: q for n, q in wanted.items() if n != k})
+
+
+def test_standalone_guards_and_campaign_share_one_simulator():
+    from inspect import signature
+
+    from research.compact_physics.physical import core, independent
+
+    assert independent.simulate is core.simulate
+    assert tuple(signature(independent.prepare).parameters) == ("context", "forcing")
+    assert signature(independent.simulate).parameters["mode"].default == "strict"

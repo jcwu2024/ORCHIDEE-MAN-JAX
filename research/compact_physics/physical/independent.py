@@ -11,6 +11,7 @@ import jax
 import numpy as np
 
 from jax_orchidee.driver import orchestration as driver
+from jax_orchidee.driver.init import parse_run_def_bool, parse_run_def_float
 from research.monthly_coarse_graining import (
     bridge_cold_column,
     compact_driver,
@@ -36,6 +37,36 @@ TEXTURES = (1, 2, 3, 4, 5, 7)
 WEATHER = (*compact_driver.Atmosphere._fields, "precip_snow")
 STATIC = {"salinity": (1,), "tide_height": (1, 584)}
 PARAMETERS = ("VCMAX25", "MAINT_RESP_SLOPE_C", "ALLOC_MIN", "RESIDENCE_TIME")
+
+# Some settings can be changed without changing the cold arrays. In particular,
+# activity.update calls altcalc_doc(newaltcalc=False) and the salt/tide inputs
+# are consumed even if the prepared context already contains static fields.
+# Reject unsupported requests explicitly, before the numerical column exists.
+REQUIRED_SWITCHES = dict(
+    STOMATE_OK_STOMATE=True,
+    READ_TIDE=True,
+    READ_SALINITY=True,
+    CANOPY_MULTILAYER=False,
+    newaltcalc=False,
+    SPINUP_ANALYTIC=False,
+    CH4_CALCUL=False,
+)
+DIMENSIONS = dict(NVM=14, ITIMETIDE=584, NLAI=20, DT_SECHIBA=1800, DT_STOMATE=86400)
+
+
+def validate_path(values):
+    """Check branch choices that are fixed by the paper PFT14 implementation.
+
+    slowproc_init 2498–2534, diffuco_main 446–584, altcalc_DOC 2471–2576,
+    control.f90 288,371. The original 1961 materialization omits NLEAFAGES.
+    """
+    for key, want in REQUIRED_SWITCHES.items():
+        verify(key in values and parse_run_def_bool(values[key]) == want, "unsupported " + key)
+    for key, want in DIMENSIONS.items():
+        verify(key in values and parse_run_def_float(values, key) == want, "unsupported " + key)
+    if "NLEAFAGES" in values:
+        verify(parse_run_def_float(values, "NLEAFAGES") == 4, "unsupported NLEAFAGES")
+    return dict(REQUIRED_SWITCHES, **DIMENSIONS, NLEAFAGES=4)
 
 
 def validate_forcing(data):
@@ -75,6 +106,7 @@ def prepare(context, forcing):
     controls = multisoil_physics.audit_deck(deck)
     contract.switches(deck)
     verify(driver.parse_run_def(path) == context.run_def_values, "context changed after reading deck")
+    validate_path(context.run_def_values)
     ctx = driver._paper_native_initialization_context(context, year=1961)
     v = ctx.run_def_values
     verify(
