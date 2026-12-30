@@ -2,6 +2,7 @@
 
 import json
 from collections import Counter
+from contextlib import contextmanager
 from itertools import islice
 from pathlib import Path
 
@@ -98,6 +99,12 @@ class Assets:
         self.weather = drivers.weather_reader(TR / "decks.zip")
 
     def bind(self, key, home, log, years):
+        with self.open(key, home, log, years) as (start, days, _):
+            return start, days
+
+    @contextmanager
+    def open(self, key, home, log, years):
+        """Keep the authenticated raw reader alive for independent native checks."""
         case = self.scope[key]
         row = self.rows[case["site"]]
         log.update(**case, key=key, plan=inv.PLAN, columns=COLUMNS, deck=row["paper"]["deck"], weather=[])
@@ -139,4 +146,4 @@ class Assets:
                 optics={k: np.asarray(v).tolist() for k, v in optics["albedo"].items()}
                 | dict(snowcri_alb=optics["cri"]),
             )
-            return dict(start, site=site, params=params), days
+            yield dict(start, site=site, params=params), days, ctx
