@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from research.compact_physics.d16_formal import archive as ar
-from research.compact_physics.d16_formal import dispatch, producer
+from research.compact_physics.d16_formal import dispatch, handoff, producer
 from research.compact_physics.d16_formal.plan import FIRST, ROLES
 
 
@@ -99,3 +99,68 @@ def test_task_clock_and_hex_pins():
         (n * 87600, (n + 1) * 87600) for n in range(10)
     ]
     assert len(ar.SPLIT) == len(ar.PLAN) == 64 and dispatch.BUDGET == 1036800
+
+
+def test_public_handoff_guards_all_carries_and_historical_flags():
+    key = "331.0-067.0"
+    row = dict(role="train", njsc=2, previous=False, strict_water=False, panel="4" * 64)
+    identity = dict(kind="production", code="2" * 40, job="55", physical=ar.PHYSICAL, source_id=ar.SOURCE)
+    record = dict(
+        **identity,
+        key=key,
+        role="train",
+        njsc=2,
+        prior_363=False,
+        strict_water=False,
+        panel=row["panel"],
+        technical=True,
+        fit_authorized=False,
+        independent_certified=False,
+        status="complete",
+        windows=[],
+        path="batch-01/shards/" + key + ".zip",
+        bytes=10,
+        sha256="1" * 64,
+        receipt="2" * 64,
+        cpu_s=5,
+        rss_kib=30,
+    )
+    identity["label"] = "batch-01"
+    for i, first in enumerate(FIRST):
+        flags = dict.fromkeys(ar.CHANNELS, False)
+        flags.update(dry_review=first == 1976, water_warning=first == 2006)
+        reasons = ar.reasons("train", flags, [])
+        record["windows"].append(
+            dict(
+                first=first,
+                last=first + 4,
+                before=87600 * i,
+                after=87600 * (i + 1),
+                role="train",
+                njsc=2,
+                prefix=f"{first}/",
+                technical=True,
+                fit_authorized=False,
+                params=[1.0, 2.0, 3.0, 4.0],
+                start=f"{i:064x}",
+                end=f"{i + 1:064x}",
+                receipt="9" * 64,
+                flags=flags,
+                eligible=not reasons,
+                reasons=reasons,
+                strict_water=not flags["water_warning"],
+            )
+        )
+    handoff.verify_record(key, record, row, identity, {2006})
+    assert handoff.group_counts([record])["eligible"] == 8
+    with pytest.raises(ValueError, match="public|nonsealed"):
+        handoff.verify_record(key, record, dict(row, role="test"), identity, {2006})
+    with pytest.raises(ValueError, match="original restrictions"):
+        handoff.verify_record(key, record, row, identity, {2001})
+    record["windows"][3]["eligible"] = True
+    with pytest.raises(ValueError, match="technical vote"):
+        handoff.verify_record(key, record, row, identity, {2006})
+    record["windows"][3]["eligible"] = False
+    record["windows"][7]["start"] = "8" * 64
+    with pytest.raises(ValueError, match="carry"):
+        handoff.verify_record(key, record, row, identity, {2006})
