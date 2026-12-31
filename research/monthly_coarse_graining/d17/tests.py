@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from . import network, plan, route, split, teacher_water
+from . import network, plan, readers, route, split, teacher_water
 
 
 def fake(values):
@@ -84,6 +84,35 @@ class Membership(unittest.TestCase):
             return tree.size
 
         self.assertEqual(sum(map(count, network.initialize().values())), 357857)
+
+
+class ReadOrder(unittest.TestCase):
+    def test_errors_and_tail(self):
+        def load(i):
+            if i == 2:
+                raise RuntimeError("rejected")
+            return i * 10
+
+        for width in (1, 2):
+            read = []
+            for key, result in readers.pending([3, 2, 1], load, width):
+                try:
+                    read.append((key, result()))
+                except RuntimeError as exc:
+                    read.append((key, str(exc)))
+            self.assertEqual(read, [(3, 30), (2, "rejected"), (1, 10)])
+            self.assertEqual(list(readers.pending([], load, width)), [])
+
+    def test_bounded(self):
+        def keys():
+            yield 1
+            yield 2
+            raise AssertionError("too many")
+
+        rows = readers.pending(keys(), str, 2)
+        key, result = next(rows)
+        self.assertEqual((key, result()), (1, "1"))
+        rows.close()
 
 
 class WaterEvidence(unittest.TestCase):

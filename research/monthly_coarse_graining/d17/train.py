@@ -67,27 +67,67 @@ def judge(home, runner, forecast, validation, schedule, state, rows, meta):
     return new
 
 
-def campaign(home, batch, evaluation_batch, until):
+def check_inactive(home, db, runner, binding):
+    """One isolated guard before the first real epoch. Discard the candidate and both moments."""
+    path = home / "device-gate.json"
+    pin = sha(route.encode(binding))
+    if path.exists():
+        prior = recover(path)
+        require(prior["run"] == pin and prior["row"]["accepted"], "unchecked device")
+        return
+    require(not (home / "head.json").exists(), "missing initial device check")
+    keys = (("217.0-111.0", 1991), ("311.0-121.0", 2001))[: runner.size]
+    examples, data = workflow.read_batch(db, keys)
+    require(len(examples) == len(keys), "missing guard inputs")
+    arrays, times = runner.transfer(examples)
+    _, row = runner.run(
+        runner.initial, arrays, len(examples), plan.rate(plan.start(), len(plan.order(db.keys, runner.size, 0)), 0)
+    )
+    status = dict(
+        run=pin,
+        keys=list(map(list, keys)),
+        row=row,
+        receipts=data["teacher"],
+        io=times,
+        build=runner.build,
+        applied_updates=0,
+    )
+    sealed(path if row["accepted"] else home / "device-gate-failure.json", status)
+    require(row["accepted"] and int(runner.initial.step) == 0, "device guard failed, no training performed")
+    print("validated initial device update, discarded", row["compute_s"], flush=True)
+
+
+def campaign(home, batch, evaluation_batch, until, readers=1):
     require(
         1 <= until <= plan.MAX_EPOCHS and 1 <= evaluation_batch <= 64 and batch in (1, 2, 4, 8, 16, 32, 64), "geometry"
     )
-    require(jax.config.jax_enable_x64 and len(jax.devices()) == 1 and jax.devices()[0].platform == "gpu", "single GPU")
-    train = source.Source("train")
-    validation = source.Source("validation")
+    require(
+        jax.config.jax_enable_x64
+        and len(jax.devices()) == 1
+        and jax.devices()[0].platform == "gpu"
+        and "V100" in jax.devices()[0].device_kind,
+        "one V100",
+    )
+    train = source.Source("train", readers=readers)
+    validation = source.Source("validation", readers=readers)
     require(train.keys == plan.population() and len(validation.stations) == 67, "membership")
     start = perf_counter()
     norm = workflow.normalization_file(home, train, train.keys)
-    print("normalization", len(norm["keys"]), len(norm["unsupported"]), perf_counter() - start, flush=True)
+    scale_seconds = perf_counter() - start
+    require(len(norm["keys"]) + len(norm["unsupported"]) == 5350, "incomplete train normalization")
+    print("normalization", len(norm["keys"]), len(norm["unsupported"]), scale_seconds, flush=True)
     runner = engine.Engine(norm["norm"], batch)
     binding = workflow.identity(
         os.environ["ORCHIDEE_BENCH_GIT"], jax.devices()[0].device_kind, norm, train.keys, batch, False
     )
     binding["evaluation_batch"] = evaluation_batch
+    binding["readers"] = readers
     manifest = home / "binding.json"
     if manifest.exists():
         require(recover(manifest) == binding, "different run, archive or hardware")
     else:
         sealed(manifest, binding)
+    check_inactive(home, train, runner, binding)
     forecast = evaluate.Forecast(runner.norm, evaluation_batch)
     state, schedule, rows = runner.initial, plan.start(), []
     if (home / "head.json").exists():
@@ -112,6 +152,7 @@ def main():
     ap.add_argument("--batch", type=int, required=True)
     ap.add_argument("--evaluation-batch", type=int, required=True)
     ap.add_argument("--through-epoch", type=int, required=True)
+    ap.add_argument("--readers", type=int, choices=(1, 2), default=1)
     args = ap.parse_args()
     require(
         os.environ.get("SLURM_JOB_ID") and re.fullmatch(r"[0-9a-f]{40}", os.environ["ORCHIDEE_BENCH_GIT"]),
@@ -123,7 +164,7 @@ def main():
     require(target.resolve(strict=True) == target, "physical directory")
     with (target / "owner.lock").open("ab") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        print(campaign(target, args.batch, args.evaluation_batch, args.through_epoch), flush=True)
+        print(campaign(target, args.batch, args.evaluation_batch, args.through_epoch, args.readers), flush=True)
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ from jax.experimental import checkify
 
 from .. import compact_package, forge_bench, forge_steps
 from ..d16 import panel, windows
-from . import engine, model, plan, route, source, split
+from . import engine, model, plan, readers, route, source, split
 from .split import require
 
 
@@ -57,9 +57,13 @@ def prepare(db, stations, first, prior):
     t = perf_counter()
     valid = {}
     failures = {}
-    for s in stations:
+
+    def load(s):
+        return inputs(db, s, first, prior.get(s))
+
+    for s, result in readers.pending(stations, load, db.readers):
         try:
-            valid[s] = inputs(db, s, first, prior.get(s))
+            valid[s] = result()
         except windows.OutsideDomain as exc:
             failures[s] = dict(reason=str(exc), category="unsupported", first=first)
         except Exception as exc:

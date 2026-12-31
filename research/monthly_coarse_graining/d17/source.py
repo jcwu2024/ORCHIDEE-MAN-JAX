@@ -1,6 +1,7 @@
 """D17 train / score access. No globbing, split fallback or warm-site exclusion."""
 
 import zipfile
+from threading import Lock
 from typing import NamedTuple
 
 import numpy as np
@@ -109,6 +110,7 @@ class _Station:
         self.index = {site: row}
         self.usage = {site: use}
         self.verified = {}
+        self.shard_lock = Lock()
         self.producer = dict(
             code=row["code"], production_sha256=route.BIND["production_sha256"], plan=route.BIND["plan"]
         )
@@ -121,7 +123,11 @@ class _Station:
         verify(len(selected) == 1 and first in windows.YEARS, "unknown window")
         w = selected[0]
         prefix = w["prefix"]
-        with zipfile.ZipFile(self.shard(site)) as z:
+        # Two distinct windows of this station can be in flight together.
+        # Serialize the station digest/cache only. Each reader owns its ZIP handle.
+        with self.shard_lock:
+            path = self.shard(site)
+        with zipfile.ZipFile(path) as z:
             verify(
                 len(z.namelist()) == len(set(z.namelist()))
                 and all(b.compress_type == zipfile.ZIP_STORED for b in z.infolist()),
@@ -228,7 +234,9 @@ class _Station:
 
 
 class Source:
-    def __init__(self, group, *, score_training=False):
+    def __init__(self, group, *, score_training=False, readers=1):
+        verify(readers in (1, 2), "read concurrency")
+        self.readers = readers
         entries = route.read(route.OUT / "routes", group, RELEASE)
         self.group = group
         self.use = {"train": "train", "validation": "evaluate"}[group]

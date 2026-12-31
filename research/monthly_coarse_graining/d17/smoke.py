@@ -105,7 +105,7 @@ def run_sample(db, info, home, t0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward", "shape", "scale", "edge"))
+    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward", "shape", "scale", "edge", "relay"))
     parser.add_argument("out", type=Path)
     parser.add_argument("--width", type=int, choices=(2, 4, 8, 16, 32, 64), default=16)
     a = parser.parse_args()
@@ -122,7 +122,7 @@ def main():
     )
     require(info["x64"], "precision")
     start = time.perf_counter()
-    db = source.Source("train")
+    db = source.Source("train", readers=2 if a.mode == "relay" else 1)
     info["index_s"] = time.perf_counter() - start
     if a.mode == "input":
         info.update(inputs(db))
@@ -168,6 +168,8 @@ def main():
         if a.mode == "forward":
             require(jax.default_backend() == "cpu", "single CPU check")
             device.forward(info)
+        elif a.mode == "relay":
+            device.relay(db, info, a.out)
         elif a.mode == "edge":
             require(jax.default_backend() == "cpu", "one free CPU")
             device.edge_pair(db, info)

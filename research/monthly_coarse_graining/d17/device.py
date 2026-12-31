@@ -164,6 +164,62 @@ def edge_pair(db, info):
     require(report["accepted"] and info["step"] == 1 and report["gradient"] > 0, "edge update")
 
 
+def relay(db, info, home):
+    """Free CPU using the GPU Python build, two readers and the real production guard.
+
+    No full-population statistics, validation target or GPU allocation here.
+    """
+    from . import train
+
+    require(jax.default_backend() == "cpu" and jax.__version__ == "0.4.38" and db.readers == 2, "preflight host")
+    cpu, _ = control()
+    keys = list(map(tuple, cpu["binding"]["keys"]))
+    start = perf_counter()
+    norm = workflow.normalization_file(home, db, keys)
+    scales_time = perf_counter() - start
+    require(digest(home / "normalization.json") == cpu["binding"]["stats"], "different reductions")
+    runner = engine.Engine(norm["norm"], 2)
+    initial = state_id(runner.initial)
+    require(initial == cpu["initial"], "fresh seed")
+    binding = workflow.identity(
+        info["code"], jax.devices()[0].device_kind, norm, keys + [("217.0-111.0", 1991), ("311.0-121.0", 2001)], 2, True
+    )
+    binding["readers"] = db.readers
+    train.check_inactive(home, db, runner, binding)
+    train.check_inactive(home, db, runner, binding)
+    gate = train.recover(home / "device-gate.json")
+    require(gate["applied_updates"] == 0 and state_id(runner.initial) == initial, "probe entered the optimizer")
+    # Fixed, pre-existing training pair after the discarded guard.
+    first = cpu["epochs"][0]["rows"][0]
+    filtered = tuple(map(tuple, first["attempted"]))
+    examples, io = workflow.read_batch(db, filtered)
+    device, _ = runner.transfer(examples)
+    step, trial = runner.run(runner.initial, device, len(filtered), first["lr"])
+    agreement = compare(cpu, step, trial)
+    require(agreement["matched"] and io["teacher"] == first["teacher"], "post-guard reference")
+    score = source.Source("train", score_training=True, readers=2)
+    ids = [s for s, y in keys if y == 1961]
+    starts, failed, read = evaluate.prepare(score, ids, 1961, {})
+    require(not failed and list(starts) == ids, "cold start read")
+    follow, failed, later = evaluate.prepare(score, ids, 1966, {s: v[0] for s, v in starts.items()})
+    require(not failed and list(follow) == ids and all(follow[s][0] is starts[s][0] for s in ids), "reinitialized")
+    info.update(
+        count=4,
+        passed=4,
+        normalization_s=scales_time,
+        normalization_members=len(keys),
+        guard=gate,
+        initial=initial,
+        agreement=agreement,
+        paired_compute_s=trial["compute_s"],
+        paired_read_s=io["read_s"],
+        training_forecast_read_s=[read, later],
+        training_cases=ids,
+        readers=2,
+        train_updates=0,
+    )
+
+
 def trace_shapes(db, info):
     """On a CPU test node use the exact GPU Python environment, with no CUDA and no update.
 

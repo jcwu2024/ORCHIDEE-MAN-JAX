@@ -7,7 +7,7 @@ import jax
 import numpy as np
 
 from ..d16 import windows
-from . import checkpoint, engine, objective, plan, route, source, split
+from . import checkpoint, engine, objective, plan, readers, route, source, split
 from .split import require
 
 
@@ -78,9 +78,9 @@ def read_batch(db, block):
         attempted=[list(k) for k in block], readable=[], supported=[], valid=[], updated=[], unsupported=[], teacher=[]
     )
     row["water_notes"] = []
-    for k in block:
+    for k, result in readers.pending(block, lambda key: db.sample(*key), db.readers):
         try:
-            x, info = db.sample(*k)
+            x, info = result()
         except windows.OutsideDomain as err:
             row["readable"].append(list(k))
             row["unsupported"].append([*k, str(err)])

@@ -8,7 +8,7 @@ import numpy as np
 
 from ..d16 import windows
 from ..d16.epoch import atomic
-from . import route, source, split
+from . import readers, route, source, split
 from .split import require, sha
 
 
@@ -65,10 +65,10 @@ def scan(db, keys, home=None, *, stride=100, stop=None):
     finish = len(keys) if stop is None else stop
     require(start <= finish <= len(keys) and stride > 0, "cursor")
     t = perf_counter()
-    for idx in range(start, finish):
-        key = keys[idx]
+    ordered = readers.pending(keys[start:finish], lambda key: db.scale_inputs(*key), db.readers)
+    for idx, (key, result) in enumerate(ordered, start=start):
         try:
-            stream.consume(key, *db.scale_inputs(*key))
+            stream.consume(key, *result())
         except windows.OutsideDomain as err:
             unsupported.append([*key, str(err)])
         except Exception as err:
