@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from . import isolation, network, plan, readers, route, split, teacher_water
+from . import isolation, network, plan, readers, route, speed, split, teacher_water
 
 
 def fake(values):
@@ -280,6 +280,51 @@ class Decisions(unittest.TestCase):
             mae_AGB=15.0, mae_BGB=7.5, net5_mae_AGB=10.0, net5_mae_BGB=5.0, late_net_abs_AGB=15.0, late_net_abs_BGB=7.5
         )
         self.assertAlmostEqual(plan.station_score(metrics), 1.0)
+
+
+class SpeedEvidence(unittest.TestCase):
+    def test_headroom(self):
+        old = dict(temp=3034752384, argument=564714528, output=8594185)
+        limit = dict(bytes_limit=25559728128, bytes_in_use=34000000)
+        self.assertTrue(speed.memory_plan(old, limit, 50 * 1024**2)["allow"])
+        self.assertFalse(speed.memory_plan(old, {}, 50 * 1024**2)["allow"])
+        self.assertFalse(speed.memory_plan(old, limit, 1024)["allow"])
+        self.assertFalse(speed.memory_plan(dict(old, temp=24 * 1024**3), limit, 50 * 1024**2)["allow"])
+
+    def test_timers(self):
+        key = list(speed.EDGE)
+        r = dict(
+            attempted=[key, ["unused", 1961]],
+            updated=[key],
+            compute_s=1,
+            read_s=4,
+            wait_s=1,
+            rejected=dict(compute_s=1.5, readback_s=0.3),
+        )
+        v = speed.timed([r], 4.0)
+        self.assertTrue(v["accepted_edge"])
+        self.assertEqual((v["failed"], v["updated"], v["updated_per_wall_s"], v["compute_s"]), (1, 1, 0.25, 2.5))
+        self.assertEqual((v["uncovered_s"], v["readback_s"]), (0, 0.3))
+
+    def test_unclip(self):
+        for g in (np.array([0.15, 0.2]), np.array([-3.0, 4.0])):
+            n = np.linalg.norm(g)
+            row = dict(step=1, lr=speed.RATE, gradient=n, accepted=True)
+            first = g / max(1, n) * 0.1
+            np.testing.assert_allclose(speed.gradient(first, row), g)
+            with self.assertRaises(ValueError):
+                speed.gradient(first, dict(row, step=2))
+            with self.assertRaises(ValueError):
+                speed.gradient(first * 2, row)
+
+    def test_whole_step(self):
+        state = dict(first=np.array([0.03, -0.04]), second=np.array([0.00009, 0.00016]), weights=np.ones(2), step=1)
+        row = dict(accepted=True, step=1, lr=speed.RATE, gradient=0.5)
+        self.assertEqual(max(speed.compare_steps(state, row, state, row).values()), 0)
+        with self.assertRaises(ValueError):
+            speed.compare_steps(state, row, dict(state, first=-state["first"]), row)
+        with self.assertRaises(ValueError):
+            speed.maximum(np.array([1.0]), np.array([np.nan]))
 
 
 if __name__ == "__main__":
