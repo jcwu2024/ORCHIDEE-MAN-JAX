@@ -186,7 +186,7 @@ class _Station:
         for k, b in raw.items():
             meta = m["files"][k]
             if use == "evaluate" and k == "labels":
-                # The complete public file was byte-verified. Do not deserialize unused process supervision.
+                # The complete assigned file was byte-verified. Do not deserialize unused process supervision.
                 fields[k] = subset(b, ("clock", "obs"))
                 continue
             a = unified.unpack(b)
@@ -217,10 +217,13 @@ class _Station:
 
 
 class Source:
-    def __init__(self, group):
+    def __init__(self, group, *, score_training=False):
         entries = route.read(route.OUT / "routes", group, RELEASE)
         self.group = group
         self.use = {"train": "train", "validation": "evaluate"}[group]
+        if score_training:
+            verify(group == "train", "training-only forward check")
+            self.use = "evaluate"
         self.stations = {s: _Station(s, r, self.use) for s, r in entries.items()}
         self.keys = tuple((s, y) for s in sorted(entries) for y in route.YEARS)
 

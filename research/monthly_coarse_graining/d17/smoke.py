@@ -105,7 +105,7 @@ def run_sample(db, info, home, t0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("input", "cpu", "gpu"))
+    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward"))
     parser.add_argument("out", type=Path)
     a = parser.parse_args()
     require(a.out.parent.resolve() == route.OUT and a.out.name not in ("", ".", ".."), "output")
@@ -125,8 +125,16 @@ def main():
     info["index_s"] = time.perf_counter() - start
     if a.mode == "input":
         info.update(inputs(db))
-    else:
+    elif a.mode == "cpu":
         run_sample(db, info, a.out, start)
+    else:
+        from . import device
+
+        if a.mode == "forward":
+            require(jax.default_backend() == "cpu", "single CPU check")
+            device.forward(info)
+        else:
+            device.probe(db, info, a.out, start)
     info.update(wall_s=time.perf_counter() - start, rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     print("sealed", route.write(a.out / "small.json", route.encode(info)))
     require(info["count"] == info["passed"], "incomplete check")
