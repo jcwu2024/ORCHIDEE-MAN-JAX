@@ -77,6 +77,7 @@ def read_batch(db, block):
     row = dict(
         attempted=[list(k) for k in block], readable=[], supported=[], valid=[], updated=[], unsupported=[], teacher=[]
     )
+    row["water_notes"] = []
     for k in block:
         try:
             x, info = db.sample(*k)
@@ -91,6 +92,22 @@ def read_batch(db, block):
         row["readable"].append(list(k))
         row["supported"].append(list(k))
         row["teacher"].append(dict(peak=info["teacher_ledger_mm"], flags=info["flags"], receipt=info["receipt"]))
+        if info["incomplete_flux_days"] or info["water_events"]:
+            row["water_notes"].append(
+                dict(
+                    key=list(k),
+                    **{
+                        name: info[name]
+                        for name in (
+                            "incomplete_flux_days",
+                            "rain_ledger_mm",
+                            "producer_water_peak",
+                            "snow_residual_mm",
+                            "water_events",
+                        )
+                    },
+                )
+            )
     row["read_s"] = perf_counter() - start
     return examples, row
 

@@ -13,7 +13,7 @@ from ..d16.packets import FLAGS, PARAMS, file_bytes, receipt, subset
 from ..d16.windows import DAYS, Example
 from ..decoder_weather import weather
 from ..delivery_capture import verify
-from . import route, split
+from . import route, split, teacher_water
 
 RELEASE = "abd2339250fd1ef453068bcb79ca12c931528999a78b60e811e7377dfa480d79"
 Supervision = NamedTuple("Supervision", [(k, object) for k in (*windows.Target._fields, "swe")])
@@ -302,18 +302,8 @@ class Source:
         swe = aux["swe_end"].reshape(DAYS)
         np.testing.assert_allclose(swe[364::365], raw["annual"]["pack.snow"].reshape(5), atol=1e-10, rtol=0)
         snow = np.r_[raw["start"]["pack.snow"].item(), swe]
-        residual += np.diff(snow) + aux["sub"].reshape(DAYS) - weather["precip_snow"].sum(1)
-        peak = float(np.max(np.abs(residual)))
+        ledger = teacher_water.check(m, aux, labels["ledger.soil"], residual, snow, weather["precip_snow"])
         flags = m["flags"]
-        # Never excuse an unregistered discrepancy. Keep the producer's signed warning separate.
-        verify(bool(weather["precip_snow"].any()) == flags["solid_input"], "snow flag")
-        # Producer reports maxima per interval. Its signed residual bounds a daily sum.
-        expected = 48 * np.abs(aux["water_peak"]).reshape(DAYS) + 1e-8
-        verify(np.all(np.abs(residual) <= expected), "teacher ledger differs from signed evidence")
-        verify(
-            peak < 1e-8 or flags["water_warning"] or np.max(expected - 1e-8) >= peak,
-            f"unattributed teacher water residual {peak}",
-        )
         target = Supervision(
             *(labels[k] for k in ("obs", "moisture", "temperature", "roots", "us", "store")),
             *[np.concatenate((labels[k][:, 1:], labels["next_" + k][:, None]), axis=1) for k in ("humrel", "qsurf")],
@@ -329,8 +319,7 @@ class Source:
             site=station,
             first=first,
             flags=flags,
-            teacher_ledger_mm=peak,
-            producer_water_peak=float(np.abs(aux["water_peak"]).max()),
+            **ledger,
             signed_days=int((labels["obs"][:, 0] < 0).sum()),
             swe_mm=float(swe.max()),
             first_clock=int(start.clock),

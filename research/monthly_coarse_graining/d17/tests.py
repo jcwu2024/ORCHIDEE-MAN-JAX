@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from . import network, plan, route, split
+from . import network, plan, route, split, teacher_water
 
 
 def fake(values):
@@ -84,6 +84,56 @@ class Membership(unittest.TestCase):
             return tree.size
 
         self.assertEqual(sum(map(count, network.initialize().values())), 357857)
+
+
+class WaterEvidence(unittest.TestCase):
+    def setUp(self):
+        self.solid = np.zeros((2, 48))
+        self.solid[0, 4] = 0.25
+        bits = np.zeros((2, 48), np.uint32)
+        bits[0, 4] = (1 << 5) | (1 << 4)
+        bits[1, 2] = teacher_water.SOIL | teacher_water.TOTAL
+        self.aux = dict(bits=bits, sub=np.zeros(2), melt=np.array([0.25, 0]), water_peak=np.array([0.0, 0.007]))
+        self.soil = self.aux["water_peak"].copy()
+        self.rain = np.array([0.249, 0.007])
+        self.m = dict(
+            before=96,
+            after=192,
+            flags=dict(solid_input=True, water_warning=True),
+            strict_water=False,
+            water_events=[dict(k=147)],
+            rain_residual_mm=0.249,
+        )
+
+    def check(self):
+        return teacher_water.check(self.m, self.aux, self.soil, self.rain, np.zeros(3), self.solid)
+
+    def test_disjoint_snow_and_warning(self):
+        report = self.check()
+        self.assertEqual(report["incomplete_flux_days"], 1)
+        self.assertEqual(report["teacher_ledger_mm"], 0.007)
+        self.assertEqual(report["snow_residual_mm"], 0.0)
+
+    def test_preserve_receipt_and_interval_checks(self):
+        self.m["water_events"][0]["k"] += 1
+        with self.assertRaisesRegex(ValueError, "warning clocks"):
+            self.check()
+        self.m["water_events"][0]["k"] -= 1
+        self.rain[0] += 0.01
+        with self.assertRaisesRegex(ValueError, "producer rain"):
+            self.check()
+        self.rain[0] = 0.249
+        self.aux["melt"][0] -= 1e-5
+        with self.assertRaisesRegex(ValueError, "snow water"):
+            self.check()
+
+    def test_no_blanket_waiver(self):
+        self.aux["water_peak"][1] = 1.1e-8
+        with self.assertRaisesRegex(ValueError, "unattributed"):
+            self.check()
+        self.aux["bits"][0, 5] = 1 << 20
+        with self.assertRaisesRegex(ValueError, "invalid Compact"):
+            self.check()
 
 
 class Decisions(unittest.TestCase):

@@ -125,6 +125,45 @@ def probe(db, info, home, t0, size=16):
     write()
 
 
+def edge_pair(db, info):
+    """One control plus the inactive and snow/warning TRAIN windows. No reusable weights."""
+    cpu, norm = control()
+    runner = engine.Engine(norm, 2)
+    require(state_id(runner.initial) == cpu["initial"], "initial mismatch")
+    base = cpu["epochs"][0]["rows"][0]
+    batch, data = workflow.read_batch(db, list(map(tuple, base["attempted"])))
+    require(data["teacher"] == base["teacher"], "paired inputs changed")
+    arrays, _ = runner.transfer(batch)
+    step, ref = runner.run(runner.initial, arrays, 2, base["lr"])
+    info["agreement"] = compare(cpu, step, ref)
+    require(info["agreement"]["matched"], "update control")
+    del arrays, batch, step
+    cases = [("217.0-111.0", 1991), ("311.0-121.0", 2001)]
+    batch, row = workflow.read_batch(db, cases)
+    require(len(batch) == len(cases), "edge coverage")
+    leaf = batch[0].initial.column.plant
+    require(
+        leaf.lai == leaf.vcmax == 0
+        and 0 < leaf.carbon[0] < np.finfo(np.float64).tiny / 0.0153
+        and np.sum(leaf.carbon[17:]) == 0,
+        "expected inactive start",
+    )
+    arrays, transfer = runner.transfer(batch)
+    state, report = runner.run(runner.initial, arrays, 2, base["lr"])
+    row.update(transfer, **report)
+    info.update(
+        count=2,
+        passed=sum(v and err is None for v, err in zip(report["member_ok"], report["errors"], strict=True)),
+        build=runner.build,
+        edge=row,
+        step=int(state.step),
+        initial_leaf=float(leaf.carbon[0]),
+        control=CPU,
+    )
+    print("edge", row["attempted"], row["water_notes"], row["errors"], row["accepted"], row["gradient"], flush=True)
+    require(report["accepted"] and info["step"] == 1 and report["gradient"] > 0, "edge update")
+
+
 def trace_shapes(db, info):
     """On a CPU test node use the exact GPU Python environment, with no CUDA and no update.
 

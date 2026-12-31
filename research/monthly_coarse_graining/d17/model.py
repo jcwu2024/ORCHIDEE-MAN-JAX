@@ -96,6 +96,17 @@ def opening(site, old, day):
     return jax.lax.cond(day.new_year & (old.clock > 0), annual, lambda x: x, old)
 
 
+def cpu_leaf_area(area):
+    """Match the CPU teacher's underflow of SLA times residual leaf carbon.
+
+    The CPU can flush an FP64 subnormal product, even when the *stock*
+    remains normal. Apply this only to the derived, inactive LAI. Preserve
+    biomass, all cohort checks and all non-subnormal values.
+    """
+    subnormal = (area > 0) & (area < jnp.finfo(area.dtype).tiny)
+    return jnp.where(subnormal, jnp.zeros_like(area), area)
+
+
 def advance(p, norm, site, old, params, seed, day):
     state = opening(site, old, day)
     x = exchange.exchange(p, norm, site, state, day)
@@ -110,7 +121,7 @@ def advance(p, norm, site, old, params, seed, day):
     plant, c = jax.lax.cond(
         state.clock == 0,
         establish,
-        lambda: decline.carbon_step(state.plant, forcing, params, site.geometry),
+        lambda: decline.carbon_step(state.plant, forcing, params, site.geometry, project_lai=cpu_leaf_area),
     )
     checkify.check(c.valid & (jnp.abs(c.balance) < 1e-8), "carbon transition at {clock}", clock=day.end_clock)
     checkify.check(jnp.isfinite(state.inundation), "inundation")

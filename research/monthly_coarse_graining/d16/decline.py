@@ -128,7 +128,7 @@ def inactive_day(stock, parts, vcmax25, residence):
     return new, transfers, vmax.vcmax[0, 1]
 
 
-def depletion(state, forcing, params, geometry):
+def depletion(state, forcing, params, geometry, *, project_lai=None):
     """Continue weather and resource memories even with no assimilating leaf."""
     v, slope, alloc, residence = params
     gpp, air, wet, temp, hum, aa, rr, uncut = c.fold(forcing, slope, geometry.root_weights)
@@ -144,6 +144,8 @@ def depletion(state, forcing, params, geometry):
     parts = c.maintenance_parts(state.carbon[:12], aa, rr)
     new, budget, vcmax = inactive_day(state.carbon, parts, v, residence)
     lai = SLA * new[0]
+    if project_lai is not None:
+        lai = project_lai(lai)
     plant = c.CompactCarbonState(
         new,
         week,
@@ -206,12 +208,12 @@ def depletion(state, forcing, params, geometry):
     )
 
 
-def carbon_step(state, forcing, params, geometry):
+def carbon_step(state, forcing, params, geometry, *, project_lai=None):
     """Choose by LAI, not temperature, calendar, station or a future zero day."""
     args = state, forcing, params, geometry
     return jax.lax.cond(
         state.lai <= LAI_GATE,
-        lambda x: depletion(*x),
+        lambda x: depletion(*x, project_lai=project_lai),
         lambda x: negative_gpp.carbon_step(*x),
         args,
     )

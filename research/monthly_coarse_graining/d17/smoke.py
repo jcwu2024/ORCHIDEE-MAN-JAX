@@ -105,7 +105,7 @@ def run_sample(db, info, home, t0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward", "shape", "scale"))
+    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward", "shape", "scale", "edge"))
     parser.add_argument("out", type=Path)
     parser.add_argument("--width", type=int, choices=(2, 4, 8, 16, 32, 64), default=16)
     a = parser.parse_args()
@@ -168,6 +168,9 @@ def main():
         if a.mode == "forward":
             require(jax.default_backend() == "cpu", "single CPU check")
             device.forward(info)
+        elif a.mode == "edge":
+            require(jax.default_backend() == "cpu", "one free CPU")
+            device.edge_pair(db, info)
         elif a.mode == "shape":
             device.trace_shapes(db, info)
         else:
