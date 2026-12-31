@@ -116,6 +116,11 @@ can take up water later. At 303 both evaluations retain the split
 between incoming profiles. The long-run effect of repeatedly changing
 the arithmetic at 303 cannot be attributed to that individual step.
 
+A [wider test on recorded input profiles](pft14_physical_review.md#where-the-arithmetic-test-stops)
+found a dry-column case in which the final water deduction matched a
+separate product rounding. The arithmetic identified in the paired
+examples above has a limited range of application.
+
 ## Reproduce the checks
 
 Run `python docs/source_audits/pft14_recurring_check.py` from the

@@ -5,9 +5,12 @@ revision [`6a006d79`](https://github.com/jcwu2024/ORCHIDEE-MAN-JAX/commit/6a006d
 with Git tree `551ac6878b271fa4df1863bf7274e0a889b303d1` for
 `jax_orchidee`. **598 of 669 sites passed directly.** The experiments below
 investigate the 71 exceptions. A successful intervention leaves the
-unmodified result in the original comparison. **Five sites now have
-whole-site explanations and 66 remain unresolved.** The fifth case
-involved an upstream moisture difference whose origin remains unknown.
+unmodified result in the original comparison. **Six sites now have
+whole-site explanations and 65 remain unresolved.** Four involved
+rounding near the wilting point. At `073.0-115.0` and
+[`083.0-117.0`](pft14_physical_review.md), the tests identified how
+an incoming moisture difference was amplified. Its initial source
+remains unknown in both cases.
 
 ## What counts as an explanation?
 
@@ -30,14 +33,16 @@ involved an upstream moisture difference whose origin remains unknown.
 
 The earlier [three site comparisons](pft14_biomass_balance.md#following-single-interventions-to-2010)
 account for the annual discrepancies at `185.0-097.0`, `305.0-073.0` and
-`319.0-073.0`. The [083 comparison](pft14_growth_and_supply.md#how-long-did-a-single-root-adjustment-last-at-0830-1050)
-illustrates a case where the early improvement did not persist.
+`319.0-073.0`. At a different site,
+[`083.0-105.0`](pft14_growth_and_supply.md#how-long-did-a-single-root-adjustment-last-at-0830-1050),
+the early improvement did not persist.
 
 ## What happened when we followed the same intervention rule at more sites?
 
 Of the 68 unresolved sites after the first three explanations, 60 were
-available for this review. Eight were excluded by the data access
-boundary. We tested one change to soil water, its dry-state indicator
+available for the initial review. A later physical audit included the
+other eight sites and preserved the original tables. We tested one
+change to soil water, its dry-state indicator
 or the root profile at 38 sites with suitable records. The intervention
 step and state differ by site. This was a targeted test of plausible
 causes, so the results do not estimate their frequency across all sites.
@@ -57,6 +62,8 @@ above in this first set of 38 comparisons. A later test at
 [`073.0-115.0`](#hydraulic-coefficients-at-0730-1150) found a different
 event that explained the annual discrepancies there. The counts and
 tables for the initial 38 comparisons retain the original results.
+The later [dry soil tests](pft14_physical_review.md) used a different
+event selection rule and report their scores separately.
 
 At the seven sites where a one-time correction delayed a discrepancy,
 we also tested [one arithmetic rule at every water redistribution](pft14_recurring_water.md).

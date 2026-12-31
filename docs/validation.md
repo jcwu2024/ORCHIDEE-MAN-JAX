@@ -42,8 +42,15 @@ the models selected adjacent rows of a hydraulic lookup table. A single
 change to the incoming soil moisture in 1965 resolved all 146 annual
 discrepancies through 2010. The experiment identified how the table
 amplified a small difference. The origin of that incoming difference
-remains unknown. The five explanations leave **66 sites unresolved**.
-The original 598 direct passes remain unchanged.
+remains unknown.
+
+At [083.0-117.0](source_audits/pft14_physical_review.md), restoring a
+measured dry soil profile once in 2008 resolved all seven annual
+discrepancies through 2010. The incoming moisture difference affected
+water supply after rewetting. Its origin is also unknown. The same
+test at 317.0-077.0 introduced a new annual discrepancy.
+These six explanations leave **65 sites unresolved**. The original
+598 direct passes remain unchanged.
 
 The finer diagnostic limit, `2e-6 + 1e-7 × abs(F)`, highlights differences in
 individual fields for investigation. A diagnostic exceedance alone does not
