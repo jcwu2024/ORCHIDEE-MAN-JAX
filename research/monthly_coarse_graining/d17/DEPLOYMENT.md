@@ -2,7 +2,7 @@
 
 从 r11 起，D17 训练、评价和恢复不再使用其他实验的工作树、旧参考目录、第三方模块目录或 C108 启动器。设备对照和正式入口从 r12 起共同使用独立环境。D17 的旧试验仅用于核对复现性。正在运行的历史实验及重放旧版本仍可能需要原件，**本次没有删除、移动或授权清理任何旧材料**。
 
-当前入口采用[方案 C](LOSS_SCALE.md)，仅允许免费预检。r13 的[A 性能记录](OPTIMIZATION_RESULTS.md)留作时间估算，r14 的目标统计作尺度来源。下文 r11–r14 重放用原提交，不能在 C 版入口中运行历史诊断。C 部署时保留共享依赖，完成下述签章核对后执行 `bash "$p/fit-d17.sh" check` 和 `bash "$p/fit-d17.sh" check 5`，不执行旧设备脚本。
+当前入口采用[方案 C](LOSS_SCALE.md)，[r15 的提交和费用提案](C_PREFLIGHT.md) 已通过免费 CPU 预检，正式训练仍待批准。r13 的[A 性能记录](OPTIMIZATION_RESULTS.md)留作时间估算，r14 的目标统计作尺度来源。下文 r11–r14 重放用原提交，不能在 C 版入口中运行历史诊断。C 部署时保留共享依赖，完成下述签章核对后执行 `bash "$p/fit-d17.sh" check` 和 `bash "$p/fit-d17.sh" check 5`，不执行旧设备脚本。
 
 ## 路径与版本
 
@@ -41,7 +41,8 @@ before=$(sha256sum "$rt/deployment/registry.json" |cut -c1-64)
 "$rt/../.venvs/orcjax_cpu/bin/python" -I -B "$p/deploy.py" "$rev" "$commit" "$bundle_sha" "$before"
 sha256sum --quiet -c checks.sha256
 bash "$p/fit-d17.sh" check
-bash "$p/bench-d17.sh" check
+# C uses the continuation check. Older device probes belong to their original revisions.
+bash "$p/fit-d17.sh" check 5
 ```
 
 3. [deploy.py](deploy.py) 从登记的 Git 对象逐个检查源码，不依赖分支头或其他 checkout。固定依赖和每次发行清单分开。构建检查源、实际文件哈希、无旧工作树 alternate、母本签章和共享登记并发变化。遇到不一致先核登记，不强行覆盖。同一批次续跑只能在原绑定下重新挂载。恢复到新存储时保留原绝对路径和原发行回执。
