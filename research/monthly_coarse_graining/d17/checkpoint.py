@@ -18,6 +18,8 @@ from .split import require
 def inspect_record(binding, schedule, rows, step):
     epoch = schedule["epoch"]
     order = plan.order(binding["keys"], binding["batch"], epoch)
+    if "policy" in binding:
+        require(all(r.get("policy") == binding["policy"] for r in rows), "missing batch transaction evidence")
     audit = plan.progress(schedule, order, rows)
     require(int(step) == schedule["accepted"] + audit["actual_updates"], "Adam step")
     return dict(

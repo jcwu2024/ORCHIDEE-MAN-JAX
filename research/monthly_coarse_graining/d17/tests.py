@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from . import network, plan, readers, route, split, teacher_water
+from . import isolation, network, plan, readers, route, split, teacher_water
 
 
 def fake(values):
@@ -84,6 +84,81 @@ class Membership(unittest.TestCase):
             return tree.size
 
         self.assertEqual(sum(map(count, network.initialize().values())), 357857)
+
+
+class Safety(unittest.TestCase):
+    def setUp(self):
+        self.keys = [["train", 1961], ["other", 1966]]
+        self.flags = dict(
+            errors=[None, "carbon transition at 96000"],
+            member_ok=[True, True],
+            clock=[87600, 175200],
+            numerical=True,
+            accepted=False,
+            step=12,
+            lr=1e-4,
+        )
+
+    def test_exact_complement(self):
+        good, fail = isolation.classify(self.keys, self.flags)
+        self.assertEqual(good, [0])
+        row = dict(
+            policy=isolation.POLICY,
+            rejected=self.flags,
+            supported=self.keys,
+            errors=[None],
+            failed=fail,
+            valid=self.keys[:1],
+            updated=self.keys[:1],
+            effective=1,
+            step=13,
+            clock=[87600],
+            member_ok=[True],
+            numerical=True,
+            accepted=True,
+            lr=1e-4,
+        )
+        self.assertEqual(isolation.confirm(row, 0, 0), 1)
+        for altered in (dict(step=12), dict(updated=self.keys[1:]), dict(failed=[]), dict(lr=2e-4), dict(effective=2)):
+            with self.assertRaises((ValueError, isolation.Stop)):
+                isolation.confirm(dict(row, **altered), 0, 0)
+
+    def test_no_unknown_mask(self):
+        for altered in (
+            dict(errors=[None, "initial roots"]),
+            dict(clock=[87600, 175201]),
+            dict(errors=[None, None], numerical=False),
+        ):
+            with self.assertRaises(isolation.Stop):
+                isolation.classify(self.keys, dict(self.flags, **altered))
+
+    def test_stop_repeated_faults(self):
+        isolation.safety(2, 1, 0, 0)
+        isolation.safety(16, 1, 120, 2)
+        for args in ((2, 2, 0, 0), (8, 2, 0, 0), (16, 2, 46, 6)):
+            with self.assertRaises(isolation.Stop):
+                isolation.safety(*args)
+
+    def test_never_publish_failed_recheck(self):
+        case = self
+
+        class Probe:
+            size = 2
+
+            def transfer(self, items):
+                return items, {}
+
+            def run(self, state, arr, n, lr):
+                case.assertEqual(state, 12)
+                if n == 2:
+                    return 12, case.flags
+                return 12, dict(accepted=False, step=12)
+
+        row = dict(supported=self.keys)
+        with self.assertRaisesRegex(isolation.Stop, "recheck"):
+            isolation.attempt(Probe(), 12, ["one", "two"], row, 1e-4)
+        self.assertEqual(row["updated"], [])
+        self.assertEqual(row["failed_replay"]["step"], 12)
 
 
 class ReadOrder(unittest.TestCase):

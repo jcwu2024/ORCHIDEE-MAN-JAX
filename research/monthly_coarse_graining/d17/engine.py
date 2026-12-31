@@ -35,13 +35,13 @@ def finite(tree):
     return jnp.stack([jnp.isfinite(v).all() for v in jax.tree.leaves(tree)]).all()
 
 
-def update(unravel, decay, state, norm, batch, valid, lr, weights):
+def update(unravel, decay, state, norm, batch, valid, lr, weights, replay="nested"):
     """Candidate lives on device. Publish it only after also checking checkify effects."""
 
     def loss(vector, mc):
         x = batch.initial
         x = x._replace(boundary=x.boundary._replace(mc=mc))
-        return objective.objective(unravel(vector), norm, batch._replace(initial=x), valid, weights)
+        return objective.objective(unravel(vector), norm, batch._replace(initial=x), valid, weights, replay=replay)
 
     (value, (err, terms, aux)), (g, d0) = jax.value_and_grad(loss, (0, 1), has_aux=True)(
         state.weights, batch.initial.boundary.mc
@@ -94,7 +94,9 @@ def safe(value):
 
 
 class Engine:
-    def __init__(self, norm, size):
+    def __init__(self, norm, size, *, replay="nested"):
+        require(replay in objective.REPLAY, "AD schedule")
+        self.replay = replay
         require(jax.config.jax_enable_x64, "requires binary64")
         self.size = size
         p = network.initialize(SEED)
@@ -105,7 +107,9 @@ class Engine:
         self.initial = TrainState(vector, jnp.zeros_like(vector), jnp.zeros_like(vector), jnp.int64(0))
         self.norm = jax.device_put(forge_pool.norm(dict(norm=norm)))
         self.fn = jax.jit(
-            lambda state, n, batch, valid, lr, weights: update(self.unpack, mask, state, n, batch, valid, lr, weights)
+            lambda state, n, batch, valid, lr, weights: update(
+                self.unpack, mask, state, n, batch, valid, lr, weights, replay
+            )
         )
         self.exe = None
         self.build = None
@@ -117,6 +121,22 @@ class Engine:
         t = time.perf_counter()
         arrays = jax.block_until_ready(jax.device_put(batch))
         return arrays, dict(stack_s=stack, transfer_s=time.perf_counter() - t)
+
+    def compile_for(self, example):
+        """Lower the real train step with shapes only. No wide payload or update is allocated."""
+        require(self.exe is None, "already compiled")
+        one = example._replace(initial=model.begin(example.initial))
+        arrays = jax.tree.map(lambda x: jax.ShapeDtypeStruct((self.size, *np.shape(x)), np.asarray(x).dtype), one)
+        args = (
+            self.initial,
+            self.norm,
+            arrays,
+            jax.ShapeDtypeStruct((self.size,), np.bool_),
+            jax.ShapeDtypeStruct((), np.float64),
+            jax.ShapeDtypeStruct((5,), np.float64),
+        )
+        self.exe, self.build = forge_bench.build(self.fn, args)
+        return self.build
 
     def run(self, state, device_batch, n, lr, weights=objective.WEIGHTS):
         args = (

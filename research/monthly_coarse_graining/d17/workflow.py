@@ -1,13 +1,13 @@
 """Bounded one-batch prefetch, coverage and restart for the same fixed-width update."""
 
 from concurrent.futures import ThreadPoolExecutor
-from time import perf_counter
+from time import perf_counter, time_ns
 
 import jax
 import numpy as np
 
 from ..d16 import windows
-from . import checkpoint, engine, objective, plan, readers, route, source, split
+from . import checkpoint, engine, isolation, objective, plan, readers, route, source, split
 from .split import require
 
 
@@ -36,7 +36,7 @@ def normalize(db, keys):
     )
 
 
-def identity(code, device, norm, keys, size, pilot):
+def identity(code, device, norm, keys, size, pilot, *, replay="nested"):
     require(
         norm["source"] == source.RELEASE
         and norm["split"] == split.PIN
@@ -53,6 +53,8 @@ def identity(code, device, norm, keys, size, pilot):
     return dict(
         code=code,
         kind="non-promotable" if pilot else "D17",
+        policy=isolation.POLICY,
+        replay=replay,
         platform=device,
         seed=engine.SEED,
         keys=[list(k) for k in keys],
@@ -113,9 +115,14 @@ def read_batch(db, block):
 
 
 def execute(db, runner, home, binding, schedule, state, rows, *, stride=16, stop_after=None):
-    """Attempt windows once per epoch. On any invalid prediction reject that entire batch."""
+    """Attempt every window once. A failed candidate cannot advance Adam or the cursor."""
     blocks = plan.order(binding["keys"], runner.size, schedule["epoch"])
-    ok = plan.progress(schedule, blocks, rows)["actual_updates"]
+    require(binding.get("policy") == isolation.POLICY, "historical optimizer not resumable here")
+    require(binding.get("replay") == runner.replay, "different AD schedule")
+    past = plan.progress(schedule, blocks, rows)
+    ok = past["actual_updates"]
+    seen = past["counts"]["supported"]["windows"]
+    failed = past.get("isolated", 0)
     start = len(rows)
     stop = len(blocks) if stop_after is None else min(len(blocks), stop_after)
     require(0 <= start < stop and int(state.step) == schedule["accepted"] + ok, "resume")
@@ -125,28 +132,51 @@ def execute(db, runner, home, binding, schedule, state, rows, *, stride=16, stop
         job = loader.submit(read_batch, db, blocks[start])
         for i in range(start, stop):
             wait = perf_counter()
-            examples, row = job.result()
-            row["wait_s"] = perf_counter() - wait
-            if i + 1 < stop:
-                job = loader.submit(read_batch, db, blocks[i + 1])
+            row = None
             lr = plan.rate(schedule, len(blocks), ok)
-            if examples:
-                device, clock = runner.transfer(examples)
-                del examples
-                row.update(clock)
-                state, res = runner.run(state, device, len(row["supported"]), lr)
-                row.update(res)
-                row["valid"] = [
-                    k
-                    for k, error, v in zip(row["supported"], row["errors"], row["member_ok"], strict=True)
-                    if error is None and v
-                ]
-                if row["accepted"]:
-                    row["updated"] = row["valid"]
+            try:
+                examples, row = job.result()
+                row["wait_s"] = perf_counter() - wait
+                if i + 1 < stop:
+                    job = loader.submit(read_batch, db, blocks[i + 1])
+                if examples:
+                    candidate = isolation.attempt(runner, state, examples, row, lr, seen=seen, previous=failed)
+                    require(row["step"] == ok + schedule["accepted"] + 1, "attempt advanced wrong optimizer")
+                    state = candidate
                     ok += 1
-                del device
-            else:
-                row.update(accepted=False, lr=lr, step=ok + schedule["accepted"])
+                    seen += len(examples)
+                    failed += len(row["failed"])
+                else:
+                    row.update(
+                        policy=isolation.POLICY,
+                        failed=[],
+                        effective=0,
+                        accepted=False,
+                        lr=lr,
+                        step=ok + schedule["accepted"],
+                    )
+                del examples
+            except Exception as exc:
+                # Keep the valid prefix even if the usual save interval has not elapsed.
+                from ..d16.epoch import atomic
+
+                category = (
+                    "teacher_read" if row is None else ("safety" if isinstance(exc, isolation.Stop) else "system")
+                )
+                diagnostic = dict(
+                    category=category,
+                    epoch=schedule["epoch"],
+                    cursor=i,
+                    keys=blocks[i],
+                    previous_step=int(state.step),
+                    binding=split.sha(route.encode(binding)),
+                    error=repr(exc),
+                    attempt=row,
+                )
+                atomic(home / f"blocked-{schedule['epoch'] + 1:02}-{i:04}-{time_ns()}.json", route.encode(diagnostic))
+                if i > start and i % stride:
+                    checkpoint.save(home, binding, schedule, rows, state)
+                raise
             rows.append(row)
             print(
                 "epoch",
@@ -162,9 +192,11 @@ def execute(db, runner, home, binding, schedule, state, rows, *, stride=16, stop
                 "norm",
                 row.get("gradient"),
                 "compute",
-                row.get("compute_s"),
-                "failure",
-                row.get("errors") if not row["accepted"] else None,
+                isolation.elapsed(row, "compute_s"),
+                "effective",
+                row["effective"],
+                "failures",
+                row["failed"],
                 flush=True,
             )
             if i + 1 == stop or (i + 1) % stride == 0:

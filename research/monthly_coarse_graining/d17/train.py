@@ -14,7 +14,7 @@ if not hasattr(jax, "enable_x64"):
     jax.enable_x64 = jax.experimental.enable_x64
 
 from ..d16.epoch import atomic
-from . import checkpoint, engine, evaluate, plan, route, source, split, workflow
+from . import checkpoint, engine, evaluate, objective, plan, route, source, split, workflow
 from .split import require, sha
 
 
@@ -97,7 +97,7 @@ def check_inactive(home, db, runner, binding):
     print("validated initial device update, discarded", row["compute_s"], flush=True)
 
 
-def campaign(home, batch, evaluation_batch, until, readers=1):
+def campaign(home, batch, evaluation_batch, until, readers=1, replay="nested"):
     require(
         1 <= until <= plan.MAX_EPOCHS and 1 <= evaluation_batch <= 64 and batch in (1, 2, 4, 8, 16, 32, 64), "geometry"
     )
@@ -116,9 +116,9 @@ def campaign(home, batch, evaluation_batch, until, readers=1):
     scale_seconds = perf_counter() - start
     require(len(norm["keys"]) + len(norm["unsupported"]) == 5350, "incomplete train normalization")
     print("normalization", len(norm["keys"]), len(norm["unsupported"]), scale_seconds, flush=True)
-    runner = engine.Engine(norm["norm"], batch)
+    runner = engine.Engine(norm["norm"], batch, replay=replay)
     binding = workflow.identity(
-        os.environ["ORCHIDEE_BENCH_GIT"], jax.devices()[0].device_kind, norm, train.keys, batch, False
+        os.environ["ORCHIDEE_BENCH_GIT"], jax.devices()[0].device_kind, norm, train.keys, batch, False, replay=replay
     )
     binding["evaluation_batch"] = evaluation_batch
     binding["readers"] = readers
@@ -185,6 +185,7 @@ def main():
     ap.add_argument("--evaluation-batch", type=int, required=True)
     ap.add_argument("--through-epoch", type=int, required=True)
     ap.add_argument("--readers", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--replay", choices=objective.REPLAY, default="nested")
     ap.add_argument("--check", action="store_true", help="verify imports and plan only, never run the model")
     args = ap.parse_args()
     verify_environment(args)
@@ -203,7 +204,10 @@ def main():
     require(target.resolve(strict=True) == target, "physical directory")
     with (target / "owner.lock").open("ab") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        print(campaign(target, args.batch, args.evaluation_batch, args.through_epoch, args.readers), flush=True)
+        print(
+            campaign(target, args.batch, args.evaluation_batch, args.through_epoch, args.readers, args.replay),
+            flush=True,
+        )
 
 
 if __name__ == "__main__":

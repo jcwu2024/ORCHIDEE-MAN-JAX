@@ -1,5 +1,7 @@
 """Equal-variable/term reductions, full reverse mode through one five-year window."""
 
+from functools import partial
+
 import jax
 import jax.numpy as jnp
 from jax.experimental import checkify
@@ -9,6 +11,7 @@ from . import model, network
 
 NAMES = ("water_heat_state", "exchange", "carbon_flux", "year_end", "annual_change")
 WEIGHTS = (0.2,) * 5
+REPLAY = ("nested", "segment73")
 
 
 def penalty(delta, scale):
@@ -46,7 +49,7 @@ def daily(exchange, obs, target):
     return jnp.stack((physical, process, flux))
 
 
-def member(p, norm, site, initial, params, seed, days, target):
+def member(p, norm, site, initial, params, seed, days, target, *, replay="nested"):
     """Only this loss wrapper sees future targets. Their values never enter model.advance."""
     if days.end_clock.shape != (1825,):
         raise ValueError("one contiguous 365 x 5 block")
@@ -67,15 +70,28 @@ def member(p, norm, site, initial, params, seed, days, target):
         )
         return end, (terms, rec.obs, rec.balance, disagreements)
 
-    def year_step(state, year):
-        weather, labels = year
+    def span(state, block, step):
+        weather, labels = block
         encoded = network.atmosphere(p, norm, weather)
-        # Rematerialization is for memory only. There is no stop_gradient here.
-        end, (terms, obs, budget, counts) = jax.lax.scan(jax.checkpoint(day_step), state, (encoded, labels))
+        return jax.lax.scan(step, state, (encoded, labels))
+
+    def year_step(state, year):
+        if replay == "nested":
+            end, (terms, obs, budget, counts) = span(state, year, jax.checkpoint(day_step))
+        else:
+            # A continuous state and its cotangent cross every boundary. Retain
+            # the within-segment intermediates on replay instead of re-running
+            # one more forward calculation per day. No stop_gradient here.
+            blocks = jax.tree.map(lambda x: x.reshape(5, 73, *x.shape[1:]), year)
+            end, parts = jax.lax.scan(jax.checkpoint(lambda s, b: span(s, b, day_step)), state, blocks)
+            terms, obs, budget, counts = jax.tree.map(lambda x: x.reshape(365, *x.shape[2:]), parts)
         return end, (terms.mean(0), obs[-1, 2:4], budget.max(0), counts.sum(0))
 
+    if replay not in REPLAY:
+        raise ValueError("unknown reverse-mode schedule")
     years = jax.tree.map(lambda a: a.reshape(5, 365, *a.shape[1:]), (days, target))
-    end, (terms, stocks, ledger, counts) = jax.lax.scan(jax.checkpoint(year_step), initial, years)
+    year_fn = jax.checkpoint(year_step) if replay == "nested" else year_step
+    end, (terms, stocks, ledger, counts) = jax.lax.scan(year_fn, initial, years)
     origin = carbon_pilot.biomass(initial.plant.carbon)
     truth = target.obs[364::365, 2:4]
     error = stocks - truth
@@ -98,8 +114,9 @@ def member(p, norm, site, initial, params, seed, days, target):
     return metrics, (end, stocks, truth, ledger.max(0), counts.sum(0))
 
 
-def objective(p, norm, batch, valid, weights):
-    err, (terms, aux) = jax.vmap(checkify.checkify(member), in_axes=(None, None, 0, 0, 0, 0, 0, 0))(p, norm, *batch)
+def objective(p, norm, batch, valid, weights, *, replay="nested"):
+    fn = partial(member, replay=replay)
+    err, (terms, aux) = jax.vmap(checkify.checkify(fn), in_axes=(None, None, 0, 0, 0, 0, 0, 0))(p, norm, *batch)
     # Tail padding duplicates an actual member; losses/counts include only real windows.
     reduced = (terms * valid[:, None]).sum(axis=0) / valid.sum()
     return reduced @ weights, (err, terms, aux)

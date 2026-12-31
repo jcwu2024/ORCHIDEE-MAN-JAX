@@ -5,7 +5,7 @@ from math import ceil
 
 import numpy as np
 
-from . import route, split
+from . import isolation, route, split
 from .split import require, sha
 
 SHUFFLE = 2026123101
@@ -102,7 +102,7 @@ def progress(schedule, blocks, rows):
     """Audit attempted/readable/in-domain/forward-valid/updated windows and distinct stations."""
     require(len(rows) <= len(blocks), "cursor")
     seen = {stage: Counter() for stage in ("planned", "attempted", "readable", "supported", "valid", "updated")}
-    accepted = 0
+    accepted = failures = supported = rescued = 0
     for batch in blocks:
         seen["planned"].update(s for s, _ in batch)
     for i, row in enumerate(rows):
@@ -113,18 +113,33 @@ def progress(schedule, blocks, rows):
             require(current == [k for k in prior if k in current], "bad subset " + stage)
             seen[stage].update(s for s, _ in current)
             prior = current
-        if row["accepted"]:
+        if "policy" in row:
+            require(row["lr"] == rate(schedule, len(blocks), accepted), "changed learning-rate cursor")
+            missing = [k for k in row["readable"] if k not in row["supported"]]
+            require(
+                row["readable"] == row["attempted"] and missing == [v[:2] for v in row["unsupported"]],
+                "unexplained coverage gap",
+            )
+            failures += isolation.confirm(row, failures, supported)
+            supported += len(row["supported"])
+            rescued += int("rejected" in row)
+        elif row["accepted"]:
+            # Historical r01-r09 evidence always rejected the entire batch.
             require(row["updated"] == row["supported"] and row["updated"], "partial commit")
-            accepted += 1
         else:
             require(not row["updated"], "failed update counted")
+        accepted += int(row["accepted"])
         require(row["step"] == schedule["accepted"] + accepted, "optimizer or cursor mismatch")
-    return dict(
+    metrics = dict(
         actual_updates=accepted,
         visited_batches=len(rows),
         counts={k: dict(stations=len(v), windows=sum(v.values())) for k, v in seen.items()},
         updates_by_site=dict(seen["updated"]),
     )
+    if any("policy" in r for r in rows):
+        require(all("policy" in r for r in rows), "mixed failure policies")
+        metrics.update(isolated=failures, rescued_batches=rescued)
+    return metrics
 
 
 def pilot_next(schedule, accepted):

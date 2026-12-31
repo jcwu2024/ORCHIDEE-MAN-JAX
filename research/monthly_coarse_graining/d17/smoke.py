@@ -105,7 +105,9 @@ def run_sample(db, info, home, t0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward", "shape", "scale", "edge", "relay"))
+    parser.add_argument(
+        "mode", choices=("input", "cpu", "gpu", "forward", "shape", "scale", "edge", "relay", "isolate", "segment")
+    )
     parser.add_argument("out", type=Path)
     parser.add_argument("--width", type=int, choices=(2, 4, 8, 16, 32, 64), default=16)
     a = parser.parse_args()
@@ -165,7 +167,11 @@ def main():
     else:
         from . import device
 
-        if a.mode == "forward":
+        if a.mode in ("isolate", "segment"):
+            from . import transactions
+
+            transactions.control(db, info, a.out, replay="nested" if a.mode == "isolate" else "segment73")
+        elif a.mode == "forward":
             require(jax.default_backend() == "cpu", "single CPU check")
             device.forward(info)
         elif a.mode == "relay":
