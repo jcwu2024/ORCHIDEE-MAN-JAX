@@ -232,7 +232,8 @@ def main():
         data_sha256=ROUTES,
         teacher_dirs=[str(OUT.parent / f"compact-d16-{x}-20261230") for x in ("formal", "vault")],
         training=f"bash {REL}/fit-d17.sh check",
-        probe=f"bash {REL}/bench-d17.sh check" if REL + "/bench-d17.sh" in files else f"bash {REL}/check.sh",
+        probe=f"bash {REL}/fit-d17.sh check 5",
+        loss_sha256=sha(canonical(json.loads(Path(REL + "/loss_c.json").read_bytes()))),
     )
     release, after = register(a.revision, release, a.before)
     reg = here / "registration.json"

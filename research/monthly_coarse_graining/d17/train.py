@@ -13,9 +13,11 @@ import jax
 if not hasattr(jax, "enable_x64"):
     jax.enable_x64 = jax.experimental.enable_x64
 
-from ..d16.epoch import atomic
-from . import checkpoint, engine, evaluate, objective, plan, route, source, split, workflow
+from ..d16.epoch import atomic, state_id
+from . import c_config, checkpoint, engine, evaluate, objective, plan, route, source, split, workflow
 from .split import require, sha
+
+INITIAL = "483f50ec6b1ac6a7c93e19b3c3c123c2b1ffdef99fcb46afee744d1fb9c174ea"
 
 
 def sealed(path, row):
@@ -28,6 +30,25 @@ def recover(path):
     parsed = json.loads(path.read_bytes())
     require(parsed["sha256"] == sha(route.encode(parsed["payload"])), "report seal")
     return parsed["payload"]
+
+
+def epoch_audit(home, binding, schedule, rows, meta, *, audit=None, build=None):
+    """Recover the end-of-epoch summary even when interrupted right after pointer commit."""
+    blocks = plan.order(binding["keys"], binding["batch"], schedule["epoch"])
+    require(meta["final"] and len(rows) == len(blocks), "incomplete endpoint")
+    stats = dict(**plan.progress(schedule, blocks, rows), group_loss=c_config.grouped(rows))
+    path = home / f"fit-{schedule['epoch'] + 1:02}.json"
+    if path.exists():
+        stored = recover(path)
+        require(stored["weights"] == meta["sha256"], "endpoint identity")
+        audit = stored["audit"]
+    if audit is None:
+        # Do not invent counters for wall time or compilation after a crash.
+        audit = dict(**stats, recovered_from_checkpoint=True, wall_s=None, saved=None)
+    require(all(audit[k] == value for k, value in stats.items()), "loss/coverage vs. restored endpoint")
+    if not path.exists():
+        sealed(path, dict(weights=meta["sha256"], audit=audit, build=build))
+    return recover(path)
 
 
 def judge(home, runner, forecast, validation, schedule, state, rows, meta):
@@ -99,7 +120,8 @@ def check_inactive(home, db, runner, binding):
 
 def campaign(home, batch, evaluation_batch, until, readers=1, replay="nested"):
     require(
-        1 <= until <= plan.MAX_EPOCHS and 1 <= evaluation_batch <= 64 and batch in (1, 2, 4, 8, 16, 32, 64), "geometry"
+        1 <= until <= plan.MAX_EPOCHS and (batch, evaluation_batch, readers, replay) == (32, 16, 2, "nested"),
+        "geometry",
     )
     require(
         jax.config.jax_enable_x64
@@ -108,6 +130,22 @@ def campaign(home, batch, evaluation_batch, until, readers=1, replay="nested"):
         and "V100" in jax.devices()[0].device_kind,
         "one V100",
     )
+    manifest = home / "binding.json"
+    if manifest.exists():
+        previous = recover(manifest)
+        require(
+            previous.get("loss") == c_config.binding()
+            and previous["kind"] == "D17"
+            and previous["code"] == os.environ["ORCHIDEE_BENCH_GIT"],
+            "different release or loss",
+        )
+    elif (home / "head.json").exists():
+        raise ValueError("missing formal binding")
+    if until > 1:
+        require(
+            (home / "head.json").is_file() and (home / "validation-01.json").is_file(),
+            "continuation requires a completed first epoch",
+        )
     train = source.Source("train", readers=readers)
     validation = source.Source("validation", readers=readers)
     require(train.keys == plan.population() and len(validation.stations) == 67, "membership")
@@ -117,12 +155,13 @@ def campaign(home, batch, evaluation_batch, until, readers=1, replay="nested"):
     require(len(norm["keys"]) + len(norm["unsupported"]) == 5350, "incomplete train normalization")
     print("normalization", len(norm["keys"]), len(norm["unsupported"]), scale_seconds, flush=True)
     runner = engine.Engine(norm["norm"], batch, replay=replay)
+    require(state_id(runner.initial) == INITIAL and int(runner.initial.step) == 0, "seed 101 and empty AdamW")
     binding = workflow.identity(
         os.environ["ORCHIDEE_BENCH_GIT"], jax.devices()[0].device_kind, norm, train.keys, batch, False, replay=replay
     )
     binding["evaluation_batch"] = evaluation_batch
     binding["readers"] = readers
-    manifest = home / "binding.json"
+    binding["initial"] = INITIAL
     if manifest.exists():
         require(recover(manifest) == binding, "different run, archive or hardware")
     else:
@@ -133,14 +172,13 @@ def campaign(home, batch, evaluation_batch, until, readers=1, replay="nested"):
     if (home / "head.json").exists():
         state, schedule, rows, meta = checkpoint.restore(home, binding, runner.initial)
         if meta["final"]:
+            epoch_audit(home, binding, schedule, rows, meta)
             schedule = judge(home, runner, forecast, validation, schedule, state, rows, meta)
             rows = []
     while schedule["epoch"] < until and not schedule["stop"]:
         _, audit = workflow.execute(train, runner, home, binding, schedule, state, rows)
         state, schedule, rows, meta = checkpoint.restore(home, binding, runner.initial)
-        sealed(
-            home / f"fit-{schedule['epoch'] + 1:02}.json", dict(weights=meta["sha256"], audit=audit, build=runner.build)
-        )
+        epoch_audit(home, binding, schedule, rows, meta, audit=audit, build=runner.build)
         schedule = judge(home, runner, forecast, validation, schedule, state, rows, meta)
         rows = []
     return schedule
@@ -167,11 +205,15 @@ def verify_environment(args):
         "population or version",
     )
     require(
-        args.batch in (1, 2, 4, 8, 16, 32, 64)
-        and 1 <= args.evaluation_batch <= 64
+        (args.batch, args.evaluation_batch, args.readers, args.replay) == (32, 16, 2, "nested")
         and 1 <= args.through_epoch <= plan.MAX_EPOCHS,
         "run geometry",
     )
+    c_config.verify_training(route.read(route.OUT / "routes", "train", source.RELEASE), source.RELEASE)
+    registered = json.loads(Path("registration.json").read_bytes())["release"]
+    require(registered["loss_sha256"] == c_config.PIN, "deployment loss pin")
+    require(objective.NAMES == c_config.GROUPS and objective.WEIGHTS == (0.2,) * 5, "registered groups")
+    print("D17-C", c_config.PIN, objective.NAMES, flush=True)
     order = plan.describe(plan.population(), args.batch, 0)
     require(order["planned"] == 5350 and order["tail"] == (5350 % args.batch or args.batch), "incomplete schedule")
     require(re.fullmatch(r"[0-9a-f]{40}", os.environ["ORCHIDEE_BENCH_GIT"]), "unversioned release")
@@ -190,7 +232,7 @@ def main():
     args = ap.parse_args()
     verify_environment(args)
     target = args.home
-    require(target.parent.resolve() == route.OUT and re.fullmatch("fit-[0-9a-z-]+", target.name), "namespace")
+    require(target == route.OUT / "fit-01" and not target.is_symlink(), "namespace")
     if args.check:
         require(
             not os.environ.get("SLURM_JOB_ID") and os.environ.get("JAX_PLATFORMS") == "cpu",

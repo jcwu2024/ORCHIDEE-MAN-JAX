@@ -7,7 +7,7 @@ import jax
 import numpy as np
 
 from ..d16 import windows
-from . import checkpoint, engine, isolation, objective, plan, readers, route, source, split
+from . import c_config, checkpoint, engine, isolation, objective, plan, readers, route, source, split
 from .split import require
 
 
@@ -65,6 +65,7 @@ def identity(code, device, norm, keys, size, pilot, *, replay="nested"):
         batch=size,
         names=list(objective.NAMES),
         weights=list(objective.WEIGHTS),
+        loss=c_config.binding(),
         shuffle=plan.SHUFFLE,
         lr=plan.LR,
         decay=engine.DECAY,
@@ -119,6 +120,7 @@ def execute(db, runner, home, binding, schedule, state, rows, *, stride=16, stop
     blocks = plan.order(binding["keys"], runner.size, schedule["epoch"])
     require(binding.get("policy") == isolation.POLICY, "historical optimizer not resumable here")
     require(binding.get("replay") == runner.replay, "different AD schedule")
+    require(binding.get("loss") == c_config.binding(), "incompatible training loss")
     past = plan.progress(schedule, blocks, rows)
     ok = past["actual_updates"]
     seen = past["counts"]["supported"]["windows"]
@@ -189,6 +191,8 @@ def execute(db, runner, home, binding, schedule, state, rows, *, stride=16, stop
                 row["step"],
                 "loss",
                 row.get("loss"),
+                "groups",
+                c_config.grouped([row])["means"],
                 "norm",
                 row.get("gradient"),
                 "compute",
@@ -203,7 +207,12 @@ def execute(db, runner, home, binding, schedule, state, rows, *, stride=16, stop
                 t = perf_counter()
                 meta = checkpoint.save(home, binding, schedule, rows, state, final=(i + 1 == len(blocks)))
                 saved.append(dict(cursor=i + 1, s=perf_counter() - t, sha=meta["sha256"]))
-    return state, dict(wall_s=perf_counter() - t0, saved=saved, **plan.progress(schedule, blocks, rows))
+    return state, dict(
+        wall_s=perf_counter() - t0,
+        saved=saved,
+        group_loss=c_config.grouped(rows),
+        **plan.progress(schedule, blocks, rows),
+    )
 
 
 def normalization_file(home, db, keys):

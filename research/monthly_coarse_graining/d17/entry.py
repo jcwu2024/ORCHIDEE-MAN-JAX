@@ -68,7 +68,8 @@ def main():
     sys.addaudithook(watch)
     # The standard library has already loaded using the isolated interpreter.
     entry = sys.argv.pop(1)
-    ensure(entry in ("train", "smoke", "throughput", "loss_compare"), "unknown command")
+    # Old A/B and device controls remain available from their immutable revisions.
+    ensure(entry in ("train", "check_c"), "use the registered release for historical controls")
     impl = importlib.import_module("research.monthly_coarse_graining.d17." + entry)
     ensure(Path(impl.__file__).resolve().is_relative_to(wd), "release source")
     try:

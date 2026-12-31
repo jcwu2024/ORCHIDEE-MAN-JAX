@@ -1,0 +1,201 @@
+{
+  "schema": "D17-C-v1",
+  "job": "17844620",
+  "code": "c48fbfd1b3637759362085e3436cdf2fc5956288",
+  "teacher": {
+    "source_id": "compact_df0319fd_d16_v1",
+    "physical": "df0319fd1d2b5c2aee024cb2524e61e17925d4d5",
+    "compact_tree": "dbba1e469003ce0d08787ce693238e7cfa7aef0b",
+    "jax_tree": "6219279e75803ed1d36847771e56e18689a55001",
+    "production_sha256": "ae77446289848694b960aa9a84760dd8f1148e14009e6750c48431c5088b5fdf",
+    "split_sha256": "ae7700a79342ed311a32c71c27fafbcc5fd15dbc2e5b863c5ddac68636160aed",
+    "plan": "7b7e3ad1e586d08baf504026badd7ab8a363e688c649774922c8051964b124ff"
+  },
+  "targets": "3f3a696a990090d3f5eb40c38a7208360d654c36b49e0a93e53fff29b36dc8e8",
+  "split": "53de27159fbb3730b0310a779f13bfacbc6ce5072c5738b2de995e7683954180",
+  "release": "abd2339250fd1ef453068bcb79ca12c931528999a78b60e811e7377dfa480d79",
+  "receipts": "9af4097537afb14f8e64d68d77c5d08b7f1f16c09fe437819f68d262ba2a0f0e",
+  "order": "4bbd25fcfbeba64b287d39ff8a54e211f7a87ede8bef32fdd7959ad962ddcb74",
+  "training": [
+    535,
+    5350,
+    26750
+  ],
+  "years": [
+    1961,
+    2010
+  ],
+  "statistic": "population SD, ddof=0",
+  "stock": "B(w,t)-B(w,0), pool t=1..5",
+  "annual": "B(w,t)-B(w,t-1)",
+  "fallback": {
+    "swe": 1.0
+  },
+  "penalty": "pseudo-huber-1",
+  "groups": [
+    "water_heat_state",
+    "exchange",
+    "carbon_flux",
+    "year_end",
+    "annual_change"
+  ],
+  "weights": [
+    0.2,
+    0.2,
+    0.2,
+    0.2,
+    0.2
+  ],
+  "items": [
+    [
+      "moisture",
+      "m3/m3",
+      "day*11",
+      0.11515025560970131
+    ],
+    [
+      "temperature",
+      "K",
+      "day*32",
+      3.5664355648305763
+    ],
+    [
+      "roots",
+      "1",
+      "day*11",
+      0.13933349637892328
+    ],
+    [
+      "us",
+      "1",
+      "day*11",
+      0.1047458840793411
+    ],
+    [
+      "store",
+      "mm",
+      "day",
+      0.1368390832553671
+    ],
+    [
+      "swe",
+      "mm",
+      "day",
+      1.0
+    ],
+    [
+      "supply",
+      "1",
+      "half-hour",
+      0.30795068415411836
+    ],
+    [
+      "qsurf",
+      "kg/kg",
+      "half-hour",
+      0.003980705649305029
+    ],
+    [
+      "wetness",
+      "1",
+      "half-hour*11",
+      0.3589409311817295
+    ],
+    [
+      "soil_k",
+      "K",
+      "half-hour*11",
+      5.232063057088431
+    ],
+    [
+      "surface_k",
+      "K",
+      "half-hour",
+      6.873649256420121
+    ],
+    [
+      "growth",
+      "1",
+      "half-hour",
+      0.3168058766127557
+    ],
+    [
+      "wet",
+      "mm/step",
+      "half-hour",
+      0.03928334249034202
+    ],
+    [
+      "bare",
+      "mm/step",
+      "half-hour",
+      0.042991132252629176
+    ],
+    [
+      "transpir",
+      "mm/step",
+      "half-hour",
+      0.053608867127128416
+    ],
+    [
+      "runoff",
+      "mm/d",
+      "day",
+      1.424748281103139
+    ],
+    [
+      "drainage",
+      "mm/d",
+      "day",
+      3.6165524573214918
+    ],
+    [
+      "gpp",
+      "gC/m2/d",
+      "day",
+      2.144678710558637
+    ],
+    [
+      "npp",
+      "gC/m2/d",
+      "day",
+      1.1386238019775325
+    ],
+    [
+      "resp_maint",
+      "gC/m2/d",
+      "day",
+      1.0261759809206672
+    ],
+    [
+      "resp_growth",
+      "gC/m2/d",
+      "day",
+      0.4241479688579694
+    ],
+    [
+      "AGB",
+      "Mg DM/ha",
+      "year",
+      8.61304544573776
+    ],
+    [
+      "BGB",
+      "Mg DM/ha",
+      "year",
+      4.09564066642544
+    ],
+    [
+      "dAGB",
+      "Mg DM/ha/y",
+      "year",
+      2.8370224069644414
+    ],
+    [
+      "dBGB",
+      "Mg DM/ha/y",
+      "year",
+      1.3781205647483679
+    ]
+  ]
+}

@@ -10,17 +10,19 @@ import numpy as np
 from ..d16.epoch import atomic
 from ..d16.restart import fingerprint
 from ..forge_pool import digest
-from . import plan, route
+from . import c_config, plan, route
 from .engine import TrainState
 from .split import require
 
 
 def inspect_record(binding, schedule, rows, step):
+    require(binding.get("loss") == c_config.binding(), "checkpoint does not use the registered C scales")
     epoch = schedule["epoch"]
     order = plan.order(binding["keys"], binding["batch"], epoch)
     if "policy" in binding:
         require(all(r.get("policy") == binding["policy"] for r in rows), "missing batch transaction evidence")
     audit = plan.progress(schedule, order, rows)
+    require(c_config.grouped(rows)["windows"] == audit["counts"]["updated"]["windows"], "loss coverage")
     require(int(step) == schedule["accepted"] + audit["actual_updates"], "Adam step")
     return dict(
         binding=binding, schedule=schedule, rows=rows, plan=plan.describe(binding["keys"], binding["batch"], epoch)

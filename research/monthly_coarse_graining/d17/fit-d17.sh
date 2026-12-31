@@ -11,22 +11,27 @@
 #SBATCH --error=d17-fit-%j.err
 # Default: one D17 epoch, from seed or its own sealed prefix. Only submit with explicit approval.
 # A separately approved extension can pass "through N" without changing the pinned source.
-# With no allocation, "check" only inspects dependencies on a free CPU test host.
+# "check" and "check 5" inspect the first or continuation CLI only, without a fit directory.
 set -euo pipefail
 source research/monthly_coarse_graining/d17/runtime.sh
 target=$out/fit-01
 [[ ! -L "$target" ]]
 through=1
-if [[ "${1:-}" == through || "${1:-}" == worker ]]; then
+if [[ "${1:-}" == check ]]; then
+    [[ "$#" == 1 || ( "$#" == 2 && "$2" == 5 ) ]]
+    through=${2:-1}
+elif [[ "${1:-}" == through || "${1:-}" == worker ]]; then
     [[ "$#" == 2 && "$2" =~ ^([1-9]|[1-4][0-9]|50)$ ]]
     through=$2
     if (( through > 1 )); then
-        [[ -f "$target/head.json" && -f "$target/validation-01.json" && -f "$target/epoch-01.json" ]]
+        for f in binding.json head.json validation-01.json epoch-01.json epoch-01.npz fit-01.json;do
+            [[ -s "$target/$f" && ! -L "$target/$f" ]]
+        done
     fi
 fi
 args=("$target" --batch 32 --evaluation-batch 16 --readers 2 --replay nested --through-epoch "$through")
 if [[ "${1:-}" == check ]];then
-    [[ "$#" == 1 && -z "${SLURM_JOB_ID:-}" && "$(hostname -s)" =~ ^ibtest0[1-4]$ ]]
+    [[ -z "${SLURM_JOB_ID:-}" && "$(hostname -s)" =~ ^ibtest0[1-4]$ ]]
     d17_host
     d17_env cpu
     args+=(--check)

@@ -8,9 +8,10 @@ from jax.experimental import checkify
 
 from .. import carbon_pilot
 from . import model, network
+from .c_config import GROUPS, SCALE
+from .c_config import WEIGHTS as WEIGHTS
 
-NAMES = ("water_heat_state", "exchange", "carbon_flux", "year_end", "annual_change")
-WEIGHTS = (0.2,) * 5
+NAMES = GROUPS
 REPLAY = ("nested", "segment73")
 
 
@@ -25,27 +26,36 @@ def daily(exchange, obs, target):
     y = exchange.fields
     physical = jnp.stack(
         (
-            penalty(b.mc - target.moisture, 0.05),
-            penalty(b.ptn - target.temperature, 3.0),
-            penalty(b.roots - target.roots, 0.10),
-            penalty(b.us - target.us, 0.10),
-            penalty(b.store - target.store, 0.10),
-            penalty(b.snow - target.swe, 1.0),
+            penalty(b.mc - target.moisture, SCALE["moisture"]),
+            penalty(b.ptn - target.temperature, SCALE["temperature"]),
+            penalty(b.roots - target.roots, SCALE["roots"]),
+            penalty(b.us - target.us, SCALE["us"]),
+            penalty(b.store - target.store, SCALE["store"]),
+            penalty(b.snow - target.swe, SCALE["swe"]),
         )
     ).mean()
     process = jnp.stack(
         (
-            penalty(y.humrel - target.supply, 0.2),
-            penalty(y.qsurf - target.qsurf, 0.002),
-            penalty(y.shumdiag - target.wetness, 0.2),
-            penalty(y.stempdiag - target.soil_k, 3.0),
-            penalty(exchange.surface - target.surface_k, 3.0),
-            penalty(y.growth - target.growth, 0.2),
-            *(penalty(exchange.flux[:, i] - target.flux[:, i], s) for i, s in enumerate((0.025, 0.06, 0.06))),
-            *(penalty(exchange.routes[i] - target.routes[i], 3.0) for i in range(2)),
+            penalty(y.humrel - target.supply, SCALE["supply"]),
+            penalty(y.qsurf - target.qsurf, SCALE["qsurf"]),
+            penalty(y.shumdiag - target.wetness, SCALE["wetness"]),
+            penalty(y.stempdiag - target.soil_k, SCALE["soil_k"]),
+            penalty(exchange.surface - target.surface_k, SCALE["surface_k"]),
+            penalty(y.growth - target.growth, SCALE["growth"]),
+            *(
+                penalty(exchange.flux[:, i] - target.flux[:, i], s)
+                for i, s in enumerate((SCALE["wet"], SCALE["bare"], SCALE["transpir"]))
+            ),
+            *(
+                penalty(exchange.routes[i] - target.routes[i], s)
+                for i, s in enumerate((SCALE["runoff"], SCALE["drainage"]))
+            ),
         )
     ).mean()
-    flux = penalty((obs - target.obs)[jnp.array([0, 1, 4, 5])], (2.0, 1.0, 1.0, 0.5))
+    flux = penalty(
+        (obs - target.obs)[jnp.array([0, 1, 4, 5])],
+        (SCALE["gpp"], SCALE["npp"], SCALE["resp_maint"], SCALE["resp_growth"]),
+    )
     return jnp.stack((physical, process, flux))
 
 
@@ -104,8 +114,8 @@ def member(p, norm, site, initial, params, seed, days, target, *, replay="nested
             terms.mean(0),
             jnp.stack(
                 (
-                    penalty(error, (15.0, 7.5)),
-                    penalty(growth - expected, (3.0, 1.5)),
+                    penalty(error, (SCALE["AGB"], SCALE["BGB"])),
+                    penalty(growth - expected, (SCALE["dAGB"], SCALE["dBGB"])),
                 )
             ),
         )
