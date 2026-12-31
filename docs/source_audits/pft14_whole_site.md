@@ -64,6 +64,10 @@ It resolved all 79 annual discrepancies at the already explained
 `315.0-057.0` control, but none of the seven sites passed all four
 metrics over the entire period. These trials are scored separately.
 
+The [daily carbon comparisons](pft14_daily_branches.md) follow two
+additional changes to arithmetic and test how root water supply,
+leaf area and maintenance respiration affect the remaining differences.
+
 ### Read and verify the site records
 
 Run `python docs/source_audits/pft14_disposition_check.py` with Python
