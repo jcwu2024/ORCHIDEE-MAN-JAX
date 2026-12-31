@@ -105,8 +105,9 @@ def run_sample(db, info, home, t0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward"))
+    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward", "shape"))
     parser.add_argument("out", type=Path)
+    parser.add_argument("--width", type=int, choices=(2, 4, 8, 16, 32, 64), default=16)
     a = parser.parse_args()
     require(a.out.parent.resolve() == route.OUT and a.out.name not in ("", ".", ".."), "output")
     a.out.mkdir(exist_ok=False)
@@ -133,8 +134,10 @@ def main():
         if a.mode == "forward":
             require(jax.default_backend() == "cpu", "single CPU check")
             device.forward(info)
+        elif a.mode == "shape":
+            device.trace_shapes(db, info)
         else:
-            device.probe(db, info, a.out, start)
+            device.probe(db, info, a.out, start, a.width)
     info.update(wall_s=time.perf_counter() - start, rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     print("sealed", route.write(a.out / "small.json", route.encode(info)))
     require(info["count"] == info["passed"], "incomplete check")

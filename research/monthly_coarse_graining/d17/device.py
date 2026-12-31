@@ -1,6 +1,7 @@
 """Disposable single-model probes. Control and throughput are separate measurements."""
 
 import json
+import os
 from time import perf_counter
 
 import jax
@@ -68,7 +69,7 @@ def compare(cpu, step, trial):
 
 def probe(db, info, home, t0, size=16):
     """One padded numerical control, then two full disjoint batches from the registered permutation."""
-    require(size in (4, 8, 16, 32, 64), "device geometry")
+    require(size in (2, 4, 8, 16, 32, 64), "device geometry")
     device = jax.devices()[0]
     require(device.platform == "gpu" and len(jax.devices()) == 1 and "V100" in device.device_kind, "isolated V100")
     cpu, norm = control()
@@ -107,8 +108,9 @@ def probe(db, info, home, t0, size=16):
     del examples, device_batch, state
     fixed = list(map(tuple, cpu["binding"]["keys"]))
     keys = (fixed + [k for block in plan.order(db.keys, size, 0)[:3] for k in block if k not in fixed])[: 2 * size]
-    if perf_counter() - t0 + 2 * row["compute_s"] + 35 > 440:
-        info["limit"] = "free-node time, no throughput claim"
+    budget = int(os.environ.get("D17_PROBE_WALL", "440")) if os.getenv("SLURM_JOB_ID") else 440
+    if perf_counter() - t0 + 2 * row["compute_s"] + 35 > budget:
+        info["limit"] = "probe time, no throughput claim"
         return
     # Distinct windows, same network and independent initial Adam state relative to the paired check.
     # Keep pilot normalization fixed. These two updates do not constitute an epoch on the full pool.
@@ -121,3 +123,77 @@ def probe(db, info, home, t0, size=16):
     require(state_id(trained) == state_id(restored), "device checkpoint")
     info.update(batch_rows=rows, progress=progress, count=3, passed=1 + progress["actual_updates"])
     write()
+
+
+def trace_shapes(db, info):
+    """On a CPU test node use the exact GPU Python environment, with no CUDA and no update.
+
+    Only the abstract array specifications are expanded to a width of 16.
+    """
+    from pathlib import Path
+
+    import jaxlib
+
+    import jax_orchidee
+
+    from . import objective, train
+
+    require(jax.default_backend() == "cpu" and not os.getenv("SLURM_JOB_ID"), "free CPU trace only")
+    require((jax.__version__, jaxlib.__version__) == ("0.4.38", "0.4.38"), "V100 stack changed")
+    require(
+        Path(jax_orchidee.__file__).resolve().parents[1] == route.RT / "worktrees/hybrid-d15-20261230",
+        "physical checkout",
+    )
+    require(Path(train.__file__).resolve().parent == Path(__file__).resolve().parent, "overlay")
+    cpu, norm = control()
+    size = 16
+    runner = engine.Engine(norm, size)
+    require(cpu["initial"] == state_id(runner.initial), "seed/precision")
+    key = cpu["binding"]["keys"][0]
+    example, _ = db.sample(*key)
+    ex = example._replace(initial=engine.model.begin(example.initial))
+
+    def dummy(x):
+        return jax.ShapeDtypeStruct((size, *x.shape), x.dtype)
+
+    shaped = jax.tree.map(dummy, ex)
+    state, (_, summary) = jax.eval_shape(
+        runner.fn,
+        runner.initial,
+        runner.norm,
+        shaped,
+        jax.ShapeDtypeStruct((size,), np.bool_),
+        np.float64(plan.LR),
+        np.asarray(objective.WEIGHTS),
+    )
+    require(
+        summary["prediction"].shape == (size, 5, 2)
+        and summary["components"].shape == (size, 5)
+        and state.weights.shape == (cpu["parameters"],)
+        and state.first.dtype == np.float64,
+        "update trace",
+    )
+    _, (final, annual) = jax.eval_shape(
+        evaluate.Forecast(runner.norm, size).fn,
+        runner.unpack(runner.initial.weights),
+        runner.norm,
+        shaped.site,
+        shaped.initial,
+        shaped.params,
+        shaped.seed,
+        shaped.days,
+    )
+    require(final.clock.shape == (size,) and annual[0].shape == (size, 5, 2), "forecast trace")
+    info.update(
+        mode="shape",
+        matched_software=True,
+        device_executed=False,
+        example=key,
+        width=size,
+        completed_updates=0,
+        parameter_shape=state.weights.shape,
+        annual=annual[0].shape,
+        components=summary["components"].shape,
+        count=2,
+        passed=2,
+    )

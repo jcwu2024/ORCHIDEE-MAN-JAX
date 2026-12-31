@@ -13,7 +13,7 @@ from jax.experimental import checkify
 
 from .. import compact_package, forge_bench, forge_steps
 from ..d16 import panel, windows
-from . import engine, model, route, source, split
+from . import engine, model, plan, route, source, split
 from .split import require
 
 
@@ -169,20 +169,10 @@ def summarize(rows):
     if successes:
         for k in next(iter(successes.values()))["metrics"]:
             summary[k] = float(np.mean([r["metrics"][k] for r in successes.values()]))
-    # Equal weight to stock and growth. AGB and BGB are scaled separately.
-    score = None
-    if successes:
-        score = float(
-            np.mean(
-                [
-                    0.5 * summary["mae_" + key] / stock
-                    + 0.25 * summary["net5_mae_" + key] / five
-                    + 0.25 * summary["late_net_abs_" + key] / late
-                    for key, stock, five, late in (("AGB", 15.0, 10.0, 15.0), ("BGB", 7.5, 5.0, 7.5))
-                ]
-            )
-        )
+    scores = {site: plan.station_score(r["metrics"]) for site, r in successes.items()}
+    score = float(np.mean(list(scores.values()))) if scores else None
     return dict(
+        station_scores=scores,
         count=len(rows),
         passed=len(successes),
         failures=failures,

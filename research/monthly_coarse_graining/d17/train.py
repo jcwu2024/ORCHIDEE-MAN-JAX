@@ -54,7 +54,16 @@ def judge(home, runner, forecast, validation, schedule, state, rows, meta):
         sealed(path, dict(weights=meta["sha256"], results=results, next=new))
     # Pointers are conveniences. Only the checkpoint + matching sealed evaluation advance the run.
     sealed(home / "selection.json", dict(best=new["best"], last=meta, stopped=new["stop"]))
-    print("validation", schedule["epoch"] + 1, results["passed"], results["strict"], results["score"], new, flush=True)
+    print(
+        "validation",
+        schedule["epoch"] + 1,
+        results["passed"],
+        results["strict"],
+        results["score"],
+        new["factor"],
+        new["stale"],
+        flush=True,
+    )
     return new
 
 

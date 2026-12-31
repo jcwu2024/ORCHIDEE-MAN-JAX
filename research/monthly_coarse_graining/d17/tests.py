@@ -1,0 +1,132 @@
+"""Metadata, deterministic order, scheduler and audit tests. No JAX, model or station payload reads."""
+
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+import numpy as np
+
+from . import network, plan, route, split
+
+
+def fake(values):
+    missing = set(split.groups()["validation"]) - set(values)
+    return dict(
+        count=67,
+        passed=len(values),
+        failures={s: None for s in missing},
+        station_scores=values,
+        score=float(np.mean(list(values.values()))) if values else None,
+    )
+
+
+class Membership(unittest.TestCase):
+    def test_frozen(self):
+        g = split.groups()
+        self.assertEqual([len(g[k]) for k in ("train", "validation", "test")], [535, 67, 67])
+        self.assertTrue(set(g["train"]).isdisjoint(g["validation"]))
+        self.assertEqual(len(set(sum(g.values(), []))), 669)
+
+    def test_no_lookup(self):
+        with TemporaryDirectory() as tmp:
+            # Reject the category before any attempt to resolve a file.
+            with self.assertRaisesRegex(ValueError, "no test access"):
+                route.read(Path(tmp), "test", "")
+            with self.assertRaisesRegex(ValueError, "outside release access"):
+                route.authenticated(Path(tmp) / "absent", "", {"not-a-station"})
+
+    def test_order(self):
+        keys = plan.population()
+        for width, n, tail in ((16, 335, 6), (32, 168, 6), (64, 84, 38)):
+            order = plan.order(keys, width, 0)
+            self.assertEqual((len(order), len(order[-1])), (n, tail))
+            self.assertEqual(sorted(k for block in order for k in block), list(keys))
+            self.assertEqual(order, plan.order(reversed(keys), width, 0))
+            self.assertNotEqual(order, plan.order(keys, width, 1))
+        self.assertEqual(
+            plan.describe(keys, 16, 0)["digest"], "b0a23a4973e630a5bf37c6f583a92239e5a5722dd0a0e5b657780a1399e82eda"
+        )
+
+    def test_forbidden(self):
+        s = split.groups()["validation"][0]
+        for bad in [((s, 1961),), plan.population()[:1] * 2, ((split.groups()["train"][0], 2011),), ()]:
+            with self.assertRaises(ValueError):
+                plan.order(bad, 16, 0)
+
+    def test_counts(self):
+        blocks = plan.order(plan.population()[:3], 2, 1)
+        rows = []
+        for i, block in enumerate(blocks):
+            keys = list(map(list, block))
+            rows.append(
+                dict(
+                    attempted=keys,
+                    readable=keys,
+                    supported=keys,
+                    valid=keys if i == 1 else keys[:1],
+                    updated=keys if i == 1 else [],
+                    accepted=bool(i),
+                    step=i,
+                )
+            )
+        result = plan.progress(plan.start(), blocks, rows)
+        self.assertEqual(result["actual_updates"], 1)
+        self.assertEqual(result["counts"]["attempted"]["windows"], 3)
+        self.assertEqual(result["counts"]["updated"]["windows"], 1)
+        rows[1]["step"] = 0
+        with self.assertRaisesRegex(ValueError, "optimizer"):
+            plan.progress(plan.start(), blocks, rows)
+
+    def test_schema(self):
+        def count(tree):
+            if isinstance(tree, tuple):
+                return sum(map(count, tree))
+            return tree.size
+
+        self.assertEqual(sum(map(count, network.initialize().values())), 357857)
+
+
+class Decisions(unittest.TestCase):
+    def setUp(self):
+        self.sites = split.groups()["validation"]
+
+    def test_coverage_first(self):
+        schedule = plan.decide(plan.start(), 1, fake(dict.fromkeys(self.sites, 10.0)))
+        next_schedule = plan.decide(schedule, 1, fake(dict.fromkeys(self.sites[:-1], 1.0)))
+        self.assertEqual(next_schedule["best"], schedule["best"])
+
+    def test_swapped_failure(self):
+        one = dict.fromkeys(self.sites[1:], 1.0)
+        one[self.sites[1]] = 99.0
+        two = dict.fromkeys(self.sites, 1.0)
+        del two[self.sites[1]]
+        schedule = plan.decide(plan.start(), 1, fake(one))
+        self.assertEqual(plan.decide(schedule, 1, fake(two))["best"]["epoch"], 0)
+        two[self.sites[-1]] = 0.5
+        self.assertEqual(plan.decide(schedule, 1, fake(two))["best"]["epoch"], 1)
+
+    def test_plateau(self):
+        seq = [plan.start()]
+        for _ in range(10):
+            seq.append(plan.decide(seq[-1], 3, fake(dict.fromkeys(self.sites, 1.0))))
+        self.assertEqual(seq[4]["factor"], 0.5)
+        self.assertEqual(seq[10]["accepted"], 30)
+        self.assertTrue(seq[10]["stop"])
+        self.assertFalse(seq[9]["stop"])
+        self.assertAlmostEqual(plan.rate(seq[0], 335, 251), 3e-4)
+
+    def test_zero_updates_and_empty(self):
+        a = plan.decide(plan.start(), 0, fake(dict.fromkeys(self.sites, 0.0)))
+        self.assertTrue(a["stop"])
+        self.assertIsNone(a["best"])
+        self.assertIsNone(plan.decide(plan.start(), 1, fake({}))["best"])
+
+    def test_scales(self):
+        metrics = dict(
+            mae_AGB=15.0, mae_BGB=7.5, net5_mae_AGB=10.0, net5_mae_BGB=5.0, late_net_abs_AGB=15.0, late_net_abs_BGB=7.5
+        )
+        self.assertAlmostEqual(plan.station_score(metrics), 1.0)
+
+
+if __name__ == "__main__":
+    unittest.main()

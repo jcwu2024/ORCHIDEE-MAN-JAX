@@ -9,7 +9,7 @@ out=$rt/outputs/research/$tag
 compat=$rt/outputs/reviews/c108-359-2y/compat-jax0101-v1
 base=$rt/worktrees/hybrid-d15-20261230
 deps=$rt/transfer/hybrid-batch-581e58bf
-[[ "$#" == 4 && "$1" =~ ^r[0-9]{2}$ && "$2" =~ ^[0-9]{1,3}$ && "$3" =~ ^(route|cpu|gpu|input|forward)$ && "$4" =~ ^[a-z0-9-]+$ ]]
+[[ "$#" == 4 && "$1" =~ ^r[0-9]{2}$ && "$2" =~ ^[0-9]{1,3}$ && "$3" =~ ^(route|cpu|gpu|input|forward|shape)$ && "$4" =~ ^[a-z0-9-]+$ ]]
 wd="$tp/$1"
 target="$out/$4"
 [[ -z "${SLURM_JOB_ID:-}" && "$(pwd -P)" == "$wd" && ! -e "$target" ]]
@@ -56,6 +56,8 @@ if [[ "$3" == gpu ]];then
         awk -F, '!seen && $2+0 < 8 && $3+0 == 0 {print $1;seen=1}')
     [[ "$card" =~ ^[01]$ ]] || { echo "no idle GPU"; exit 75; }
     export CUDA_VISIBLE_DEVICES="$card" XLA_PYTHON_CLIENT_PREALLOCATE=false XLA_CLIENT_MEM_FRACTION=0.45
+fi
+if [[ "$3" == gpu || "$3" == shape ]];then
     export PYTHONPATH="$wd:$base:$deps/modules:$deps/psutil-only"
     lib="$compat/lib"
     env="$rt/../.venvs/orcjax_gpu"
@@ -64,6 +66,12 @@ if [[ "$3" == gpu ]];then
     export PATH="$nvcc/bin:$rt/toolchains/cuda-nvlink-bin:$rt/toolchains/cuda-nvlink-12.6.85/bin:$PATH"
     export LD_LIBRARY_PATH="$cuda/compat:$cuda/targets/x86_64-linux/lib:$env/lib/python3.11/site-packages/nvidia/cuda_cupti/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     export JAX_PLATFORMS=cuda CUDA_CACHE_DISABLE=1 XLA_FLAGS="--xla_gpu_cuda_data_dir=$nvcc"
+    if [[ "$3" == shape ]];then
+        export JAX_PLATFORMS=cpu CUDA_VISIBLE_DEVICES=""
+        unset XLA_FLAGS
+    fi
     run=(timeout -k 20s 480s taskset -c "$2" "$lib/ld-linux-x86-64.so.2" --library-path "$lib" --argv0 "$env/bin/python" "$env/bin/python" -B -u -m)
 fi
-exec "${run[@]}" research.monthly_coarse_graining.d17.smoke "$3" "$target"
+width=${D17_WIDTH:-16}
+[[ "$width" =~ ^(2|4|8|16|32|64)$ ]]
+exec "${run[@]}" research.monthly_coarse_graining.d17.smoke "$3" "$target" --width "$width"

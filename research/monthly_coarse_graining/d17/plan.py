@@ -46,6 +46,20 @@ def rate(schedule, batches, accepted):
     return LR * schedule["factor"] * min(1.0, (schedule["accepted"] + accepted + 1) / warm)
 
 
+def station_score(metrics):
+    """Equal parts living inventories and growth; normalize AGB/BGB separately."""
+    return float(
+        np.mean(
+            [
+                0.5 * metrics["mae_" + k] / stock
+                + 0.25 * metrics["net5_mae_" + k] / five
+                + 0.25 * metrics["late_net_abs_" + k] / late
+                for k, stock, five, late in (("AGB", 15.0, 10.0, 15.0), ("BGB", 7.5, 5.0, 7.5))
+            ]
+        )
+    )
+
+
 def decide(schedule, accepted, result):
     """Compare all 67 slots. An epoch losing even one success cannot outrank a better-covered epoch."""
     require(result["count"] == 67 and len(result["failures"]) + result["passed"] == 67, "fixed denominator")
@@ -54,8 +68,24 @@ def decide(schedule, accepted, result):
     score = result["score"]
     if score is not None:
         require(np.isfinite(score) and score >= 0 and result["passed"] > 0, "score")
-    improved = score is not None and (old is None or (-result["passed"], score) < (-old["passed"], old["score"]))
-    best = dict(epoch=epoch, score=score, passed=result["passed"]) if improved else old
+    scores = result["station_scores"]
+    allowed = set(split.groups()["validation"])
+    require(
+        set(scores).isdisjoint(result["failures"])
+        and (set(scores) | set(result["failures"])) == allowed
+        and len(scores) == result["passed"]
+        and (not scores) == (score is None)
+        and all(np.isfinite(v) and v >= 0 for v in scores.values()),
+        "selection membership",
+    )
+    if scores:
+        require(abs(float(np.mean(list(scores.values()))) - score) <= 1e-10 * (1 + score), "selection aggregation")
+    improved = bool(accepted and scores and (old is None or result["passed"] > old["passed"]))
+    if accepted and old is not None and result["passed"] == old["passed"] and score < old["score"]:
+        # Changing which stations failed cannot win simply by trading a hard case for an easy one.
+        common = sorted(scores.keys() & old["station_scores"].keys())
+        improved = bool(common and sum(scores[k] - old["station_scores"][k] for k in common) < 0)
+    best = dict(epoch=epoch, score=score, passed=result["passed"], station_scores=scores) if improved else old
     stale = 0 if improved else schedule["stale"] + 1
     factor = max(1 / 16, schedule["factor"] * (0.5 if stale and stale % 3 == 0 else 1))
     return dict(
