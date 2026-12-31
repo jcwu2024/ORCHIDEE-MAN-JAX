@@ -38,6 +38,71 @@ def inputs(db):
     return dict(cases=cases, passed=sum("error" not in c for c in cases), count=len(cases))
 
 
+def run_sample(db, info, home, t0):
+    import numpy as np
+
+    from ..d16.epoch import atomic, state_id
+    from . import checkpoint, engine, plan, workflow
+
+    def write_stage():
+        info.update(elapsed_s=time.perf_counter() - t0, rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
+        atomic(home / "progress.json", route.encode(info))
+
+    device = jax.devices()[0]
+    require(device.platform == info["mode"] and len(jax.devices()) == 1, "device")
+    keys = CASES[:3]
+    start = time.perf_counter()
+    norm = workflow.normalization_file(home, db, keys)
+    require(not norm["unsupported"], "sample coverage")
+    info["normalization_s"] = time.perf_counter() - start
+    size = 2
+    runner = engine.Engine(norm["norm"], size)
+    binding = workflow.identity(info["code"], device.device_kind, norm, keys, size, True)
+    info.update(
+        binding=binding,
+        parameters=int(runner.initial.weights.size),
+        initial=state_id(runner.initial),
+        epochs=[],
+        segments=[],
+        count=6,
+        passed=0,
+    )
+    write_stage()
+    schedule = plan.start()
+    state = runner.initial
+    for epoch in range(2):
+        rows = []
+        for stop in (1, None) if not epoch else (None,):
+            state, progress = workflow.execute(db, runner, home, binding, schedule, state, rows, stop_after=stop)
+            resumed, restored, rr, meta = checkpoint.restore(home, binding, runner.initial)
+            require(state_id(state) == state_id(resumed) and rr == rows and restored == schedule, "recovery")
+            require(meta["final"] == (stop is None), "batch or epoch")
+            state, schedule, rows = resumed, restored, rr
+            info.update(build=runner.build, current=rows, restored=meta)
+            info["segments"].append(progress)
+            write_stage()
+            require(all(r["accepted"] for r in rows), "sample rejected, see progress.json")
+        info["epochs"].append(dict(schedule=schedule, rows=rows, progress=progress))
+        info["passed"] += progress["counts"]["updated"]["windows"]
+        schedule = plan.pilot_next(schedule, progress["actual_updates"])
+        write_stage()
+    require(int(state.step) == 4, "unexpected optimizer count")
+    info["last_state"] = state_id(state)
+    # The head is a numeric optimizer checkpoint, not a transferable pretrained model.
+    first = info["epochs"][0]["rows"][0]
+    info["first_mean"] = np.mean(first["components"], axis=0).tolist()
+    remaining = 510 - (time.perf_counter() - t0)
+    if remaining > 6 * max(r["compute_s"] for epoch in info["epochs"] for r in epoch["rows"]):
+        info["first_groups"] = workflow.group_probe(
+            db, runner, runner.initial, plan.order(keys, size, 0)[0], first["lr"]
+        )
+        write_stage()
+    stats = device.memory_stats()
+    if stats:
+        info["device_peak"] = int(stats.get("peak_bytes_in_use", 0))
+    info.pop("current", None)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("input", "cpu", "gpu"))
@@ -61,7 +126,7 @@ def main():
     if a.mode == "input":
         info.update(inputs(db))
     else:
-        raise RuntimeError("training is not authorized on this revision")
+        run_sample(db, info, a.out, start)
     info.update(wall_s=time.perf_counter() - start, rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss)
     print("sealed", route.write(a.out / "small.json", route.encode(info)))
     require(info["count"] == info["passed"], "incomplete check")

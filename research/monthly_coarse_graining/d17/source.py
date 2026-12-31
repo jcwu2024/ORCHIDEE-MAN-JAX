@@ -8,11 +8,12 @@ import numpy as np
 from .. import archive_panel, compact_package, daily_labels
 from ..compact_driver import Atmosphere, Days
 from ..d16 import access, packets, unified, windows
+from ..d16.normalization import merge, moments
 from ..d16.packets import FLAGS, PARAMS, file_bytes, receipt, subset
 from ..d16.windows import DAYS, Example
 from ..decoder_weather import weather
 from ..delivery_capture import verify
-from . import route
+from . import route, split
 
 RELEASE = "abd2339250fd1ef453068bcb79ca12c931528999a78b60e811e7377dfa480d79"
 Supervision = NamedTuple("Supervision", [(k, object) for k in (*windows.Target._fields, "swe")])
@@ -275,7 +276,13 @@ class Source:
         flags = m["flags"]
         # Never excuse an unregistered discrepancy. Keep the producer's signed warning separate.
         verify(bool(weather["precip_snow"].any()) == flags["solid_input"], "snow flag")
-        verify(peak < 1e-8 or flags["water_warning"], f"unattributed teacher water residual {peak}")
+        # Producer reports maxima per interval. Its signed residual bounds a daily sum.
+        expected = 48 * np.abs(aux["water_peak"]).reshape(DAYS) + 1e-8
+        verify(np.all(np.abs(residual) <= expected), "teacher ledger differs from signed evidence")
+        verify(
+            peak < 1e-8 or flags["water_warning"] or np.max(expected - 1e-8) >= peak,
+            f"unattributed teacher water residual {peak}",
+        )
         target = Supervision(
             *(labels[k] for k in ("obs", "moisture", "temperature", "roots", "us", "store")),
             *[np.concatenate((labels[k][:, 1:], labels["next_" + k][:, None]), axis=1) for k in ("humrel", "qsurf")],
@@ -302,3 +309,39 @@ class Source:
             receipt=self.stations[station].index[station]["windows"][(first - 1961) // 5]["receipt"],
         )
         return Example(site, initial, origin["params"], origin["seed"], days, target), meta
+
+
+# Half-hour met order in decoder_weather.COLUMNS. Pressure in Pa, log precipitation in mm.
+FLOORS = (np.array([1.0, 10.0, 0.0001, 0.1, 0.1, 1.0, 1.0, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01]), 0.001, 1.0)
+
+
+class Streaming:
+    """Only the named training keys. No old scale objects or validation targets."""
+
+    def __init__(self, training):
+        self.allowed = set(training)
+        verify(self.allowed <= set(split.groups()["train"]), "training membership")
+        self.seen = set()
+        self.parts = [None] * 3
+
+    def add(self, key, example):
+        site, first = key
+        verify(site in self.allowed and key not in self.seen, "non-training or repeated window")
+        verify(int(example.initial.column.clock) == (first - 1961) * 17520, "statistics clock")
+        met = example.days.met
+        x = np.concatenate((met[..., :7], np.log1p(met[..., 7:9] * 1800.0), met[..., 9:]), axis=-1)
+        arrays = (x, example.target.qsurf - example.days.air.qair, example.target.soil_k)
+        for i, v in enumerate(arrays):
+            verify(v.shape == (1825, 48) + ((13,), (), (11,))[i], "normalization shape")
+            self.parts[i] = merge(self.parts[i], moments(v))
+        self.seen.add(key)
+
+    def freeze(self, keys):
+        verify(self.seen == set(map(tuple, keys)) and len(self.seen) == len(keys) > 0, "statistics membership")
+        result = []
+        for (n, mu, total), floor in zip(self.parts, FLOORS, strict=True):
+            verify(n == 87600 * len(keys), "observations")
+            sd = np.maximum(floor, np.sqrt(total / n))
+            verify(np.isfinite(mu).all() and np.isfinite(sd).all(), "statistics")
+            result.append([mu.tolist(), sd.tolist()])
+        return result

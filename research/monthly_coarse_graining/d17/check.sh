@@ -47,6 +47,9 @@ run=(timeout -k 20s 600s nice -n 10 taskset -c "$2" "$compat/python" -B -u -m)
 if [[ "$3" == route ]]; then
     exec "${run[@]}" research.monthly_coarse_graining.d17.route "$target"
 fi
+if [[ "$3" == cpu ]];then
+    run=(timeout -k 20s 600s taskset -c "$2" "$compat/python" -B -u -m)
+fi
 if [[ "$3" == gpu ]];then
     nvidia-smi
     card=$(nvidia-smi --query-gpu=index,memory.used,utilization.gpu --format=csv,noheader,nounits |

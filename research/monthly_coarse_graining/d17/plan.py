@@ -1,0 +1,102 @@
+"""D17 protocol. Monitoring a maximum of 50 epochs does not authorize a full run."""
+
+from collections import Counter
+from math import ceil
+
+import numpy as np
+
+from . import route, split
+from .split import require, sha
+
+SHUFFLE = 2026123101
+MAX_EPOCHS = 50
+LR = 3e-4
+
+
+def population():
+    return tuple((s, y) for s in sorted(split.groups()["train"]) for y in route.YEARS)
+
+
+def order(keys, size, epoch):
+    keys = tuple(sorted(map(tuple, keys)))
+    require(1 <= size <= 64 and 0 <= epoch < MAX_EPOCHS and len(set(keys)) == len(keys) > 0, "batch/epoch/duplicate")
+    require(set(keys) <= set(population()), "training only")
+    rng = np.random.Generator(np.random.PCG64(SHUFFLE + epoch))
+    rows = [keys[i] for i in rng.permutation(len(keys))]
+    return [rows[i : i + size] for i in range(0, len(rows), size)]
+
+
+def describe(keys, size, epoch):
+    blocks = order(keys, size, epoch)
+    return dict(
+        seed=SHUFFLE + epoch,
+        planned=len(keys),
+        batches=len(blocks),
+        tail=len(blocks[-1]),
+        digest=sha(route.encode(blocks)),
+    )
+
+
+def start():
+    return dict(epoch=0, accepted=0, factor=1.0, stale=0, best=None, stop=False)
+
+
+def rate(schedule, batches, accepted):
+    warm = max(1, ceil(0.75 * batches))
+    return LR * schedule["factor"] * min(1.0, (schedule["accepted"] + accepted + 1) / warm)
+
+
+def decide(schedule, accepted, result):
+    """Compare all 67 slots. An epoch losing even one success cannot outrank a better-covered epoch."""
+    require(result["count"] == 67 and len(result["failures"]) + result["passed"] == 67, "fixed denominator")
+    old = schedule["best"]
+    epoch = schedule["epoch"]
+    score = result["score"]
+    if score is not None:
+        require(np.isfinite(score) and score >= 0 and result["passed"] > 0, "score")
+    improved = score is not None and (old is None or (-result["passed"], score) < (-old["passed"], old["score"]))
+    best = dict(epoch=epoch, score=score, passed=result["passed"]) if improved else old
+    stale = 0 if improved else schedule["stale"] + 1
+    factor = max(1 / 16, schedule["factor"] * (0.5 if stale and stale % 3 == 0 else 1))
+    return dict(
+        epoch=epoch + 1,
+        accepted=schedule["accepted"] + accepted,
+        factor=factor,
+        stale=stale,
+        best=best,
+        stop=(stale >= 9 or not accepted or epoch + 1 >= MAX_EPOCHS),
+    )
+
+
+def progress(schedule, blocks, rows):
+    """Audit attempted/readable/in-domain/forward-valid/updated windows and distinct stations."""
+    require(len(rows) <= len(blocks), "cursor")
+    seen = {stage: Counter() for stage in ("planned", "attempted", "readable", "supported", "valid", "updated")}
+    accepted = 0
+    for batch in blocks:
+        seen["planned"].update(s for s, _ in batch)
+    for i, row in enumerate(rows):
+        require(row["attempted"] == [list(x) for x in blocks[i]], "order mismatch")
+        prior = row["attempted"]
+        for stage in list(seen)[1:]:
+            current = row[stage]
+            require(current == [k for k in prior if k in current], "bad subset " + stage)
+            seen[stage].update(s for s, _ in current)
+            prior = current
+        if row["accepted"]:
+            require(row["updated"] == row["supported"] and row["updated"], "partial commit")
+            accepted += 1
+        else:
+            require(not row["updated"], "failed update counted")
+        require(row["step"] == schedule["accepted"] + accepted, "optimizer or cursor mismatch")
+    return dict(
+        actual_updates=accepted,
+        visited_batches=len(rows),
+        counts={k: dict(stations=len(v), windows=sum(v.values())) for k, v in seen.items()},
+        updates_by_site=dict(seen["updated"]),
+    )
+
+
+def pilot_next(schedule, accepted):
+    # No model choice in a smoke test. Preserve the same optimizer and warm-up count.
+    return dict(schedule, epoch=schedule["epoch"] + 1, accepted=schedule["accepted"] + accepted)
