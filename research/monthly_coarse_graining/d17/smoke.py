@@ -105,7 +105,7 @@ def run_sample(db, info, home, t0):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward", "shape"))
+    parser.add_argument("mode", choices=("input", "cpu", "gpu", "forward", "shape", "scale"))
     parser.add_argument("out", type=Path)
     parser.add_argument("--width", type=int, choices=(2, 4, 8, 16, 32, 64), default=16)
     a = parser.parse_args()
@@ -126,6 +126,40 @@ def main():
     info["index_s"] = time.perf_counter() - start
     if a.mode == "input":
         info.update(inputs(db))
+    elif a.mode == "scale":
+        import json
+
+        from . import device, scales, workflow
+        from .split import sha
+
+        cpu, _ = device.control()
+        k = tuple(map(tuple, cpu["binding"]["keys"]))
+        t = time.perf_counter()
+        require(scales.scan(db, k, a.out, stride=1, stop=1) is None, "short stats prefix")
+        cutoff = time.perf_counter()
+        norm = workflow.normalization_file(a.out, db, k)
+        mark = time.perf_counter()
+        require(norm == workflow.normalization_file(a.out, db, k), "scale replay")
+        require(sha(route.encode(norm)) == cpu["binding"]["stats"], "training normalization changed")
+        # Same already-approved warning window, kept out of the 3-window calibration control.
+        check = a.out / "warning"
+        check.mkdir()
+        old = workflow.normalize(db, CASES[3:])
+        cost = time.perf_counter()
+        fast = scales.scan(db, CASES[3:], check)
+        require(route.encode(old) == route.encode(fast), "signed control normalization")
+        info.update(
+            count=4,
+            passed=4,
+            source_key=cpu["binding"]["stats"],
+            prefix_s=cutoff - t,
+            suffix_s=mark - cutoff,
+            warning_full_s=cost - mark,
+            warning_narrow_s=time.perf_counter() - cost,
+            keys=k,
+            trace=json.loads((a.out / "moments.json").read_bytes())["digest"],
+            updates=0,
+        )
     elif a.mode == "cpu":
         run_sample(db, info, a.out, start)
     else:

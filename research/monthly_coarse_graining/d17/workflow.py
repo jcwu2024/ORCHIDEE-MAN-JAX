@@ -164,10 +164,16 @@ def normalization_file(home, db, keys):
     path = home / "normalization.json"
     seal = home / "normalization.sha256"
     keys = tuple(sorted(map(tuple, keys)))
-    if not path.exists():
-        require(not seal.exists(), "missing normalization")
-        pin = route.write(path, route.encode(normalize(db, keys)))
-        route.write(seal, pin.encode())
+    if not seal.exists():
+        from ..d16.epoch import atomic
+        from . import scales
+
+        raw = route.encode(scales.scan(db, keys, home))
+        if path.exists():
+            require(path.read_bytes() == raw, "interrupted normalization")
+        else:
+            atomic(path, raw)
+        atomic(seal, split.sha(raw).encode())
     raw = path.read_bytes()
     require(split.sha(raw) == seal.read_text().strip(), "normalization changed")
     stats = json.loads(raw)

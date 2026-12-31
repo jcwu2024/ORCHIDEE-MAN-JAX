@@ -9,7 +9,7 @@ out=$rt/outputs/research/$tag
 compat=$rt/outputs/reviews/c108-359-2y/compat-jax0101-v1
 base=$rt/worktrees/hybrid-d15-20261230
 deps=$rt/transfer/hybrid-batch-581e58bf
-[[ "$#" == 4 && "$1" =~ ^r[0-9]{2}$ && "$2" =~ ^[0-9]{1,3}$ && "$3" =~ ^(route|cpu|gpu|input|forward|shape)$ && "$4" =~ ^[a-z0-9-]+$ ]]
+[[ "$#" == 4 && "$1" =~ ^r[0-9]{2}$ && "$2" =~ ^[0-9]{1,3}$ && "$3" =~ ^(route|cpu|gpu|input|forward|shape|scale)$ && "$4" =~ ^[a-z0-9-]+$ ]]
 wd="$tp/$1"
 target="$out/$4"
 [[ -z "${SLURM_JOB_ID:-}" && "$(pwd -P)" == "$wd" && ! -e "$target" ]]
@@ -47,7 +47,7 @@ run=(timeout -k 20s 600s nice -n 10 taskset -c "$2" "$compat/python" -B -u -m)
 if [[ "$3" == route ]]; then
     exec "${run[@]}" research.monthly_coarse_graining.d17.route "$target"
 fi
-if [[ "$3" == cpu || "$3" == forward ]];then
+if [[ "$3" == cpu || "$3" == forward || "$3" == scale ]];then
     run=(timeout -k 20s 600s taskset -c "$2" "$compat/python" -B -u -m)
 fi
 if [[ "$3" == gpu ]];then

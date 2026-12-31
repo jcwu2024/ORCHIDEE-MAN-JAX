@@ -113,7 +113,8 @@ class _Station:
             code=row["code"], production_sha256=route.BIND["production_sha256"], plan=route.BIND["plan"]
         )
 
-    def read(self, site, first, *, use):
+    def read(self, site, first, *, use, scaling=False):
+        verify(not scaling or use == "train", "normalization must use training rows")
         verify(use == self.usage.get(site) and use in ("train", "evaluate"), "group permission")
         row = self.index[site]
         selected = [w for w in row["windows"] if w["first"] == first]
@@ -166,7 +167,9 @@ class _Station:
             verify(all(k in w["flags"] for k in FLAGS), "missing domain flag")
             verify(set(m["files"]) == unified.NAMES | {"aux"}, "packet schema")
             required = {"weather", "labels"}
-            if use == "train":
+            if scaling:
+                required.update(("origin", "start"))
+            elif use == "train":
                 required.update(("origin", "start", "annual", "cut", "aux"))
             elif first == 1961:
                 required.update(("origin", "start"))
@@ -185,6 +188,10 @@ class _Station:
         fields = {}
         for k, b in raw.items():
             meta = m["files"][k]
+            if scaling and k == "labels":
+                # The complete signed NPZ was hashed. Only decompress fields used for scales.
+                fields[k] = subset(b, ("clock", "qsurf", "next_qsurf", "stempdiag"))
+                continue
             if use == "evaluate" and k == "labels":
                 # The complete assigned file was byte-verified. Do not deserialize unused process supervision.
                 fields[k] = subset(b, ("clock", "obs"))
@@ -193,6 +200,10 @@ class _Station:
             verify(len(a) == meta["fields"] and unified.fingerprint(a) == meta["arrays"], "arrays " + k)
             fields[k] = a
         verify(m["files"]["labels"]["fields"] == 54, "full mother labels")
+        if scaling:
+            check_origin(fields["start"], fields["origin"], info, row, w)
+            verify(m["files"]["start"]["arrays"] == w["start"], "scale restart")
+            return m, fields, None
         if use == "evaluate":
             if first == 1961:
                 check_origin(fields["start"], fields["origin"], info, row, w)
@@ -230,6 +241,23 @@ class Source:
     def read(self, station, first, *, score=False):
         verify(station in self.stations and first in route.YEARS, "unassigned station/window")
         return self.stations[station].read(station, first, use="evaluate" if score else "train")
+
+    def scale_inputs(self, station, first):
+        """Keep the exact training definition without expanding 50 unused label arrays."""
+        verify(
+            self.group == self.use == "train" and station in self.stations and first in route.YEARS,
+            "training scales only",
+        )
+        m, raw, _ = self.stations[station].read(station, first, use="train", scaling=True)
+        start = start_state(raw["start"])
+        origin = compact_package.rebuild(raw["origin"])
+        days = check_weather(raw["weather"], m["years"], origin, first_year=first)
+        label = raw["labels"]
+        np.testing.assert_array_equal(label["clock"], days.end_clock)
+        np.testing.assert_array_equal(label["qsurf"][0, 0], start.column.fast.qsurf)
+        np.testing.assert_array_equal(label["qsurf"][1:, 0], label["next_qsurf"][:-1])
+        q = np.concatenate((label["qsurf"][:, 1:], label["next_qsurf"][:, None]), axis=1)
+        return int(start.column.clock), days, q, label["stempdiag"]
 
     def sample(self, station, first):
         m, raw, last = self.read(station, first)
@@ -328,12 +356,15 @@ class Streaming:
         self.parts = [None] * 3
 
     def add(self, key, example):
+        self.consume(key, int(example.initial.column.clock), example.days, example.target.qsurf, example.target.soil_k)
+
+    def consume(self, key, clock, days, qsurf, soil_k):
         site, first = key
         verify(site in self.allowed and key not in self.seen, "non-training or repeated window")
-        verify(int(example.initial.column.clock) == (first - 1961) * 17520, "statistics clock")
-        met = example.days.met
+        verify(clock == (first - 1961) * 17520, "statistics clock")
+        met = days.met
         x = np.concatenate((met[..., :7], np.log1p(met[..., 7:9] * 1800.0), met[..., 9:]), axis=-1)
-        arrays = (x, example.target.qsurf - example.days.air.qair, example.target.soil_k)
+        arrays = (x, qsurf - days.air.qair, soil_k)
         for i, v in enumerate(arrays):
             verify(v.shape == (1825, 48) + ((13,), (), (11,))[i], "normalization shape")
             self.parts[i] = merge(self.parts[i], moments(v))
