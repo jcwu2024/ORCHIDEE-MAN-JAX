@@ -106,7 +106,8 @@ def run_sample(db, info, home, t0):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "mode", choices=("input", "cpu", "gpu", "forward", "shape", "scale", "edge", "relay", "isolate", "segment")
+        "mode",
+        choices=("input", "cpu", "gpu", "forward", "shape", "scale", "edge", "relay", "isolate", "segment", "transfer"),
     )
     parser.add_argument("out", type=Path)
     parser.add_argument("--width", type=int, choices=(2, 4, 8, 16, 32, 64), default=16)
@@ -124,7 +125,7 @@ def main():
     )
     require(info["x64"], "precision")
     start = time.perf_counter()
-    db = source.Source("train", readers=2 if a.mode == "relay" else 1)
+    db = source.Source("train", readers=2 if a.mode in ("relay", "transfer") else 1)
     info["index_s"] = time.perf_counter() - start
     if a.mode == "input":
         info.update(inputs(db))
@@ -167,7 +168,11 @@ def main():
     else:
         from . import device
 
-        if a.mode in ("isolate", "segment"):
+        if a.mode == "transfer":
+            from . import transactions
+
+            transactions.transfer_check(db, info, a.out)
+        elif a.mode in ("isolate", "segment"):
             from . import transactions
 
             transactions.control(db, info, a.out, replay="nested" if a.mode == "isolate" else "segment73")

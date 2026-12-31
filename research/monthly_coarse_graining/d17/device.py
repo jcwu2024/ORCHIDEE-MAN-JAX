@@ -236,8 +236,8 @@ def trace_shapes(db, info):
     require(jax.default_backend() == "cpu" and not os.getenv("SLURM_JOB_ID"), "free CPU trace only")
     require((jax.__version__, jaxlib.__version__) == ("0.4.38", "0.4.38"), "V100 stack changed")
     require(
-        Path(jax_orchidee.__file__).resolve().parents[1] == route.RT / "worktrees/hybrid-d15-20261230",
-        "physical checkout",
+        Path(jax_orchidee.__file__).resolve().parents[1] == Path(os.environ["ORCHIDEE_REPO_ROOT"]),
+        "pinned physical source",
     )
     require(Path(train.__file__).resolve().parent == Path(__file__).resolve().parent, "overlay")
     cpu, norm = control()

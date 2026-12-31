@@ -162,3 +162,59 @@ def control(db, info, home, *, replay="nested"):
         block_reason=blocked["error"],
         final_step=int(final.step),
     )
+
+
+def transfer_check(db, info, home):
+    """One non-promotable prefix, real resume, one cold 50-year training-site forecast."""
+    from ..forge_pool import digest
+    from . import evaluate, source
+
+    require(db.group == "train" and db.readers == 2 and jax.default_backend() == "cpu", "migration probe")
+    cpu, norm = device.control()
+    runner = engine.Engine(norm, 2)
+    keys = list(map(tuple, cpu["binding"]["keys"]))
+    require(state_id(runner.initial) == cpu["initial"], "initialization")
+    stats = json.loads((device.ROOT / "normalization.json").read_bytes())
+    binding = workflow.identity(info["code"], jax.devices()[0].device_kind, stats, keys, 2, True)
+    binding["readers"] = 2
+    schedule = plan.start()
+    rows = []
+    prefix, before = workflow.execute(db, runner, home, binding, schedule, runner.initial, rows, stop_after=1)
+    match = device.compare(cpu, prefix, rows[0])
+    require(match["matched"] and rows[0]["teacher"] == cpu["epochs"][0]["rows"][0]["teacher"], "first real step")
+    start, schedule, rows, h0 = checkpoint.restore(home, binding, runner.initial)
+    require(h0["cursor"] == 1 and not h0["final"] and state_id(start) == state_id(prefix), "first restore")
+    final, after = workflow.execute(db, runner, home, binding, schedule, start, rows)
+    restored, _, saved, h1 = checkpoint.restore(home, binding, runner.initial)
+    require(
+        h1["cursor"] == 2 and h1["final"] and rows == saved and state_id(final) == state_id(restored), "last restore"
+    )
+    require(
+        after["actual_updates"] == 2 and after["counts"]["updated"]["windows"] == 3 and not after["isolated"],
+        "coverage",
+    )
+    old = device.ROOT / "epoch-01.npz"
+    require(digest(old) == cpu["segments"][1]["saved"][-1]["sha"], "legacy pilot endpoint")
+    with np.load(old, allow_pickle=False) as z:
+        delta = {k: float(np.max(np.abs(z[k] - v))) for k, v in jax.device_get(restored)._asdict().items()}
+    require(all(0 <= x <= 1e-8 for x in delta.values()), "post-resume AdamW drift")
+    print("migrated", match, delta, flush=True)
+    score = source.Source("train", score_training=True, readers=2)
+    result = evaluate.assess(
+        score, evaluate.Forecast(runner.norm, 1), runner.unpack(restored.weights), training_case="311.0-121.0"
+    )
+    require(result["passed"] == result["count"] == 1 and result["training_probe"], "training-site evaluation")
+    info.update(
+        count=4,
+        passed=4,
+        binding=binding,
+        first=match,
+        second_max_abs=delta,
+        prefix=h0,
+        restored=h1,
+        before=before,
+        after=after,
+        build=runner.build,
+        forecast=result,
+        control=device.CPU,
+    )
