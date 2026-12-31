@@ -14,7 +14,7 @@ if not hasattr(jax, "enable_x64"):
     jax.enable_x64 = jax.experimental.enable_x64
 
 from ..d16.epoch import atomic
-from . import checkpoint, engine, evaluate, plan, route, source, workflow
+from . import checkpoint, engine, evaluate, plan, route, source, split, workflow
 from .split import require, sha
 
 
@@ -146,6 +146,38 @@ def campaign(home, batch, evaluation_batch, until, readers=1):
     return schedule
 
 
+def verify_environment(args):
+    """Same imports and plan for the free dependency check and the actual allocation."""
+    import sys
+
+    import jaxlib
+
+    import jax_orchidee
+
+    require(
+        Path(__file__).resolve().parent == Path.cwd() / "research/monthly_coarse_graining/d17"
+        and Path(jax_orchidee.__file__).resolve().parents[1] == Path(os.environ["ORCHIDEE_REPO_ROOT"]),
+        "deployed overlay or physical checkout",
+    )
+    require(jax.__version__ == jaxlib.__version__ == "0.4.38" and jax.config.jax_enable_x64, "D17 V100 stack")
+    require(
+        engine.SEED == 101
+        and source.RELEASE == sha((route.OUT / "routes" / "receipt.json").read_bytes())
+        and len(split.groups()["validation"]) == 67,
+        "population or version",
+    )
+    require(
+        args.batch in (1, 2, 4, 8, 16, 32, 64)
+        and 1 <= args.evaluation_batch <= 64
+        and 1 <= args.through_epoch <= plan.MAX_EPOCHS,
+        "run geometry",
+    )
+    order = plan.describe(plan.population(), args.batch, 0)
+    require(order["planned"] == 5350 and order["tail"] == (5350 % args.batch or args.batch), "incomplete schedule")
+    require(re.fullmatch(r"[0-9a-f]{40}", os.environ["ORCHIDEE_BENCH_GIT"]), "unversioned release")
+    print("pinned", sys.executable, __file__, jax.__version__, order, args, flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("home", type=Path)
@@ -153,13 +185,20 @@ def main():
     ap.add_argument("--evaluation-batch", type=int, required=True)
     ap.add_argument("--through-epoch", type=int, required=True)
     ap.add_argument("--readers", type=int, choices=(1, 2), default=1)
+    ap.add_argument("--check", action="store_true", help="verify imports and plan only, never run the model")
     args = ap.parse_args()
-    require(
-        os.environ.get("SLURM_JOB_ID") and re.fullmatch(r"[0-9a-f]{40}", os.environ["ORCHIDEE_BENCH_GIT"]),
-        "allocated, revision-pinned job required",
-    )
+    verify_environment(args)
     target = args.home
     require(target.parent.resolve() == route.OUT and re.fullmatch("fit-[0-9a-z-]+", target.name), "namespace")
+    if args.check:
+        require(
+            not os.environ.get("SLURM_JOB_ID") and os.environ.get("JAX_PLATFORMS") == "cpu",
+            "free dependency check only",
+        )
+        return
+    require(
+        os.environ.get("SLURM_JOB_ID") and os.environ.get("SLURM_JOB_PARTITION") == "gnall", "allocated job required"
+    )
     target.mkdir(exist_ok=True)
     require(target.resolve(strict=True) == target, "physical directory")
     with (target / "owner.lock").open("ab") as lock:

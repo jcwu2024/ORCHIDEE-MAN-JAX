@@ -85,21 +85,8 @@ if (( verify ));then
     unset XLA_FLAGS
 fi
 entry=research.monthly_coarse_graining.d17.train
-"${py[@]}" - <<'PY'
-import os
-import sys
-from pathlib import Path
-import jax, jaxlib, jax_orchidee
-from research.monthly_coarse_graining.d17 import engine,plan,route,source,split,train
-assert Path(train.__file__).resolve().parent == Path.cwd()/"research/monthly_coarse_graining/d17"
-assert Path(jax_orchidee.__file__).resolve().parents[1] == Path(os.environ["ORCHIDEE_REPO_ROOT"])
-assert jax.__version__ == jaxlib.__version__ == "0.4.38" and jax.config.jax_enable_x64
-assert engine.SEED == 101 and source.RELEASE == split.sha((route.OUT/"routes"/"receipt.json").read_bytes())
-assert len(split.groups()["validation"]) == 67
-assert len(plan.population()) == 5350 and plan.describe(plan.population(),16,0)["tail"] == 6
-print("pinned",sys.executable,train.__file__,jax.__version__,plan.describe(plan.population(),16,0))
-PY
+args=("$target" --batch 16 --evaluation-batch 16 --readers 2 --through-epoch 1)
 if (( verify ));then
-    exec "${py[@]}" -m "$entry" --help
+    args+=(--check)
 fi
-exec "${py[@]}" -m "$entry" "$target" --batch 16 --evaluation-batch 16 --readers 2 --through-epoch 1
+exec "${py[@]}" -m "$entry" "${args[@]}"
