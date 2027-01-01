@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -16,6 +17,39 @@ from .split import require, sha
 ROOT = "fit-c-02-05"
 JOB = "17846487"
 CASE = ["221.0-107.0", 1966]
+
+
+@dataclass(frozen=True)
+class Continuation:
+    job: str
+    previous_job: str
+    resumed_epoch: int
+    resumed_step: int
+    target: int
+    hours: int
+    cap: float
+
+    @property
+    def suffix(self):
+        return f"{self.resumed_epoch + 1:02}-{self.target:02}"
+
+
+RUNS = (Continuation(JOB, first.JOB, 1, 168, 5, 6, 14.4), Continuation("17856850", JOB, 5, 840, 15, 12, 28.8))
+
+
+def continuation(n):
+    require(2 <= n <= RUNS[-1].target, "unregistered continuation")
+    return next(run for run in RUNS if n <= run.target)
+
+
+def evidence(home, n):
+    folder = first.ROOT if n == 1 else "fit-c-" + continuation(n).suffix
+    return home / folder / "evidence"
+
+
+def norms(rows):
+    # Only these scalars enter the sum-of-squares recurrence. Release full records between epochs.
+    return (dict(accepted=r["accepted"], gradient=r.get("gradient")) for r in rows)
 
 
 def cross_section(reference, predicted):
@@ -182,7 +216,7 @@ def inspect_epoch(run, number, binding, schedule, history, receipts):
                 "optimizer or closure",
             )
             first.check_biomass(r)
-    history.extend(rows)
+    history.extend(norms(rows))
     moments = first.second_check(history, state["second"])
     return rows, meta, fit, moments
 
@@ -260,9 +294,8 @@ def diagnose(number, rows, index):
 
 
 def analyze(home, through):
-    require(1 <= through <= 5, "range")
-    old = home / first.ROOT / "evidence"
-    current = home / ROOT / "evidence"
+    require(1 <= through <= RUNS[-1].target, "range")
+    old = evidence(home, 1)
     binding, _, receipts = first.inputs(home, old)
     release = c_config.contract()["release"]
     train = route.read(home / "routes", "train", release)
@@ -273,7 +306,7 @@ def analyze(home, through):
     truth = {}
     schedule = plan.start()
     for n in range(1, through + 1):
-        run = old if n == 1 else current
+        run = evidence(home, n)
         rows, meta, fit, moment = inspect_epoch(run, n, binding, schedule, history, receipts)
         summary = fit["audit"]
         val = unseal(run / f"validation-{n:02}.json")
@@ -348,9 +381,9 @@ def analyze(home, through):
 
 def check_slots(home, summary):
     """Two rolling recovery slots immediately before the final epoch endpoint."""
-    current = home / ROOT / "evidence"
     last = summary["epochs"][-1]
     number = last["epoch"]
+    current = evidence(home, number)
     head = first.read(current / "head.json")
     schedule = summary["schedule"]
     selection = unseal(current / "selection.json")
@@ -363,11 +396,11 @@ def check_slots(home, summary):
     binding = unseal(home / first.ROOT / "evidence/binding.json")
     previous = []
     for i in range(1, number + 1):
-        folder = home / first.ROOT / "evidence" if i == 1 else current
+        folder = evidence(home, i)
         with np.load(folder / f"epoch-{i:02}.npz", allow_pickle=False) as z:
             full = json.loads(z["record"].tobytes())
         if i < number:
-            previous.extend(full["rows"])
+            previous.extend(norms(full["rows"]))
     saved = unseal(current / f"fit-{number:02}.json")["audit"]["saved"]
     slots = {}
     for distance in (2, 1):
@@ -387,46 +420,196 @@ def check_slots(home, summary):
     return slots
 
 
+def unlocalized(keys, result):
+    """Recheck the signed failure branch without rerunning AD or discarding any member."""
+    require(
+        result["gradient"] is None
+        and not result["accepted"]
+        and not result["numerical"]
+        and len(keys) == len(result["initial_gradient"])
+        and all(result["member_ok"])
+        and not any(result["errors"]),
+        "unexpected fault signature",
+    )
+    try:
+        isolation.classify(keys, result)
+    except isolation.Stop as exc:
+        require(str(exc) == "unlocalized numerical or optimizer failure", "different stop reason")
+    else:
+        raise ValueError("did not reproduce the safety decision")
+    return [k for k, v in zip(keys, result["initial_gradient"], strict=True) if v is None]
+
+
+def check_interruption(home, summary, batches):
+    """17856850 only. Keep the committed prefix and the rejected attempt out of epoch metrics."""
+    schedule = summary["schedule"]
+    require(schedule["epoch"] == 11 and schedule["accepted"] == 1848 and not schedule["stop"], "last decision")
+    current = evidence(home, 12)
+    (blocked,) = current.glob("blocked-*.json")
+    digest = sha(blocked.read_bytes())
+    require(digest == "fb7c2a3ca0d61626cfda98a6369fcf9365d67e8afcc7e5c2e3762b36e2fd7b5c", "failure receipt")
+    fault = first.read(blocked)
+    head = first.read(current / "head.json")
+    last = summary["epochs"][-1]["checkpoint"]
+    selection = unseal(current / "selection.json")
+    require(
+        selection == dict(best=schedule["best"], last=last, stopped=False)
+        and head["epoch"] == fault["epoch"] == 11
+        and not head["final"]
+        and head["cursor"] == fault["cursor"] == 74
+        and head["serial"] == last["serial"] + 5
+        and head["file"] == "slot-1.npz"
+        and head["binding"] == last["binding"] == fault["binding"]
+        and not any((current / f).exists() for f in ("epoch-12.npz", "validation-12.json", "fit-12.json")),
+        "partial epoch must not be evaluated",
+    )
+    binding, _, receipts = first.inputs(home, evidence(home, 1))
+    blocks = plan.order(binding["keys"], 32, 11)
+    plan_id = plan.describe(binding["keys"], 32, 11)
+    with np.load(current / head["file"], allow_pickle=False) as z:
+        rows = json.loads(z["record"].tobytes())["rows"]
+    require(len(rows) == 74 and len(batches) == 1848, "wrong valid prefix")
+    history = [dict(accepted=bool(b["effective"]), gradient=b["gradient"]) for b in batches]
+    slots = {}
+    for name, cursor, pin in (
+        ("slot-0.npz", 64, "e40276ce55a95538600adef332de5887e4fe4eab75655f13aa5272dab197d523"),
+        ("slot-1.npz", 74, "ddf7c6a8635842a1379a9348592baef9b73576769c782a41f8abadddb6a4c81a"),
+    ):
+        state = audit.read_checkpoint(current / name, pin, rows[:cursor], binding)
+        with np.load(current / name, allow_pickle=False) as z:
+            record = json.loads(z["record"].tobytes())
+        require(record["schedule"] == schedule and record["plan"] == plan_id, "resume shuffle or scheduler")
+        require(state["step"].dtype == np.int64 and int(state["step"]) == 1848 + cursor, "step or precision")
+        if name == head["file"]:
+            require(head["sha256"] == pin and head["state"] == audit.fingerprint(state), "live slot")
+        slots[name] = dict(
+            step=int(state["step"]),
+            cursor=cursor,
+            sha256=pin,
+            second_moment=first.second_check(history + rows[:cursor], state["second"]),
+        )
+    attempted = fault["attempt"]
+    rejected = attempted["rejected"]
+    keys = [list(k) for k in blocks[74]]
+    require(
+        fault["category"] == "safety"
+        and fault["error"] == "Stop('unlocalized numerical or optimizer failure')"
+        and fault["previous_step"] == rejected["step"] == int(state["step"]) == 1922
+        and rejected["lr"] == plan.rate(schedule, len(blocks), 74)
+        and fault["keys"] == attempted["attempted"] == attempted["readable"] == attempted["supported"] == keys
+        and not attempted["updated"]
+        and not attempted["failed"]
+        and "failed_replay" not in attempted,
+        "fault batch or resume cursor",
+    )
+    for r in [*rows, attempted]:
+        require(
+            [item["receipt"] for item in r["teacher"]] == [receipts[tuple(k)] for k in r["supported"]],
+            "different teacher at interruption",
+        )
+    for r in rows:
+        require(0 < r["gradient"] < np.inf and 0 < r["step_l2"] < np.inf and np.max(r["ledger"]) < 1e-8, "prefix")
+        first.check_biomass(r)
+    null_norms = unlocalized(keys, rejected)
+    first.check_biomass(dict(rejected, effective=len(keys)))
+    require(
+        np.isfinite(rejected["components"]).all()
+        and np.isfinite(rejected["loss"])
+        and abs(float(np.mean(rejected["components"])) - rejected["loss"]) < 1e-12
+        and np.max(rejected["ledger"]) < 1e-8
+        and 0 < rejected["step_l2"] < np.inf,
+        "rejected forward",
+    )
+    train = route.read(home / "routes", "train", c_config.contract()["release"])
+    logs, members, _, tracked = diagnose(12, rows, train)
+    record = dict(
+        file=blocked.name,
+        sha256=digest,
+        category=fault["category"],
+        error=fault["error"],
+        epoch=12,
+        saved=head,
+        attempted_batch=75,
+        updates=74,
+        attempted_keys=keys,
+        committed=0,
+        forward_loss=rejected["loss"],
+        closure=float(np.max(rejected["ledger"])),
+        initial_norm_nonfinite=null_norms,
+        step_l2_proposed=rejected["step_l2"],
+        progress=plan.progress(schedule, blocks, rows),
+        losses=c_config.grouped(rows),
+        fit_peak=max(float(np.max(r["ledger"])) for r in rows),
+        plan=plan_id,
+        clipped=[r["batch"] for r in logs if r["clipped"]],
+        case=tracked,
+        batches=logs,
+        members=members,
+    )
+    return slots, record
+
+
 def close_job(home, summary, batches):
-    base = home / ROOT
+    n = summary["epochs"][-1]["epoch"]
+    run = continuation(n)
+    base = evidence(home, n).parent
+    start = run.resumed_epoch
+    limit = f"{run.hours - 1:02}:59:00"
+    pointer = summary["epochs"][start - 1]
     ledger = base / "ledger"
     grant = first.read(base / "authorization.json")
-    submitted = first.read(ledger / f"fit-r15-{JOB}-submitted.json")["record"]
+    submitted = first.read(ledger / f"fit-r15-{run.job}-submitted.json")["record"]
     require(
-        grant == submitted["grant"] == first.read(ledger / "paid-fit-02-05.json")
-        and submitted["job"] == JOB
+        grant == submitted["grant"] == first.read(ledger / f"paid-fit-{run.suffix}.json")
+        and submitted["job"] == run.job
         and submitted["remaining_submissions"] == 0
-        and (ledger / "fit-submitted-02-05").read_text().strip() == "Submitted batch job " + JOB
-        and grant["previous_job"] == first.JOB
+        and (ledger / f"fit-submitted-{run.suffix}").read_text().strip() == "Submitted batch job " + run.job
+        and grant["previous_job"] == run.previous_job
         and grant["source"] == REV
         and grant["loss_c"] == c_config.PIN
-        and grant["epoch_01_sha256"] == summary["epochs"][0]["checkpoint"]["sha256"]
-        and grant["resume_step"] == summary["epochs"][0]["step"] == 168
-        and grant["command"] == "sbatch --time=05:59:00 research/monthly_coarse_graining/d17/fit-d17.sh through 5",
+        and grant[f"epoch_{start:02}_sha256"] == pointer["checkpoint"]["sha256"]
+        and grant["resume_step"] == pointer["step"] == run.resumed_step
+        and grant["command"]
+        == f"sbatch --time={limit} research/monthly_coarse_graining/d17/fit-d17.sh through {run.target}",
         "continuation grant",
     )
     (job,) = csv.DictReader((ledger / "sacct.psv").read_text().splitlines(), delimiter="|")
     steps = list(csv.DictReader((ledger / "steps.psv").read_text().splitlines(), delimiter="|"))
     tres = dict(kv.split("=") for kv in job["AllocTRES"].split(","))
     sec = int(job["ElapsedRaw"])
+    stopped = job["State"] == "FAILED"
+    if stopped:
+        require(run.job == "17856850" and n == 11 and job["ExitCode"] == "1:0", "unexpected failed run")
+        require(
+            {row["JobID"]: (row["State"], row["ExitCode"]) for row in steps}
+            == {run.job + ext: ("FAILED", "1:0") for ext in ("", ".batch", ".0")}
+            | {run.job + ".extern": ("COMPLETED", "0:0")},
+            "step exits",
+        )
+        err = (ledger / f"d17-fit-{run.job}.err").read_text(encoding="utf-8")
+        require("isolation.Stop: unlocalized numerical or optimizer failure" in err, "exception mismatch")
+        slots, interrupted = check_interruption(home, summary, batches)
+        batches = batches + interrupted["batches"]
+    else:
+        require(all(s["State"] == "COMPLETED" and s["ExitCode"] == "0:0" for s in [job, *steps]), "job exit")
+        slots = check_slots(home, summary)
     require(
-        job["JobID"] == JOB
+        job["JobID"] == run.job
         and job["JobName"] == "orchid-d17-fit"
         and job["WorkDir"] == grant["cwd"]
         and job["Partition"] == grant["partition"] == "gnall"
-        and job["Timelimit"] == grant["time"] == "05:59:00"
-        and 0 < sec <= 21540
+        and job["Timelimit"] == grant["time"] == limit
+        and 0 < sec <= 3600 * run.hours - 60
         and tres["billing"] == tres["cpu"] == job["AllocCPUS"] == "4"
         and tres["node"] == tres["gres/gpu"] == "1"
-        and any(s["JobID"] == JOB + ".0" for s in steps)
-        and all(s["State"] == "COMPLETED" and s["ExitCode"] == "0:0" for s in [job, *steps]),
+        and any(s["JobID"] == run.job + ".0" for s in steps),
         "allocation or exit",
     )
     queue = (datetime.fromisoformat(job["Start"]) - datetime.fromisoformat(job["Submit"])).total_seconds()
     gpu = sec * 2.2 / 3600
     cpu = sec * 4 * 0.05 / 3600
-    require(gpu + cpu <= grant["cap_cny"] == 14.4, "budget")
-    log = (ledger / f"d17-fit-{JOB}.out").read_text(encoding="utf-8").splitlines()
+    require(gpu + cpu <= grant["cap_cny"] == run.cap, "budget")
+    log = (ledger / f"d17-fit-{run.job}.out").read_text(encoding="utf-8").splitlines()
     (runtime,) = [json.loads(s.split(" ", 1)[1]) for s in log if s.startswith("D17_RUNTIME ")]
     reg = first.read(home / "deploy/r15/registration.json")["release"]
     require(
@@ -435,7 +618,7 @@ def close_job(home, summary, batches):
         and runtime["versions"]["jax"] == runtime["versions"]["jaxlib"] == "0.4.38"
         and runtime["source_sha256"] == reg["archive_sha256"]
         and runtime["support_sha256"] == reg["support_sha256"]
-        and any(s.startswith("pinned ") and "through_epoch=5," in s and "check=False" in s for s in log)
+        and any(s.startswith("pinned ") and f"through_epoch={run.target}," in s and "check=False" in s for s in log)
         and any(s.startswith("D17-C " + c_config.PIN + " ") for s in log)
         and not any(s.startswith(("training scales ", "validated initial device update")) for s in log),
         "wrong release or cold start",
@@ -443,7 +626,7 @@ def close_job(home, summary, batches):
     (scale,) = [s for s in log if s.startswith("normalization ")]
     require(scale.startswith("normalization 5350 0 "), "not the previous normalization")
     lines = [s for s in log if s.startswith("epoch ")]
-    for line, b in zip(lines, batches[168:], strict=True):
+    for line, b in zip(lines, batches[start * 168 :], strict=True):
         prefix = f"epoch {b['epoch']} batch {b['batch']} of 168 step {b['step']} loss {b['loss']} groups "
         suffix = f" norm {b['gradient']} compute {b['compute_s']} effective {b['effective']} failures "
         require(
@@ -451,15 +634,16 @@ def close_job(home, summary, batches):
             "training log vs. snapshot",
         )
     vals = [s for s in log if s.startswith("validation ")]
-    for line, v in zip(vals, summary["epochs"], strict=True):
+    # The first validation log line replays the signed decision of the resumed endpoint.
+    for line, v in zip(vals, summary["epochs"][start - 1 :], strict=True):
         require(line.startswith(f"validation {v['epoch']} {v['signed']} {v['strict']} {v['score']} "), "validation log")
     require(
-        lines[0].startswith("epoch 2 batch 1 of 168 step 169 ")
-        and (summary["schedule"]["stop"] or len(summary["epochs"]) == 5),
+        lines[0].startswith(f"epoch {start + 1} batch 1 of 168 step {run.resumed_step + 1} ")
+        and (stopped or summary["schedule"]["stop"] or len(summary["epochs"]) == run.target),
         "incomplete or repeated run",
     )
     return dict(
-        job=JOB,
+        job=run.job,
         node=job["NodeList"],
         submit=job["Submit"],
         queue_s=queue,
@@ -471,12 +655,13 @@ def close_job(home, summary, batches):
         gpu_yuan=gpu,
         cpu_yuan=cpu,
         estimate_yuan=gpu + cpu,
-        cap_yuan=14.4,
+        cap_yuan=run.cap,
         invoice=None,
         remaining_submissions=0,
         read_norm_s=float(scale.split()[-1]),
         steps=len(lines),
-        slots=check_slots(home, summary),
+        slots=slots,
+        **(dict(interruption=interrupted, state=job["State"], exit_code=job["ExitCode"]) if stopped else {}),
     )
 
 
@@ -492,6 +677,10 @@ def export(out, summary, batches, members, panels):
 
     table("batches", batches)
     table("members", members)
+    partial = summary.get("budget", {}).get("interruption")
+    if partial:
+        table("partial_batches", partial["batches"])
+        table("partial_members", partial["members"])
     common = set(summary["common"])
     val, annual, training, cross = [], [], [], []
     for e, rows in zip(summary["epochs"], panels, strict=True):
@@ -552,7 +741,7 @@ def export(out, summary, batches, members, panels):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("home", type=Path)
-    parser.add_argument("--through", type=int, choices=range(1, 6), default=5)
+    parser.add_argument("--through", type=int, choices=range(1, RUNS[-1].target + 1), default=5)
     parser.add_argument(
         "--closed", action="store_true", help="Also verify the terminal Slurm record and rolling slots."
     )
@@ -566,7 +755,7 @@ def main():
     for e in report["epochs"]:
         print(e["epoch"], e["step"], e["losses"]["windows"], e["strict"], e["score"], e["clip_batches"], e["best"])
     if args.closed:
-        print(json.dumps(report["budget"], indent=2))
+        print(json.dumps({k: v for k, v in report["budget"].items() if k != "interruption"}, indent=2))
 
 
 if __name__ == "__main__":
