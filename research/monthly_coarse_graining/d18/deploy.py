@@ -88,7 +88,7 @@ def main():
     write(wd / "commit.txt", (commit + "\n").encode())
     write(wd / "checks.sha256", content)
     registry = DEP / "registry.json"
-    with (TP / "register.lock").open("ab") as lock:
+    with (DEP / ".registry.lock").open("ab") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         before = registry.read_bytes()
         verify(sha(before) == previous, "registry changed")

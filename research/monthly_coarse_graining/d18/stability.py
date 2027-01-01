@@ -13,7 +13,10 @@ from ..d17 import engine, model, network, objective
 from ..d17.c_config import SCALE
 from . import replay
 
-WATER_DAYS = 5
+# r04 found a >2e4 weight norm and a >2e6 inlet-store derivative even
+# after bounding the fast recurrence at five days. Keep all 48 half-hours
+# and the year-long carbon pathways, detach fast state at each midnight.
+WATER_DAYS = 1
 CARBON_DAYS = 365
 
 
