@@ -107,6 +107,29 @@ def main():
         verify(rev not in jobs and not (TP / (rev + ".attempt")).exists(), "attempted")
         if rev == "r91":
             verify(jobs["r90"]["closed"]["missing"] and jobs["r90"]["closed"]["terminal"], "no recovery need")
+            verify(
+                jobs["r90"]["job"] == "17875071"
+                and jobs["r90"]["closed"]["state"] == "FAILED"
+                and jobs["r90"]["closed"]["missing"] == ["best", "replay", "repair", "later", "trace", "pilot"],
+                "must only rerun missing stages",
+            )
+            verify(not list(OUT.glob("r90-17875071-*/runtime.json")), "a previous stage started")
+            for source in (
+                "process.py",
+                "replay.py",
+                "stability.py",
+                "candidate.py",
+                "frozen.py",
+                "diagnostic.py",
+                "metrics.py",
+                "gradient.py",
+            ):
+                verify(
+                    read(wd / REL / source) == read(TP / "r90" / REL / source) == read(TP / "r05" / REL / source),
+                    "science changed",
+                )
+            smoke = json.loads(read(OUT / "cut-05/repair.json"))
+            verify(smoke["prediction_gap"] == smoke["events_gap"] == smoke["components_gap"] == 0, "changed forward")
         return
     verify(mode in ("open", "close") and len(sys.argv) == 4 and re.fullmatch("[0-9]{7,10}", sys.argv[2]), "usage")
     job, before_sha = sys.argv[2:]

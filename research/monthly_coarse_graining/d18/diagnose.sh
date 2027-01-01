@@ -5,19 +5,22 @@
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4
 #SBATCH --gres=gpu:1
-#SBATCH --time=03:00:00
+#SBATCH --time=02:00:00
 #SBATCH --no-requeue
 #SBATCH --output=d18-%j.out
 #SBATCH --error=d18-%j.err
 # One serial series of isolated stages in a single allocation. No fit/resume command.
 set -euo pipefail
 source research/monthly_coarse_graining/d18/runtime.sh
-[[ "$rev18" == r90 ]]
+[[ "$rev18" == r91 ]]
 stages=(best replay repair later trace pilot)
 if [[ "${1:-}" == check ]];then
     [[ $# == 1 && -z "${SLURM_JOB_ID:-}" && "$(hostname -s)" =~ ^ibtest0[1-4]$ ]]
     d17_host
-    exec "$rt/../.venvs/orcjax_cpu/bin/python" -I -B "$d18/account.py" check
+    "$rt/../.venvs/orcjax_cpu/bin/python" -I -B "$d18/account.py" check
+    # Exercise the exact no-prefix worker exec on the target Bash, with the CPU backend.
+    d18_command cpu
+    d18_exec check "$out/check-only"
 fi
 d17_allocated
 if [[ "${1:-}" == worker ]];then

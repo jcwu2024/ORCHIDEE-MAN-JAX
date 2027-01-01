@@ -78,6 +78,13 @@ def main():
     )
     gpu = os.environ["JAX_PLATFORMS"] == "cuda"
     require(("V100" in jax.devices()[0].device_kind) if gpu else jax.default_backend() == "cpu", "device")
+    if mode == "check":
+        require(not gpu and not os.environ["SLURM_JOB_ID"], "only a CPU preflight")
+        from research.monthly_coarse_graining.d18 import candidate, process
+
+        require(len(candidate.PILOT) == 8 and len(process.metrics.SITES) == 6, "setup")
+        print("direct exec OK", rec["commit"], sys.prefix, jax.devices()[0].device_kind)
+        return
     forecasts = mode in ("pair", "best", "later")
     for group in ("validation",) if forecasts else ("train",):
         items = route.read(old / "routes", group, source.RELEASE)

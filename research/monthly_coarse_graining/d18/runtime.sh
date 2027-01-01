@@ -17,11 +17,20 @@ export D18_REF="$(cat commit.txt)"
 sha256sum --quiet -c checks.sha256
 out=$rt/outputs/research/hybrid-d18-20270101
 [[ $(realpath "$out") == "$out" && -w "$out" ]]
+d18_command(){
+    d17_env "$1"
+    py=( "${py[@]:0:2}" D18_REF="$D18_REF" "${py[@]:2}" )
+    py[${#py[@]}-1]="$here/$d18/entry.py"
+}
+d18_exec(){
+    # The command is always nonempty, including Bash 4.2 under set -u.
+    [[ "${#py[@]}" -gt 2 && "$#" == 2 ]]
+    exec "${py[@]}" "$1" "$2"
+}
 d18_run(){
     local backend=$1 slot=$2 mode=$3 label=$4
     [[ "$label" =~ ^[a-z0-9-]{1,54}$ && ! -e "$out/$label" && ! -L "$out/$label" ]]
     d17_host
-    local -a run=()
     if [[ -z "${SLURM_JOB_ID:-}" ]];then
         [[ "$slot" =~ ^[0-9]{1,2}$ && "$mode" =~ ^(pair|candidate|candidate-roll|replay-small)$ ]]
         if [[ "$backend" == cpu ]];then
@@ -30,14 +39,13 @@ d18_run(){
             [[ "$backend" == cuda && "$(hostname -s)" =~ ^(ibc13b02n04|gln01)$ ]]
             d17_idle
         fi
-        run=(timeout -k 15s 480s taskset -c "$slot,$((slot+1))")
+        d18_command "$backend"
+        py=(timeout -k 15s 480s taskset -c "$slot,$((slot+1))" "${py[@]}")
     else
         d17_allocated
         [[ "$backend" == cuda && "$mode" =~ ^(best|later|replay|trace|repair|pilot)$ ]]
         d17_devices
+        d18_command "$backend"
     fi
-    d17_env "$backend"
-    py=( "${py[@]:0:2}" D18_REF="$D18_REF" "${py[@]:2}" )
-    py[${#py[@]}-1]="$here/$d18/entry.py"
-    exec "${run[@]}" "${py[@]}" "$mode" "$out/$label"
+    d18_exec "$mode" "$out/$label"
 }
