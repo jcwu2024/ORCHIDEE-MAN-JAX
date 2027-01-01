@@ -216,7 +216,7 @@ def run_group(db, stations, width, epochs, weights, norm, reference, runner, des
         return row
     keys = ["epoch", "site", "first", "arm", "closure", "alignment", "clock", "negative"]
     data = {k: np.asarray([r[j] for r in chunks]) for j, k in enumerate(keys)}
-    for k in ("daily", "years", "origin", "delta", "net"):
+    for k in ("daily", "years", "origin", "delta", "net", "dawn"):
         data[k] = np.stack([r[-1][k] for r in chunks])
     selected = [j for j, r in enumerate(chunks) if "months" in r[-1]]
     data["detail"] = np.asarray(selected, dtype=int)
@@ -242,12 +242,14 @@ def run_group(db, stations, width, epochs, weights, norm, reference, runner, des
 
 
 def main(mode, dest):
-    require(mode in ("pair", "example", "all"), "diagnostic mode")
+    require(mode in ("pair", "best", "later"), "diagnostic mode")
     db = diagnostic.Validation()
+    full = (*metrics.SITES, *(s for s in split.groups()["validation"] if s not in metrics.SITES))
+    require(set(full) == set(db.stations) and len(full) == 67, "validation assignment")
     jobs = {
         "pair": (metrics.SITES[:2], (6,), 2),
-        "example": (metrics.SITES, frozen.EPOCHS, 3),
-        "all": (split.groups()["validation"], frozen.EPOCHS, 8),
+        "best": (full, (6,), 8),
+        "later": (full, (8, 11), 8),
     }
     sites, epochs, width = jobs[mode]
     require(len(set(sites)) == len(sites) and set(sites) <= set(db.stations), "validation membership")
@@ -264,6 +266,13 @@ def main(mode, dest):
     for i in range(0, len(sites), width):
         group = run_group(db, sites[i : i + width], width, epochs, weights, norm, rows, runner, dest, len(groups), 2)
         groups.append(group)
+        if i == 0:
+            require(
+                group["rows"] == len(stations_check := group["stations"]) * len(epochs) * 20
+                and group["aligned"]
+                and not any(group["failures"].values()),
+                f"check initial GPU group against r15 before scaling: {stations_check}",
+            )
     report = dict(
         sites=sites,
         epochs=epochs,
@@ -276,3 +285,10 @@ def main(mode, dest):
         order=metrics.ORDER,
     )
     route.write(dest / "paired.json", route.encode(report))
+    require(
+        all(
+            g.get("aligned") and g["rows"] == len(g["stations"]) * len(epochs) * 20 and not any(g["failures"].values())
+            for g in groups
+        ),
+        "incomplete pair coverage or alignment",
+    )

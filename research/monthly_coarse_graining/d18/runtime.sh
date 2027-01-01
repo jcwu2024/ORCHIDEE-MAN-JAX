@@ -23,7 +23,7 @@ d18_run(){
     d17_host
     local -a run=()
     if [[ -z "${SLURM_JOB_ID:-}" ]];then
-        [[ "$slot" =~ ^[0-9]{1,2}$ && "$mode" != all ]]
+        [[ "$slot" =~ ^[0-9]{1,2}$ && "$mode" =~ ^(pair|candidate|candidate-roll|replay-small)$ ]]
         if [[ "$backend" == cpu ]];then
             [[ "$(hostname -s)" =~ ^ibtest0[1-4]$ ]]
         else
@@ -33,7 +33,8 @@ d18_run(){
         run=(timeout -k 15s 480s taskset -c "$slot,$((slot+1))")
     else
         d17_allocated
-        [[ "$backend" == cuda && "$mode" == all ]]
+        [[ "$backend" == cuda && "$mode" =~ ^(best|later|replay|trace|repair|pilot)$ ]]
+        d17_devices
     fi
     d17_env "$backend"
     py=( "${py[@]:0:2}" D18_REF="$D18_REF" "${py[@]:2}" )

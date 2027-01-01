@@ -78,7 +78,8 @@ def main():
     )
     gpu = os.environ["JAX_PLATFORMS"] == "cuda"
     require(("V100" in jax.devices()[0].device_kind) if gpu else jax.default_backend() == "cpu", "device")
-    for group in ("train",) if mode.startswith(("replay", "candidate")) else ("validation",):
+    forecasts = mode in ("pair", "best", "later")
+    for group in ("validation",) if forecasts else ("train",):
         items = route.read(old / "routes", group, source.RELEASE)
         for row in items.values():
             allow.add(route.ROOTS[row["archive"]][0] / row["row"]["path"])
@@ -95,7 +96,7 @@ def main():
     print("runtime", receipt, flush=True)
     if mode.startswith("replay"):
         from research.monthly_coarse_graining.d18 import replay as module
-    elif mode.startswith("candidate"):
+    elif mode in ("candidate", "candidate-roll", "pilot", "trace", "repair"):
         from research.monthly_coarse_graining.d18 import candidate as module
     else:
         from research.monthly_coarse_graining.d18 import process as module

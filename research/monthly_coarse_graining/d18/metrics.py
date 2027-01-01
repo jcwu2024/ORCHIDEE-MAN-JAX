@@ -54,7 +54,8 @@ def summary(parts):
     sst = (x[..., 2] + x[..., 0] * (x[..., 1] - mean) ** 2).sum(0)
     se, abs_err, sse = np.moveaxis(x[..., 3:].sum(0), -1, 0)
     # Undefined R2 for a constant reference, including singleton end years.
-    ratio = np.divide(sse, sst, out=np.full_like(mean, np.nan), where=sst > 0)
+    floor = (16 * np.finfo(float).eps * np.maximum(abs(mean), 1.0)) ** 2 * n
+    ratio = np.divide(sse, sst, out=np.full_like(mean, np.nan), where=sst > floor)
     return np.stack((n, mean, se / n, abs_err / n, np.sqrt(sse / n), 1 - ratio), axis=-1)
 
 
@@ -84,6 +85,7 @@ def score(pred, ref, p0, r0, detail=False):
         *(changes(y[:, 2:4], origin) for y, origin in zip(years, (p0, r0), strict=True)), strict=True
     )
     out = dict(daily=daily, years=years, origin=np.stack((p0, r0)), delta=np.stack(changes_y), net=np.stack(changes5))
+    out["dawn"] = np.stack([moments(pred[:k], ref[:k]) for k in (1, 30)])
     if detail:
         out["months"] = np.stack([aggregates(x, DAYS * 5) for x in (pred, ref)])
     return out
