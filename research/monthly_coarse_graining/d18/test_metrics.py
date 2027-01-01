@@ -4,10 +4,22 @@ import unittest
 
 import numpy as np
 
+from . import gradient
 from . import metrics as m
 
 
 class PairTests(unittest.TestCase):
+    def test_large_and_invalid(self):
+        vec = np.array([3e200, -4e200])
+        self.assertAlmostEqual(gradient.describe(vec)["norm"] / 1e200, 5.0)
+        np.testing.assert_allclose(gradient.clip(vec), [0.6, -0.8])
+        for a in (np.zeros(4), np.array([0.1, -0.2, 1e-296])):
+            np.testing.assert_array_equal(gradient.clip(a), a)
+        self.assertEqual(gradient.describe([np.inf, np.nan, 1e9])["finite"], 1)
+        with self.assertRaises(ValueError):
+            gradient.clip([np.inf])
+        self.assertAlmostEqual(gradient.compare(vec, vec / 32)["cosine"], 1.0)
+
     def test_commute(self):
         x = np.arange(162, dtype=float).reshape(54, 3)
         y = x + np.sin(x)

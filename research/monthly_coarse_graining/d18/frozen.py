@@ -11,6 +11,7 @@ from ..d17.split import require, sha
 FIT = route.OUT / "fit-01"
 REV = "1040c792eb8f851d305c8f95f0d8f77f087920c3"
 PIN = {
+    "head.json": "876731505e5c5cd306fee6c5d4246e54ededcf8881abc8508acae846454f32ac",
     "binding.json": "61490b823a3359138fbb3bcd0b9c76c1ef0291f25b01af3457bc2c230e497b5b",
     "normalization.json": "3be3b34aa425415d37429049d074bf82634022673a2cea72c705c90fb5b1ab63",
     "epoch-06.npz": "e561611f240a1a3fe9f344071b0ca53ae95c7d2b8413eac14e55d891317e27ec",
