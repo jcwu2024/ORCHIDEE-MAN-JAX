@@ -23,10 +23,21 @@ def cost(root):
     records = []
     for rev, (job, hours) in JOBS.items():
         base = root / "evidence"
-        opened = read(base / f"account-{rev}-open.json")["item"]
-        closed = read(base / f"account-{rev}-close.json")["item"]
-        registration = read(root / "deploy" / rev / "registration.json")["release"]
-        require(closed["release"] == opened["release"] == registration, "job deployment")
+        start = read(base / f"account-{rev}-open.json")
+        stop = read(base / f"account-{rev}-close.json")
+        deployment = read(root / "deploy" / rev / "registration.json")
+        ledger = read(root / "ledger" / (rev + "-end.json"))
+        opened, closed, registration = start["item"], stop["item"], deployment["release"]
+        # The job record stores a revision key. The deployment stores the full release object.
+        require(
+            closed["release"] == opened["release"] == registration["rev"] == rev
+            and registration["commit"] == ledger["commit"]
+            and registration["source_sha256"] == ledger["bundle"]
+            and deployment["registry_after"] == start["prior"]
+            and start["sha256"] == stop["prior"]
+            and ledger["close"].split() == [rev, job, "close", stop["sha256"]],
+            "job deployment",
+        )
         grant = closed["grant"]
         rec = closed["closed"]
         require(
@@ -49,7 +60,7 @@ def cost(root):
         require(
             attempt[:2] == [grant["cwd"], grant["command"]] and attempt[-1] == "Submitted batch job " + job, "submit"
         )
-        acct = read(root / "ledger" / (rev + "-end.json"))["final"].splitlines()[0].split("|")
+        acct = ledger["final"].splitlines()[0].split("|")
         require(
             acct[0] == job
             and acct[2:5] == ["gnall", rec["state"], rec["exit"]]
