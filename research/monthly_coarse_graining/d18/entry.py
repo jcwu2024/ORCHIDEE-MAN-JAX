@@ -85,12 +85,18 @@ def main():
         require(len(candidate.PILOT) == 8 and len(process.metrics.SITES) == 6, "setup")
         print("direct exec OK", rec["commit"], sys.prefix, jax.devices()[0].device_kind)
         return
+    fit = mode in ("fit-check", "fit-smoke", "fit-three")
+    require(fit == (here.parent == rt / "transfer/hybrid-d18-fit-01"), "wrong release namespace")
+    if fit:
+        require(gpu == (mode == "fit-three") == bool(os.environ["SLURM_JOB_ID"]), "wrong execution lane")
+        if gpu:
+            require(here.name == "r01" and dest.name == "run-01", "only the registered fit")
     forecasts = mode in ("pair", "best", "later")
-    for group in ("validation",) if forecasts else ("train",):
+    groups = ("train", "validation") if mode == "fit-three" else ("validation",) if forecasts else ("train",)
+    for group in groups:
         items = route.read(old / "routes", group, source.RELEASE)
         for row in items.values():
             allow.add(route.ROOTS[row["archive"]][0] / row["row"]["path"])
-    dest.mkdir(mode=0o700)
     receipt = dict(
         overlay=rec["commit"],
         base=p["overlay"],
@@ -99,9 +105,16 @@ def main():
         device=jax.devices()[0].device_kind,
         job=os.environ.get("SLURM_JOB_ID", ""),
     )
-    (dest / "runtime.json").write_text(json.dumps(receipt))
+    if mode != "fit-check":
+        if dest.exists():
+            require(mode == "fit-three" and json.loads((dest / "runtime.json").read_bytes()) == receipt, "occupied")
+        else:
+            dest.mkdir(mode=0o700)
+            (dest / "runtime.json").write_text(json.dumps(receipt))
     print("runtime", receipt, flush=True)
-    if mode.startswith("replay"):
+    if fit:
+        from research.monthly_coarse_graining.d18 import fit as module
+    elif mode.startswith("replay"):
         from research.monthly_coarse_graining.d18 import replay as module
     elif mode in ("candidate", "candidate-roll", "pilot", "trace", "repair"):
         from research.monthly_coarse_graining.d18 import candidate as module

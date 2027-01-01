@@ -14,14 +14,15 @@ from pathlib import Path
 RT = Path("/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime")
 BASE = RT / "transfer/hybrid-d17-20261231/r15"
 R15 = "1040c792eb8f851d305c8f95f0d8f77f087920c3"
-TAG = "hybrid-d18-20270101"
+FIT = Path.cwd().parent == RT / "transfer/hybrid-d18-fit-01"
+TAG = "hybrid-d18-fit-01" if FIT else "hybrid-d18-20270101"
 TP = RT / "transfer" / TAG
 OUT = RT / "outputs/research" / TAG
 OLD = RT / "outputs/research/hybrid-d17-20261231"
 REL = "research/monthly_coarse_graining/d18"
 DEP = RT / "deployment"
 REPO = DEP / "repository.git"
-KEY = "hybrid_d18_20270101"
+KEY = TAG.replace("-", "_")
 
 
 def verify(ok, msg):
@@ -97,6 +98,32 @@ def main():
         verify(
             old["releases"]["r15"] == parent and old["formal_jobs"]["17856850"]["closed"]["updates"] == 1922, "parent"
         )
+        if FIT:
+            verify(rev in ("r01", "r80", "r81", "r82", "r83"), "fit release")
+            verify(doc["hybrid_d18_20270101"]["jobs"]["r91"]["closed"]["state"] == "COMPLETED", "pilot not closed")
+            doc.setdefault(
+                KEY,
+                dict(
+                    branch="research/efficient-differentiable-hybrid",
+                    transfer=str(TP),
+                    output=str(OUT),
+                    releases={},
+                    scope="D18-01 E6 transfer, three epochs. r8x only free CPU checks.",
+                    budget=dict(
+                        rev="r01",
+                        nodes=1,
+                        cpu=4,
+                        gpu=1,
+                        partition="gnall",
+                        hours=7,
+                        limit="06:59:00",
+                        total_CNY=16.8,
+                        attempts=1,
+                        requeue=False,
+                    ),
+                ),
+            )
+            verify(not doc[KEY].get("jobs"), "allocation already attempted")
         rec = doc.setdefault(
             KEY,
             dict(
@@ -138,7 +165,7 @@ def main():
         doc["updated_utc"] = stamp
         write(wd / "registry-before.json", before)
         new = (json.dumps(doc, sort_keys=True, ensure_ascii=False, indent=2) + "\n").encode()
-        pending = DEP / (".d18-" + rev + "-" + previous[:12] + ".pending")
+        pending = DEP / ("." + KEY + "-" + rev + "-" + previous[:12] + ".pending")
         write(pending, new)
         pending.chmod(registry.stat().st_mode & 0o777)
         verify(registry.read_bytes() == before, "registry conflict")
