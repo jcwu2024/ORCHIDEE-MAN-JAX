@@ -151,10 +151,40 @@ def signed_validation(path, old):
     np.testing.assert_allclose(jointly.R2, jointly.pooled_R2, atol=1e-10, rtol=0)
     np.testing.assert_allclose(jointly.rmse**2 * jointly.N, jointly.total_sse, atol=1e-8, rtol=1e-10)
     times = frame(old, "training", True)
+    # A paired checkpoint comparison avoids conflating improvement on a teacher
+    # start with improvement when the model must reach that start by itself.
+    changes = []
+    for name, prefix, count in (("annual", "", 50), ("windows", "net_", 10)):
+        tab = frame(path, name)
+        for pool in ("AGB", "BGB"):
+            measures = abs(tab["model_" + prefix + pool] - tab["teacher_" + prefix + pool])
+            group = measures.groupby([tab.epoch, tab.arm, tab.site])
+            require((group.size() == count).all(), "time coverage")
+            paired = group.mean().unstack("epoch")
+            require(paired.shape == (134, 3) and not paired.isna().any().any(), "site pairs")
+            for arm in "AB":
+                a = paired.loc[arm]
+                for e in (8, 11):
+                    diff = a[e] - a[6]
+                    loo = (diff.sum() - diff) / 66
+                    changes.append(
+                        dict(
+                            epoch=e,
+                            arm=arm,
+                            metric=prefix + pool,
+                            change=diff.mean(),
+                            pct=100 * (a[e].mean() / a[6].mean() - 1),
+                            mae_improved=int((diff < 0).sum()),
+                            median_change=diff.median(),
+                            loo_min=loo.min(),
+                            loo_max=loo.max(),
+                        )
+                    )
     return dict(
         coverage=result,
         metric_max_gap=max(gaps),
         checked_scores=len(gaps),
+        change_vs_epoch6=changes,
         old_epoch_6_to_11_median_seconds=times[times.epoch.between(6, 11)][["train_s", "evaluation_s"]]
         .median()
         .to_dict(),
