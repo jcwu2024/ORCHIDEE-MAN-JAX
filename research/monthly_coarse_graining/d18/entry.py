@@ -66,6 +66,10 @@ def main():
     import jax
     import jaxlib
 
+    # Match the r15 entry on the registered 0.4.38 stack, without patching the venv.
+    if not hasattr(jax, "enable_x64"):
+        jax.enable_x64 = jax.experimental.enable_x64
+
     from research.monthly_coarse_graining.d17 import route, source
 
     require(
