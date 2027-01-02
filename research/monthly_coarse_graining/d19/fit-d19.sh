@@ -40,6 +40,9 @@ if [[ "$mode" =~ ^(check|physics|parity|smoke|forecast|verify|gpu)$ ]]; then
         prefix=(timeout -k 10s 600s taskset -c 10-13)
     else
         [[ "$(hostname -s)" =~ ^ibtest0[1-4]$ ]]
+        if [[ "$mode" == check ]];then
+            "$project/.venvs/orcjax_cpu/bin/python" -I -B "$d19/account.py" check
+        fi
         d17_env cpu
         prefix=(timeout -k 15s 780s taskset -c 30,31)
     fi

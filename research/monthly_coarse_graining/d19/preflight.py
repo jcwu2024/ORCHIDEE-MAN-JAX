@@ -1,5 +1,6 @@
 """Discard-only trials. Uses the same Runner, loss, optimizer and restart as the future pilot."""
 
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from time import perf_counter
@@ -9,7 +10,7 @@ import jax.numpy as jnp
 import numpy as np
 
 from ..d17 import workflow
-from ..d17.split import require
+from ..d17.split import require, sha
 from . import plan, spec, stream, validation
 from . import state as fs
 
@@ -118,12 +119,52 @@ def forecast_case(db, runner):
     return dict(case=case, results=result, published=0)
 
 
+def check_paired(row):
+    """Both CPU and the future padded V100 check start from E0, before any fit step."""
+    raw = Path(__file__).with_name("probe.json").read_bytes().replace(b"\r\n", b"\n")
+    require(sha(raw) == "6e5efd5d72dd92779d701abbd9cad743aaf606f4417b4771b4203efd42b95ef1", "CPU preflight fingerprint")
+    cpu = json.loads(raw)
+    require(
+        cpu["design"] == spec.PIN
+        and row["attempted"] == cpu["attempted"]
+        and [t["receipt"] for t in row["teacher"]] == cpu["receipts"],
+        "device pair inputs",
+    )
+    require(
+        row["grad_parts"][1] == 0.0 and min(row["grad_parts"][2:]) > 0.0 and row["events"] == cpu["events"],
+        "device switches or gradient support",
+    )
+    gaps = {}
+    for key in ("components", "loss", "prediction", "gradient", "grad_parts", "step_l2"):
+        g = np.asarray(row[key])
+        ref = np.asarray(cpu[key])
+        require(g.shape == ref.shape and np.isfinite(g).all(), "device shape or finite")
+        gaps[key] = float(abs(g - ref).max())
+        if key in ("gradient", "grad_parts", "step_l2"):
+            np.testing.assert_allclose(g, ref, rtol=1e-4, atol=1e-8)
+        elif key == "prediction":
+            np.testing.assert_allclose(g, ref, rtol=0, atol=1e-6)
+        else:
+            np.testing.assert_allclose(g, ref, rtol=1e-5, atol=1e-8)
+    return dict(against=cpu["source_sha256"], gaps=gaps)
+
+
 def gpu_trial(db, runner):
     require(runner.size == 32 and "V100" in jax.devices()[0].device_kind, "real GPU")
+    t = perf_counter()
+    # Compile B32 once, first with two active lanes for the matched CPU comparison.
+    # Publish no state. Use a full 32-station batch for both synchronized throughput calls.
+    _, _, small, _ = one(runner, db, [(s, 1961) for s in spec.CASES], runner.initial)
+    paired = check_paired(small)
+    paired.update(seconds=perf_counter() - t, row=small)
+    print("V100 vs CPU", paired["gaps"], flush=True)
+    del _
+    runner.checked = False
+    runner.end = runner.carry = None
     block = plan.order(1)[0]
     t = perf_counter()
     first, end, row, ex = one(runner, db, block, runner.initial)
-    cold = perf_counter() - t
+    loaded = perf_counter() - t
     runner.carry = None
     trial, io = runner.transfer(list(enumerate(ex)))
     after, rep = runner.run(runner.initial, trial, 32, spec.rates(1))
@@ -135,7 +176,8 @@ def gpu_trial(db, runner):
     stats = jax.devices()[0].memory_stats() or {}
     return dict(
         row=row,
-        cold_s=cold,
+        paired=paired,
+        loaded_s=loaded,
         build=runner.build,
         warm=rep,
         io=io,

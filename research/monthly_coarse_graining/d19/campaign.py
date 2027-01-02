@@ -57,7 +57,13 @@ def guard(home, db, runner, identity):
     path = home / "gate.json"
     if not path.exists():
         require(not (home / "head.json").exists(), "previous run missing gate")
-        trial = preflight.gpu_trial(db, runner)
+        try:
+            trial = preflight.gpu_trial(db, runner)
+        except Exception as exc:
+            train.sealed(
+                home / "device-failure.json", dict(binding=identity, error=repr(exc), build=runner.build, published=0)
+            )
+            raise
         runner.checked = False
         runner.end = runner.carry = None
         train.sealed(path, dict(binding=identity, trial=trial))
@@ -69,7 +75,9 @@ def guard(home, db, runner, identity):
         and a["row"]["effective"] == plan.BATCH
         and a["row"]["before"] == fs.stamp(runner.initial)
         and a["row"]["step"] == 1
-        and a["warm"]["accepted"],
+        and a["warm"]["accepted"]
+        and a["paired"]["row"]["effective"] == 2
+        and a["paired"]["gaps"] == preflight.check_paired(a["paired"]["row"])["gaps"],
         "GPU gate not satisfied",
     )
     print("device verified", a["build"], a["warm"]["compute_s"], a["peak_bytes"], flush=True)

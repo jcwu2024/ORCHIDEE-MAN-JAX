@@ -170,7 +170,7 @@ def choose(rounds):
             robust=robust,
             validation_criteria=ready,
             new_tail=sorted(set(winner["severe"]["new"] + winner["stalled"]["new"])),
-            process_mae_increased=[k for k, v in winner.get("process", {}).items() if v["mae_delta"] > 0],
+            process_mae_increased=sorted(k for k, v in winner.get("process", {}).items() if v["mae_delta"] > 0),
             review=(
                 "process and tail review; separate training-station replay required"
                 if ready

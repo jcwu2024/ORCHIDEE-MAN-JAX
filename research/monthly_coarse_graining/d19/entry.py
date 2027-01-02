@@ -120,12 +120,26 @@ def main():
     allow.update(shards)
     require(len(shards) == (602 if paid else 536 if mode == "verify" else 535), "assigned shards")
     if mode == "check":
-        from research.monthly_coarse_graining.d19 import campaign, data, fit, plan, selection, spec, stream
+        from research.monthly_coarse_graining.d19 import (
+            campaign,
+            data,
+            fit,
+            plan,
+            preflight,
+            selection,
+            spec,
+            stream,
+            test_driver,
+        )
 
         vector, norm, result = data.parent()
         runner = stream.Runner(vector, norm, plan.BATCH)
         cfg = fit.protocol("fit", runner)
         selection.baseline(result)
+        from research.monthly_coarse_graining.d17 import train
+
+        print("CPU gate readback", preflight.check_paired(train.recover(out / "r83-smoke/smoke.json")["rows"][0]))
+        print("controller", test_driver.verify(result))
         print("ready", spec.PIN, vector.shape, len(plan.order(4)), result["score"], cfg["fresh"], campaign.run.__name__)
         return
     receipt = dict(
