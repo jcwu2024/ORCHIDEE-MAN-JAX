@@ -51,7 +51,12 @@ def trial(home, archive):
     def load(_, keys):
         require(current_thread() is not main_thread(), "async read")
         return keys, dict(
-            attempted=list(map(list, keys)), supported=keys, failed=[], effective=len(keys), loss=0.1, gradient=0.1
+            attempted=list(map(list, keys)),
+            supported=list(map(list, keys)),
+            failed=[],
+            effective=len(keys),
+            loss=0.1,
+            gradient=0.1,
         )
 
     def step(runner, opt, keys, row, previous, seen_count, failed):
@@ -118,6 +123,14 @@ def trial(home, archive):
             except FixtureInterrupt:
                 pass
             require(interrupted and len(seen) == 173, "interruption")
+            (blocked,) = home.glob("blocked-*.json")
+            failure = train.recover(blocked)
+            require(
+                failure["previous_step"] == 173
+                and failure["cursor"] == 3
+                and failure["keys"] == failure["attempt"]["supported"],
+                "failure metadata",
+            )
             campaign.run(home, db, runner, binding, archive)
             campaign.run(home, db, runner, binding, archive)
     require(
