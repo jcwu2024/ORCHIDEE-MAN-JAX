@@ -210,7 +210,10 @@ def physics(home, db, vector, norm):
             np.testing.assert_array_equal(qi[0, 0], getattr(state.boundary, "qsurf"))
             require(np.max(extra) < 1e-8 and recs.balance.max() < 1e-8, "zero residual")
             peaks = extra.max(0)
-            np.testing.assert_array_equal(peaks[[0, 4]], 0.0)
+            # Require exactly zero network output. The two independent FP64 profile
+            # projections can differ by an ulp after XLA fusion. Discrete gates are still exact.
+            np.testing.assert_array_equal(peaks[0], 0.0)
+            require(peaks[4] <= 32 * np.finfo(np.float64).eps, "roundoff in repeated projection")
             gaps = {
                 key: match(original[i], new[i], 1e-8)
                 for i, key in enumerate(
