@@ -15,7 +15,8 @@ RT = Path("/WORK/liwei_work/jcwu/ORCHIDEE-MAN-JAX/runtime")
 BASE = RT / "transfer/hybrid-d17-20261231/r15"
 R15 = "1040c792eb8f851d305c8f95f0d8f77f087920c3"
 FIT = Path.cwd().parent == RT / "transfer/hybrid-d18-fit-01"
-TAG = "hybrid-d18-fit-01" if FIT else "hybrid-d18-20270101"
+EVAL = Path.cwd().parent == RT / "transfer/hybrid-d18-eval-01"
+TAG = "hybrid-d18-eval-01" if EVAL else "hybrid-d18-fit-01" if FIT else "hybrid-d18-20270101"
 TP = RT / "transfer" / TAG
 OUT = RT / "outputs/research" / TAG
 OLD = RT / "outputs/research/hybrid-d17-20261231"
@@ -98,6 +99,35 @@ def main():
         verify(
             old["releases"]["r15"] == parent and old["formal_jobs"]["17856850"]["closed"]["updates"] == 1922, "parent"
         )
+        if EVAL:
+            verify(rev in ("r01", "r02", "r80", "r81", "r82", "r83"), "evaluation release")
+            original = doc["hybrid_d18_fit_01"]["jobs"]["r01"]
+            verify(original["closed"]["state"] == "COMPLETED" and original["job"] == "17877016", "unverified fit")
+            entry = doc.setdefault(
+                KEY,
+                dict(
+                    branch="research/efficient-differentiable-hybrid",
+                    transfer=str(TP),
+                    output=str(OUT),
+                    releases={},
+                    scope="Forward only, D18-01 frozen E2 and E3. 535 train, 67 validation. No test or updates.",
+                    budget=dict(
+                        r01=7.2,
+                        r02=4.8,
+                        total_CNY=12.0,
+                        nodes=1,
+                        gpu=1,
+                        cpu=4,
+                        partition="gnall",
+                        attempts_per_revision=1,
+                        requeue=False,
+                    ),
+                ),
+            )
+            jobs = entry.get("jobs", {})
+            verify(rev not in jobs and all("closed" in j for j in jobs.values()), "pending/duplicate evaluation")
+            if rev == "r02":
+                verify(jobs["r01"]["closed"]["terminal"] and jobs["r01"]["closed"]["missing"], "nothing to repair")
         if FIT:
             verify(rev in ("r01", "r80", "r81", "r82", "r83"), "fit release")
             verify(doc["hybrid_d18_20270101"]["jobs"]["r91"]["closed"]["state"] == "COMPLETED", "pilot not closed")

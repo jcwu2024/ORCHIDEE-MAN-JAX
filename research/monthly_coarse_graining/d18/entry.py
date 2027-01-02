@@ -42,6 +42,18 @@ def main():
     sys.path[:0] = [str(here), str(base), str(core), str(shared / "python")]
     allow = set()
     project_read = (here, base, shared, rt / "toolchains", old / "routes", old / "fit-01")
+    fixed = here.parent == rt / "transfer/hybrid-d18-eval-01"
+    if fixed:
+        # Limit this run to the pre-registered artifacts. No D17 online data or optimizer state.
+        project_read = project_read[:4]
+        for leaf in (
+            "routes/receipt.json",
+            "routes/train.json.gz",
+            "routes/validation.json.gz",
+            "fit-01/normalization.json",
+            "fit-01/binding.json",
+        ):
+            allow.add(old / leaf)
     seen = set()
 
     def watch(event, args):
@@ -92,11 +104,23 @@ def main():
         if gpu:
             require(here.name == "r01" and dest.name == "run-01", "only the registered fit")
     forecasts = mode in ("pair", "best", "later")
-    groups = ("train", "validation") if mode == "fit-three" else ("validation",) if forecasts else ("train",)
+    if fixed:
+        from research.monthly_coarse_graining.d18 import eval_pins
+
+        require(mode in ("eval-check", "eval-smoke", "eval-full"), "forward only")
+        require(gpu == (mode == "eval-full") == bool(os.environ["SLURM_JOB_ID"]), "wrong eval platform")
+        if gpu:
+            require(here.name in ("r01", "r02") and dest.name == here.name + "-full", "invalid evaluation path")
+        allow.update(eval_pins.FIT / k for k in eval_pins.PINS)
+    groups = ("train", "validation") if fixed or mode == "fit-three" else ("validation",) if forecasts else ("train",)
+    shards = set()
     for group in groups:
         items = route.read(old / "routes", group, source.RELEASE)
         for row in items.values():
-            allow.add(route.ROOTS[row["archive"]][0] / row["row"]["path"])
+            shards.add(route.ROOTS[row["archive"]][0] / row["row"]["path"])
+    allow.update(shards)
+    if fixed:
+        require(len(shards) == 602, "train/validation domain")
     receipt = dict(
         overlay=rec["commit"],
         base=p["overlay"],
@@ -105,14 +129,16 @@ def main():
         device=jax.devices()[0].device_kind,
         job=os.environ.get("SLURM_JOB_ID", ""),
     )
-    if mode != "fit-check":
+    if mode not in ("fit-check", "eval-check"):
         if dest.exists():
             require(mode == "fit-three" and json.loads((dest / "runtime.json").read_bytes()) == receipt, "occupied")
         else:
             dest.mkdir(mode=0o700)
             (dest / "runtime.json").write_text(json.dumps(receipt))
     print("runtime", receipt, flush=True)
-    if fit:
+    if fixed:
+        from research.monthly_coarse_graining.d18 import eval_forward as module
+    elif fit:
         from research.monthly_coarse_graining.d18 import fit as module
     elif mode.startswith("replay"):
         from research.monthly_coarse_graining.d18 import replay as module
@@ -126,7 +152,7 @@ def main():
             parent = here if ".d18" in key else base if ".d17" in key else core
             require(Path(path).is_relative_to(parent), "unbound module " + str(path))
     module.main(mode, dest)
-    print("finished", mode, len(allow.intersection(map(Path, seen))), "shards", flush=True)
+    print("finished", mode, len(shards.intersection(map(Path, seen))), "shards", flush=True)
 
 
 if __name__ == "__main__":
