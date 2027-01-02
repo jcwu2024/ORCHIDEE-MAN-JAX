@@ -313,7 +313,7 @@ def parity(home, db, vector, norm):
     require(newtime["parts"][1] == 0.0 and min(newtime["parts"][2:]) > 0.0, "zero layer chain rule")
     print("parity", gaps, flush=True)
     return dict(
-        keys=keys,
+        keys=list(map(list, keys)),
         receipts=meta["teacher"],
         gaps=gaps,
         old=oldtime,
