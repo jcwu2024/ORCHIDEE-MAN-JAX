@@ -123,13 +123,13 @@ def main():
         from research.monthly_coarse_graining.d19 import (
             campaign,
             data,
+            driver_control,
             fit,
             plan,
             preflight,
             selection,
             spec,
             stream,
-            test_driver,
         )
 
         vector, norm, result = data.parent()
@@ -139,7 +139,7 @@ def main():
         from research.monthly_coarse_graining.d17 import train
 
         print("CPU gate readback", preflight.check_paired(train.recover(out / "r83-smoke/smoke.json")["rows"][0]))
-        print("controller", test_driver.verify(result))
+        print("controller", driver_control.verify(result))
         print("ready", spec.PIN, vector.shape, len(plan.order(4)), result["score"], cfg["fresh"], campaign.run.__name__)
         return
     receipt = dict(

@@ -146,5 +146,15 @@ def trial(home, archive):
 
 
 def verify(archive):
+    # A retry may regenerate last-row timing only, never different scientific rows.
+    row = dict(after="p170", wait_s=2.0, rejected={"compute_s": 2.0, "step": 169})
+    replay = dict(after="p170", wait_s=0.5, rejected={"compute_s": 1.0, "step": 169})
+    stream.check_republication([row], [replay])
+    try:
+        stream.check_republication([row], [dict(replay, after="wrong")])
+    except ValueError:
+        pass
+    else:
+        raise ValueError("endpoint overwrite")
     with TemporaryDirectory(prefix="d19-fixture-") as folder:
         return trial(Path(folder), archive)

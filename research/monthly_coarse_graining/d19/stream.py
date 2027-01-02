@@ -1,5 +1,6 @@
 """One prefetched chunk, one compiled D19 update, one possible isolated-lane rescue."""
 
+import json
 from concurrent.futures import ThreadPoolExecutor
 from time import perf_counter, time_ns
 
@@ -119,6 +120,25 @@ def attempt(runner, state, examples, row, previous, seen, failed):
     return proposed, runner.end
 
 
+def check_republication(saved, replayed):
+    """When interruption followed the endpoint rename but preceded head.json.
+
+    The complete old endpoint must match, including teacher IDs, every earlier row,
+    the optimizer and live-state chain. Only this last step's timings may differ.
+    """
+
+    def payload(row):
+        out = {k: v for k, v in row.items() if k not in (*isolation.TIMES, "read_s", "wall_s", "wait_s")}
+        if "rejected" in out:
+            out["rejected"] = payload(out["rejected"])
+        return out
+
+    require(
+        len(saved) == len(replayed) > 0 and saved[:-1] == replayed[:-1] and payload(saved[-1]) == payload(replayed[-1]),
+        "conflicting pre-existing endpoint",
+    )
+
+
 def execute(db, runner, home, binding, epoch, state, carry, rows, stop=None):
     blocks = fp.order(epoch, binding["smoke"])
     start = len(rows)
@@ -161,6 +181,15 @@ def execute(db, runner, home, binding, epoch, state, carry, rows, stop=None):
             runner.carry = live if (i + 1) % 10 else None
             row["wall_s"] = perf_counter() - begin
             rows.append(row)
+            if i + 1 == len(blocks):
+                endpoint = home / f"epoch-{epoch:02}.npz"
+                if endpoint.exists():
+                    require(endpoint.resolve() == endpoint, "endpoint alias")
+                    with np.load(endpoint, allow_pickle=False) as prior:
+                        saved = json.loads(prior["record"].tobytes())["rows"]
+                    check_republication(saved, rows)
+                    rows[:] = saved
+                    # fs.save independently checks the full file and the recovered optimizer before publishing.
             meta = fs.save(home, binding, epoch, rows, state, runner.carry)
             if i == 0 or i + 1 == end:
                 state, runner.carry, rec, check = fs.restore(home, binding)
