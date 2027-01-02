@@ -1,0 +1,202 @@
+{
+  "status": "design_only_v1_no_job_or_training_authority",
+  "base": {
+    "teacher": "df0319fd1d2b5c2aee024cb2524e61e17925d4d5",
+    "architecture": "1040c792eb8f851d305c8f95f0d8f77f087920c3",
+    "pilot_parent": "91fed85f49781976b26fcc114975f57dfbba1a4d",
+    "evaluation": "d5139b4de2cd2eaff0e7ab61fd44e72002dec725",
+    "weight_sha256": "69e339fc80595553dee9bc077423acf030027a6995f105754aef21081969adcd",
+    "parent_step": 340,
+    "parent_epoch": 2,
+    "norm_sha256": "3be3b34aa425415d37429049d074bf82634022673a2cea72c705c90fb5b1ab63",
+    "split": "D17-C",
+    "train": 535,
+    "validation": 67,
+    "read_test": false
+  },
+  "data": {
+    "first": 1961,
+    "last": 2010,
+    "days_in_year": 365,
+    "intervals_per_day": 48,
+    "teacher_state_at": "first_dawn_only_in_pilot"
+  },
+  "network": {
+    "correction_sizes": [
+      120,
+      64,
+      12
+    ],
+    "features": [
+      "rows_96",
+      "water_margin_11",
+      "us_post_11_over_C_sd",
+      "humidity_code_1",
+      "root_temperature_K_center298.15_div10_1"
+    ],
+    "hidden": "tanh",
+    "hidden_weight": "normal_std_1/sqrt(120)",
+    "seed": 2027010200,
+    "bias": "zero",
+    "output_weight": "zero",
+    "out_order": [
+      "delta_water_11",
+      "delta_q_code_1"
+    ],
+    "n_new": 8524,
+    "n_total": 366381,
+    "refinements": 1,
+    "derivative": "through_both_passes"
+  },
+  "loss": {
+    "groups": [
+      "state",
+      "exchange",
+      "carbon_flux",
+      "year_end",
+      "annual_change"
+    ],
+    "weights": [
+      0.2,
+      0.2,
+      0.2,
+      0.2,
+      0.2
+    ],
+    "state_terms": 7,
+    "exchange_terms": 11,
+    "base_scales": {
+      "moisture": 0.11515025560970131,
+      "temperature": 3.5664355648305763,
+      "roots": 0.13933349637892328,
+      "us": 0.1047458840793411,
+      "store": 0.1368390832553671,
+      "swe": 1.0,
+      "supply": 0.30795068415411836,
+      "qsurf": 0.003980705649305029,
+      "wetness": 0.3589409311817295,
+      "soil_k": 5.232063057088431,
+      "surface_k": 6.873649256420121,
+      "growth": 0.3168058766127557,
+      "wet": 0.03928334249034202,
+      "bare": 0.042991132252629176,
+      "transpir": 0.053608867127128416,
+      "runoff": 1.424748281103139,
+      "drainage": 3.6165524573214918,
+      "gpp": 2.144678710558637,
+      "npp": 1.1386238019775325,
+      "resp_maint": 1.0261759809206672,
+      "resp_growth": 0.4241479688579694,
+      "AGB": 8.61304544573776,
+      "BGB": 4.09564066642544,
+      "dAGB": 2.8370224069644414,
+      "dBGB": 1.3781205647483679
+    },
+    "penalty": "pseudo_huber_unit",
+    "photo_fraction": 0.5,
+    "photo_mask": "swdown[1:48] > 0 on outputs [0:47]",
+    "no_daylight": "full day only",
+    "sigma_q_day": 0.00164440841095465,
+    "sigma_h_day": 0.30795068415411836,
+    "lai": "log1p of annual mean pre-transition LAI, then subtract",
+    "sigma_log_lai_by_first_year": {
+      "1961": 0.38462364783842345,
+      "1966": 0.5146665095756328,
+      "1971": 0.575087035449277,
+      "1976": 0.6062677570872265,
+      "1981": 0.6069571432773674,
+      "1986": 0.6236882199256817,
+      "1991": 0.6152100359248669,
+      "1996": 0.6195452058589884,
+      "2001": 0.6090543740978427,
+      "2006": 0.585832796011584
+    }
+  },
+  "pilot": {
+    "precision": "float64",
+    "batch": 32,
+    "tail": 23,
+    "windows_per_epoch": 5350,
+    "station_shuffle": "PCG64 on sorted training list",
+    "shuffle_seeds": [
+      2027010201,
+      2027010202,
+      2027010203,
+      2027010204
+    ],
+    "consecutive_segments": 10,
+    "years_per_update": 5,
+    "steps_per_epoch": 170,
+    "epochs_max": 4,
+    "optimizer": "AdamW reset both moments and step",
+    "weight_decay_matrices": 0.0001,
+    "global_grad_clip": 1.0,
+    "peak_lr": {
+      "inherited": 1e-05,
+      "new": 0.0001
+    },
+    "warmup_steps": 17,
+    "schedule": "linear s/17 then 0.1+0.45*(1+cos(pi*(s-17)/663)), s=1..680",
+    "derivative_horizon_days": {
+      "fast": 1,
+      "plant": 365
+    },
+    "carry_values": true,
+    "validation_every_epoch": true,
+    "patience_epochs": 2,
+    "include_epoch_zero": true
+  },
+  "selection": {
+    "strict": 67,
+    "baseline": {
+      "score": 0.3875377496229534,
+      "mae_AGB": 5.706572057202507,
+      "mae_BGB": 2.4282958221489617,
+      "end_abs_AGB": 17.992073694915995,
+      "end_abs_BGB": 6.814805796428245,
+      "net5_mae_AGB": 2.1581996864058084,
+      "net5_mae_BGB": 0.8446298077766137,
+      "late_net_abs_AGB": 11.231061719517715,
+      "late_net_abs_BGB": 4.187975939648639
+    },
+    "baseline_severe": 8,
+    "baseline_stalled": 2,
+    "score_denominators": {
+      "AGB": [
+        15.0,
+        10.0,
+        15.0
+      ],
+      "BGB": [
+        7.5,
+        5.0,
+        7.5
+      ]
+    },
+    "score_weights": [
+      0.5,
+      0.25,
+      0.25
+    ],
+    "select": "lowest mean score among strict 67 including E0, earliest tie",
+    "promotion": "both late MAEs lower, both stock MAEs no worse, score lower, all 67 leave-one-out score differences negative",
+    "manual_review_if": "new tail issues, deterioration in process fidelity or failures in full training replay"
+  },
+  "historical_cost_scenarios_only": [
+    {
+      "time_factor": 1,
+      "hours": 4.332,
+      "CNY": 10.4
+    },
+    {
+      "time_factor": 1.25,
+      "hours": 5.415,
+      "CNY": 13.0
+    },
+    {
+      "time_factor": 1.5,
+      "hours": 6.498,
+      "CNY": 15.6
+    }
+  ]
+}
