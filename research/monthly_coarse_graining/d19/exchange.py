@@ -54,7 +54,7 @@ def provisional(dz, roots, liquid, raw):
     return wet / (field - wilt), after, us
 
 
-def correction(layers, rows, margin, us, qcode, troot):
+def refine_codes(layers, rows, margin, us, qcode, troot):
     x = jnp.concatenate((rows, margin, us / SCALE["us"], qcode[:, None], ((troot - 298.15) / 10.0)[:, None]), axis=1)
     if x.shape != (48, 120):
         raise ValueError("feedback width")
@@ -127,7 +127,7 @@ def hydrology(site, state, air, y, surface, melt, temp, rows, layers, *, trace=F
     frozen = jnp.clip((th.ZERO_CELSIUS + th.FR_DT / 2 - temp) / th.FR_DT, 0.0, 1.0)
     first_liquid = hy.hydrol_mc_to_mcl(first, frozen, mcr)
     margin, after0, us0 = provisional(cfg.dz, b.roots, first_liquid, raw)
-    delta = correction(layers, rows, margin, us0, y[:, 1], temp @ site.geometry.root_weights)
+    delta = refine_codes(layers, rows, margin, us0, y[:, 1], temp @ site.geometry.root_weights)
     checkify.check(jnp.isfinite(delta).all(), "roots or supply: nonfinite correction")
     mc = distribute(y[:, 7:18] + delta[:, :11])
     liquid = hy.hydrol_mc_to_mcl(mc, frozen, mcr)
