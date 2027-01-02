@@ -28,7 +28,7 @@ sha256sum --quiet -c checks.sha256
 out=$rt/outputs/research/$tag19
 [[ "$(realpath "$out")" == "$out" && -w "$out" ]]
 mode=${1:-fit}
-if [[ "$mode" =~ ^(check|physics|parity|smoke|forecast|gpu)$ ]]; then
+if [[ "$mode" =~ ^(check|physics|parity|smoke|forecast|verify|gpu)$ ]]; then
     [[ "$#" == 1 && -z "${SLURM_JOB_ID:-}" && ! -e "$out/run-01" ]]
     d17_host
     target="$out/$rev19-$mode"

@@ -93,7 +93,7 @@ def main():
     )
     require(
         here.parent == rt / "transfer/hybrid-d19-fit-01"
-        and mode in ("check", "physics", "parity", "smoke", "gpu", "fit", "forecast"),
+        and mode in ("check", "physics", "parity", "smoke", "gpu", "fit", "forecast", "verify"),
         "D19 release",
     )
     paid = mode == "fit"
@@ -105,19 +105,28 @@ def main():
         )
     else:
         require(dest.name == here.name + "-" + mode, "new test directory")
-    groups = ("train", "validation") if paid else ("train",)
+    groups = ("train", "validation") if paid or mode == "verify" else ("train",)
     shards = set()
     for group in groups:
         items = route.read(old / "routes", group, source.RELEASE)
+        if group == "validation" and not paid:
+            # Two scoring windows from the first validation station, without a trajectory or optimization.
+            from research.monthly_coarse_graining.d17 import split
+
+            sample = split.groups()["validation"][0]
+            items = {sample: items[sample]}
         for row in items.values():
             shards.add(route.ROOTS[row["archive"]][0] / row["row"]["path"])
     allow.update(shards)
-    require(len(shards) == (602 if paid else 535), "assigned shards")
+    require(len(shards) == (602 if paid else 536 if mode == "verify" else 535), "assigned shards")
     if mode == "check":
-        from research.monthly_coarse_graining.d19 import data, plan, spec, stream
+        from research.monthly_coarse_graining.d19 import campaign, data, fit, plan, selection, spec, stream
 
         vector, norm, result = data.parent()
-        print("ready", spec.PIN, vector.shape, len(plan.order(4)), result["score"], stream.Runner.__name__)
+        runner = stream.Runner(vector, norm, plan.BATCH)
+        cfg = fit.protocol("fit", runner)
+        selection.baseline(result)
+        print("ready", spec.PIN, vector.shape, len(plan.order(4)), result["score"], cfg["fresh"], campaign.run.__name__)
         return
     receipt = dict(
         overlay=rec["commit"],

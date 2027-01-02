@@ -22,6 +22,10 @@ def protocol(mode, runner):
     orders = [plan.order(i) for i in range(1, plan.EPOCHS + 1)]
     require(all(len(o) == 170 and len(o[-1]) == 23 for o in orders), "epoch geometry")
     require(jax.config.jax_enable_x64 and c_config.WEIGHTS == (0.2,) * 5, "precision and loss")
+    require(
+        fs.stamp(runner.initial) == "7dba89cf5e7aff101e8ceb89b5d8306bb41324e4692ded52df8495d4cdea44bc",
+        "D18-02 mapped plus fresh optimizer",
+    )
     return dict(
         kind="D19-01" if mode == "fit" else "D19-discard",
         mode=mode,
@@ -63,7 +67,7 @@ def protocol(mode, runner):
 
 
 def main(mode, home):
-    require(mode in ("smoke", "forecast", "gpu", "fit"), "D19 mode")
+    require(mode in ("smoke", "forecast", "gpu", "verify", "fit"), "D19 mode")
     if mode == "fit":
         require(
             os.environ["SLURM_JOB_PARTITION"] == "gnall"
@@ -94,7 +98,9 @@ def main(mode, home):
             return
         from . import preflight
 
-        if mode == "smoke":
+        if mode == "verify":
+            result = preflight.verify(db, runner, archive, home)
+        elif mode == "smoke":
             result = preflight.test_resume(home, db, runner, binding)
         elif mode == "forecast":
             result = preflight.forecast_case(db, runner)

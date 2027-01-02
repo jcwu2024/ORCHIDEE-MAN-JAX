@@ -142,3 +142,86 @@ def gpu_trial(db, runner):
         peak_bytes=stats.get("peak_bytes_in_use"),
         published=0,
     )
+
+
+def verify(db, runner, archive, home):
+    """Pre-submit reader coverage and shape checks, no simulation, gradient or weight update."""
+    from ..d17 import split, train
+    from . import campaign, selection, update
+
+    require(runner.size == plan.BATCH and callable(campaign.run), "real entry")
+    keys = plan.order(1)[-10]
+    examples, row = workflow.read_batch(db, keys)
+    require(row["supported"] == list(map(list, keys)) and len(examples) == 23, "tail assigned")
+    batch, mask, truth, own = stream.pack(list(enumerate(examples)), None, 32)
+    np.testing.assert_array_equal(mask, np.arange(32) < 23)
+    np.testing.assert_array_equal(truth, 0.0)
+    np.testing.assert_array_equal(own, 0.0)
+    for x in jax.tree.leaves(batch):
+        np.testing.assert_array_equal(x[23:], np.repeat(x[22:23], 9, axis=0))
+
+    def shape(b):
+        return update.run(
+            runner.unpack,
+            runner.new,
+            runner.decay,
+            runner.initial,
+            runner.norm,
+            b,
+            mask,
+            jnp.array(spec.rates(1)),
+            jnp.full(5, 0.2),
+            truth,
+        )
+
+    # Abstract shapes only. Do not compile or execute a B32 training pass on free CPUs.
+    _, report, g, _, _, opt, _ = jax.eval_shape(shape, batch)
+    require(
+        report["components"].shape == (32, 5)
+        and report["subterms"].shape == (32, 26)
+        and opt.weights.shape == g.shape == (spec.WIDTH,),
+        "training shape",
+    )
+    del examples, batch
+    scoring = validation.Validation()
+    site = split.groups()["validation"][0]
+    require(site not in db.stations and len(scoring.stations) == 67, "validation assignment")
+    anchor = None
+    receipts = []
+    for i, year in enumerate((1961, 1966)):
+        start, _, _, annual, receipt, stamp = validation.pair(scoring, site, year)
+        if i == 0:
+            anchor = stamp
+        require(stamp == anchor and (start is not None) == (i == 0), "scoring origin")
+        np.testing.assert_array_equal(annual, archive["rows"][site]["reference"][5 * i : 5 * i + 5])
+        receipts.append(receipt)
+    base = selection.baseline(archive)
+    # r82 completed the old-loss VJP and wrote a signed JSON, then rejected tuple -> list
+    # on receipt readback. Verify its actual bytes and corrected key serializer here.
+    saved = train.recover(home.parent / "r82-parity/parity.json")
+    require(
+        saved["keys"] == list(map(list, [(s, 1961) for s in spec.CASES]))
+        and saved["design"] == spec.PIN
+        and saved["gaps"]["weight"] < 1e-9
+        and saved["gaps"]["loss"] == 0,
+        "signed parity",
+    )
+    train.sealed(home / "parity-readback.json", saved)
+    require(
+        (home / "parity-readback.json").read_bytes() == (home.parent / "r82-parity/parity.json").read_bytes(),
+        "parity bytes",
+    )
+    return dict(
+        tail=row["attempted"],
+        receipts=row["teacher"],
+        mask=mask.tolist(),
+        read_s=row["read_s"],
+        components=list(report["components"].shape),
+        width=g.shape[0],
+        validation_receipts=receipts,
+        validation_reader_years=10,
+        validation_forecasts=0,
+        parent_score=base["score"],
+        parity=saved["gaps"],
+        published=0,
+    )
